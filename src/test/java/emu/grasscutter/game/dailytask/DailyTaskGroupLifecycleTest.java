@@ -576,6 +576,12 @@ public final class DailyTaskGroupLifecycleTest {
                         201,
                         gson.fromJson(
                                 "{\"id\":201,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class));
+        GameData.getItemDataMap()
+                .put(
+                        105006,
+                        gson.fromJson(
+                                "{\"id\":105006,\"itemType\":\"ITEM_MATERIAL\",\"stackLimit\":99999}",
+                                ItemData.class));
         GameData.getRewardPreviewDataMap()
                 .put(
                         991001,
@@ -612,8 +618,11 @@ public final class DailyTaskGroupLifecycleTest {
                 combatTask.isFinished() && combatTask.getProgress() == 8 && manager.saves == 8,
                 "actual normal death-notification chain reaches capped8/8");
         check(
-                owner.inventory.receipts == 1 && owner.inventory.count == 3_000 && owner.saves == 1,
-                "commission completion pays 3000 Primogems once and saves the player");
+                owner.inventory.receipts == 1
+                        && owner.inventory.primogems == 3_000
+                        && owner.inventory.dust == 1
+                        && owner.saves == 1,
+                "commission completion pays 3000 Primogems and one Dust once and saves the player");
         manager.onMonsterDeath(scene, group.id, owner.position);
         manager.onMonsterDeath(scene, 999, owner.position);
         check(
@@ -980,7 +989,7 @@ public final class DailyTaskGroupLifecycleTest {
     }
 
     static final class RInventory extends emu.grasscutter.game.inventory.Inventory {
-        int receipts, count;
+        int receipts, primogems, dust;
 
         RInventory() {
             super(null);
@@ -989,7 +998,10 @@ public final class DailyTaskGroupLifecycleTest {
         @Override
         public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
             receipts++;
-            for (var i : items) count += i.getCount();
+            for (var item : items) {
+                if (item.getItemId() == 201) primogems += item.getCount();
+                if (item.getItemId() == 105006) dust += item.getCount();
+            }
             return new InventoryAddResult(
                     items.stream()
                             .map(i ->

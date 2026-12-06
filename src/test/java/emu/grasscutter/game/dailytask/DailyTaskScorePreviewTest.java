@@ -38,6 +38,8 @@ final class DailyTaskScorePreviewTest {
                 items.put(202, GSON.fromJson("{id:202,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldPrimogem =
                 items.put(201, GSON.fromJson("{id:201,itemType:ITEM_VIRTUAL}", ItemData.class));
+        var oldElixir = items.put(
+                105005, GSON.fromJson("{id:105005,itemType:ITEM_MATERIAL,stackLimit:99999}", ItemData.class));
         try {
             var player = new RecordingPlayer();
             int date = GameDay.dateKey(Utils.getCurrentSeconds());
@@ -56,16 +58,28 @@ final class DailyTaskScorePreviewTest {
             assertEquals(16, player.getLevel());
             assertEquals(5575, player.moraPaid);
             assertEquals(3_000, player.primogemsPaid);
+            assertEquals(1, player.elixirsPaid);
             assertEquals(2003, manager.getScoreRewardId());
             assertEquals(5575, manager.getScoreRewardItems().getFirst().getCount());
-            assertEquals(3_000, manager.getScoreRewardItems().getLast().getCount());
+            assertEquals(3_000, manager.getScoreRewardItems().get(1).getCount());
+            assertEquals(105005, manager.getScoreRewardItems().getLast().getId());
+            assertEquals(1, manager.getScoreRewardItems().getLast().getCount());
             assertEquals(8_000, previews.get(2003).getPreviewItems()[1].getCount());
             assertFalse(manager.claimScoreReward());
+            assertEquals(1, player.elixirsPaid);
 
-            var reloaded = GSON.fromJson(GSON.toJson(manager), RecordingManager.class);
+            var saved = GSON.toJsonTree(manager).getAsJsonObject();
+            var reloaded = GSON.fromJson(saved, RecordingManager.class);
             reloaded.setPlayer(player);
             assertEquals(2003, reloaded.getScoreRewardId());
             assertEquals(5575, reloaded.getScoreRewardItems().getFirst().getCount());
+            assertEquals(105005, reloaded.getScoreRewardItems().getLast().getId());
+
+            saved.remove("claimedScoreRewardIncludesElixir");
+            var legacy = GSON.fromJson(saved, RecordingManager.class);
+            legacy.setPlayer(player);
+            assertTrue(legacy.isScoreRewardTaken());
+            assertTrue(legacy.getScoreRewardItems().stream().noneMatch(item -> item.getId() == 105005));
         } finally {
             restore(levels, 3, oldLowLevel);
             restore(levels, 4, oldHighLevel);
@@ -73,6 +87,7 @@ final class DailyTaskScorePreviewTest {
             restore(previews, 2004, oldHighPreview);
             restore(items, 202, oldMora);
             restore(items, 201, oldPrimogem);
+            restore(items, 105005, oldElixir);
         }
     }
 
@@ -104,6 +119,7 @@ final class DailyTaskScorePreviewTest {
         int rank = 15;
         int moraPaid;
         int primogemsPaid;
+        int elixirsPaid;
         private final Inventory inventory =
                 new Inventory(this) {
                     @Override
@@ -118,6 +134,7 @@ final class DailyTaskScorePreviewTest {
                         for (var item : items) {
                             if (item.getItemId() == 202) recordPayout(item.getCount());
                             if (item.getItemId() == 201) primogemsPaid += item.getCount();
+                            if (item.getItemId() == 105005) elixirsPaid += item.getCount();
                         }
                         return new InventoryAddResult(
                                 items.stream()

@@ -18,6 +18,8 @@ import emu.grasscutter.game.inventory.InventoryGrantBuilder;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.WatcherTriggerType;
+import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
+import emu.grasscutter.game.systems.ReliquaryDustSystem;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.scripts.ScriptLoader;
@@ -102,6 +104,7 @@ public class DailyTaskManager {
      */
     private boolean scoreRewardTaken;
     private int claimedScoreRewardId;
+    private boolean claimedScoreRewardIncludesElixir;
 
     /*
      * Calendar day for which dailyTasks was generated.
@@ -346,6 +349,7 @@ public class DailyTaskManager {
 
         this.scoreRewardTaken = false;
         this.claimedScoreRewardId = 0;
+        this.claimedScoreRewardIncludesElixir = false;
 
         if (this.dailyTasks.size() < DAILY_TASK_COUNT) {
             Grasscutter.getLogger()
@@ -1078,7 +1082,8 @@ public class DailyTaskManager {
 
         int rewardId = this.getScoreRewardId();
 
-        if (!this.grantPreviewReward(rewardId, ActionReason.DailyTaskScore)) {
+        if (!this.grantPreviewReward(
+                rewardId, ActionReason.DailyTaskScore, ArtifactTransmuterSystem.ELIXIR_ITEM_ID)) {
             Grasscutter.getLogger()
                     .warn(
                             "[DailyTask] Failed to automatically grant the four-commission reward {} to UID {}.",
@@ -1089,6 +1094,7 @@ public class DailyTaskManager {
         }
 
         this.claimedScoreRewardId = rewardId;
+        this.claimedScoreRewardIncludesElixir = true;
         this.scoreRewardTaken = true;
 
         Grasscutter.getLogger()
@@ -1118,16 +1124,27 @@ public class DailyTaskManager {
     public List<ItemParamData> getScoreRewardItems() {
         RewardPreviewData reward = GameData.getRewardPreviewDataMap().get(this.getScoreRewardId());
 
-        if (reward == null || reward.getPreviewItems() == null) {
+        if (reward == null
+                || reward.getPreviewItems() == null
+                || reward.getPreviewItems().length == 0) {
             return List.of();
         }
 
-        return Arrays.stream(reward.getPreviewItems())
+        var items = !this.scoreRewardTaken || this.claimedScoreRewardIncludesElixir
+                ? withCommissionBonus(reward.getPreviewItems(), ArtifactTransmuterSystem.ELIXIR_ITEM_ID)
+                : Arrays.asList(reward.getPreviewItems());
+        return items.stream()
                 .filter(item -> item != null && item.getId() > 0 && item.getCount() > 0)
                 .map(item -> item.getId() == PRIMOGEM_ITEM_ID
                         ? new ItemParamData(item.getId(), rewardCount(item))
                         : item)
                 .toList();
+    }
+
+    private static List<ItemParamData> withCommissionBonus(ItemParamData[] items, int bonusItemId) {
+        var rewards = new ArrayList<>(Arrays.asList(items));
+        rewards.add(new ItemParamData(bonusItemId, 1));
+        return rewards;
     }
 
     private static int rewardCount(ItemParamData item) {
@@ -1160,7 +1177,8 @@ public class DailyTaskManager {
         boolean paid = false;
         // Same preview can be earned by several different tasks. Keep each payout until admitted.
         for (var pending = pendingTaskRewards.iterator(); pending.hasNext(); ) {
-            if (grantPreviewReward(pending.next(), ActionReason.DailyTaskHost)) {
+            if (grantPreviewReward(
+                    pending.next(), ActionReason.DailyTaskHost, ReliquaryDustSystem.DUST_ITEM_ID)) {
                 pending.remove();
                 paid = true;
             }
@@ -1168,7 +1186,7 @@ public class DailyTaskManager {
         return paid;
     }
 
-    private boolean grantPreviewReward(int rewardPreviewId, ActionReason reason) {
+    private boolean grantPreviewReward(int rewardPreviewId, ActionReason reason, int bonusItemId) {
         if (this.player == null || rewardPreviewId <= 0) {
             return false;
         }
@@ -1192,7 +1210,7 @@ public class DailyTaskManager {
         }
 
         List<GameItem> grant = new ArrayList<>();
-        for (var item : items) {
+        for (var item : withCommissionBonus(items, bonusItemId)) {
             if (item == null) {
                 return false;
             }
