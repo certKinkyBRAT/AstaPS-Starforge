@@ -60,14 +60,14 @@ class BlossomRewardsTest {
     void wealthSupportsSingleDoubleAndTripleClaims() throws IOException {
         var config = rewards();
         int[] mora = {12000, 25000, 50000, 75000, 100000, 125000, 150000, 175000, 200000, 225000};
-        int[] primogems = {25, 50, 75, 100, 125, 150, 175, 225, 250, 275};
+        int[] primogems = {6, 12, 18, 25, 31, 37, 43, 56, 62, 68};
         int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
         for (int wl = 0; wl <= 9; wl++) {
             for (int claims = 1; claims <= 3; claims++) {
                 assertEquals(
                         Map.of(
                                 102,
-                                1250 * claims,
+                                600 * claims,
                                 105,
                                 friendship[wl] * claims,
                                 201,
@@ -87,11 +87,11 @@ class BlossomRewardsTest {
         int[][] hero = {
             {0, 0}, {0, 0}, {0, 0}, {0, 0}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}
         };
-        int[] ore = {5, 5, 10, 10, 15, 15, 20, 20, 25, 25};
+        int[] ore = {1, 1, 2, 2, 3, 3, 5, 5, 6, 6};
         for (int wl = 0; wl <= 9; wl++) {
             int tier = Math.min(wl, 6);
             var result = config.rollBlossom("revelation", wl, 1, new Random(wl));
-            assertEquals(1250, result.get(102));
+            assertEquals(600, result.get(102));
             assertEquals(ore[wl], result.get(104013));
             assertTrue(result.get(105) > 0);
             assertFalse(result.containsKey(202));
@@ -106,7 +106,7 @@ class BlossomRewardsTest {
                         "WL" + wl + " id=" + expected[0] + " count=" + count);
             }
             var tripled = config.rollBlossom("revelation", wl, 3, new Random(wl));
-            assertEquals(3750, tripled.get(102));
+            assertEquals(1800, tripled.get(102));
             assertEquals(ore[wl] * 3, tripled.get(104013));
             for (var expected :
                     new Object[][] {
