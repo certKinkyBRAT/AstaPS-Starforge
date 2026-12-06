@@ -41,10 +41,14 @@ final class ShopPurchaseProtocolTest {
 
     @Test
     void buysTheAdvertisedPacksAndReturnsPurchaseQuantityAndUpdatedStock() throws Exception {
-        var player = new Player() {
-            @Override public void save() {}
-            @Override public void sendPacket(BasePacket packet) {}
-        };
+        var player =
+                new Player() {
+                    @Override
+                    public void save() {}
+
+                    @Override
+                    public void sendPacket(BasePacket packet) {}
+                };
         var session = new RecordingSession(serverWith(stardustGoods()));
         session.setPlayer(player);
         var inventory = player.getInventory();
@@ -78,25 +82,31 @@ final class ShopPurchaseProtocolTest {
     }
 
     private static ShopInfo stardustGoods() {
-        return JsonUtils.decode("""
+        return JsonUtils.decode(
+                """
                 {"goodsId":102578,"goodsItem":{"id":112125,"count":3},
                  "costItemList":[{"id":222,"count":5}],"buyLimit":30,
                  "refreshType":"SHOP_REFRESH_MONTHLY","shopRefreshParam":1}
-                """, ShopInfo.class);
+                """,
+                ShopInfo.class);
     }
 
     private static ItemData material(int id) {
-        return JsonUtils.decode("""
+        return JsonUtils.decode(
+                """
                 {"id":%d,"itemType":"ITEM_MATERIAL","materialType":"MATERIAL_NONE","stackLimit":9999}
-                """.formatted(id), ItemData.class);
+                """
+                        .formatted(id),
+                ItemData.class);
     }
 
     private static BuyGoodsRsp exchange(RecordingSession session, int quantity) throws Exception {
-        var request = BuyGoodsReq.newBuilder()
-                .setShopType(SHOP_TYPE)
-                .setGoods(ShopGoodsBuilder.fromShopInfo(stardustGoods(), 27, 0))
-                .setBuyCount(quantity)
-                .build();
+        var request =
+                BuyGoodsReq.newBuilder()
+                        .setShopType(SHOP_TYPE)
+                        .setGoods(ShopGoodsBuilder.fromShopInfo(stardustGoods(), 27, 0))
+                        .setBuyCount(quantity)
+                        .build();
         session.reply = null;
         new HandlerBuyGoodsReq().handle(session, new byte[0], request.toByteArray());
         assertNotNull(session.reply);
@@ -135,7 +145,8 @@ final class ShopPurchaseProtocolTest {
             super(server);
         }
 
-        @Override public void send(BasePacket packet) {
+        @Override
+        public void send(BasePacket packet) {
             if (packet.getOpcode() == PacketOpcodes.BuyGoodsRsp) reply = packet;
         }
     }

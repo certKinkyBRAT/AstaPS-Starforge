@@ -1,6 +1,5 @@
 package emu.grasscutter.data.excels.monster;
 
-import java.util.List;
 import com.google.gson.annotations.SerializedName;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.ResourceType.LoadPriority;
@@ -8,6 +7,7 @@ import emu.grasscutter.data.common.PropGrowCurve;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.game.props.*;
 import java.util.*;
+import java.util.List;
 import lombok.Getter;
 
 @ResourceType(name = "MonsterExcelConfigData.json", loadPriority = LoadPriority.LOW)
@@ -27,8 +27,7 @@ public class MonsterData extends GameResource {
                     FightProperty.FIGHT_PROP_ROCK_SUB_HURT,
                     FightProperty.FIGHT_PROP_ICE_SUB_HURT);
 
-    @Getter
-    private int id;
+    @Getter private int id;
 
     private String monsterName;
     private MonsterType type;

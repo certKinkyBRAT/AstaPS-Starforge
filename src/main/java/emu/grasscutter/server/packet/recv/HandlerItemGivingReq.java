@@ -10,7 +10,6 @@ import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.quest.QuestManager;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.ItemGivingReqOuterClass.ItemGivingReq;
-import emu.grasscutter.net.proto.ItemParamOuterClass.ItemParam;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketItemGivingRsp;
 import emu.grasscutter.server.packet.send.PacketItemGivingRsp.Mode;
@@ -18,9 +17,9 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Quest item hand-ins (the "give items" window). The 7.2 request has no giving type, so the
- * handler used to be commented out and every FINISH_ITEM_GIVING step stalled. A giving is now
- * accepted only when it is a quest giving that the player's quests have activated.
+ * Quest item hand-ins (the "give items" window). The 7.2 request has no giving type, so the handler
+ * used to be commented out and every FINISH_ITEM_GIVING step stalled. A giving is now accepted only
+ * when it is a quest giving that the player's quests have activated.
  */
 @Opcodes(PacketOpcodes.ItemGivingReq)
 public final class HandlerItemGivingReq extends PacketHandler {
@@ -36,17 +35,26 @@ public final class HandlerItemGivingReq extends PacketHandler {
                     || player.getSession() != session) return;
             int givingId = req.getGivingId();
             var data = GameData.getGivingDataMap().get(givingId);
-            boolean success = givingId > 0 && data != null && data.getGiveType() == GiveType.QUEST
-                    && data.getGivingMethod() == GiveMethod.GIVING_METHOD_EXACT
-                    && player.getQuestManager().tryCompleteExactItemGiving(
-                            givingId, () -> submitExactItems(player.getInventory(), data, req));
-            session.send(success
-                    ? new PacketItemGivingRsp(givingId, Mode.EXACT_SUCCESS)
-                    : new PacketItemGivingRsp());
+            boolean success =
+                    givingId > 0
+                            && data != null
+                            && data.getGiveType() == GiveType.QUEST
+                            && data.getGivingMethod() == GiveMethod.GIVING_METHOD_EXACT
+                            && player.getQuestManager()
+                                    .tryCompleteExactItemGiving(
+                                            givingId,
+                                            () ->
+                                                    submitExactItems(
+                                                            player.getInventory(), data, req));
+            session.send(
+                    success
+                            ? new PacketItemGivingRsp(givingId, Mode.EXACT_SUCCESS)
+                            : new PacketItemGivingRsp());
         });
     }
 
-    private static boolean submitExactItems(Inventory inventory, GivingData data, ItemGivingReq req) {
+    private static boolean submitExactItems(
+            Inventory inventory, GivingData data, ItemGivingReq req) {
         var costs = data.getExactItems();
         if (costs == null) return false;
         var expected = new HashMap<Integer, Integer>();
@@ -75,7 +83,8 @@ public final class HandlerItemGivingReq extends PacketHandler {
                 for (var entry : req.getItemGuidCountMapMap().entrySet()) {
                     var item = inventory.getItemByGuid(entry.getKey());
                     int count = entry.getValue();
-                    if (item == null || item.getItemType() != ItemType.ITEM_MATERIAL
+                    if (item == null
+                            || item.getItemType() != ItemType.ITEM_MATERIAL
                             || item.getCount() < count
                             || inventory.getItemById(item.getItemId()) != item
                             || !addQuantity(byGuid, item.getItemId(), count)) {

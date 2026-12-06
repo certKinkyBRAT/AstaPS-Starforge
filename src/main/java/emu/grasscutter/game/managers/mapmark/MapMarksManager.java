@@ -43,7 +43,8 @@ public class MapMarksManager extends BasePlayerManager {
                 MapMark createMark = new MapMark(req.getMark());
                 // keep teleporting functionality on fishhook mark.
                 if (Configuration.GAME_OPTIONS.fishhookTeleport
-                        && createMark.getMapMarkPointType() == MapMarkPointType.MapMarkPointType_FISH_POOL) {
+                        && createMark.getMapMarkPointType()
+                                == MapMarkPointType.MapMarkPointType_FISH_POOL) {
                     this.teleport(player, createMark);
                     return;
                 }
@@ -114,8 +115,7 @@ public class MapMarksManager extends BasePlayerManager {
         }
 
         Position pos = mapMark.getPosition();
-        player
-                .getWorld()
+        player.getWorld()
                 .transferPlayerToScene(
                         player,
                         mapMark.getSceneId(),

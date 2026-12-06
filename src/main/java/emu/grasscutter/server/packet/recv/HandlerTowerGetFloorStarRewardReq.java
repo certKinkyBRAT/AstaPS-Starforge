@@ -22,7 +22,8 @@ public class HandlerTowerGetFloorStarRewardReq extends PacketHandler {
         session.send(new PacketTowerGetFloorStarRewardRsp(floorId, ok ? 0 : -1));
 
         var record = tower.getRecordMap().get(floorId);
-        // Always refresh floor + full abyss data so reward claiming and checkmarks match the claim cursor.
+        // Always refresh floor + full abyss data so reward claiming and checkmarks match the claim
+        // cursor.
         session.send(
                 new PacketTowerFloorRecordChangeNotify(
                         floorId,

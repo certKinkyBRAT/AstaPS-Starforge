@@ -4,6 +4,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketTowerAllDataRsp;
+
 import java.util.TreeMap;
 
 @Opcodes(PacketOpcodes.TowerAllDataReq)
@@ -30,7 +31,6 @@ public class HandlerTowerAllDataReq extends PacketHandler {
                             stars);
         }
 
-        session.send(
-                new PacketTowerAllDataRsp(session.getServer().getTowerSystem(), towerManager));
+        session.send(new PacketTowerAllDataRsp(session.getServer().getTowerSystem(), towerManager));
     }
 }

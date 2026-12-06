@@ -1,7 +1,6 @@
 package emu.grasscutter.game.quest.enums;
 
 import it.unimi.dsi.fastutil.ints.*;
-
 import java.util.*;
 import java.util.stream.Stream;
 
@@ -40,9 +39,9 @@ public enum QuestExec implements QuestTrigger {
     QUEST_EXEC_LOCK_AVATAR_TEAM(31), // missing
     QUEST_EXEC_UNLOCK_AVATAR_TEAM(32), // missing
     QUEST_EXEC_UPDATE_PARENT_QUEST_REWARD_INDEX(33),
-    QUEST_EXEC_SET_DAILY_TASK_VAR(34), // missing
-    QUEST_EXEC_INC_DAILY_TASK_VAR(35), // missing
-    QUEST_EXEC_DEC_DAILY_TASK_VAR(36), // missing, currently unused
+    QUEST_EXEC_SET_DAILY_TASK_VAR(34),
+    QUEST_EXEC_INC_DAILY_TASK_VAR(35),
+    QUEST_EXEC_DEC_DAILY_TASK_VAR(36),
     QUEST_EXEC_ACTIVE_ACTIVITY_COND_STATE(37), // missing
     QUEST_EXEC_INACTIVE_ACTIVITY_COND_STATE(38), // missing
     QUEST_EXEC_ADD_CUR_AVATAR_ENERGY(39),
@@ -53,7 +52,7 @@ public enum QuestExec implements QuestTrigger {
     QUEST_EXEC_DEC_QUEST_GLOBAL_VAR(45),
     QUEST_EXEC_REGISTER_DYNAMIC_GROUP(
             46), // test, maybe the dynamic should be saved on a list and when you enter the view
-                 // range
+    // range
     // this loads it again
     QUEST_EXEC_UNREGISTER_DYNAMIC_GROUP(47), // test, same for this
     QUEST_EXEC_SET_QUEST_VAR(48),
@@ -78,7 +77,7 @@ public enum QuestExec implements QuestTrigger {
     QUEST_EXEC_UNLOCK_PLAYER_WORLD_SCENE(65), // missing
     QUEST_EXEC_LOCK_PLAYER_WORLD_SCENE(66), // missing
     QUEST_EXEC_FAIL_MAINCOOP(67), // missing
-    QUEST_EXEC_MODIFY_WEATHER_AREA(68), // missing
+    QUEST_EXEC_MODIFY_WEATHER_AREA(68),
     QUEST_EXEC_MODIFY_ARANARA_COLLECTION_STATE(69), // missing
     QUEST_EXEC_GRANT_TRIAL_AVATAR_BATCH_AND_LOCK_TEAM(70), // missing
     QUEST_EXEC_HIDE_SCENE_POINT(72),
@@ -112,11 +111,10 @@ public enum QuestExec implements QuestTrigger {
     static {
         Stream.of(values())
                 .filter(e -> e.name().startsWith("QUEST_EXEC_"))
-                .forEach(
-                        e -> {
-                            if (e.getValue() >= 0) contentMap.put(e.getValue(), e);
-                            contentStringMap.put(e.name(), e);
-                        });
+                .forEach(e -> {
+                    if (e.getValue() >= 0) contentMap.put(e.getValue(), e);
+                    contentStringMap.put(e.name(), e);
+                });
     }
 
     public static QuestExec getContentTriggerByValue(int value) {

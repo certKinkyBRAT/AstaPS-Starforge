@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  emu.grasscutter.Grasscutter
  *  emu.grasscutter.game.avatar.Avatar
@@ -26,10 +26,10 @@ import it.unimi.dsi.fastutil.ints.IntSet;
 
 public final class WaterResonanceHelper {
     private static final float HP_BONUS = 0.25f;
-    private static final ThreadLocal<Boolean> IN_APPLY = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> IN_APPLY =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
 
-    private WaterResonanceHelper() {
-    }
+    private WaterResonanceHelper() {}
 
     public static boolean hasWaterResonance(Player player) {
         if (player == null || player.getTeamManager() == null) {
@@ -53,9 +53,9 @@ public final class WaterResonanceHelper {
                 if (entityAvatar == null || entityAvatar.getAvatar() == null) continue;
                 entityAvatar.getAvatar().recalcStats(true);
             }
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("WaterResonance refresh failed: {}", (Object)throwable.toString());
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn("WaterResonance refresh failed: {}", (Object) throwable.toString());
         }
     }
 
@@ -84,22 +84,21 @@ public final class WaterResonanceHelper {
             float f6 = f4 * f;
             avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, f4);
             avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, f6);
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("WaterResonance afterRecalc failed: {}", (Object)throwable.toString());
-        }
-        finally {
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn("WaterResonance afterRecalc failed: {}", (Object) throwable.toString());
+        } finally {
             IN_APPLY.set(Boolean.FALSE);
         }
     }
 
     private static boolean isOnActiveTeam(Player player, Avatar avatar) {
         for (EntityAvatar entityAvatar : player.getTeamManager().getActiveTeam()) {
-            if (entityAvatar == null || entityAvatar.getAvatar() == null || entityAvatar.getAvatar().getGuid() != avatar.getGuid()) continue;
+            if (entityAvatar == null
+                    || entityAvatar.getAvatar() == null
+                    || entityAvatar.getAvatar().getGuid() != avatar.getGuid()) continue;
             return true;
         }
         return false;
     }
-
 }
-

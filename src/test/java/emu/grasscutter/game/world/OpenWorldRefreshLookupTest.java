@@ -32,7 +32,8 @@ class OpenWorldRefreshLookupTest {
 
     private int resolve(Scene input, int group) throws Exception {
         var method =
-                OpenWorldSpawnHelper.class.getDeclaredMethod("resolveRefreshId", Scene.class, int.class);
+                OpenWorldSpawnHelper.class.getDeclaredMethod(
+                        "resolveRefreshId", Scene.class, int.class);
         method.setAccessible(true);
         int result = (Integer) method.invoke(null, input, group);
         assertEquals(0, scripts.loadingLookups, "Passive lookup must not call getGroupById");
@@ -109,9 +110,13 @@ class OpenWorldRefreshLookupTest {
         try {
             var oldRecord = new Document("refreshId", 1000);
             type.set(monster, MonsterType.MONSTER_ORDINARY);
-            assertEquals(3600, OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 0, monsterId));
+            assertEquals(
+                    3600,
+                    OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 0, monsterId));
             type.set(monster, MonsterType.MONSTER_BOSS);
-            assertEquals(43200, OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 0, monsterId));
+            assertEquals(
+                    43200,
+                    OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 0, monsterId));
         } finally {
             if (previous == null) GameData.getMonsterDataMap().remove(monsterId);
             else GameData.getMonsterDataMap().put(monsterId, previous);
@@ -131,8 +136,12 @@ class OpenWorldRefreshLookupTest {
         var previous = GameData.getGatherDataMap().put(pointType, gather);
         try {
             var oldRecord = new Document("refreshId", 999900);
-            assertEquals(21600, OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 101233, 0));
-            assertEquals(86400, OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 100001, 0));
+            assertEquals(
+                    21600,
+                    OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 101233, 0));
+            assertEquals(
+                    86400,
+                    OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 100001, 0));
         } finally {
             if (previous == null) GameData.getGatherDataMap().remove(pointType);
             else GameData.getGatherDataMap().put(pointType, previous);

@@ -2,11 +2,9 @@ package emu.grasscutter.game.systems;
 
 import com.google.gson.*;
 import com.google.gson.reflect.TypeToken;
-
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.inventory.EquipType;
 import emu.grasscutter.utils.FileUtils;
-
 import java.io.IOException;
 import java.nio.file.*;
 import java.util.*;
@@ -74,8 +72,12 @@ final class ReliquaryConfig {
         for (var entry : rows("ReliquaryLockGeneralOptionExcelConfigData")) {
             var row = entry.getAsJsonObject();
             var type = row.get("LOKLKKOKLNE").getAsString();
-            var slot = row.has("equipType") ? EquipType.valueOf(row.get("equipType").getAsString()) : null;
-            c.options.put(row.get("id").getAsInt(),
+            var slot =
+                    row.has("equipType")
+                            ? EquipType.valueOf(row.get("equipType").getAsString())
+                            : null;
+            c.options.put(
+                    row.get("id").getAsInt(),
                     new LockOption(type, slot, numbers(row.getAsJsonArray("FOJKNHLBAOO"))));
         }
         c.maxSchemes = rows("ReliquarySetSchemeExcelConfigData").size();

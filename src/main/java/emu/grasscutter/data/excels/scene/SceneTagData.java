@@ -1,6 +1,5 @@
 package emu.grasscutter.data.excels.scene;
 
-import com.google.gson.annotations.SerializedName;
 import emu.grasscutter.data.*;
 import java.util.List;
 import lombok.Getter;
@@ -8,8 +7,7 @@ import lombok.Getter;
 @ResourceType(name = "SceneTagConfigData.json")
 @Getter
 public final class SceneTagData extends GameResource {
-    @Getter
-    private int id;
+    @Getter private int id;
 
     private boolean isIndependent;
 

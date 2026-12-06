@@ -8,8 +8,7 @@ import lombok.Getter;
 @ResourceType(name = "GadgetExcelConfigData.json")
 @Getter
 public final class GadgetData extends GameResource {
-    @Getter
-    private int id;
+    @Getter private int id;
 
     private EntityType type;
     private String jsonName;
@@ -18,7 +17,9 @@ public final class GadgetData extends GameResource {
     private String[] tags;
     private String itemJsonName;
     private long nameTextMapHash;
+
     @SerializedName(value = "campID", alternate = "campId")
     private int campId;
+
     private String visionLevel;
 }

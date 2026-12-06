@@ -83,7 +83,8 @@ public class GameQuest {
                                     ChapterStateOuterClass.ChapterState.ChapterState_BEGIN));
         }
 
-        // Some subQuests and talks become active when some other subQuests are unfinished (even from
+        // Some subQuests and talks become active when some other subQuests are unfinished (even
+        // from
         // different MainQuests)
         this.triggerStateEvents();
 
@@ -115,7 +116,8 @@ public class GameQuest {
         var found = new ArrayList<TriggerExcelConfigData>();
         for (val cond : this.questData.getFinishCond()) {
             if (cond.getType() != QuestContent.QUEST_CONTENT_TRIGGER_FIRE
-                    || cond.getParam() == null || cond.getParam().length == 0) continue;
+                    || cond.getParam() == null
+                    || cond.getParam().length == 0) continue;
             var trigger = GameData.getTriggerExcelConfigDataMap().get(cond.getParam()[0]);
             if (trigger == null || trigger.getTriggerName() == null) continue;
             if (this.triggerData == null) this.triggerData = new HashMap<>();
@@ -165,7 +167,8 @@ public class GameQuest {
 
         questManager.queueEvent(QuestCond.QUEST_COND_STATE_EQUAL, questId, state, 0, 0, 0);
         questManager.queueEvent(QuestCond.QUEST_COND_STATE_NOT_EQUAL, questId, state, 0, 0, 0);
-        questManager.queueEvent(QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL, questId, state, 0, 0, 0);
+        questManager.queueEvent(
+                QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL, questId, state, 0, 0, 0);
         questManager.queueEvent(
                 QuestContent.QUEST_CONTENT_QUEST_STATE_NOT_EQUAL, questId, state, 0, 0, 0);
     }
@@ -233,7 +236,10 @@ public class GameQuest {
             this.failProgressList = new int[questData.getFailCond().size()];
         }
 
-        this.getMainQuest().getTalks().values().removeIf(talk -> talk.getId() == this.getSubQuestId());
+        this.getMainQuest()
+                .getTalks()
+                .values()
+                .removeIf(talk -> talk.getId() == this.getSubQuestId());
 
         this.getOwner().getPlayerProgress().resetCurrentProgress(String.valueOf(this.subQuestId));
 
@@ -271,11 +277,13 @@ public class GameQuest {
         // Check if the quest has been finished.
         synchronized (this) {
             if (this.state == QuestState.QUEST_STATE_FINISHED) {
-                Grasscutter.getLogger().debug("Quest {} was already finished.", this.getSubQuestId());
+                Grasscutter.getLogger()
+                        .debug("Quest {} was already finished.", this.getSubQuestId());
                 return;
             }
 
-            if (!this.getMainQuest().prepareRewardIndexActions(this.questData.getFinishExec())) return;
+            if (!this.getMainQuest().prepareRewardIndexActions(this.questData.getFinishExec()))
+                return;
 
             this.state = QuestState.QUEST_STATE_FINISHED;
         }
@@ -286,13 +294,15 @@ public class GameQuest {
         this.getOwner().sendPacket(new PacketQuestListUpdateNotify(this));
 
         if (this.getQuestData().isFinishParent()) {
-            // This quest finishes the questline - the main quest will also save the quest to db, so we
+            // This quest finishes the questline - the main quest will also save the quest to db, so
+            // we
             // don't have to call save() here
             this.getMainQuest().finish();
         }
 
         this.executeActions(this.questData.getFinishExec());
-        // Some subQuests have conditions that subQuests are finished (even from different MainQuests)
+        // Some subQuests have conditions that subQuests are finished (even from different
+        // MainQuests)
         this.getOwner()
                 .getQuestManager()
                 .queueEvent(
@@ -309,7 +319,8 @@ public class GameQuest {
         this.getOwner()
                 .getActivityManager()
                 .triggerWatcher(
-                        WatcherTriggerType.TRIGGER_FINISH_QUEST_AND, String.valueOf(this.subQuestId));
+                        WatcherTriggerType.TRIGGER_FINISH_QUEST_AND,
+                        String.valueOf(this.subQuestId));
         try {
             PushTipsManager.of(this.getOwner()).onQuestFinished(this.subQuestId);
         } catch (Throwable t) {
@@ -318,7 +329,8 @@ public class GameQuest {
         }
         this.getOwner()
                 .getScene()
-                .triggerDungeonEvent(DungeonPassConditionType.DUNGEON_COND_FINISH_QUEST, getSubQuestId());
+                .triggerDungeonEvent(
+                        DungeonPassConditionType.DUNGEON_COND_FINISH_QUEST, getSubQuestId());
 
         this.getOwner().getProgressManager().tryUnlockOpenStates();
 
@@ -334,7 +346,8 @@ public class GameQuest {
         // Give items for completing the quest.
         this.getQuestData()
                 .getGainItems()
-                .forEach(item -> this.getOwner().getInventory().addItem(item, ActionReason.QuestItem));
+                .forEach(item ->
+                        this.getOwner().getInventory().addItem(item, ActionReason.QuestItem));
 
         this.save();
         Grasscutter.getLogger().debug("Quest {} was completed.", subQuestId);
@@ -390,10 +403,9 @@ public class GameQuest {
     public boolean rewind(boolean notifyDelete) {
         getMainQuest().getChildQuests().values().stream()
                 .filter(p -> p.getQuestData().getOrder() > this.getQuestData().getOrder())
-                .forEach(
-                        q -> {
-                            q.clearProgress(notifyDelete);
-                        });
+                .forEach(q -> {
+                    q.clearProgress(notifyDelete);
+                });
         clearProgress(notifyDelete);
         this.start();
         return true;
@@ -410,14 +422,13 @@ public class GameQuest {
 
         return this.getQuestData().getFinishCond().stream()
                 .filter(cond -> cond.getType() == QuestContent.QUEST_CONTENT_ENTER_DUNGEON)
-                .map(
-                        condition -> {
-                            var params = condition.getParam();
-                            // The first parameter is the ID of the dungeon.
-                            // The second parameter is the dungeon entry's scene point.
-                            // ex. [1, 1] = dungeon ID 1, scene point 1 or 'KaeyaDungeon'.
-                            return new IntIntImmutablePair(params[0], params[1]);
-                        })
+                .map(condition -> {
+                    var params = condition.getParam();
+                    // The first parameter is the ID of the dungeon.
+                    // The second parameter is the dungeon entry's scene point.
+                    // ex. [1, 1] = dungeon ID 1, scene point 1 or 'KaeyaDungeon'.
+                    return new IntIntImmutablePair(params[0], params[1]);
+                })
                 .toList();
     }
 

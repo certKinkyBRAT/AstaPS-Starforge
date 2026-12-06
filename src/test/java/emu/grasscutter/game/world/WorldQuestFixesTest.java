@@ -51,10 +51,22 @@ final class WorldQuestFixesTest {
         bigWorldScripts = Grasscutter.getConfig().server.game.enableScriptInBigWorld;
         Grasscutter.getConfig().server.game.enableScriptInBigWorld = false;
         GameData.getDungeonDataMap()
-                .put(DUNGEON, decode(DungeonData.class, "{id:%d,sceneId:%d,limitLevel:30}", DUNGEON, DUNGEON_SCENE));
-        GameData.getGadgetDataMap().put(GADGET, decode(GadgetData.class, "{id:%d,jsonName:'Test'}", GADGET));
+                .put(
+                        DUNGEON,
+                        decode(
+                                DungeonData.class,
+                                "{id:%d,sceneId:%d,limitLevel:30}",
+                                DUNGEON,
+                                DUNGEON_SCENE));
+        GameData.getGadgetDataMap()
+                .put(GADGET, decode(GadgetData.class, "{id:%d,jsonName:'Test'}", GADGET));
         GameData.getEnvAnimalGatherConfigDataMap()
-                .put(ANIMAL, decode(EnvAnimalGatherConfigData.class, "{animalId:%d,gatherItemList:[{id:1,count:1}]}", ANIMAL));
+                .put(
+                        ANIMAL,
+                        decode(
+                                EnvAnimalGatherConfigData.class,
+                                "{animalId:%d,gatherItemList:[{id:1,count:1}]}",
+                                ANIMAL));
     }
 
     @AfterAll
@@ -77,26 +89,45 @@ final class WorldQuestFixesTest {
     void stampingDeviceWaitsForContactAndDamagesTheBossBeforeDespawning() {
         var removed = new ArrayList<Integer>();
         var bossHpAtRemoval = new ArrayList<Float>();
-        scene = new TestScene(world, 3, SceneType.SCENE_WORLD) {
-            @Override
-            public void removeEntity(emu.grasscutter.game.entity.GameEntity entity, VisionType type) {
-                assertEquals(VisionType.VisionType_VISION_REMOVE, type);
-                if (getEntities().containsKey(entity.getId())) {
-                    removed.add(entity.getId());
-                    bossHpAtRemoval.add(getEntities().values().stream()
-                            .filter(WorldBossSpawnHelper::isKnuckleArenaBoss).findFirst().orElseThrow()
-                            .getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
-                }
-                super.removeEntity(entity, type);
-            }
-        };
-        var boss = new EntityMonster(scene, decode(MonsterData.class,
-                "{id:24100103,type:'MONSTER_BOSS',hpBase:1000,affix:[]}"), new Position(), new Position(), 1);
+        scene =
+                new TestScene(world, 3, SceneType.SCENE_WORLD) {
+                    @Override
+                    public void removeEntity(
+                            emu.grasscutter.game.entity.GameEntity entity, VisionType type) {
+                        assertEquals(VisionType.VisionType_VISION_REMOVE, type);
+                        if (getEntities().containsKey(entity.getId())) {
+                            removed.add(entity.getId());
+                            bossHpAtRemoval.add(
+                                    getEntities().values().stream()
+                                            .filter(WorldBossSpawnHelper::isKnuckleArenaBoss)
+                                            .findFirst()
+                                            .orElseThrow()
+                                            .getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                        }
+                        super.removeEntity(entity, type);
+                    }
+                };
+        var boss =
+                new EntityMonster(
+                        scene,
+                        decode(
+                                MonsterData.class,
+                                "{id:24100103,type:'MONSTER_BOSS',hpBase:1000,affix:[]}"),
+                        new Position(),
+                        new Position(),
+                        1);
         boss.setGroupId(133607102);
         boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000f);
         boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1000f);
-        var device = new EntityMonster(scene, decode(MonsterData.class,
-                "{id:24100201,type:'MONSTER_ORDINARY',hpBase:100,affix:[]}"), new Position(), new Position(), 1);
+        var device =
+                new EntityMonster(
+                        scene,
+                        decode(
+                                MonsterData.class,
+                                "{id:24100201,type:'MONSTER_ORDINARY',hpBase:100,affix:[]}"),
+                        new Position(),
+                        new Position(),
+                        1);
         device.setOwnerEntityId(boss.getId());
         device.getPosition().setX(10f);
         scene.getEntities().put(boss.getId(), boss);
@@ -110,7 +141,8 @@ final class WorldQuestFixesTest {
             var unrelated = new EntityGadget(scene, bulletId, new Position());
             scene.getEntities().put(projectile.getId(), projectile);
             scene.getEntities().put(unrelated.getId(), unrelated);
-            KnuckleDuckleCombat.reserveDeviceSpawn(boss, null, new AbilityModifierAction(), new Position());
+            KnuckleDuckleCombat.reserveDeviceSpawn(
+                    boss, null, new AbilityModifierAction(), new Position());
             var killSelf = new ActionKillSelf();
             var action = new AbilityModifierAction();
             action.configIdArray = new int[] {24100202};
@@ -118,15 +150,25 @@ final class WorldQuestFixesTest {
             assertTrue(scene.getEntities().containsKey(device.getId()));
             action.configIdArray = new int[] {24100201, 24100202};
             assertTrue(killSelf.execute(null, action, ByteString.EMPTY, device));
-            int ticks = 4 + 1500 / Math.max(1, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs);
+            int ticks =
+                    4
+                            + 1500
+                                    / Math.max(
+                                            1,
+                                            emu.grasscutter.config.Configuration.GAME_INFO
+                                                    .tickRateMs);
             for (int i = 0; i < ticks; i++) scene.getScheduler().runTasks();
             assertTrue(scene.getEntities().containsKey(device.getId()));
             assertEquals(1000f, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
             assertTrue(removed.isEmpty());
 
             projectile.getPosition().set(boss.getPosition());
-            scene.handleAttack(AttackResult.newBuilder().setAttackerId(projectile.getId())
-                    .setDefenseId(boss.getId()).setDamage(50f).build());
+            scene.handleAttack(
+                    AttackResult.newBuilder()
+                            .setAttackerId(projectile.getId())
+                            .setDefenseId(boss.getId())
+                            .setDamage(50f)
+                            .build());
             assertTrue(killSelf.execute(null, action, ByteString.EMPTY, device));
             assertEquals(List.of(device.getId(), projectile.getId()), removed);
             assertEquals(List.of(950f, 950f), bossHpAtRemoval);
@@ -140,13 +182,15 @@ final class WorldQuestFixesTest {
 
     @Test
     void thunderManifestationCanSpawnWithoutQuestProgress() {
-        var template = decode(MonsterData.class, "{id:20070101,type:'MONSTER_BOSS',hpBase:100,affix:[]}");
+        var template =
+                decode(MonsterData.class, "{id:20070101,type:'MONSTER_BOSS',hpBase:100,affix:[]}");
         var previous = GameData.getMonsterDataMap().put(20070101, template);
         try {
-            scene = new TestScene(world, 3, SceneType.SCENE_WORLD) {
-                @Override
-                public void broadcastPacket(emu.grasscutter.net.packet.BasePacket packet) {}
-            };
+            scene =
+                    new TestScene(world, 3, SceneType.SCENE_WORLD) {
+                        @Override
+                        public void broadcastPacket(emu.grasscutter.net.packet.BasePacket packet) {}
+                    };
             player.setScene(scene);
             player.getPosition().set(new Position(-4707.957f, 479.992f, -4259.036f));
             scene.getPlayers().add(player);
@@ -154,8 +198,10 @@ final class WorldQuestFixesTest {
             WorldBossSpawnHelper.spawnMissingWorldBosses(scene);
             WorldBossSpawnHelper.spawnMissingWorldBosses(scene);
 
-            var bosses = scene.getEntities().values().stream()
-                    .filter(entity -> entity.getGroupId() == 133222181).toList();
+            var bosses =
+                    scene.getEntities().values().stream()
+                            .filter(entity -> entity.getGroupId() == 133222181)
+                            .toList();
             assertEquals(1, bosses.size());
             assertEquals(20070101, bosses.getFirst().getEntityTypeId());
         } finally {
@@ -171,14 +217,24 @@ final class WorldQuestFixesTest {
         var previous = new java.util.HashMap<Integer, MonsterData>();
         try {
             for (int id : ids) {
-                previous.put(id, GameData.getMonsterDataMap().put(id,
-                        decode(MonsterData.class, "{id:%d,type:'MONSTER_BOSS',hpBase:100,affix:[]}", id)));
+                previous.put(
+                        id,
+                        GameData.getMonsterDataMap()
+                                .put(
+                                        id,
+                                        decode(
+                                                MonsterData.class,
+                                                "{id:%d,type:'MONSTER_BOSS',hpBase:100,affix:[]}",
+                                                id)));
             }
             assertTrue(WorldBossSpawnHelper.restartScriptedEncounter(depths, 155005095));
             assertTrue(WorldBossSpawnHelper.restartScriptedEncounter(depths, 155005095));
-            var herd = depths.getEntities().values().stream()
-                    .filter(entity -> entity.getGroupId() == 155005095)
-                    .map(entity -> entity.getEntityTypeId()).sorted().toList();
+            var herd =
+                    depths.getEntities().values().stream()
+                            .filter(entity -> entity.getGroupId() == 155005095)
+                            .map(entity -> entity.getEntityTypeId())
+                            .sorted()
+                            .toList();
             assertEquals(List.of(26050701, 26050801), herd);
         } finally {
             previous.forEach((id, data) -> {
@@ -197,7 +253,8 @@ final class WorldQuestFixesTest {
         scene.getEntities().put(effect.getId(), effect);
 
         var action = new emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction();
-        action.otherTargets = java.util.Map.of("$type", "SelectTargetsByChildren", "configID", GADGET);
+        action.otherTargets =
+                java.util.Map.of("$type", "SelectTargetsByChildren", "configID", GADGET);
         var handler = new emu.grasscutter.game.ability.actions.ActionKillSelf();
         assertTrue(handler.execute(null, action, com.google.protobuf.ByteString.EMPTY, boss));
         assertEquals(1, scene.kills);
@@ -212,7 +269,10 @@ final class WorldQuestFixesTest {
         player.setQueuedTeleport(pending);
 
         var unknownScene =
-                TeleportProperties.builder().sceneId(990_999).teleportType(TeleportType.WAYPOINT).build();
+                TeleportProperties.builder()
+                        .sceneId(990_999)
+                        .teleportType(TeleportType.WAYPOINT)
+                        .build();
         assertFalse(world.transferPlayerToScene(player, unknownScene));
 
         assertSame(pending, player.getQueuedTeleport());
@@ -251,7 +311,8 @@ final class WorldQuestFixesTest {
 
         player.level = 60;
         var dungeonScene = new TestScene(world, DUNGEON_SCENE, SceneType.SCENE_DUNGEON);
-        dungeonScene.setDungeonManager(new DungeonManager(dungeonScene, GameData.getDungeonDataMap().get(DUNGEON)));
+        dungeonScene.setDungeonManager(
+                new DungeonManager(dungeonScene, GameData.getDungeonDataMap().get(DUNGEON)));
         dungeonScene.setPrevScenePoint(5);
         player.setScene(dungeonScene);
         assertTrue(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 5, DUNGEON));

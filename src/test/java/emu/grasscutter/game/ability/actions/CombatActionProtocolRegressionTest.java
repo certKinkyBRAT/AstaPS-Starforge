@@ -46,9 +46,11 @@ class CombatActionProtocolRegressionTest {
         var ability = ability(shadow, null);
         var action = new AbilityModifierAction();
         var handler = new ActionTriggerAbility();
-        for (String name : List.of("Avatar_Odette_ElementalArt_Partner",
-                "Avatar_Odette_ElementalArt_Partner_MoveAsist",
-                "Avatar_Odette_ElementalArt_Partner_MoveController")) {
+        for (String name :
+                List.of(
+                        "Avatar_Odette_ElementalArt_Partner",
+                        "Avatar_Odette_ElementalArt_Partner_MoveAsist",
+                        "Avatar_Odette_ElementalArt_Partner_MoveController")) {
             action.abilityName = name;
             assertTrue(handler.execute(ability, action, ByteString.EMPTY, shadow), name);
         }
@@ -68,8 +70,9 @@ class CombatActionProtocolRegressionTest {
 
         var mixin = new AbilityMixinData();
         mixin.globalValueKey = reaction;
-        assertTrue(new AttachModifierToSelfGlobalValueMixin().execute(
-                hymn, mixin, ByteString.EMPTY, wielder));
+        assertTrue(
+                new AttachModifierToSelfGlobalValueMixin()
+                        .execute(hymn, mixin, ByteString.EMPTY, wielder));
         assertFalse(globals.containsKey(reaction));
 
         globals.put(reaction, 1f);
@@ -98,10 +101,12 @@ class CombatActionProtocolRegressionTest {
         action.overrideMapKey = "ShieldChargeLevel";
         ability.getAbilitySpecials().put(action.overrideMapKey, 3f);
 
-        assertTrue(new ActionSetOverrideMapValue().execute(ability, action, ByteString.EMPTY, owner));
+        assertTrue(
+                new ActionSetOverrideMapValue().execute(ability, action, ByteString.EMPTY, owner));
         assertEquals(0f, ability.getAbilitySpecials().getFloat(action.overrideMapKey));
         action.ratio = new DynamicFloat(1f);
-        assertTrue(new ActionSetOverrideMapValue().execute(ability, action, ByteString.EMPTY, owner));
+        assertTrue(
+                new ActionSetOverrideMapValue().execute(ability, action, ByteString.EMPTY, owner));
         assertEquals(1f, ability.getAbilitySpecials().getFloat(action.overrideMapKey));
     }
 
@@ -120,8 +125,10 @@ class CombatActionProtocolRegressionTest {
         field(EntityClientGadget.class, gadget, "ownerEntityId", intermediate.getId());
         field(GameEntity.class, gadget, "scene", scene);
 
-        assertSame(caster, AbilityActionHandler.resolveTarget(
-                ability(gadget, player), active, "CasterOriginOwner"));
+        assertSame(
+                caster,
+                AbilityActionHandler.resolveTarget(
+                        ability(gadget, player), active, "CasterOriginOwner"));
     }
 
     @Test
@@ -137,8 +144,9 @@ class CombatActionProtocolRegressionTest {
         action.srcKey = "from";
         action.dstKey = "to";
 
-        assertTrue(new ActionCopyGlobalValue().execute(
-                ability(destination, null), action, ByteString.EMPTY, source));
+        assertTrue(
+                new ActionCopyGlobalValue()
+                        .execute(ability(destination, null), action, ByteString.EMPTY, source));
         assertEquals(23f, destination.getGlobalAbilityValues().get("to").floatValue());
         assertEquals(1, scene.packets.size());
         var notice = ServerGlobalValueChangeNotify.parseFrom(scene.packets.getFirst().getData());
@@ -155,8 +163,9 @@ class CombatActionProtocolRegressionTest {
         action.fightProp = new DynamicFloat(FightProperty.FIGHT_PROP_ELEMENT_MASTERY.name());
         action.globalValueKey = "_Aino_Cur_Mastery";
 
-        assertTrue(new ActionGetFightProperty().execute(
-                ability(owner, null), action, ByteString.EMPTY, owner));
+        assertTrue(
+                new ActionGetFightProperty()
+                        .execute(ability(owner, null), action, ByteString.EMPTY, owner));
         assertEquals(0f, owner.getGlobalAbilityValues().get(action.globalValueKey).floatValue());
     }
 
@@ -165,17 +174,29 @@ class CombatActionProtocolRegressionTest {
         var player = new RecordingPlayer();
         var drowned = new AvatarEntity(24, (1L << 32) + 9);
         drowned.getFightProperties().put(FightProperty.FIGHT_PROP_CUR_HP.getId(), 0f);
-        field(EntityAvatar.class, drowned, "killedType", PlayerDieType.PlayerDieType_PLAYER_DIE_DRAWN);
+        field(
+                EntityAvatar.class,
+                drowned,
+                "killedType",
+                PlayerDieType.PlayerDieType_PLAYER_DIE_DRAWN);
         player.team.getActiveTeam().add(drowned);
-        var session = new GameSession(null) {
-            @Override public Player getPlayer() { return player; }
-        };
-        var request = AvatarDieAnimationEndReq.newBuilder()
-                .setDieGuid(drowned.getAvatar().getGuid()).setSkillId(123).build();
+        var session =
+                new GameSession(null) {
+                    @Override
+                    public Player getPlayer() {
+                        return player;
+                    }
+                };
+        var request =
+                AvatarDieAnimationEndReq.newBuilder()
+                        .setDieGuid(drowned.getAvatar().getGuid())
+                        .setSkillId(123)
+                        .build();
 
         new HandlerAvatarDieAnimationEndReq().handle(session, new byte[0], request.toByteArray());
 
-        assertEquals(List.of(PacketOpcodes.WorldPlayerDieNotify, PacketOpcodes.AvatarDieAnimationEndRsp),
+        assertEquals(
+                List.of(PacketOpcodes.WorldPlayerDieNotify, PacketOpcodes.AvatarDieAnimationEndRsp),
                 player.packets.stream().map(BasePacket::getOpcode).toList());
         var response = AvatarDieAnimationEndRsp.parseFrom(player.packets.getLast().getData());
         assertEquals(request.getDieGuid(), response.getDieGuid());
@@ -193,7 +214,8 @@ class CombatActionProtocolRegressionTest {
         return ability;
     }
 
-    private static void field(Class<?> type, Object target, String name, Object value) throws Exception {
+    private static void field(Class<?> type, Object target, String name, Object value)
+            throws Exception {
         var field = type.getDeclaredField(name);
         field.setAccessible(true);
         field.set(target, value);
@@ -211,34 +233,87 @@ class CombatActionProtocolRegressionTest {
             setId(entityId);
             field(Avatar.class, getAvatar(), "guid", guid);
         }
-        @Override public void initAbilities() {}
-        @Override public void checkIfDead() {}
+
+        @Override
+        public void initAbilities() {}
+
+        @Override
+        public void checkIfDead() {}
     }
 
     private static final class TestEntity extends GameEntity {
         private final Int2FloatMap properties = new Int2FloatOpenHashMap();
-        TestEntity(int id, Scene scene) { super(scene); setId(id); }
-        @Override public void initAbilities() {}
-        @Override public int getEntityTypeId() { return 0; }
-        @Override public Int2FloatMap getFightProperties() { return properties; }
-        @Override public Position getPosition() { return new Position(); }
-        @Override public Position getRotation() { return new Position(); }
-        @Override public SceneEntityInfo toProto() { return SceneEntityInfo.getDefaultInstance(); }
+
+        TestEntity(int id, Scene scene) {
+            super(scene);
+            setId(id);
+        }
+
+        @Override
+        public void initAbilities() {}
+
+        @Override
+        public int getEntityTypeId() {
+            return 0;
+        }
+
+        @Override
+        public Int2FloatMap getFightProperties() {
+            return properties;
+        }
+
+        @Override
+        public Position getPosition() {
+            return new Position();
+        }
+
+        @Override
+        public Position getRotation() {
+            return new Position();
+        }
+
+        @Override
+        public SceneEntityInfo toProto() {
+            return SceneEntityInfo.getDefaultInstance();
+        }
     }
 
     private static final class RecordingScene extends Scene {
         private ArrayList<BasePacket> packets;
         private Map<Integer, GameEntity> entities;
-        private RecordingScene() { super(null, null); }
-        @Override public void broadcastPacket(BasePacket packet) { packets.add(packet); }
-        @Override public GameEntity getEntityById(int id) { return entities.get(id); }
-        @Override public Player getHost() { return null; }
+
+        private RecordingScene() {
+            super(null, null);
+        }
+
+        @Override
+        public void broadcastPacket(BasePacket packet) {
+            packets.add(packet);
+        }
+
+        @Override
+        public GameEntity getEntityById(int id) {
+            return entities.get(id);
+        }
+
+        @Override
+        public Player getHost() {
+            return null;
+        }
     }
 
     private static final class RecordingPlayer extends Player {
         final TeamManager team = new TeamManager(this);
         final ArrayList<BasePacket> packets = new ArrayList<>();
-        @Override public TeamManager getTeamManager() { return team; }
-        @Override public void sendPacket(BasePacket packet) { packets.add(packet); }
+
+        @Override
+        public TeamManager getTeamManager() {
+            return team;
+        }
+
+        @Override
+        public void sendPacket(BasePacket packet) {
+            packets.add(packet);
+        }
     }
 }

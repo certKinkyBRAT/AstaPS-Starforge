@@ -15,10 +15,10 @@ import emu.grasscutter.game.entity.EntityRegion;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.SceneGroupInstance;
-import emu.grasscutter.game.world.WorldBossSpawnHelper;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.game.world.TestWorld.TestPlayer;
 import emu.grasscutter.game.world.TestWorld.TestScene;
+import emu.grasscutter.game.world.WorldBossSpawnHelper;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.constants.ScriptRegionShape;
 import emu.grasscutter.scripts.data.*;
@@ -29,12 +29,13 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.lib.TwoArgFunction;
-import javax.script.SimpleBindings;
 
 import java.util.*;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.Future;
 import java.util.concurrent.atomic.AtomicInteger;
+
+import javax.script.SimpleBindings;
 
 @ExtendWith(ServerResourceFixture.class)
 final class SceneScriptLifecycleTest {
@@ -67,8 +68,10 @@ final class SceneScriptLifecycleTest {
     void oceanidLuaReceivesThePlayerUidAndCanStillCallScriptLib() {
         var context = SceneScriptManager.contextWithUid(12345);
         assertEquals(12345, context.get("uid").toint());
-        var closed = ScriptLoader.getScriptLibLua()
-                .get("GetActivityOpenAndCloseTimeByScheduleId").call(context, LuaValue.valueOf(-1));
+        var closed =
+                ScriptLoader.getScriptLibLua()
+                        .get("GetActivityOpenAndCloseTimeByScheduleId")
+                        .call(context, LuaValue.valueOf(-1));
         assertEquals(0, closed.get(1).toint());
     }
 
@@ -82,7 +85,8 @@ final class SceneScriptLifecycleTest {
         assertOceanidStartsWhenArenaAndWorktopAreReady(false);
     }
 
-    private void assertOceanidStartsWhenArenaAndWorktopAreReady(boolean worktopReady) throws Exception {
+    private void assertOceanidStartsWhenArenaAndWorktopAreReady(boolean worktopReady)
+            throws Exception {
         var manager = scene.getScriptManager();
         int groupId = WorldBossSpawnHelper.OCEANID_GROUP;
         var group = SceneGroup.of(groupId);
@@ -105,8 +109,12 @@ final class SceneScriptLifecycleTest {
         manager.getVariables(groupId).put("boss_exist", 1);
 
         var gadgetData = emu.grasscutter.data.GameData.getGadgetDataMap();
-        var saved = gadgetData.put(70360001, emu.grasscutter.utils.JsonUtils.decode(
-                "{\"id\":70360001,\"type\":\"Worktop\"}", emu.grasscutter.data.excels.GadgetData.class));
+        var saved =
+                gadgetData.put(
+                        70360001,
+                        emu.grasscutter.utils.JsonUtils.decode(
+                                "{\"id\":70360001,\"type\":\"Worktop\"}",
+                                emu.grasscutter.data.excels.GadgetData.class));
         EntityGadget starter;
         try {
             starter = new EntityGadget(scene, 70360001, arena.pos);
@@ -118,17 +126,20 @@ final class SceneScriptLifecycleTest {
         starter.setConfigId(769062);
         if (worktopReady) scene.getEntities().put(starter.getId(), starter);
         var called = new ArrayList<Integer>();
-        group.getBindings().put("start_oceanid", new TwoArgFunction() {
-            @Override
-            public LuaValue call(LuaValue context, LuaValue data) {
-                var selection = (ScriptArgs) data.touserdata();
-                assertEquals(769062, selection.param1);
-                assertEquals(2901, selection.param2);
-                called.add(context.get("uid").toint());
-                scene.getEntities().remove(starter.getId());
-                return LuaValue.ZERO;
-            }
-        });
+        group.getBindings()
+                .put(
+                        "start_oceanid",
+                        new TwoArgFunction() {
+                            @Override
+                            public LuaValue call(LuaValue context, LuaValue data) {
+                                var selection = (ScriptArgs) data.touserdata();
+                                assertEquals(769062, selection.param1);
+                                assertEquals(2901, selection.param2);
+                                called.add(context.get("uid").toint());
+                                scene.getEntities().remove(starter.getId());
+                                return LuaValue.ZERO;
+                            }
+                        });
         var option = new SceneTrigger();
         option.currentGroup = group;
         option.setName("SELECT_OPTION_769067");
@@ -138,8 +149,9 @@ final class SceneScriptLifecycleTest {
         option.setEvent(EventType.EVENT_SELECT_OPTION);
         manager.registerTrigger(option);
 
-        var enter = new ScriptArgs(groupId, EventType.EVENT_ENTER_REGION, arena.config_id)
-                .setTargetEntityId(avatar.getId());
+        var enter =
+                new ScriptArgs(groupId, EventType.EVENT_ENTER_REGION, arena.config_id)
+                        .setTargetEntityId(avatar.getId());
         var barrier = new ScriptArgs(groupId, EventType.EVENT_TIMER_EVENT);
         entrant.getPosition().addX(100f);
         manager.callEvent(enter).get();
@@ -152,7 +164,10 @@ final class SceneScriptLifecycleTest {
         if (!worktopReady) {
             assertTrue(called.isEmpty());
             scene.getEntities().put(starter.getId(), starter);
-            manager.callEvent(new ScriptArgs(groupId, EventType.EVENT_GADGET_CREATE, starter.getConfigId())).get();
+            manager.callEvent(
+                            new ScriptArgs(
+                                    groupId, EventType.EVENT_GADGET_CREATE, starter.getConfigId()))
+                    .get();
             manager.callEvent(barrier).get();
         }
         manager.callEvent(enter).get();
@@ -170,15 +185,18 @@ final class SceneScriptLifecycleTest {
         manager.getVariables(groupId).put("stage", 0);
 
         var seen = new ArrayList<Integer>();
-        group.getBindings().put("on_stage", new TwoArgFunction() {
-            @Override
-            public LuaValue call(LuaValue context, LuaValue data) {
-                var event = (ScriptArgs) data.touserdata();
-                if (event.param1 == event.param2) return LuaValue.valueOf(-1);
-                seen.add(event.param1);
-                return LuaValue.ZERO;
-            }
-        });
+        group.getBindings()
+                .put(
+                        "on_stage",
+                        new TwoArgFunction() {
+                            @Override
+                            public LuaValue call(LuaValue context, LuaValue data) {
+                                var event = (ScriptArgs) data.touserdata();
+                                if (event.param1 == event.param2) return LuaValue.valueOf(-1);
+                                seen.add(event.param1);
+                                return LuaValue.ZERO;
+                            }
+                        });
         var trigger = new SceneTrigger();
         trigger.currentGroup = group;
         trigger.setName("VARIABLE_CHANGE_769029");
@@ -211,16 +229,20 @@ final class SceneScriptLifecycleTest {
         var group = SceneGroup.of(WorldBossSpawnHelper.OCEANID_GROUP);
         group.setBindings(new SimpleBindings());
         var received = new ArrayList<Integer>();
-        group.getBindings().put("advance_wave", new TwoArgFunction() {
-            @Override
-            public LuaValue call(LuaValue context, LuaValue data) {
-                var event = (ScriptArgs) data.touserdata();
-                assertEquals("monster_wave", data.get("source_name").tojstring());
-                assertEquals(received.isEmpty() ? 0 : received.getLast(), event.param2);
-                received.add(event.param1);
-                return LuaValue.ZERO;
-            }
-        });
+        group.getBindings()
+                .put(
+                        "advance_wave",
+                        new TwoArgFunction() {
+                            @Override
+                            public LuaValue call(LuaValue context, LuaValue data) {
+                                var event = (ScriptArgs) data.touserdata();
+                                assertEquals("monster_wave", data.get("source_name").tojstring());
+                                assertEquals(
+                                        received.isEmpty() ? 0 : received.getLast(), event.param2);
+                                received.add(event.param1);
+                                return LuaValue.ZERO;
+                            }
+                        });
         var trigger = new SceneTrigger();
         trigger.currentGroup = group;
         trigger.setName("VARIABLE_CHANGE_769069");
@@ -230,7 +252,8 @@ final class SceneScriptLifecycleTest {
         trigger.setEvent(EventType.EVENT_VARIABLE_CHANGE);
         manager.registerTrigger(trigger);
 
-        for (int wave : new int[] {2, 2, 3, 4, 5}) manager.setGroupTempValue(group.id, "monster_wave", wave);
+        for (int wave : new int[] {2, 2, 3, 4, 5})
+            manager.setGroupTempValue(group.id, "monster_wave", wave);
         manager.callEvent(new ScriptArgs(group.id, EventType.EVENT_TIMER_EVENT)).get();
         assertEquals(List.of(2, 3, 4, 5), received);
     }
@@ -272,11 +295,15 @@ final class SceneScriptLifecycleTest {
         var group = group();
         var data = emu.grasscutter.data.GameData.getGadgetDataMap();
         int template = 99900001;
-        data.put(template, emu.grasscutter.utils.JsonUtils.decode(
-                "{\"id\":99900001,\"type\":\"Worktop\"}", emu.grasscutter.data.excels.GadgetData.class));
+        data.put(
+                template,
+                emu.grasscutter.utils.JsonUtils.decode(
+                        "{\"id\":99900001,\"type\":\"Worktop\"}",
+                        emu.grasscutter.data.excels.GadgetData.class));
         try {
-            var starter = new emu.grasscutter.game.entity.EntityGadget(
-                    scene, template, new emu.grasscutter.game.world.Position());
+            var starter =
+                    new emu.grasscutter.game.entity.EntityGadget(
+                            scene, template, new emu.grasscutter.game.world.Position());
             starter.setGroupId(group.id);
             starter.setConfigId(769062);
             starter.buildContent();
@@ -286,7 +313,8 @@ final class SceneScriptLifecycleTest {
 
             assertEquals(0, lib.SetGroupGadgetStateByConfigId(0, starter.getConfigId(), 201));
             assertEquals(201, starter.getState());
-            assertEquals(0, lib.SetWorktopOptionsByGroupId(0, starter.getConfigId(), new int[]{2901}));
+            assertEquals(
+                    0, lib.SetWorktopOptionsByGroupId(0, starter.getConfigId(), new int[] {2901}));
         } finally {
             lib.removeCurrentGroup();
             lib.removeSceneScriptManager();
@@ -453,9 +481,13 @@ final class SceneScriptLifecycleTest {
         var lib = new ScriptLib();
         lib.setSceneScriptManager(scene.getScriptManager());
         try {
-            assertFalse(lib.IsPlayerAllAvatarDie(host.getUid()), "unspawned living reserve still counts");
+            assertFalse(
+                    lib.IsPlayerAllAvatarDie(host.getUid()),
+                    "unspawned living reserve still counts");
             host.getTeamManager().getActiveTeam().remove(reserve);
-            assertTrue(lib.IsPlayerAllAvatarDie(host.getUid()), "another player's health is irrelevant");
+            assertTrue(
+                    lib.IsPlayerAllAvatarDie(host.getUid()),
+                    "another player's health is irrelevant");
             assertFalse(lib.IsPlayerAllAvatarDie(guest.getUid()));
         } finally {
             lib.removeSceneScriptManager();
@@ -477,8 +509,11 @@ final class SceneScriptLifecycleTest {
             assertEquals(List.of(1), events.stream().map(ScriptArgs::getParam1).toList());
             tick(axisTicks(3) - axisTicks(1));
             assertEquals(List.of(1, 2), events.stream().map(ScriptArgs::getParam1).toList());
-            assertTrue(events.stream().allMatch(event -> event.type == EVENT_TIME_AXIS_PASS
-                    && "levelCountDown".equals(event.getEventSource())));
+            assertTrue(
+                    events.stream()
+                            .allMatch(event ->
+                                    event.type == EVENT_TIME_AXIS_PASS
+                                            && "levelCountDown".equals(event.getEventSource())));
             tick(axisTicks(3));
             assertEquals(2, events.size());
         } finally {
@@ -503,7 +538,8 @@ final class SceneScriptLifecycleTest {
             lib.setCurrentGroup(second);
             assertEquals(0, lib.InitTimeAxis("sandworm_alert_axis", new int[] {1}, true));
             tick(axisTicks(1));
-            assertEquals(List.of(7, 8), events.stream().map(ScriptArgs::getGroupId).sorted().toList());
+            assertEquals(
+                    List.of(7, 8), events.stream().map(ScriptArgs::getGroupId).sorted().toList());
             events.clear();
 
             lib.setCurrentGroup(first);

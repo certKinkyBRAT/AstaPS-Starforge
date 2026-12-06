@@ -1,30 +1,31 @@
 package emu.grasscutter.game.managers.blossom;
 
 import emu.grasscutter.Grasscutter;
-import emu.grasscutter.database.RewardGrantJournal;
-import emu.grasscutter.game.reward.RewardClaimFlow;
 import emu.grasscutter.config.Configuration;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.excels.BlossomCampData;
 import emu.grasscutter.data.excels.BlossomRefreshExcelConfigData;
-import emu.grasscutter.game.managers.blossom.BlossomGraph.CampNode;
-import emu.grasscutter.game.managers.blossom.BlossomGraph.CityGraph;
-import emu.grasscutter.game.props.FightProperty;
-import emu.grasscutter.scripts.data.SceneBossChest;
-import emu.grasscutter.scripts.data.SceneGadget;
-import emu.grasscutter.scripts.data.SceneGroup;
-import emu.grasscutter.scripts.constants.EventType;
-import emu.grasscutter.game.inventory.InventoryAddPolicy;
-import emu.grasscutter.game.props.ActionReason;
-import emu.grasscutter.game.reward.RewardConfiguration;
+import emu.grasscutter.database.RewardGrantJournal;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.inventory.GameItem;
+import emu.grasscutter.game.inventory.InventoryAddPolicy;
 import emu.grasscutter.game.managers.ResinManager;
+import emu.grasscutter.game.managers.blossom.BlossomGraph.CampNode;
+import emu.grasscutter.game.managers.blossom.BlossomGraph.CityGraph;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.reward.RewardClaimFlow;
+import emu.grasscutter.game.reward.RewardConfiguration;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.proto.*;
+import emu.grasscutter.scripts.constants.EventType;
+import emu.grasscutter.scripts.data.SceneBossChest;
+import emu.grasscutter.scripts.data.SceneGadget;
+import emu.grasscutter.scripts.data.SceneGroup;
 import emu.grasscutter.server.packet.send.PacketBlossomBriefInfoNotify;
+
 import java.util.*;
 
 public class BlossomManager {
@@ -40,7 +41,12 @@ public class BlossomManager {
             private final int rewardChestGadgetId;
             private final String rewardKind;
 
-            Type(String refreshType, int refreshTypeId, int gadgetId, int rewardChestGadgetId, String rewardKind) {
+            Type(
+                    String refreshType,
+                    int refreshTypeId,
+                    int gadgetId,
+                    int rewardChestGadgetId,
+                    String rewardKind) {
                 this.refreshType = refreshType;
                 this.refreshTypeId = refreshTypeId;
                 this.gadgetId = gadgetId;
@@ -48,11 +54,25 @@ public class BlossomManager {
                 this.rewardKind = rewardKind;
             }
 
-            public String refreshType() { return refreshType; }
-            public int refreshTypeId() { return refreshTypeId; }
-            public int gadgetId() { return gadgetId; }
-            public int rewardChestGadgetId() { return rewardChestGadgetId; }
-            public String rewardKind() { return rewardKind; }
+            public String refreshType() {
+                return refreshType;
+            }
+
+            public int refreshTypeId() {
+                return refreshTypeId;
+            }
+
+            public int gadgetId() {
+                return gadgetId;
+            }
+
+            public int rewardChestGadgetId() {
+                return rewardChestGadgetId;
+            }
+
+            public String rewardKind() {
+                return rewardKind;
+            }
 
             public static Type fromRefresh(String refreshType) {
                 for (var type : values()) if (type.refreshType.equals(refreshType)) return type;
@@ -65,7 +85,11 @@ public class BlossomManager {
             }
         }
 
-        enum State { IDLE, FIGHTING, REWARD }
+        enum State {
+            IDLE,
+            FIGHTING,
+            REWARD
+        }
 
         final Type type;
         final int slot;
@@ -77,9 +101,10 @@ public class BlossomManager {
         }
     }
 
-    private static final Set<Integer> NATIVE_REFRESH_TYPES = Arrays.stream(Blossom.Type.values())
-            .map(Blossom.Type::refreshTypeId)
-            .collect(java.util.stream.Collectors.toUnmodifiableSet());
+    private static final Set<Integer> NATIVE_REFRESH_TYPES =
+            Arrays.stream(Blossom.Type.values())
+                    .map(Blossom.Type::refreshTypeId)
+                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
     private static final Set<Integer> IMPORTED_CAMP_CITIES = Set.of(5, 6, 7, 8);
 
     private final Map<Integer, CityGraph> graphs = new HashMap<>();
@@ -103,13 +128,19 @@ public class BlossomManager {
 
     int refreshId(CampNode node) {
         var id = refreshIds.get(new RefreshKey(node.graph.cityId, node.blossom.type));
-        if (id == null) throw new IllegalStateException("Missing blossom refresh for " + node.campId);
+        if (id == null)
+            throw new IllegalStateException("Missing blossom refresh for " + node.campId);
         return id;
     }
 
     private CityGraph graphFor(int cityId) {
-        return graphs.computeIfAbsent(cityId, city ->
-                new CityGraph(city, GameData.getBlossomCampDataMap().values(), NATIVE_REFRESH_TYPES));
+        return graphs.computeIfAbsent(
+                cityId,
+                city ->
+                        new CityGraph(
+                                city,
+                                GameData.getBlossomCampDataMap().values(),
+                                NATIVE_REFRESH_TYPES));
     }
 
     private boolean canUseCamp(CampNode node, Blossom.Type kind) {
@@ -118,8 +149,11 @@ public class BlossomManager {
 
     /** Add only missing slots; never move a surviving flower when eligibility changes. */
     private void selectInitialCamps(
-            Scene scene, CityGraph graph, BlossomRefreshExcelConfigData refresh,
-            Blossom.Type kind, Collection<Integer> unlockedAreas,
+            Scene scene,
+            CityGraph graph,
+            BlossomRefreshExcelConfigData refresh,
+            Blossom.Type kind,
+            Collection<Integer> unlockedAreas,
             List<CampNode> selected) {
         var host = scene.getWorld().getHost();
         boolean imported = IMPORTED_CAMP_CITIES.contains(graph.cityId);
@@ -136,14 +170,19 @@ public class BlossomManager {
                     || host.isBlossomRewardReady(refresh.getId(), slot)) continue;
             int savedId = host.getBlossomCampId(refresh.getId(), slot);
             var saved = graph.nodes.get(savedId);
-            if (savedId != 0 && (!imported || (selected.contains(saved)
-                    && saved.blossom.type == kind && saved.blossom.slot == slot))) continue;
+            if (savedId != 0
+                    && (!imported
+                            || (selected.contains(saved)
+                                    && saved.blossom.type == kind
+                                    && saved.blossom.slot == slot))) continue;
             for (var chosen : starts) {
                 if (chosen.blossom != null) continue;
                 var gadget = resolveCampGadget(chosen.campId, kind);
-                // Imported groups can lack an area ID. Their refresh row already checks city access.
-                if (gadget == null || (!unlockedAreas.contains(gadget.area_id)
-                        && !(imported && gadget.area_id == 0))) continue;
+                // Imported groups can lack an area ID. Their refresh row already checks city
+                // access.
+                if (gadget == null
+                        || (!unlockedAreas.contains(gadget.area_id)
+                                && !(imported && gadget.area_id == 0))) continue;
                 chosen.blossom = new Blossom(kind, slot);
                 selected.add(chosen);
                 host.setBlossomCampId(refresh.getId(), slot, chosen.campId);
@@ -155,17 +194,21 @@ public class BlossomManager {
     /** Reconcile persisted flowers and initialize only the missing slots. */
     List<CampNode> selectCamps(Scene scene, int rank, Collection<Integer> unlockedAreas) {
         var host = scene.getWorld().getHost();
-        var refreshes = GameData.getBlossomRefreshExcelConfigDataMap().values().stream()
-                .filter(refresh -> {
-                    var type = Blossom.Type.fromRefresh(refresh.getRefreshType());
-                    var city = GameData.getCityDataMap().get(refresh.getCityId());
-                    return type != null && refresh.getRefreshCount() > 0
-                            && refreshEligible(refresh, rank, unlockedAreas)
-                            && city != null && city.getSceneId() == scene.getId();
-                })
-                .sorted(Comparator.comparingInt(BlossomRefreshExcelConfigData::getCityId)
-                        .thenComparingInt(BlossomRefreshExcelConfigData::getId))
-                .toList();
+        var refreshes =
+                GameData.getBlossomRefreshExcelConfigDataMap().values().stream()
+                        .filter(refresh -> {
+                            var type = Blossom.Type.fromRefresh(refresh.getRefreshType());
+                            var city = GameData.getCityDataMap().get(refresh.getCityId());
+                            return type != null
+                                    && refresh.getRefreshCount() > 0
+                                    && refreshEligible(refresh, rank, unlockedAreas)
+                                    && city != null
+                                    && city.getSceneId() == scene.getId();
+                        })
+                        .sorted(
+                                Comparator.comparingInt(BlossomRefreshExcelConfigData::getCityId)
+                                        .thenComparingInt(BlossomRefreshExcelConfigData::getId))
+                        .toList();
         var selected = new ArrayList<CampNode>();
 
         for (var refresh : refreshes) {
@@ -190,23 +233,32 @@ public class BlossomManager {
         }
 
         for (var refresh : refreshes)
-            selectInitialCamps(scene, graphFor(refresh.getCityId()), refresh,
-                    Blossom.Type.fromRefresh(refresh.getRefreshType()), unlockedAreas, selected);
+            selectInitialCamps(
+                    scene,
+                    graphFor(refresh.getCityId()),
+                    refresh,
+                    Blossom.Type.fromRefresh(refresh.getRefreshType()),
+                    unlockedAreas,
+                    selected);
 
-        selected.sort(Comparator.comparingInt((CampNode node) -> refreshId(node))
-                .thenComparingInt(node -> node.blossom.slot));
+        selected.sort(
+                Comparator.comparingInt((CampNode node) -> refreshId(node))
+                        .thenComparingInt(node -> node.blossom.slot));
         return selected;
     }
 
     boolean containsGroup(int groupId) {
         var indexed = blossomGroupIds;
         if (indexed == null) {
-            indexed = GameData.getBlossomCampDataMap().values().stream()
-                    .filter(camp -> camp.getRefreshTypeVec() != null
-                            && camp.getRefreshTypeVec().stream().anyMatch(NATIVE_REFRESH_TYPES::contains))
-                    .filter(camp -> camp.getNewGroupVec() != null)
-                    .flatMap(camp -> camp.getNewGroupVec().stream())
-                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+            indexed =
+                    GameData.getBlossomCampDataMap().values().stream()
+                            .filter(camp ->
+                                    camp.getRefreshTypeVec() != null
+                                            && camp.getRefreshTypeVec().stream()
+                                                    .anyMatch(NATIVE_REFRESH_TYPES::contains))
+                            .filter(camp -> camp.getNewGroupVec() != null)
+                            .flatMap(camp -> camp.getNewGroupVec().stream())
+                            .collect(java.util.stream.Collectors.toUnmodifiableSet());
             blossomGroupIds = indexed;
         }
         return indexed.contains(groupId);
@@ -223,26 +275,40 @@ public class BlossomManager {
         int refreshId = refreshId(source);
         var blossom = source.blossom;
         source.blossom = null;
-        var chosen = graph.findNextCamps(source).stream()
-                .filter(node -> canUseCamp(node, blossom.type))
-                .findFirst().orElse(null);
+        var chosen =
+                graph.findNextCamps(source).stream()
+                        .filter(node -> canUseCamp(node, blossom.type))
+                        .findFirst()
+                        .orElse(null);
         if (chosen == null) {
-            Grasscutter.getLogger().warn(
-                    "No valid ley-line successor city={} kind={} camp={} slot={}",
-                    graph.cityId, blossom.type, source.campId, blossom.slot);
+            Grasscutter.getLogger()
+                    .warn(
+                            "No valid ley-line successor city={} kind={} camp={} slot={}",
+                            graph.cityId,
+                            blossom.type,
+                            source.campId,
+                            blossom.slot);
             return false;
         }
 
         blossom.state = Blossom.State.IDLE;
         chosen.blossom = blossom;
-        scene.getWorld().getHost().advanceBlossomCampId(
-                refreshId, blossom.slot, chosen.campId);
-        Grasscutter.getLogger().info("Ley-line camp advanced city={} type={} slot={} {} -> {}",
-                graph.cityId, blossom.type, blossom.slot, source.campId, chosen.campId);
+        scene.getWorld().getHost().advanceBlossomCampId(refreshId, blossom.slot, chosen.campId);
+        Grasscutter.getLogger()
+                .info(
+                        "Ley-line camp advanced city={} type={} slot={} {} -> {}",
+                        graph.cityId,
+                        blossom.type,
+                        blossom.slot,
+                        source.campId,
+                        chosen.campId);
         return true;
     }
+
     private final Scene scene;
+
     private record CampGadgetKey(int campId, int nativeType) {}
+
     private final Map<CampGadgetKey, Optional<SceneGadget>> worktopCache = new HashMap<>();
     private final List<BlossomActivity> blossomActivities = new ArrayList<>();
     private final Map<EntityGadget, CampNode> createdEntity = new IdentityHashMap<>();
@@ -258,12 +324,15 @@ public class BlossomManager {
     /** Resolve the native worktop. */
     SceneGadget resolveCampGadget(int campId, Blossom.Type kind) {
         var data = GameData.getBlossomCampDataMap().get(campId);
-        if (data == null || data.getRefreshTypeVec() == null
+        if (data == null
+                || data.getRefreshTypeVec() == null
                 || !data.getRefreshTypeVec().contains(kind.refreshTypeId())
-                || data.getNewGroupVec() == null || data.getNewGroupVec().isEmpty()) return null;
+                || data.getNewGroupVec() == null
+                || data.getNewGroupVec().isEmpty()) return null;
         var key = new CampGadgetKey(data.getId(), kind.refreshTypeId());
-        return worktopCache.computeIfAbsent(key,
-                ignored -> Optional.ofNullable(findWorktop(data, kind))).orElse(null);
+        return worktopCache
+                .computeIfAbsent(key, ignored -> Optional.ofNullable(findWorktop(data, kind)))
+                .orElse(null);
     }
 
     /** Resolve original Lua data on demand. */
@@ -277,19 +346,25 @@ public class BlossomManager {
             SceneGroup group = SceneGroup.of(groupId).load(scene.getId());
             if (group == null || group.gadgets == null) continue;
             if (IMPORTED_CAMP_CITIES.contains(camp.getCityId()) && !hasEncounter(group)) continue;
-            var gadget = group.gadgets.values().stream()
-                    .filter(item -> item.gadget_id == kind.gadgetId())
-                    .min(Comparator.comparingInt(item -> item.config_id)).orElse(null);
+            var gadget =
+                    group.gadgets.values().stream()
+                            .filter(item -> item.gadget_id == kind.gadgetId())
+                            .min(Comparator.comparingInt(item -> item.config_id))
+                            .orElse(null);
             if (gadget != null) return gadget;
         }
         return null;
     }
 
     static boolean hasEncounter(SceneGroup group) {
-        return group.gadgets != null && group.monsters != null && !group.monsters.isEmpty()
+        return group.gadgets != null
+                && group.monsters != null
+                && !group.monsters.isEmpty()
                 && group.triggers != null
-                && group.triggers.values().stream().anyMatch(t -> t.getEvent() == EventType.EVENT_SELECT_OPTION)
-                && group.triggers.values().stream().anyMatch(t -> t.getEvent() == EventType.EVENT_BLOSSOM_PROGRESS_FINISH)
+                && group.triggers.values().stream()
+                        .anyMatch(t -> t.getEvent() == EventType.EVENT_SELECT_OPTION)
+                && group.triggers.values().stream()
+                        .anyMatch(t -> t.getEvent() == EventType.EVENT_BLOSSOM_PROGRESS_FINISH)
                 && group.gadgets.values().stream().anyMatch(g -> g.is_blossom_chest);
     }
 
@@ -298,9 +373,10 @@ public class BlossomManager {
         removeInactiveAuthoredOutcrops();
         for (var spawn : activeCamps()) {
             if (scriptedLoadedCamps.contains(spawn)) continue;
-            if (scene.getPlayers().stream().noneMatch(player ->
-                    player.getPosition().computeDistance(gadget(spawn).pos) <= SCRIPTED_SPAWN_RANGE))
-                continue;
+            if (scene.getPlayers().stream()
+                    .noneMatch(player ->
+                            player.getPosition().computeDistance(gadget(spawn).pos)
+                                    <= SCRIPTED_SPAWN_RANGE)) continue;
 
             var group = gadget(spawn).group;
             if (group == null) continue;
@@ -313,19 +389,22 @@ public class BlossomManager {
     }
 
     /**
-     * Rebuild the earned reward from the original Lua marker after a process restart.
-     * The source worktop is a private identity holder, never added to the scene.
+     * Rebuild the earned reward from the original Lua marker after a process restart. The source
+     * worktop is a private identity holder, never added to the scene.
      */
-    private void restoreClaimableReward(CampNode spawn, emu.grasscutter.scripts.data.SceneGroup group) {
+    private void restoreClaimableReward(
+            CampNode spawn, emu.grasscutter.scripts.data.SceneGroup group) {
         int refreshId = refreshId(spawn);
         if (!scene.getWorld().getHost().isBlossomRewardReady(refreshId, spawn.blossom.slot)) return;
         synchronized (blossomActivities) {
-            if (blossomActivities.stream().anyMatch(activity ->
-                    activity.getGadget().getGroupId() == group.id)) return;
+            if (blossomActivities.stream()
+                    .anyMatch(activity -> activity.getGadget().getGroupId() == group.id)) return;
             var source = gadget(spawn);
-            var reward = group.gadgets.values().stream()
-                    .filter(g -> g.is_blossom_chest)
-                    .findFirst().orElse(null);
+            var reward =
+                    group.gadgets.values().stream()
+                            .filter(g -> g.is_blossom_chest)
+                            .findFirst()
+                            .orElse(null);
             if (reward == null) {
                 throw new IllegalStateException("Cannot restore earned ley-line group " + group.id);
             }
@@ -348,11 +427,14 @@ public class BlossomManager {
         for (var entity : List.copyOf(scene.getEntities().values())) {
             if (!(entity instanceof EntityGadget gadget)
                     || !isAuthoredWorktop(gadget.getGroupId(), gadget.getGadgetId())) continue;
-            boolean active = isActiveAuthoredGadget(
-                    gadget.getGroupId(), gadget.getConfigId(), gadget.getGadgetId());
-            String identity = gadget.getGroupId() + ":" + gadget.getConfigId() + ":" + gadget.getGadgetId();
+            boolean active =
+                    isActiveAuthoredGadget(
+                            gadget.getGroupId(), gadget.getConfigId(), gadget.getGadgetId());
+            String identity =
+                    gadget.getGroupId() + ":" + gadget.getConfigId() + ":" + gadget.getGadgetId();
             if (!active || !seen.add(identity)) {
-                scene.removeEntity(gadget, VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
+                scene.removeEntity(
+                        gadget, VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
                 toRemove.add(gadget);
             }
         }
@@ -380,15 +462,23 @@ public class BlossomManager {
     }
 
     /** Lua reports completion; the Java ledger owns the reward and camp rotation. */
-    public boolean completeLuaEncounter(int groupId, emu.grasscutter.scripts.data.SceneGadget reward) {
+    public boolean completeLuaEncounter(
+            int groupId, emu.grasscutter.scripts.data.SceneGadget reward) {
         synchronized (blossomActivities) {
             for (var activity : blossomActivities) {
                 if (activity.getGadget().getGroupId() != groupId) continue;
                 if (!activity.completeFromLua(reward)) return false;
-                scene.getWorld().getHost().setBlossomRewardReady(
-                        refreshId(activity.source()), activity.blossom().slot);
-                Grasscutter.getLogger().info("Ley-line completed scene={} group={} kills={}/{}",
-                        scene.getId(), groupId, activity.nativeKills(), activity.nativeGoal());
+                scene.getWorld()
+                        .getHost()
+                        .setBlossomRewardReady(
+                                refreshId(activity.source()), activity.blossom().slot);
+                Grasscutter.getLogger()
+                        .info(
+                                "Ley-line completed scene={} group={} kills={}/{}",
+                                scene.getId(),
+                                groupId,
+                                activity.nativeKills(),
+                                activity.nativeGoal());
                 return true;
             }
         }
@@ -401,8 +491,14 @@ public class BlossomManager {
             for (var activity : blossomActivities) {
                 if (activity.getGadget() != source) continue;
                 activity.beginNative(monsterGoal);
-                Grasscutter.getLogger().debug("Ley-line encounter prepared scene={} group={} goal={} sceneScriptInit={}",
-                        scene.getId(), source.getGroupId(), monsterGoal, scene.getScriptManager().isInit());
+                Grasscutter.getLogger()
+                        .debug(
+                                "Ley-line encounter prepared scene={} group={} goal={}"
+                                        + " sceneScriptInit={}",
+                                scene.getId(),
+                                source.getGroupId(),
+                                monsterGoal,
+                                scene.getScriptManager().isInit());
                 return true;
             }
         }
@@ -415,11 +511,21 @@ public class BlossomManager {
             for (var activity : blossomActivities) {
                 if (activity.getGadget().getGroupId() != groupId) continue;
                 boolean finished = activity.addNativeProgress();
-                Grasscutter.getLogger().info("Ley-line progress scene={} group={} kills={}/{} finished={}",
-                        scene.getId(), groupId, activity.nativeKills(), activity.nativeGoal(), finished);
+                Grasscutter.getLogger()
+                        .info(
+                                "Ley-line progress scene={} group={} kills={}/{} finished={}",
+                                scene.getId(),
+                                groupId,
+                                activity.nativeKills(),
+                                activity.nativeGoal(),
+                                finished);
                 if (finished) {
-                    scene.getScriptManager().callEvent(new emu.grasscutter.scripts.data.ScriptArgs(
-                            groupId, emu.grasscutter.scripts.constants.EventType.EVENT_BLOSSOM_PROGRESS_FINISH));
+                    scene.getScriptManager()
+                            .callEvent(
+                                    new emu.grasscutter.scripts.data.ScriptArgs(
+                                            groupId,
+                                            emu.grasscutter.scripts.constants.EventType
+                                                    .EVENT_BLOSSOM_PROGRESS_FINISH));
                 }
                 return 0;
             }
@@ -431,19 +537,23 @@ public class BlossomManager {
         synchronized (blossomActivities) {
             return blossomActivities.stream()
                     .filter(activity -> activity.getGadget().getGroupId() == groupId)
-                    .mapToInt(BlossomActivity::scheduleState).findFirst().orElse(1);
+                    .mapToInt(BlossomActivity::scheduleState)
+                    .findFirst()
+                    .orElse(1);
         }
     }
 
     public int setBlossomScheduleState(int groupId, int state) {
         if (state < 1 || state > 3) return 1;
-        boolean selected = activeCamps().stream()
-                .anyMatch(spawn -> gadget(spawn).group.id == groupId);
+        boolean selected =
+                activeCamps().stream().anyMatch(spawn -> gadget(spawn).group.id == groupId);
         if (!selected) return 1;
         synchronized (blossomActivities) {
-            var activity = blossomActivities.stream()
-                    .filter(current -> current.getGadget().getGroupId() == groupId)
-                    .findFirst().orElse(null);
+            var activity =
+                    blossomActivities.stream()
+                            .filter(current -> current.getGadget().getGroupId() == groupId)
+                            .findFirst()
+                            .orElse(null);
             // The native Lua requests the transition. The actual phase was
             // already established by encounter start or completion.
             if (state == 1) return activity == null || activity.scheduleState() == 3 ? 0 : 1;
@@ -468,33 +578,39 @@ public class BlossomManager {
 
     /** Other SceneGroups are never governed by the blossom camp selection. */
     public boolean isActiveAuthoredGroup(int groupId) {
-        return !containsGroup(groupId) || activeCamps().stream()
-                .anyMatch(spawn -> gadget(spawn).group.id == groupId);
+        return !containsGroup(groupId)
+                || activeCamps().stream().anyMatch(spawn -> gadget(spawn).group.id == groupId);
     }
 
     /** The durable claimable reward excludes another worktop at the same camp. */
     public boolean isRewardPending(int groupId) {
-        return activeCamps().stream().anyMatch(spawn ->
-                gadget(spawn).group.id == groupId
-                        && scene.getWorld().getHost().isBlossomRewardReady(
-                                refreshId(spawn), spawn.blossom.slot));
+        return activeCamps().stream()
+                .anyMatch(spawn ->
+                        gadget(spawn).group.id == groupId
+                                && scene.getWorld()
+                                        .getHost()
+                                        .isBlossomRewardReady(
+                                                refreshId(spawn), spawn.blossom.slot));
     }
 
     public boolean isActiveAuthoredGadget(int groupId, int configId, int gadgetId) {
         if (!isAuthoredWorktop(groupId, gadgetId)) return true;
         if (isRewardPending(groupId)) return false;
-        boolean selected = activeCamps().stream().anyMatch(entry ->
-                gadget(entry).group.id == groupId
-                        && gadget(entry).config_id == configId
-                        && gadget(entry).gadget_id == gadgetId);
+        boolean selected =
+                activeCamps().stream()
+                        .anyMatch(entry ->
+                                gadget(entry).group.id == groupId
+                                        && gadget(entry).config_id == configId
+                                        && gadget(entry).gadget_id == gadgetId);
         if (!selected) return false;
         // A delayed GROUP_REFRESH must not recreate the interactive flower
         // while its single encounter is running or its reward remains unclaimed.
         synchronized (blossomActivities) {
-            return blossomActivities.stream().noneMatch(activity ->
-                    activity.getGadget().getGroupId() == groupId
-                            && activity.getGadget().getConfigId() == configId
-                            && activity.getGadget().getGadgetId() == gadgetId);
+            return blossomActivities.stream()
+                    .noneMatch(activity ->
+                            activity.getGadget().getGroupId() == groupId
+                                    && activity.getGadget().getConfigId() == configId
+                                    && activity.getGadget().getGadgetId() == gadgetId);
         }
     }
 
@@ -502,7 +618,8 @@ public class BlossomManager {
         var host = scene.getWorld().getHost();
         int rank = host.getLevel();
         var unlocked = host.getUnlockedSceneAreas(scene.getId());
-        if (activeCampCache != null && cachedAdventureRank == rank
+        if (activeCampCache != null
+                && cachedAdventureRank == rank
                 && cachedDailyReset == host.getLastDailyReset()
                 && cachedUnlockedAreas.equals(unlocked)) {
             return activeCampCache;
@@ -519,24 +636,38 @@ public class BlossomManager {
             activeSetRevision++;
             if (old != null) mapMarkersDirty = true;
         }
-        Grasscutter.getLogger().info(
-                "Ley-line active scene={} rank={} areas={} camps={} kinds={}",
-                scene.getId(), rank, unlocked, selected.size(),
-                selected.stream().map(source -> refreshId(source)).distinct().count());
+        Grasscutter.getLogger()
+                .info(
+                        "Ley-line active scene={} rank={} areas={} camps={} kinds={}",
+                        scene.getId(),
+                        rank,
+                        unlocked,
+                        selected.size(),
+                        selected.stream().map(source -> refreshId(source)).distinct().count());
         if (selected.isEmpty() && rank >= 8) {
             for (var refresh : GameData.getBlossomRefreshExcelConfigDataMap().values()) {
                 var kind = Blossom.Type.fromRefresh(refresh.getRefreshType());
                 var city = GameData.getCityDataMap().get(refresh.getCityId());
-                if (kind == null || city == null || city.getSceneId() != scene.getId()
+                if (kind == null
+                        || city == null
+                        || city.getSceneId() != scene.getId()
                         || !refreshEligible(refresh, rank, unlocked)) continue;
                 var starts = graphFor(refresh.getCityId()).initialCamps;
-                var gadgets = starts.stream().map(node -> resolveCampGadget(node.campId, kind))
-                        .filter(Objects::nonNull).toList();
-                Grasscutter.getLogger().info(
-                        "Ley-line candidates refresh={} type={} heads={} gadgets={} unlockedGadgets={} gadgetAreas={}",
-                        refresh.getId(), kind, starts.size(), gadgets.size(),
-                        gadgets.stream().filter(g -> unlocked.contains(g.area_id)).count(),
-                        gadgets.stream().map(g -> g.area_id).distinct().toList());
+                var gadgets =
+                        starts.stream()
+                                .map(node -> resolveCampGadget(node.campId, kind))
+                                .filter(Objects::nonNull)
+                                .toList();
+                Grasscutter.getLogger()
+                        .info(
+                                "Ley-line candidates refresh={} type={} heads={} gadgets={}"
+                                        + " unlockedGadgets={} gadgetAreas={}",
+                                refresh.getId(),
+                                kind,
+                                starts.size(),
+                                gadgets.size(),
+                                gadgets.stream().filter(g -> unlocked.contains(g.area_id)).count(),
+                                gadgets.stream().map(g -> g.area_id).distinct().toList());
             }
         }
         return selected;
@@ -550,7 +681,9 @@ public class BlossomManager {
 
     /** Apply the native refresh conditions to both camp selection and map visibility. */
     static boolean refreshEligible(
-            BlossomRefreshExcelConfigData refresh, int adventureRank, Collection<Integer> unlockedAreas) {
+            BlossomRefreshExcelConfigData refresh,
+            int adventureRank,
+            Collection<Integer> unlockedAreas) {
         var conditions = refresh.getRefreshCondVec();
         if (conditions == null) return true;
         for (var condition : conditions) {
@@ -566,10 +699,14 @@ public class BlossomManager {
                 }
                 case "BLOSSOM_REFRESH_COND_UNLOCK_ANY_AREA_IN_CITY" -> {
                     var city = GameData.getCityDataMap().get(parameter);
-                    if (city == null || city.getAreaIdVec() == null
-                            || Collections.disjoint(city.getAreaIdVec(), unlockedAreas)) return false;
+                    if (city == null
+                            || city.getAreaIdVec() == null
+                            || Collections.disjoint(city.getAreaIdVec(), unlockedAreas))
+                        return false;
                 }
-                default -> { return false; }
+                default -> {
+                    return false;
+                }
             }
         }
         return true;
@@ -599,11 +736,15 @@ public class BlossomManager {
                 if (!active.rewardReady()) continue;
                 EntityGadget chest = active.getChest(refreshId(active.source()));
                 scene.addEntity(chest);
-                Grasscutter.getLogger().info(
-                        "Ley-line reward flower spawned scene={} gadget={} source={} nativeKills={}/{}",
-                        scene.getId(), chest.getGadgetId(),
-                        active.getGadget().getGadgetId(),
-                        active.nativeKills(), active.nativeGoal());
+                Grasscutter.getLogger()
+                        .info(
+                                "Ley-line reward flower spawned scene={} gadget={} source={}"
+                                        + " nativeKills={}/{}",
+                                scene.getId(),
+                                chest.getGadgetId(),
+                                active.getGadget().getGadgetId(),
+                                active.nativeKills(),
+                                active.nativeGoal());
             }
         }
     }
@@ -618,12 +759,15 @@ public class BlossomManager {
         }
     }
 
-    private long nativeLiveMonsterCount(int groupId, emu.grasscutter.scripts.data.SceneGroup group) {
+    private long nativeLiveMonsterCount(
+            int groupId, emu.grasscutter.scripts.data.SceneGroup group) {
         return scene.getEntities().values().stream()
-                .filter(entity -> entity instanceof emu.grasscutter.game.entity.EntityMonster
-                        && entity.getGroupId() == groupId
-                        && (group == null || group.monsters == null
-                                || group.monsters.containsKey(entity.getConfigId())))
+                .filter(entity ->
+                        entity instanceof emu.grasscutter.game.entity.EntityMonster
+                                && entity.getGroupId() == groupId
+                                && (group == null
+                                        || group.monsters == null
+                                        || group.monsters.containsKey(entity.getConfigId())))
                 .count();
     }
 
@@ -635,64 +779,85 @@ public class BlossomManager {
         if (Blossom.Type.fromGadget(id) == null) {
             return;
         }
-        var camp = activeCamps().stream()
-                .filter(source -> gadget(source).group.id == gadget.getGroupId()
-                        && gadget(source).config_id == gadget.getConfigId()
-                        && gadget(source).gadget_id == gadget.getGadgetId())
-                .findFirst().orElse(null);
+        var camp =
+                activeCamps().stream()
+                        .filter(source ->
+                                gadget(source).group.id == gadget.getGroupId()
+                                        && gadget(source).config_id == gadget.getConfigId()
+                                        && gadget(source).gadget_id == gadget.getGadgetId())
+                        .findFirst()
+                        .orElse(null);
         if (camp == null) return;
         // Source gadget rows may carry a generic type under 7.1; a ley-line outcrop
         // always needs a worktop to start its combat challenge.
-        GadgetWorktop gadgetWorktop = gadget.getContent() instanceof GadgetWorktop worktop
-                ? worktop : new GadgetWorktop(gadget);
+        GadgetWorktop gadgetWorktop =
+                gadget.getContent() instanceof GadgetWorktop worktop
+                        ? worktop
+                        : new GadgetWorktop(gadget);
         gadget.replaceContent(gadgetWorktop);
         gadget.setState(204);
         gadgetWorktop.addWorktopOptions(new int[] {187});
-        gadgetWorktop.setOnSelectWorktopOptionEvent(
-                (GadgetWorktop context, int option) -> {
-                    if (option != 187) return false;
-                    EntityGadget source = context.getGadget();
-                    BlossomActivity activity = new BlossomActivity(source, camp);
-                    synchronized (blossomActivities) {
-                        if (blossomActivities.stream().anyMatch(current ->
-                                current.getGadget() == source)) return false;
-                        blossomActivities.add(activity);
-                    }
+        gadgetWorktop.setOnSelectWorktopOptionEvent((GadgetWorktop context, int option) -> {
+            if (option != 187) return false;
+            EntityGadget source = context.getGadget();
+            BlossomActivity activity = new BlossomActivity(source, camp);
+            synchronized (blossomActivities) {
+                if (blossomActivities.stream().anyMatch(current -> current.getGadget() == source))
+                    return false;
+                blossomActivities.add(activity);
+            }
 
-                    // Dispatch only the original scene's select trigger.
-                    // Keep the worktop available if the native script fails.
-                    var group = scriptGroupFor(source);
-                    int monsterGoal = group == null || group.monsters == null ? 0 : group.monsters.size();
-                    boolean prepared = beginNativeEncounter(source, monsterGoal);
-                    boolean selected = prepared && scene.getScriptManager().dispatchBlossomSelect(
-                            source.getGroupId(), source.getConfigId(), option);
-                    if (!selected) {
-                        Grasscutter.getLogger().warn(
-                                "Ley-line encounter rejected scene={} group={} config={} prepared={} liveMonsters={}",
-                                scene.getId(), source.getGroupId(), source.getConfigId(), prepared,
+            // Dispatch only the original scene's select trigger.
+            // Keep the worktop available if the native script fails.
+            var group = scriptGroupFor(source);
+            int monsterGoal = group == null || group.monsters == null ? 0 : group.monsters.size();
+            boolean prepared = beginNativeEncounter(source, monsterGoal);
+            boolean selected =
+                    prepared
+                            && scene.getScriptManager()
+                                    .dispatchBlossomSelect(
+                                            source.getGroupId(), source.getConfigId(), option);
+            if (!selected) {
+                Grasscutter.getLogger()
+                        .warn(
+                                "Ley-line encounter rejected scene={} group={} config={}"
+                                        + " prepared={} liveMonsters={}",
+                                scene.getId(),
+                                source.getGroupId(),
+                                source.getConfigId(),
+                                prepared,
                                 nativeLiveMonsterCount(source.getGroupId(), group));
-                        activity.abort();
+                activity.abort();
 
-                        synchronized (blossomActivities) {
-                            blossomActivities.remove(activity);
-                        }
-                        // The activity owns its transient Lua schedule state.
-                        source.updateState(204);
-                        context.addWorktopOptions(new int[] {187});
-                        return false;
-                    }
-                    Grasscutter.getLogger().info(
-                            "Ley-line encounter active scene={} group={} config={} liveMonsters={} deathTriggers={}",
-                            scene.getId(), source.getGroupId(), source.getConfigId(),
+                synchronized (blossomActivities) {
+                    blossomActivities.remove(activity);
+                }
+                // The activity owns its transient Lua schedule state.
+                source.updateState(204);
+                context.addWorktopOptions(new int[] {187});
+                return false;
+            }
+            Grasscutter.getLogger()
+                    .info(
+                            "Ley-line encounter active scene={} group={} config={} liveMonsters={}"
+                                    + " deathTriggers={}",
+                            scene.getId(),
+                            source.getGroupId(),
+                            source.getConfigId(),
                             nativeLiveMonsterCount(source.getGroupId(), group),
-                            scene.getScriptManager().getTriggersByEvent(
-                                    emu.grasscutter.scripts.constants.EventType.EVENT_ANY_MONSTER_DIE).stream()
-                                    .filter(trigger -> trigger.getCurrentGroup().id == source.getGroupId())
+                            scene
+                                    .getScriptManager()
+                                    .getTriggersByEvent(
+                                            emu.grasscutter.scripts.constants.EventType
+                                                    .EVENT_ANY_MONSTER_DIE)
+                                    .stream()
+                                    .filter(trigger ->
+                                            trigger.getCurrentGroup().id == source.getGroupId())
                                     .count());
-                    source.updateState(201);
-                    // Scene.selectWorktopOptionWith removes the selected gadget exactly once.
-                    return true;
-                });
+            source.updateState(201);
+            // Scene.selectWorktopOptionWith removes the selected gadget exactly once.
+            return true;
+        });
         createdEntity.put(gadget, camp);
         notifyIcon();
     }
@@ -720,21 +885,24 @@ public class BlossomManager {
             int refreshId = refreshId(spawn);
             int campId = spawn.campId;
             var refresh = GameData.getBlossomRefreshExcelConfigDataMap().get(refreshId);
-            if (type == null || refresh == null
-                    || !refreshEligible(refresh, player.getLevel(),
-                            player.getUnlockedSceneAreas(scene.getId())))
-                continue;
+            if (type == null
+                    || refresh == null
+                    || !refreshEligible(
+                            refresh,
+                            player.getLevel(),
+                            player.getUnlockedSceneAreas(scene.getId()))) continue;
             int previewReward = getPreviewReward(refresh, worldLevel);
-            blossoms.add(BlossomBriefInfoOuterClass.BlossomBriefInfo.newBuilder()
-                    .setSceneId(scene.getId())
-                    .setCityId(refresh.getCityId())
-                    .setPos(gadget(spawn).pos.toProto())
-                    .setResin(20)
-                    .setMonsterLevel(monsterLevel)
-                    .setRewardId(previewReward)
-                    .setCircleCampId(campId)
-                    .setRefreshId(refreshId)
-                    .build());
+            blossoms.add(
+                    BlossomBriefInfoOuterClass.BlossomBriefInfo.newBuilder()
+                            .setSceneId(scene.getId())
+                            .setCityId(refresh.getCityId())
+                            .setPos(gadget(spawn).pos.toProto())
+                            .setResin(20)
+                            .setMonsterLevel(monsterLevel)
+                            .setRewardId(previewReward)
+                            .setCircleCampId(campId)
+                            .setRefreshId(refreshId)
+                            .build());
         }
         return blossoms;
     }
@@ -751,11 +919,17 @@ public class BlossomManager {
         // Native Excel has WL0..WL8 previews; WL9 uses the capped WL8 value.
         int index = Math.min(worldLevel, 8);
         var drops = refresh.getDropVec();
-        if (drops == null || drops.length <= index || drops[index] == null
+        if (drops == null
+                || drops.length <= index
+                || drops[index] == null
                 || drops[index].getPreviewReward() <= 0) {
             throw new IllegalStateException(
-                    "Missing blossom preview: city=" + refresh.getCityId()
-                            + " refresh=" + refresh.getId() + " WL" + worldLevel);
+                    "Missing blossom preview: city="
+                            + refresh.getCityId()
+                            + " refresh="
+                            + refresh.getId()
+                            + " WL"
+                            + worldLevel);
         }
         return drops[index].getPreviewReward();
     }
@@ -782,10 +956,11 @@ public class BlossomManager {
                         }
                         activeCampCache = null;
                         activeSetRevision++;
-                        // Unregister the completed group's Lua triggers before entering its next camp.
-                        if (scene.getScriptManager().getGroupInstanceById(
-                                active.getGadget().getGroupId()) != null)
-                            scene.unloadGroup(null, active.getGadget().getGroupId());
+                        // Unregister the completed group's Lua triggers before entering its next
+                        // camp.
+                        if (scene.getScriptManager()
+                                        .getGroupInstanceById(active.getGadget().getGroupId())
+                                != null) scene.unloadGroup(null, active.getGadget().getGroupId());
                     }
                     it.remove();
                     createdEntity.remove(active.getGadget());
@@ -801,15 +976,15 @@ public class BlossomManager {
     }
 
     /**
-     * Claim a completed ley-line flower. Roll the two rewards independently for
-     * condensed resin, preflight the complete inventory batch, then charge once.
-     * Admission/payment refusal permits retry. Ambiguous delivery failures retain a receipt.
+     * Claim a completed ley-line flower. Roll the two rewards independently for condensed resin,
+     * preflight the complete inventory batch, then charge once. Admission/payment refusal permits
+     * retry. Ambiguous delivery failures retain a receipt.
      */
     record ClaimCost(int rolls, int itemId, int amount) {}
 
     /**
-     * Global 7.1 GadgetInteractReq field 14 selects one (20 resin) or two (40 resin)
-     * original-resin claims. Both use ResinCostType_NORMAL on the wire.
+     * Global 7.1 GadgetInteractReq field 14 selects one (20 resin) or two (40 resin) original-resin
+     * claims. Both use ResinCostType_NORMAL on the wire.
      */
     static ClaimCost claimCost(
             ResinCostTypeOuterClass.ResinCostType costType, int buyCount, int normalClaimCount) {
@@ -821,8 +996,10 @@ public class BlossomManager {
             case ResinCostType_CONDENSE -> new ClaimCost(3, 220007, 1);
             case ResinCostType_MATERIAL, ResinCostType_FRAGILE -> new ClaimCost(3, 107009, 1);
             case ResinCostType_TIMING -> new ClaimCost(3, 107012, 1);
-            case ResinCostType_HCOIN -> buyCount >= 0 && buyCount < ResinManager.MAX_RESIN_BUYING_COUNT
-                    ? new ClaimCost(3, 201, ResinManager.HCOIN_NUM_TO_BUY_RESIN[buyCount]) : null;
+            case ResinCostType_HCOIN ->
+                    buyCount >= 0 && buyCount < ResinManager.MAX_RESIN_BUYING_COUNT
+                            ? new ClaimCost(3, 201, ResinManager.HCOIN_NUM_TO_BUY_RESIN[buyCount])
+                            : null;
             default -> null;
         };
     }
@@ -831,29 +1008,35 @@ public class BlossomManager {
     public static boolean isClaimFinish(GadgetInteractReqOuterClass.GadgetInteractReq req) {
         // Both FINISH and NONE are wire defaults. Require a confirmed currency
         // or an explicit original-resin count before charging a flower.
-        return req != null && req.getGadgetEntityId() > 0 && req.getOpType()
-                == InterOpTypeOuterClass.InterOpType.InterOpType_INTER_OP_FINISH
-                && (req.getResinCostType() != ResinCostTypeOuterClass.ResinCostType.ResinCostType_NONE
-                    || req.getEBEELPIEKEL() != 0);
+        return req != null
+                && req.getGadgetEntityId() > 0
+                && req.getOpType() == InterOpTypeOuterClass.InterOpType.InterOpType_INTER_OP_FINISH
+                && (req.getResinCostType()
+                                != ResinCostTypeOuterClass.ResinCostType.ResinCostType_NONE
+                        || req.getEBEELPIEKEL() != 0);
     }
 
-    /** Global 7.1 original-resin amount selector: GadgetInteractReq field 14. */
     /**
-     * How many rewards a normal-resin claim takes (1 for 20 resin, 2 for 40). 7.1 sent it on
-     * field 14 (`EBEELPIEKEL`); its 7.2 field is not known yet, so an absent count is one claim.
+     * How many rewards a normal-resin claim takes (1 for 20 resin, 2 for 40). 7.2 sends it on field
+     * 1 (`ODEBNMEHOIM`, Java API `EBEELPIEKEL`; field 14 in 7.1); an absent count is one claim.
      */
     static int normalClaimCount(GadgetInteractReqOuterClass.GadgetInteractReq req) {
         int count = req.getEBEELPIEKEL();
         return count == 0 ? 1 : count;
     }
 
-    public List<GameItem> claimReward(Player player, EntityGadget chest,
-            GadgetInteractReqOuterClass.GadgetInteractReq req, Runnable confirmed) {
+    public List<GameItem> claimReward(
+            Player player,
+            EntityGadget chest,
+            GadgetInteractReqOuterClass.GadgetInteractReq req,
+            Runnable confirmed) {
         if (!isClaimFinish(req)) return null;
         synchronized (blossomActivities) {
-            BlossomActivity active = blossomActivities.stream()
-                    .filter(candidate -> candidate.isClaimableChest(chest))
-                    .findFirst().orElse(null);
+            BlossomActivity active =
+                    blossomActivities.stream()
+                            .filter(candidate -> candidate.isClaimableChest(chest))
+                            .findFirst()
+                            .orElse(null);
             if (active == null || active.rewardClaimed(player.getUid())) return null;
 
             Blossom.Type type = Blossom.Type.fromGadget(active.getGadget().getGadgetId());
@@ -862,23 +1045,43 @@ public class BlossomManager {
             int normalClaimCount = normalClaimCount(req);
             var cost = claimCost(costType, player.getResinBuyCount(), normalClaimCount);
             if (cost == null) {
-                Grasscutter.getLogger().warn(
-                        "Ley-line claim rejected uid={} resinCostType={} field14={}",
-                        player.getUid(), costType, normalClaimCount);
+                Grasscutter.getLogger()
+                        .warn(
+                                "Ley-line claim rejected uid={} resinCostType={} claimCount={}",
+                                player.getUid(),
+                                costType,
+                                normalClaimCount);
                 return null;
             }
-            int resinBefore = player.getProperty(emu.grasscutter.game.props.PlayerProperty.PROP_PLAYER_RESIN);
+            int resinBefore =
+                    player.getProperty(emu.grasscutter.game.props.PlayerProperty.PROP_PLAYER_RESIN);
             int refreshId = refreshId(active.source());
             var host = scene.getWorld().getHost();
             // BSON-safe key also identifies the claim attempt in the player's persisted record.
-            String runId = host.getUid() + ":" + refreshId + ":" + active.blossom().slot + ":"
-                    + host.getBlossomIncarnation(refreshId, active.blossom().slot);
+            String runId =
+                    host.getUid()
+                            + ":"
+                            + refreshId
+                            + ":"
+                            + active.blossom().slot
+                            + ":"
+                            + host.getBlossomIncarnation(refreshId, active.blossom().slot);
             var resin = player.getResinManager();
             var journal = new RewardGrantJournal();
-            var key = new RewardGrantJournal.Key(RewardGrantJournal.Source.BLOSSOM, player.getUid(),
-                    "flower." + scene.getId() + "." + active.getGadget().getGroupId() + "."
-                            + active.getGadget().getConfigId() + "." + runId + "."
-                            + player.getBlossomClaimAttempt(runId));
+            var key =
+                    new RewardGrantJournal.Key(
+                            RewardGrantJournal.Source.BLOSSOM,
+                            player.getUid(),
+                            "flower."
+                                    + scene.getId()
+                                    + "."
+                                    + active.getGadget().getGroupId()
+                                    + "."
+                                    + active.getGadget().getConfigId()
+                                    + "."
+                                    + runId
+                                    + "."
+                                    + player.getBlossomClaimAttempt(runId));
             if (journal.completed(key)) {
                 // A previous delivery survived while the scene/group was reloaded.
                 // Retire it without charging resin or announcing another reward.
@@ -887,52 +1090,92 @@ public class BlossomManager {
                 return List.of();
             }
             int worldLevel = getWorldLevel();
-            Map<Integer, Integer> rolled = RewardConfiguration.current().rollBlossom(
-                    type.rewardKind(), worldLevel, cost.rolls(),
-                    java.util.concurrent.ThreadLocalRandom.current());
-            var items = rolled.entrySet().stream()
-                    .map(entry -> new GameItem(entry.getKey(), entry.getValue()))
-                    .toList();
-            var snapshot = items.stream().map(item -> new RewardGrantJournal.Reward(
-                    item.getItemId(), item.getCount(), item.getLevel())).toList();
-            var debits = Configuration.GAME_OPTIONS.resinOptions.resinUsage
-                    ? List.of(new RewardGrantJournal.Debit(cost.itemId(), cost.amount()))
-                    : List.<RewardGrantJournal.Debit>of();
-            boolean accepted = RewardClaimFlow.grant(
-                    RewardClaimFlow.receipt(journal, key, snapshot, debits),
-                    new RewardClaimFlow.Delivery() {
-                        public boolean admit(java.util.function.BooleanSupplier authorize, Runnable claim) {
-                            return player.getInventory().addItems(items, ActionReason.OpenWorldBossChest,
-                                    InventoryAddPolicy.ALL_OR_NOTHING, authorize, claim).allAccepted();
-                        }
-                        public void publish() {}
-                    }, () -> switch (costType) {
-                        case ResinCostType_CONDENSE -> resin.useCondensedResin(1);
-                        case ResinCostType_MATERIAL, ResinCostType_FRAGILE, ResinCostType_TIMING ->
-                                !Configuration.GAME_OPTIONS.resinOptions.resinUsage
-                                        || player.getInventory().payItem(cost.itemId(), cost.amount());
-                        case ResinCostType_HCOIN -> resin.payHcoinRewardClaim();
-                        default -> resin.useResin(cost.amount());
-                    },
-                    () -> {
-                        active.confirmReward(player.getUid());
-                        confirmed.run();
-                    }, () -> player.advanceBlossomClaimAttempt(runId));
+            Map<Integer, Integer> rolled =
+                    RewardConfiguration.current()
+                            .rollBlossom(
+                                    type.rewardKind(),
+                                    worldLevel,
+                                    cost.rolls(),
+                                    java.util.concurrent.ThreadLocalRandom.current());
+            var items =
+                    rolled.entrySet().stream()
+                            .map(entry -> new GameItem(entry.getKey(), entry.getValue()))
+                            .toList();
+            var snapshot =
+                    items.stream()
+                            .map(item ->
+                                    new RewardGrantJournal.Reward(
+                                            item.getItemId(), item.getCount(), item.getLevel()))
+                            .toList();
+            var debits =
+                    Configuration.GAME_OPTIONS.resinOptions.resinUsage
+                            ? List.of(new RewardGrantJournal.Debit(cost.itemId(), cost.amount()))
+                            : List.<RewardGrantJournal.Debit>of();
+            boolean accepted =
+                    RewardClaimFlow.grant(
+                            RewardClaimFlow.receipt(journal, key, snapshot, debits),
+                            new RewardClaimFlow.Delivery() {
+                                public boolean admit(
+                                        java.util.function.BooleanSupplier authorize,
+                                        Runnable claim) {
+                                    return player.getInventory()
+                                            .addItems(
+                                                    items,
+                                                    ActionReason.OpenWorldBossChest,
+                                                    InventoryAddPolicy.ALL_OR_NOTHING,
+                                                    authorize,
+                                                    claim)
+                                            .allAccepted();
+                                }
+
+                                public void publish() {}
+                            },
+                            () ->
+                                    switch (costType) {
+                                        case ResinCostType_CONDENSE -> resin.useCondensedResin(1);
+                                        case ResinCostType_MATERIAL,
+                                                ResinCostType_FRAGILE,
+                                                ResinCostType_TIMING ->
+                                                !Configuration.GAME_OPTIONS.resinOptions.resinUsage
+                                                        || player.getInventory()
+                                                                .payItem(
+                                                                        cost.itemId(),
+                                                                        cost.amount());
+                                        case ResinCostType_HCOIN -> resin.payHcoinRewardClaim();
+                                        default -> resin.useResin(cost.amount());
+                                    },
+                            () -> {
+                                active.confirmReward(player.getUid());
+                                confirmed.run();
+                            },
+                            () -> player.advanceBlossomClaimAttempt(runId));
             if (!accepted) {
-                Grasscutter.getLogger().warn("Ley-line claim refused uid={} kind={} receipt={}",
-                        player.getUid(), type, key.storageId());
+                Grasscutter.getLogger()
+                        .warn(
+                                "Ley-line claim refused uid={} kind={} receipt={}",
+                                player.getUid(),
+                                type,
+                                key.storageId());
                 return null;
             }
-            Grasscutter.getLogger().info(
-                    "Ley-line claim settled uid={} kind={} resinCostType={} rolls={} debitItem={} debitAmount={} resinBefore={} resinAfter={} rewards={}",
-                    player.getUid(), type, costType, cost.rolls(), cost.itemId(), cost.amount(),
-                    resinBefore,
-                    player.getProperty(emu.grasscutter.game.props.PlayerProperty.PROP_PLAYER_RESIN),
-                    rolled);
+            Grasscutter.getLogger()
+                    .info(
+                            "Ley-line claim settled uid={} kind={} resinCostType={} rolls={}"
+                                    + " debitItem={} debitAmount={} resinBefore={} resinAfter={}"
+                                    + " rewards={}",
+                            player.getUid(),
+                            type,
+                            costType,
+                            cost.rolls(),
+                            cost.itemId(),
+                            cost.amount(),
+                            resinBefore,
+                            player.getProperty(
+                                    emu.grasscutter.game.props.PlayerProperty.PROP_PLAYER_RESIN),
+                            rolled);
             return items;
         }
     }
-
 
     /** Per-encounter server entities and reward receipt, driven by Lua events. */
     static final class BlossomActivity {
@@ -946,8 +1189,13 @@ public class BlossomManager {
         private SceneGadget nativeRewardGadget;
         private final Set<Integer> rewardClaimants = new HashSet<>();
 
-        boolean rewardClaimed(int uid) { return rewardClaimants.contains(uid); }
-        void confirmReward(int uid) { rewardClaimants.add(uid); }
+        boolean rewardClaimed(int uid) {
+            return rewardClaimants.contains(uid);
+        }
+
+        void confirmReward(int uid) {
+            rewardClaimants.add(uid);
+        }
 
         public BlossomActivity(EntityGadget gadget, CampNode source) {
             this.gadget = gadget;
@@ -955,16 +1203,26 @@ public class BlossomManager {
             this.blossom = source.blossom;
         }
 
-        CampNode source() { return source; }
-        Blossom blossom() { return blossom; }
-        private Blossom.State state() { return blossom.state; }
+        CampNode source() {
+            return source;
+        }
+
+        Blossom blossom() {
+            return blossom;
+        }
+
+        private Blossom.State state() {
+            return blossom.state;
+        }
 
         boolean rewardReady() {
             return state() == Blossom.State.REWARD && chest == null;
         }
+
         boolean isClaimableChest(EntityGadget entity) {
             return state() == Blossom.State.REWARD && chest == entity;
         }
+
         /** Lua's schedule stage is a projection of the flower lifecycle. */
         int scheduleState() {
             return switch (state()) {
@@ -984,7 +1242,9 @@ public class BlossomManager {
 
         /** Native Lua reports each group monster death; complete the progress event once. */
         boolean addNativeProgress() {
-            if (nativeMonsterGoal <= 0 || nativeProgressReported || state() != Blossom.State.FIGHTING) return false;
+            if (nativeMonsterGoal <= 0
+                    || nativeProgressReported
+                    || state() != Blossom.State.FIGHTING) return false;
             if (++nativeMonsterProgress < nativeMonsterGoal) return false;
             nativeProgressReported = true;
             return true;
@@ -994,20 +1254,27 @@ public class BlossomManager {
             blossom.state = Blossom.State.IDLE;
         }
 
-        int nativeKills() { return nativeMonsterProgress; }
-        int nativeGoal() { return nativeMonsterGoal; }
+        int nativeKills() {
+            return nativeMonsterProgress;
+        }
+
+        int nativeGoal() {
+            return nativeMonsterGoal;
+        }
 
         /** Restore a previously earned reward from its original Lua marker. */
         boolean restoreFromLua(SceneGadget rewardDefinition) {
             if (state() != Blossom.State.REWARD
-                    || rewardDefinition == null || !rewardDefinition.is_blossom_chest) return false;
+                    || rewardDefinition == null
+                    || !rewardDefinition.is_blossom_chest) return false;
             nativeRewardGadget = rewardDefinition;
             return true;
         }
 
         /** Mark completion once, after the Lua script has reached its own success condition. */
         boolean completeFromLua(SceneGadget rewardDefinition) {
-            if (state() != Blossom.State.FIGHTING || rewardDefinition == null
+            if (state() != Blossom.State.FIGHTING
+                    || rewardDefinition == null
                     || !rewardDefinition.is_blossom_chest) return false;
             nativeRewardGadget = rewardDefinition;
             blossom.state = Blossom.State.REWARD;
@@ -1024,10 +1291,11 @@ public class BlossomManager {
                 if (nativeRewardGadget == null || state() != Blossom.State.REWARD) {
                     throw new IllegalStateException("Native Lua has not declared a blossom reward");
                 }
-                EntityGadget rewardGadget = new EntityGadget(
-                        gadget.getScene(),
-                        blossom.type.rewardChestGadgetId(),
-                        nativeRewardGadget.pos);
+                EntityGadget rewardGadget =
+                        new EntityGadget(
+                                gadget.getScene(),
+                                blossom.type.rewardChestGadgetId(),
+                                nativeRewardGadget.pos);
                 rewardGadget.setGroupId(gadget.getGroupId());
                 rewardGadget.setConfigId(nativeRewardGadget.config_id);
                 rewardGadget.getRotation().set(nativeRewardGadget.rot);
@@ -1041,9 +1309,12 @@ public class BlossomManager {
                 metaGadget.blossomRefreshType = blossom.type.refreshTypeId();
                 metaGadget.boss_chest = new SceneBossChest();
                 metaGadget.boss_chest.resin = 20;
-                rewardGadget.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, Float.POSITIVE_INFINITY);
-                rewardGadget.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, Float.POSITIVE_INFINITY);
-                rewardGadget.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, Float.POSITIVE_INFINITY);
+                rewardGadget.setFightProperty(
+                        FightProperty.FIGHT_PROP_BASE_HP, Float.POSITIVE_INFINITY);
+                rewardGadget.setFightProperty(
+                        FightProperty.FIGHT_PROP_CUR_HP, Float.POSITIVE_INFINITY);
+                rewardGadget.setFightProperty(
+                        FightProperty.FIGHT_PROP_MAX_HP, Float.POSITIVE_INFINITY);
                 rewardGadget.setMetaGadget(metaGadget);
                 rewardGadget.buildContent();
                 chest = rewardGadget;

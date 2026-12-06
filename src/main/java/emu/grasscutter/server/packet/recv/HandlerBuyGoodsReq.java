@@ -51,8 +51,7 @@ public class HandlerBuyGoodsReq extends PacketHandler {
             }
             ShopInfo sg = sg2.get();
             int itemId = sg.getGoodsItem().getId();
-            AvatarCostumeData costumeData =
-                    GameData.getAvatarCostumeDataItemIdMap().get(itemId);
+            AvatarCostumeData costumeData = GameData.getAvatarCostumeDataItemIdMap().get(itemId);
 
             // Already unlocked costume: refuse repurchase (client may still send BuyGoods).
             if (costumeData != null

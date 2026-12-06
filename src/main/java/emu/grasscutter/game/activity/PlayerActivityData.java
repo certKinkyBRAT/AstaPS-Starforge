@@ -19,11 +19,14 @@ import lombok.experimental.FieldDefaults;
 @Data
 @FieldDefaults(level = AccessLevel.PRIVATE)
 @Builder(builderMethodName = "of")
+@NoArgsConstructor(access = AccessLevel.PRIVATE)
+@AllArgsConstructor(access = AccessLevel.PACKAGE)
 public class PlayerActivityData {
     @Id String id;
     int uid;
     int activityId;
     Map<Integer, WatcherInfo> watcherInfoMap;
+
     /** the detail data of each type of activity (Json format) */
     String detail;
 
@@ -95,6 +98,8 @@ public class PlayerActivityData {
     @Data
     @FieldDefaults(level = AccessLevel.PRIVATE)
     @Builder(builderMethodName = "of")
+    @NoArgsConstructor(access = AccessLevel.PRIVATE)
+    @AllArgsConstructor(access = AccessLevel.PACKAGE)
     public static class WatcherInfo {
         int watcherId;
         int totalProgress;

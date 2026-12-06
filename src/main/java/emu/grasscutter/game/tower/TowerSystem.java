@@ -30,6 +30,7 @@ public class TowerSystem extends BaseGameSystem {
      * runs, so the excel maps are still empty at that point.
      */
     private List<Integer> playableSchedules;
+
     private List<Integer> distinctSchedules;
 
     /** Answers per scene, since one rotation asks about the same scenes repeatedly. */
@@ -45,7 +46,8 @@ public class TowerSystem extends BaseGameSystem {
         distinctSchedules = null;
         scriptedScenes.clear();
         try {
-            towerScheduleConfig = DataLoader.loadClass("TowerSchedule.json", TowerScheduleConfig.class);
+            towerScheduleConfig =
+                    DataLoader.loadClass("TowerSchedule.json", TowerScheduleConfig.class);
         } catch (Exception e) {
             Grasscutter.getLogger().error("Unable to load tower schedule config.", e);
         }
@@ -128,9 +130,8 @@ public class TowerSystem extends BaseGameSystem {
                     GameData.getTowerLevelDataMap().values().stream()
                             .filter(level -> level.getLevelGroupId() == floorData.getLevelGroupId())
                             .toList();
-            var chamberIndices = levels.stream()
-                    .map(level -> level.getLevelIndex())
-                    .collect(Collectors.toSet());
+            var chamberIndices =
+                    levels.stream().map(level -> level.getLevelIndex()).collect(Collectors.toSet());
             if (!chamberIndices.equals(Set.of(1, 2, 3))) return false;
 
             for (var level : levels) {
@@ -158,7 +159,8 @@ public class TowerSystem extends BaseGameSystem {
         if (playable.isEmpty()) {
             Grasscutter.getLogger()
                     .error(
-                            "No Spiral Abyss rotation is playable: each schedule has missing chamber data or scripts.");
+                            "No Spiral Abyss rotation is playable: each schedule has missing"
+                                + " chamber data or scripts.");
         } else {
             Grasscutter.getLogger()
                     .info(
@@ -187,7 +189,10 @@ public class TowerSystem extends BaseGameSystem {
                     int group = GameData.getTowerFloorDataMap().get(floorId).getLevelGroupId();
                     for (var level : GameData.getTowerLevelDataMap().values()) {
                         if (level.getLevelGroupId() == group) {
-                            scenes.add(GameData.getDungeonDataMap().get(level.getDungeonId()).getSceneId());
+                            scenes.add(
+                                    GameData.getDungeonDataMap()
+                                            .get(level.getDungeonId())
+                                            .getSceneId());
                         }
                     }
                 }
@@ -199,8 +204,10 @@ public class TowerSystem extends BaseGameSystem {
             distinctSchedules = List.copyOf(selected.reversed());
         }
         int pool = GAME_OPTIONS.tower.rotationPool;
-        return pool <= 0 || pool >= distinctSchedules.size() ? distinctSchedules
-                : distinctSchedules.subList(distinctSchedules.size() - pool, distinctSchedules.size());
+        return pool <= 0 || pool >= distinctSchedules.size()
+                ? distinctSchedules
+                : distinctSchedules.subList(
+                        distinctSchedules.size() - pool, distinctSchedules.size());
     }
 
     /** The newest rotation this server can actually build, or 0 if none can be. */
@@ -233,7 +240,11 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     private static Date hourlyStart(Date now) {
-        return Date.from(now.toInstant().atZone(ZoneId.systemDefault()).truncatedTo(ChronoUnit.HOURS).toInstant());
+        return Date.from(
+                now.toInstant()
+                        .atZone(ZoneId.systemDefault())
+                        .truncatedTo(ChronoUnit.HOURS)
+                        .toInstant());
     }
 
     long rotationPeriod(Date now) {
@@ -255,8 +266,11 @@ public class TowerSystem extends BaseGameSystem {
 
     TowerScheduleData getPlayerSchedule(TowerData data, Date now) {
         long period = rotationPeriod(now);
-        if (isCompletionResetEnabled() && GAME_OPTIONS.tower.scheduleId <= 0
-                && (period == 0 || data.lastRotationPeriod == 0 || data.lastRotationPeriod == period)
+        if (isCompletionResetEnabled()
+                && GAME_OPTIONS.tower.scheduleId <= 0
+                && (period == 0
+                        || data.lastRotationPeriod == 0
+                        || data.lastRotationPeriod == period)
                 && getPlayableSchedules().contains(data.lastScheduleId)) {
             return GameData.getTowerScheduleDataMap().get(data.lastScheduleId);
         }
@@ -280,7 +294,8 @@ public class TowerSystem extends BaseGameSystem {
     ScheduleWindow getScheduleWindow(Date now) {
         if (isRotating()) {
             var start = hourlyStart(now);
-            return new ScheduleWindow(start, Date.from(start.toInstant().plus(1, ChronoUnit.HOURS)));
+            return new ScheduleWindow(
+                    start, Date.from(start.toInstant().plus(1, ChronoUnit.HOURS)));
         }
         if (towerScheduleConfig != null) {
             var start = towerScheduleConfig.getScheduleStartTime();
@@ -322,7 +337,8 @@ public class TowerSystem extends BaseGameSystem {
         if (isRotating()) {
             var pool = getRotationPool();
             if (!pool.isEmpty()) {
-                int index = Math.floorMod(Math.floorDiv(rotationPeriod(now), 3_600_000L), pool.size());
+                int index =
+                        Math.floorMod(Math.floorDiv(rotationPeriod(now), 3_600_000L), pool.size());
                 return GameData.getTowerScheduleDataMap().get(pool.get(index).intValue());
             }
         } else {

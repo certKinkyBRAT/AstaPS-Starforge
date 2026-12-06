@@ -11,8 +11,7 @@ import lombok.experimental.FieldDefaults;
 @Setter // TODO: remove setters next API break
 @FieldDefaults(level = AccessLevel.PRIVATE)
 public class CoopChapterData extends GameResource {
-    @Getter
-    int id;
+    @Getter int id;
 
     int avatarId;
     //    int chapterNameTextMapHash;
@@ -21,6 +20,7 @@ public class CoopChapterData extends GameResource {
     //    int avatarSortId;
     //    String chapterIcon;
     List<CoopCondition> unlockCond;
+
     //    int [] unlockCondTips;
     //    int openMaterialId;
     //    int openMaterialNum;

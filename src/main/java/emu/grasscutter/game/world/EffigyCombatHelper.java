@@ -123,8 +123,10 @@ public final class EffigyCombatHelper {
                 monster,
                 amount,
                 0f,
-                monster.getFightProperty(emu.grasscutter.game.props.FightProperty.FIGHT_PROP_CUR_HP),
-                monster.getFightProperty(emu.grasscutter.game.props.FightProperty.FIGHT_PROP_MAX_HP),
+                monster.getFightProperty(
+                        emu.grasscutter.game.props.FightProperty.FIGHT_PROP_CUR_HP),
+                monster.getFightProperty(
+                        emu.grasscutter.game.props.FightProperty.FIGHT_PROP_MAX_HP),
                 "blocked: Hypostasis shell");
         return true;
     }
@@ -134,9 +136,9 @@ public final class EffigyCombatHelper {
      * SkillObj config and falls back to {@code Default_Item} — a weird floating “device” that never
      * receives KillSelf (especially {@code Effigy_InitialPos} / {@code Effigy_RushPos}).
      *
-     * <p>The revival prisms are deliberately not here. The client asks the server to create them
-     * (a CreateGadget ability action, not an EvtCreateGadgetNotify), so skipping them meant no
-     * prisms ever appeared: the boss flew to the arena centre at 5% and then sat there unkillable.
+     * <p>The revival prisms are deliberately not here. The client asks the server to create them (a
+     * CreateGadget ability action, not an EvtCreateGadgetNotify), so skipping them meant no prisms
+     * ever appeared: the boss flew to the arena centre at 5% and then sat there unkillable.
      */
     public static boolean isEffigyClientOwnedGadget(int gadgetId) {
         if (isEffigyRebornPrismGadget(gadgetId)) {
@@ -154,7 +156,8 @@ public final class EffigyCombatHelper {
                     42004014, // elite charge bullet
                     42004015, // elite electric bullet
                     42004019, // elite charge bullet to avatar
-                    42004020 -> true; // elite effect electric bullet
+                    42004020 ->
+                    true; // elite effect electric bullet
             default -> false;
         };
     }
@@ -190,11 +193,10 @@ public final class EffigyCombatHelper {
             var scene = monster.getScene();
             var prisms =
                     scene.getEntities().values().stream()
-                            .filter(
-                                    e ->
-                                            e instanceof emu.grasscutter.game.entity.EntityGadget g
-                                                    && isEffigyRebornPrismGadget(g.getGadgetId())
-                                                    && g.getOwner() == monster)
+                            .filter(e ->
+                                    e instanceof emu.grasscutter.game.entity.EntityGadget g
+                                            && isEffigyRebornPrismGadget(g.getGadgetId())
+                                            && g.getOwner() == monster)
                             .toList();
             for (var e : prisms) {
                 BossTraceHelper.removed(e, "owner Hypostasis died");
@@ -214,14 +216,13 @@ public final class EffigyCombatHelper {
             var scene = monster.getScene();
             var stale =
                     scene.getEntities().values().stream()
-                            .filter(
-                                    e ->
-                                            e instanceof emu.grasscutter.game.entity.EntityGadget g
-                                                    && (isEffigyClientOwnedGadget(g.getGadgetId())
-                                                            || isEffigyRebornPrismGadget(g.getGadgetId()))
-                                                    && (g.getOwner() == monster
-                                                            || g.getOwner() == null
-                                                            || distanceSq(monster, g) < 80f * 80f))
+                            .filter(e ->
+                                    e instanceof emu.grasscutter.game.entity.EntityGadget g
+                                            && (isEffigyClientOwnedGadget(g.getGadgetId())
+                                                    || isEffigyRebornPrismGadget(g.getGadgetId()))
+                                            && (g.getOwner() == monster
+                                                    || g.getOwner() == null
+                                                    || distanceSq(monster, g) < 80f * 80f))
                             .toList();
             for (var e : stale) {
                 scene.removeEntity(e);
@@ -238,7 +239,8 @@ public final class EffigyCombatHelper {
         }
     }
 
-    private static float distanceSq(EntityMonster monster, emu.grasscutter.game.entity.EntityGadget g) {
+    private static float distanceSq(
+            EntityMonster monster, emu.grasscutter.game.entity.EntityGadget g) {
         try {
             var a = monster.getPosition();
             var b = g.getPosition();
@@ -253,11 +255,12 @@ public final class EffigyCombatHelper {
 
     private static void resyncHp(EntityMonster monster) {
         try {
-            monster
-                    .getScene()
+            monster.getScene()
                     .broadcastPacket(
-                            new emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify(
-                                    monster, emu.grasscutter.game.props.FightProperty.FIGHT_PROP_CUR_HP));
+                            new emu.grasscutter.server.packet.send
+                                    .PacketEntityFightPropUpdateNotify(
+                                    monster,
+                                    emu.grasscutter.game.props.FightProperty.FIGHT_PROP_CUR_HP));
         } catch (Throwable ignored) {
         }
     }

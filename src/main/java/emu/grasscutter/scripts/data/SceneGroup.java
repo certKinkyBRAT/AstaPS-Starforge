@@ -14,10 +14,12 @@ import org.luaj.vm2.*;
 @ToString
 @Setter
 public final class SceneGroup {
-    private static final Set<Integer> KENKI_LOWER_HALF_GROUPS = Set.of(234720005, 234726005, 234734005, 234742005, 234746005);
+    private static final Set<Integer> KENKI_LOWER_HALF_GROUPS =
+            Set.of(234720005, 234726005, 234734005, 234742005, 234746005);
     private static final Set<Integer> KENKI_TYPES = Set.of(25090101, 25090201, 25090301, 25090401);
     public transient int
-            block_id; // Not an actual variable in the scripts but we will keep it here for reference
+            block_id; // Not an actual variable in the scripts but we will keep it here for
+                      // reference
 
     public int id;
     public int refresh_id;
@@ -130,7 +132,9 @@ public final class SceneGroup {
             }
 
             this.npcs =
-                    ScriptLoader.getSerializer().toList(SceneNPC.class, this.bindings.get("npcs")).stream()
+                    ScriptLoader.getSerializer()
+                            .toList(SceneNPC.class, this.bindings.get("npcs"))
+                            .stream()
                             .collect(Collectors.toMap(x -> x.config_id, y -> y, (a, b) -> a));
             this.npcs.values().forEach(m -> m.group = this);
 
@@ -149,7 +153,8 @@ public final class SceneGroup {
             this.triggers.values().forEach(t -> t.currentGroup = this);
 
             this.suites =
-                    ScriptLoader.getSerializer().toList(SceneSuite.class, this.bindings.get("suites"));
+                    ScriptLoader.getSerializer()
+                            .toList(SceneSuite.class, this.bindings.get("suites"));
             this.regions =
                     ScriptLoader.getSerializer()
                             .toList(SceneRegion.class, this.bindings.get("regions"))
@@ -169,29 +174,38 @@ public final class SceneGroup {
                     this.garbages.gadgets =
                             ScriptLoader.getSerializer()
                                     .toList(
-                                            SceneGadget.class, garbagesTable.checktable().get("gadgets").checktable());
+                                            SceneGadget.class,
+                                            garbagesTable.checktable().get("gadgets").checktable());
                     this.garbages.gadgets.forEach(m -> m.group = this);
                 }
             }
 
             // Add variables to suite
             this.variables =
-                    ScriptLoader.getSerializer().toList(SceneVar.class, this.bindings.get("variables"));
+                    ScriptLoader.getSerializer()
+                            .toList(SceneVar.class, this.bindings.get("variables"));
 
             // Add monsters and gadgets to suite
             this.suites.forEach(i -> i.init(this));
         } catch (ScriptException e) {
             Grasscutter.getLogger()
                     .error(
-                            "An error occurred while loading group " + this.id + " in scene " + sceneId + ".", e);
+                            "An error occurred while loading group "
+                                    + this.id
+                                    + " in scene "
+                                    + sceneId
+                                    + ".",
+                            e);
         } catch (LuaError luaError) {
             Grasscutter.getLogger()
                     .error(
-                            "An error occurred while loading group %s in scene %s.".formatted(this.id, sceneId),
+                            "An error occurred while loading group %s in scene %s."
+                                    .formatted(this.id, sceneId),
                             luaError);
         }
 
-        Grasscutter.getLogger().trace("Successfully loaded group {} in scene {}.", this.id, sceneId);
+        Grasscutter.getLogger()
+                .trace("Successfully loaded group {} in scene {}.", this.id, sceneId);
         return this;
     }
 

@@ -12,7 +12,6 @@ import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.quest.exec.ExecNotifyGroupLua;
 import emu.grasscutter.game.quest.handlers.QuestExecHandler;
 import emu.grasscutter.server.game.*;
-
 import it.unimi.dsi.fastutil.ints.*;
 
 public final class QuestSystem extends BaseGameSystem {
@@ -154,9 +153,9 @@ public final class QuestSystem extends BaseGameSystem {
     /**
      * One-line log evidence for the condition kinds that {@link QuestContent} used to be missing.
      *
-     * <p>Before those enum constants existed, the JSON type string resolved to
-     * {@code QUEST_CONTENT_NONE} and the condition was dropped while loading, so the count was 0.
-     * A non-zero count after load proves the data is now kept (and that a handler can ever run).
+     * <p>Before those enum constants existed, the JSON type string resolved to {@code
+     * QUEST_CONTENT_NONE} and the condition was dropped while loading, so the count was 0. A
+     * non-zero count after load proves the data is now kept (and that a handler can ever run).
      */
     public static void logConditionCoverage() {
         var interesting =
@@ -199,23 +198,25 @@ public final class QuestSystem extends BaseGameSystem {
 
         if (handler == null || quest.getQuestData() == null) {
             Grasscutter.getLogger()
-                    .debug(
-                            "Could not trigger exec {} at {}",
-                            type,
-                            quest.getQuestData());
+                    .debug("Could not trigger exec {} at {}", type, quest.getQuestData());
             return;
         }
 
         var actionState = quest.getState();
-        Runnable execute = () -> {
-            boolean executed = handler instanceof ExecNotifyGroupLua notify
-                    ? notify.executeForState(quest, actionState, params)
-                    : handler.execute(quest, execParam, params);
-            if (!executed) {
-                Grasscutter.getLogger()
-                        .debug("Execute trigger failed for {} at {}.", type, quest.getQuestData());
-            }
-        };
+        Runnable execute =
+                () -> {
+                    boolean executed =
+                            handler instanceof ExecNotifyGroupLua notify
+                                    ? notify.executeForState(quest, actionState, params)
+                                    : handler.execute(quest, execParam, params);
+                    if (!executed) {
+                        Grasscutter.getLogger()
+                                .debug(
+                                        "Execute trigger failed for {} at {}.",
+                                        type,
+                                        quest.getQuestData());
+                    }
+                };
         // Completing a quest can settle the current dungeon in the same call.
         if (type == QuestExec.QUEST_EXEC_MODIFY_DUNGEON_EXIT_POINT) {
             execute.run();

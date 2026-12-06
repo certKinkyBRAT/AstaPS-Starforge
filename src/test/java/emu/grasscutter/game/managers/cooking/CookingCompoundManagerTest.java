@@ -40,17 +40,25 @@ final class CookingCompoundManagerTest {
     @BeforeEach
     void setUp() {
         var gson = new Gson();
-        previousCompound = GameData.getCompoundDataMap().put(COMPOUND, gson.fromJson(
-                """
-                {"id":991850,"isDefaultUnlocked":true,"groupID":1,"costTime":1000,"queueSize":99,
-                 "inputVec":[{"id":100017,"count":1},{}],"outputVec":[{"id":991851,"count":2},{}]}
-                """,
-                CompoundData.class));
-        previousOutput = GameData.getItemDataMap().put(OUTPUT, gson.fromJson(
-                """
-                {"id":991851,"itemType":"ITEM_MATERIAL","materialType":"MATERIAL_FOOD","stackLimit":1000}
-                """,
-                ItemData.class));
+        previousCompound =
+                GameData.getCompoundDataMap()
+                        .put(
+                                COMPOUND,
+                                gson.fromJson(
+                                        """
+                                        {"id":991850,"isDefaultUnlocked":true,"groupID":1,"costTime":1000,"queueSize":99,
+                                        "inputVec":[{"id":100017,"count":1},{}],"outputVec":[{"id":991851,"count":2},{}]}
+                                        """,
+                                        CompoundData.class));
+        previousOutput =
+                GameData.getItemDataMap()
+                        .put(
+                                OUTPUT,
+                                gson.fromJson(
+                                        """
+                                        {"id":991851,"itemType":"ITEM_MATERIAL","materialType":"MATERIAL_FOOD","stackLimit":1000}
+                                        """,
+                                        ItemData.class));
         CookingCompoundManager.initialize();
         player = new TestPlayer();
     }
@@ -103,16 +111,33 @@ final class CookingCompoundManagerTest {
         assertEquals(99, player.inventory.paid);
     }
 
+    @Test
+    void queueDataReportsFinishedAsOutputAndUnfinishedAsWaiting() throws Exception {
+        int now = Utils.getCurrentSeconds();
+        player.getActiveCookCompounds()
+                .put(COMPOUND, new ActiveCookCompoundData(COMPOUND, 1000, 2, now - 1500));
+
+        var queue = start(2).getCompoundQueData();
+        assertEquals(COMPOUND, queue.getCompoundId());
+        assertEquals(1, queue.getOutputCount());
+        assertEquals(3, queue.getWaitCount());
+    }
+
     private TakeCompoundOutputRsp take() throws Exception {
         player.compounds.handleTakeCompoundOutputReq(
                 TakeCompoundOutputReq.newBuilder().setCompoundId(COMPOUND).build());
-        return TakeCompoundOutputRsp.parseFrom(player.lastPacket(PacketOpcodes.TakeCompoundOutputRsp));
+        return TakeCompoundOutputRsp.parseFrom(
+                player.lastPacket(PacketOpcodes.TakeCompoundOutputRsp));
     }
 
     private PlayerCompoundMaterialRsp start(int count) throws Exception {
         player.compounds.handlePlayerCompoundMaterialReq(
-                PlayerCompoundMaterialReq.newBuilder().setCompoundId(COMPOUND).setCount(count).build());
-        return PlayerCompoundMaterialRsp.parseFrom(player.lastPacket(PacketOpcodes.PlayerCompoundMaterialRsp));
+                PlayerCompoundMaterialReq.newBuilder()
+                        .setCompoundId(COMPOUND)
+                        .setCount(count)
+                        .build());
+        return PlayerCompoundMaterialRsp.parseFrom(
+                player.lastPacket(PacketOpcodes.PlayerCompoundMaterialRsp));
     }
 
     private static final class TestPlayer extends Player {
@@ -134,8 +159,11 @@ final class CookingCompoundManagerTest {
         public void save() {}
 
         byte[] lastPacket(int opcode) {
-            return packets.reversed().stream().filter(packet -> packet.getOpcode() == opcode)
-                    .findFirst().orElseThrow().getData();
+            return packets.reversed().stream()
+                    .filter(packet -> packet.getOpcode() == opcode)
+                    .findFirst()
+                    .orElseThrow()
+                    .getData();
         }
     }
 
@@ -156,12 +184,18 @@ final class CookingCompoundManagerTest {
 
         @Override
         public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
-            if (full) return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
+            if (full)
+                return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
             received += items.stream().mapToInt(GameItem::getCount).sum();
-            return new InventoryAddResult(items.stream()
-                    .map(item -> new InventoryAddResult.Entry(item.getItemId(), item.getCount(),
-                            item.getCount(), InventoryAddResult.Status.ADDED))
-                    .toList());
+            return new InventoryAddResult(
+                    items.stream()
+                            .map(item ->
+                                    new InventoryAddResult.Entry(
+                                            item.getItemId(),
+                                            item.getCount(),
+                                            item.getCount(),
+                                            InventoryAddResult.Status.ADDED))
+                            .toList());
         }
     }
 }

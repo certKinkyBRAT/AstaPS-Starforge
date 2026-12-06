@@ -9,11 +9,9 @@ import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import lombok.Getter;
 
 public class EntityNPC extends GameEntity {
-    @Getter
-    private final Position position;
+    @Getter private final Position position;
 
-    @Getter
-    private final Position rotation;
+    @Getter private final Position rotation;
 
     private final SceneNPC metaNpc;
     private final int npcId;
@@ -33,8 +31,8 @@ public class EntityNPC extends GameEntity {
     }
 
     /**
-     * A bare NPC from NpcExcelConfigData, placed by hand rather than by a scene script: it shows the
-     * model and nothing else - no talk, no route, no group behind it.
+     * A bare NPC from NpcExcelConfigData, placed by hand rather than by a scene script: it shows
+     * the model and nothing else - no talk, no route, no group behind it.
      */
     public EntityNPC(Scene scene, int npcId, Position position, Position rotation) {
         super(scene);
@@ -72,9 +70,11 @@ public class EntityNPC extends GameEntity {
 
         EntityAuthorityInfoOuterClass.EntityAuthorityInfo authority =
                 EntityAuthorityInfoOuterClass.EntityAuthorityInfo.newBuilder()
-                        .setAbilityInfo(AbilitySyncStateInfoOuterClass.AbilitySyncStateInfo.newBuilder())
+                        .setAbilityInfo(
+                                AbilitySyncStateInfoOuterClass.AbilitySyncStateInfo.newBuilder())
                         .setRendererChangedInfo(
-                                EntityRendererChangedInfoOuterClass.EntityRendererChangedInfo.newBuilder())
+                                EntityRendererChangedInfoOuterClass.EntityRendererChangedInfo
+                                        .newBuilder())
                         .setAiInfo(
                                 SceneEntityAiInfoOuterClass.SceneEntityAiInfo.newBuilder()
                                         .setIsEnteredCombat(true))
@@ -84,16 +84,19 @@ public class EntityNPC extends GameEntity {
         SceneEntityInfoOuterClass.SceneEntityInfo.Builder entityInfo =
                 SceneEntityInfoOuterClass.SceneEntityInfo.newBuilder()
                         .setEntityId(getId())
-                        .setEntityType(ProtEntityTypeOuterClass.ProtEntityType.ProtEntityType_PROT_ENTITY_NPC)
+                        .setEntityType(
+                                ProtEntityTypeOuterClass.ProtEntityType
+                                        .ProtEntityType_PROT_ENTITY_NPC)
                         .setMotionInfo(
                                 MotionInfoOuterClass.MotionInfo.newBuilder()
                                         .setPos(getPosition().toProto())
                                         .setRot(getRotation().toProto())
                                         .setSpeed(VectorOuterClass.Vector.newBuilder()))
                         .addAnimatorParaList(
-                                AnimatorParameterValueInfoPairOuterClass.AnimatorParameterValueInfoPair
-                                        .newBuilder())
-                        .setEntityClientData(EntityClientDataOuterClass.EntityClientData.newBuilder())
+                                AnimatorParameterValueInfoPairOuterClass
+                                        .AnimatorParameterValueInfoPair.newBuilder())
+                        .setEntityClientData(
+                                EntityClientDataOuterClass.EntityClientData.newBuilder())
                         .setEntityAuthorityInfo(authority)
                         .setLifeState(1);
 

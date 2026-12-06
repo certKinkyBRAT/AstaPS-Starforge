@@ -23,7 +23,8 @@ import org.junit.jupiter.api.Test;
  * Pins TowerTeamSelectReq's field numbers to what the 7.2 client writes.
  *
  * <p>A dump that reads fields out of the client's parse routine alone loses this message's team
- * list - the client only ever sends it - and the abyss then silently gets no team. In 7.2, tower_team_list is field 1 and floor_id is field 11.
+ * list - the client only ever sends it - and the abyss then silently gets no team. In 7.2,
+ * tower_team_list is field 1 and floor_id is field 11.
  *
  * <p>These cases build the payload by hand at those numbers rather than through the generated
  * builder, so a regeneration that dropped tower_team_list again would fail here instead of in game.
@@ -115,13 +116,16 @@ public class TowerTeamRecoveryTest {
         assertEquals(5, schedule.findFieldByName("next_schedule_change_time").getNumber());
         assertEquals(257, schedule.findFieldByName("schedule_start_time").getNumber());
 
-        var level = JsonUtils.decode("""
-                {conds:[
-                    {towerCondType:'TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN',argumentList:[197,180]},
-                    {towerCondType:'TOWER_COND_LEFT_HP_GREATER_THAN',argumentList:[33737,3030,40]},
-                    {towerCondType:'TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN',argumentList:[197,420]}
-                ]}
-                """, TowerLevelData.class);
+        var level =
+                JsonUtils.decode(
+                        """
+                        {conds:[
+                            {towerCondType:'TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN',argumentList:[197,180]},
+                            {towerCondType:'TOWER_COND_LEFT_HP_GREATER_THAN',argumentList:[33737,3030,40]},
+                            {towerCondType:'TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN',argumentList:[197,420]}
+                        ]}
+                        """,
+                        TowerLevelData.class);
         var packet = new PacketTowerLevelStarCondNotify(1044, 1, level, 3, 0);
         var objectives = TowerLevelStarCondNotify.parseFrom(packet.getData());
         assertEquals(1044, objectives.getFloorId());
@@ -131,7 +135,8 @@ public class TowerTeamRecoveryTest {
         assertEquals(5, condition.findFieldByName("star_cond_index").getNumber());
         assertEquals(14, condition.findFieldByName("cond_value").getNumber());
         assertEquals(List.of(1, 2, 3), conditions.stream().map(c -> c.getStarCondIndex()).toList());
-        assertEquals(List.of(180, 40, 420), conditions.stream().map(c -> c.getCondValue()).toList());
+        assertEquals(
+                List.of(180, 40, 420), conditions.stream().map(c -> c.getCondValue()).toList());
         assertFalse(conditions.getLast().getIsFail());
 
         var update = new PacketTowerLevelStarCondNotify(1044, 1, level, 2, 3);

@@ -1,7 +1,6 @@
 package emu.grasscutter.game.systems;
 
 import com.google.protobuf.*;
-
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.inventory.*;
@@ -60,7 +59,6 @@ import emu.grasscutter.net.proto.SetReliquaryLockGeneralOptionRspOuterClass.SetR
 import emu.grasscutter.net.proto.StoreItemChangeNotifyOuterClass.StoreItemChangeNotify._ChangeReason;
 import emu.grasscutter.net.proto.Uint32PairOuterClass.Uint32Pair;
 import emu.grasscutter.server.packet.send.*;
-
 import java.util.*;
 
 /** 圣遗物设置、搭配和分解共用一个处理入口。 */
@@ -186,7 +184,8 @@ public final class ReliquarySystem {
                     case PacketOpcodes.SetReliquaryLockGeneralOptionReq ->
                             SetReliquaryLockGeneralOptionRsp.newBuilder();
                     case PacketOpcodes.SetAutoLockReliquaryReq ->
-                            SetAutoLockReliquaryRsp.newBuilder().setIsLocked(ReliquaryAutoLock.isEnabled(player));
+                            SetAutoLockReliquaryRsp.newBuilder()
+                                    .setIsLocked(ReliquaryAutoLock.isEnabled(player));
                     case PacketOpcodes.SaveReliquarySetSchemeReq ->
                             SaveReliquarySetSchemeRsp.newBuilder();
                     case PacketOpcodes.GetReliquarySetSchemeReq ->
@@ -228,7 +227,8 @@ public final class ReliquarySystem {
                             PacketOpcodes.DeleteReliquarySetSchemeRsp;
                     case PacketOpcodes.SetReliquaryLockGeneralOptionReq ->
                             PacketOpcodes.SetReliquaryLockGeneralOptionRsp;
-                    case PacketOpcodes.SetAutoLockReliquaryReq -> PacketOpcodes.SetAutoLockReliquaryRsp;
+                    case PacketOpcodes.SetAutoLockReliquaryReq ->
+                            PacketOpcodes.SetAutoLockReliquaryRsp;
                     case PacketOpcodes.SaveReliquarySetSchemeReq ->
                             PacketOpcodes.SaveReliquarySetSchemeRsp;
                     case PacketOpcodes.GetReliquarySetSchemeReq ->
@@ -339,10 +339,8 @@ public final class ReliquarySystem {
                         .setOldExp(before)
                         .setAddExp((int) added)
                         .setRemainExp(balance);
-        counts.forEach(
-                (id, count) ->
-                        rsp.addTransferItemList(
-                                ItemParam.newBuilder().setItemId(id).setCount(count)));
+        counts.forEach((id, count) ->
+                rsp.addTransferItemList(ItemParam.newBuilder().setItemId(id).setCount(count)));
         send(PacketOpcodes.GetReliquaryTransferRsp, rsp.build());
     }
 
@@ -359,10 +357,12 @@ public final class ReliquarySystem {
             remaining %= bundle.exp();
             if (count == 0) continue;
             for (var item : bundle.items().entrySet()) {
-                counts.merge(item.getKey(), Math.toIntExact(count * item.getValue()), Math::addExact);
+                counts.merge(
+                        item.getKey(), Math.toIntExact(count * item.getValue()), Math::addExact);
             }
         }
-        return new ArtifactExpConversion(Collections.unmodifiableMap(counts), Math.toIntExact(remaining));
+        return new ArtifactExpConversion(
+                Collections.unmodifiableMap(counts), Math.toIntExact(remaining));
     }
 
     private void consume(Collection<GameItem> inputs) {
@@ -390,10 +390,8 @@ public final class ReliquarySystem {
                     value.getAppendPropIdList().stream()
                             .map(GameData.getReliquaryAffixDataMap()::get)
                             .filter(Objects::nonNull)
-                            .filter(
-                                    a ->
-                                            a.getFightProp() != null
-                                                    && a.getFightProp().getId() == type)
+                            .filter(a ->
+                                    a.getFightProp() != null && a.getFightProp().getId() == type)
                             .findFirst();
             require(match.isPresent());
         }
@@ -457,10 +455,9 @@ public final class ReliquarySystem {
         var pending = state().pending;
         if (pending == null) return null;
         return player.getInventory().getItems().values().stream()
-                .filter(
-                        v ->
-                                v.getObjectId() != null
-                                        && v.getObjectId().toHexString().equals(pending.itemKey))
+                .filter(v ->
+                        v.getObjectId() != null
+                                && v.getObjectId().toHexString().equals(pending.itemKey))
                 .findFirst()
                 .orElse(null);
     }
@@ -510,12 +507,15 @@ public final class ReliquarySystem {
 
     private void autoLock(SetAutoLockReliquaryReq req) {
         if (req.getIsLocked()) ReliquaryConfig.get();
-        require(player.setProperty(
-                PlayerProperty.PROP_IS_AUTO_UNLOCK_SPECIFIC_EQUIP,
-                req.getIsLocked()));
+        require(
+                player.setProperty(
+                        PlayerProperty.PROP_IS_AUTO_UNLOCK_SPECIFIC_EQUIP, req.getIsLocked()));
         save();
-        send(PacketOpcodes.SetAutoLockReliquaryRsp,
-                SetAutoLockReliquaryRsp.newBuilder().setIsLocked(ReliquaryAutoLock.isEnabled(player)).build());
+        send(
+                PacketOpcodes.SetAutoLockReliquaryRsp,
+                SetAutoLockReliquaryRsp.newBuilder()
+                        .setIsLocked(ReliquaryAutoLock.isEnabled(player))
+                        .build());
     }
 
     private void option(SetReliquaryLockGeneralOptionReq req) {
@@ -537,7 +537,8 @@ public final class ReliquarySystem {
 
     private void schemes(GetReliquarySetSchemeReq req) {
         require(req.getReliquarySetIdListCount() <= 1024);
-        send(PacketOpcodes.GetReliquarySetSchemeRsp,
+        send(
+                PacketOpcodes.GetReliquarySetSchemeRsp,
                 schemeSnapshot(new LinkedHashSet<>(req.getReliquarySetIdListList())));
     }
 
@@ -615,12 +616,15 @@ public final class ReliquarySystem {
         for (var selection : req.getSelectionListList()) {
             int setId = selection.getReliquarySetId();
             var plans = customSchemes.get(setId);
-            if (plans == null || !plans.removeIf(plan -> plan.schemeId == selection.getSchemeId())) continue;
+            if (plans == null || !plans.removeIf(plan -> plan.schemeId == selection.getSchemeId()))
+                continue;
             if (plans.isEmpty()) customSchemes.remove(setId);
             changed = true;
         }
         if (changed) save();
-        send(PacketOpcodes.DeleteReliquarySetSchemeRsp, DeleteReliquarySetSchemeRsp.getDefaultInstance());
+        send(
+                PacketOpcodes.DeleteReliquarySetSchemeRsp,
+                DeleteReliquarySetSchemeRsp.getDefaultInstance());
         if (!affectedSets.isEmpty()) {
             var refresh = new BasePacket(PacketOpcodes.GetReliquarySetSchemeRsp);
             refresh.setData(schemeSnapshot(affectedSets));
@@ -646,7 +650,8 @@ public final class ReliquarySystem {
             items.put(guid, item);
         }
         for (var item : items.values()) {
-            if (req.getIsLocked() && item.getItemType() == ItemType.ITEM_RELIQUARY
+            if (req.getIsLocked()
+                    && item.getItemType() == ItemType.ITEM_RELIQUARY
                     && item.getItemData().getRankLevel() == 5
                     && !ReliquaryAutoLock.matches(item, state(), ReliquaryConfig.get())) {
                 continue;
@@ -654,8 +659,9 @@ public final class ReliquarySystem {
             item.setLocked(req.getIsLocked());
             item.save();
         }
-        player.sendPacket(new PacketStoreItemChangeNotify(
-                items.values(), _ChangeReason._ChangeReason_LOCK_OR_STAR));
+        player.sendPacket(
+                new PacketStoreItemChangeNotify(
+                        items.values(), _ChangeReason._ChangeReason_LOCK_OR_STAR));
         send(
                 PacketOpcodes.SetEquipLockStateBatchRsp,
                 SetEquipLockStateBatchRsp.newBuilder().setIsLocked(req.getIsLocked()).build());
@@ -782,14 +788,10 @@ public final class ReliquarySystem {
     public void sendFilter() {
         var rsp = ReliquaryFilterStateNotify.newBuilder();
         state().filters
-                .forEach(
-                        (key, list) ->
-                                list.forEach(
-                                        value ->
-                                                rsp.addReliquaryFilterStateMap(
-                                                        Uint32Pair.newBuilder()
-                                                                .setKey(key)
-                                                                .setValue(value))));
+                .forEach((key, list) ->
+                        list.forEach(value ->
+                                rsp.addReliquaryFilterStateMap(
+                                        Uint32Pair.newBuilder().setKey(key).setValue(value))));
         send(PacketOpcodes.ReliquaryFilterStateNotify, rsp.build());
     }
 

@@ -17,20 +17,33 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class WorldBossRewardBatchTest {
     @Test
     void baptistPaysEveryWorldLevelWhenItsRewardTablesAreMissing() {
-        int[] materialsAndCurrencies = {101, 102, 105, 202, 105003, 113045,
-                104111, 104112, 104121, 104122, 104141, 104142, 104161, 104162};
+        int[] materialsAndCurrencies = {
+            101, 102, 105, 202, 105003, 113045, 104111, 104112, 104121, 104122, 104141, 104142,
+            104161, 104162
+        };
         int[] artifacts = {57510, 57511, 57513, 57520, 57522, 57524};
         var itemData = GameData.getItemDataMap();
         var previous = new HashMap<Integer, ItemData>();
         try {
             for (int id : materialsAndCurrencies) {
-                previous.put(id, itemData.put(id, JsonUtils.decode(
-                        "{\"id\":" + id + ",\"itemType\":\"ITEM_MATERIAL\"}", ItemData.class)));
+                previous.put(
+                        id,
+                        itemData.put(
+                                id,
+                                JsonUtils.decode(
+                                        "{\"id\":" + id + ",\"itemType\":\"ITEM_MATERIAL\"}",
+                                        ItemData.class)));
             }
             for (int id : artifacts) {
-                previous.put(id, itemData.put(id, JsonUtils.decode(
-                        "{\"id\":" + id + ",\"itemType\":\"ITEM_RELIQUARY\",\"baseConvExp\":3780}",
-                        ItemData.class)));
+                previous.put(
+                        id,
+                        itemData.put(
+                                id,
+                                JsonUtils.decode(
+                                        "{\"id\":"
+                                                + id
+                                                + ",\"itemType\":\"ITEM_RELIQUARY\",\"baseConvExp\":3780}",
+                                        ItemData.class)));
             }
             assertFalse(GameData.getDropTableDataMap().containsKey(482001800));
             var drops = new DropSystem(null);
@@ -38,7 +51,9 @@ class WorldBossRewardBatchTest {
                 var payout = drops.rollNativeBossChestDrop("\u6df1\u7f6a\u6d78\u793c\u8005", level);
                 assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 113045));
                 assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 105003));
-                assertTrue(payout.stream().noneMatch(item -> item.getItemType() == ItemType.ITEM_RELIQUARY));
+                assertTrue(
+                        payout.stream()
+                                .noneMatch(item -> item.getItemType() == ItemType.ITEM_RELIQUARY));
             }
         } finally {
             previous.forEach((id, item) -> {
@@ -50,10 +65,10 @@ class WorldBossRewardBatchTest {
 
     @Test
     void repeatedNativeWeaponsAreDistinctButMoraStillStacks() {
-        var weapon = JsonUtils.decode(
-                "{\"id\": 11101, \"itemType\": \"ITEM_WEAPON\"}", ItemData.class);
-        var mora = JsonUtils.decode(
-                "{\"id\": 202, \"itemType\": \"ITEM_VIRTUAL\"}", ItemData.class);
+        var weapon =
+                JsonUtils.decode("{\"id\": 11101, \"itemType\": \"ITEM_WEAPON\"}", ItemData.class);
+        var mora =
+                JsonUtils.decode("{\"id\": 202, \"itemType\": \"ITEM_VIRTUAL\"}", ItemData.class);
         var map = GameData.getItemDataMap();
         var priorWeapon = map.put(11101, weapon);
         var priorMora = map.put(202, mora);
@@ -71,8 +86,10 @@ class WorldBossRewardBatchTest {
             assertEquals(202, batch.get(3).getItemId());
             assertEquals(3000, batch.get(3).getCount());
         } finally {
-            if (priorWeapon == null) map.remove(11101); else map.put(11101, priorWeapon);
-            if (priorMora == null) map.remove(202); else map.put(202, priorMora);
+            if (priorWeapon == null) map.remove(11101);
+            else map.put(11101, priorWeapon);
+            if (priorMora == null) map.remove(202);
+            else map.put(202, priorMora);
         }
     }
 }

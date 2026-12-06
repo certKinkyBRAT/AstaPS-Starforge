@@ -24,7 +24,8 @@ public class InvokeHandler<T> {
         switch (forward) {
             case ForwardType_FORWARD_TO_ALL -> entryListForwardAll.add(entry);
             case ForwardType_FORWARD_TO_ALL_EXCEPT_CUR,
-                    ForwardType_FORWARD_TO_ALL_EXIST_EXCEPT_CUR -> entryListForwardAllExceptCur.add(entry);
+                    ForwardType_FORWARD_TO_ALL_EXIST_EXCEPT_CUR ->
+                    entryListForwardAllExceptCur.add(entry);
             case ForwardType_FORWARD_TO_HOST -> entryListForwardHost.add(entry);
             default -> {}
         }
@@ -48,9 +49,10 @@ public class InvokeHandler<T> {
                     if (scene.getPlayerCount() > 1) {
                         scene.broadcastPacketToOthers(player, createPacket(entryListForwardAll));
                     }
-                    var forSender = entryListForwardAll.stream()
-                            .filter(entry -> !isClientModifierChange(entry))
-                            .toList();
+                    var forSender =
+                            entryListForwardAll.stream()
+                                    .filter(entry -> !isClientModifierChange(entry))
+                                    .toList();
                     if (!forSender.isEmpty()) player.sendPacket(createPacket(forSender));
                 } else {
                     scene.broadcastPacket(createPacket(entryListForwardAll));
@@ -64,7 +66,8 @@ public class InvokeHandler<T> {
             if (!entryListForwardHost.isEmpty()) {
                 var host = world.getHost();
                 if (host == player) entryListForwardHost.removeIf(this::isClientModifierChange);
-                if (!entryListForwardHost.isEmpty()) host.sendPacket(createPacket(entryListForwardHost));
+                if (!entryListForwardHost.isEmpty())
+                    host.sendPacket(createPacket(entryListForwardHost));
                 this.entryListForwardHost.clear();
             }
         } catch (Exception e) {
@@ -75,7 +78,8 @@ public class InvokeHandler<T> {
     private boolean isClientModifierChange(T entry) {
         return packetClass == PacketAbilityInvocationsNotify.class
                 && entry instanceof AbilityInvokeEntry invoke
-                && invoke.getArgumentType() == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_MODIFIER_CHANGE;
+                && invoke.getArgumentType()
+                        == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_MODIFIER_CHANGE;
     }
 
     private BasePacket createPacket(List<T> entries) throws ReflectiveOperationException {

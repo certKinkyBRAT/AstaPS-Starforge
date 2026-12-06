@@ -14,8 +14,7 @@ import lombok.Getter;
 @ResourceType(name = "DungeonExcelConfigData.json")
 public class DungeonData extends GameResource {
 
-    @Getter
-    private int id;
+    @Getter private int id;
 
     @Getter private int sceneId;
     @Getter private int showLevel;
@@ -25,9 +24,14 @@ public class DungeonData extends GameResource {
     private DungeonInvolveType involveType;
     @Getter private int limitLevel;
     @Getter private int passCond;
+
     // Native 7.1 name for the next segment of a chained story dungeon.
-    @Getter @SerializedName(value = "passJumpDungeon", alternate = {"DBMHBKIDAJH"})
+    @Getter
+    @SerializedName(
+            value = "passJumpDungeon",
+            alternate = {"DBMHBKIDAJH"})
     private int passJumpDungeon;
+
     @Getter private int reviveMaxCount;
     @Getter private int settleCountdownTime;
     @Getter private int failSettleCountdownTime;
@@ -37,8 +41,12 @@ public class DungeonData extends GameResource {
     @Getter private int[] previewMonsterList;
     @Getter private int statueCostID;
     @Getter private int statueCostCount;
+
     // 7.1 resource field with the native dungeon drop-root ID.
-    @Getter @SerializedName(value = "IAOMJCLOIEL", alternate = {"statueDrop"})
+    @Getter
+    @SerializedName(
+            value = "IAOMJCLOIEL",
+            alternate = {"statueDrop"})
     private int statueDrop;
 
     // not part of DungeonExcelConfigData
@@ -89,8 +97,10 @@ public class DungeonData extends GameResource {
     }
 
     private SceneConfig getEntrySceneConfig() {
-        int entrySceneId = DomainDungeonHelper.usesRemappedDomainArena(this)
-                ? DomainDungeonHelper.resolveClientSceneId(sceneId) : sceneId;
+        int entrySceneId =
+                DomainDungeonHelper.usesRemappedDomainArena(this)
+                        ? DomainDungeonHelper.resolveClientSceneId(sceneId)
+                        : sceneId;
         var meta = SceneMeta.of(entrySceneId);
         return meta != null ? meta.config : null;
     }
@@ -98,7 +108,8 @@ public class DungeonData extends GameResource {
     @Override
     public void onLoad() {
         if (this.passRewardPreviewID > 0) {
-            this.rewardPreviewData = GameData.getRewardPreviewDataMap().get(this.passRewardPreviewID);
+            this.rewardPreviewData =
+                    GameData.getRewardPreviewDataMap().get(this.passRewardPreviewID);
         }
     }
 }

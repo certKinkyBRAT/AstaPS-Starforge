@@ -1,6 +1,7 @@
 package emu.grasscutter.game.managers.blossom;
 
 import static org.junit.jupiter.api.Assertions.*;
+
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.game.managers.blossom.BlossomGraph.*;
 import emu.grasscutter.game.managers.blossom.BlossomManager.*;
@@ -15,11 +16,13 @@ import emu.grasscutter.scripts.data.SceneGroup;
 import emu.grasscutter.scripts.data.SceneSuite;
 import emu.grasscutter.scripts.data.SceneTrigger;
 import emu.grasscutter.scripts.serializer.LuaSerializer;
-import java.util.List;
-import java.util.Set;
+
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.luaj.vm2.*;
+
+import java.util.List;
+import java.util.Set;
 
 @ExtendWith(ServerResourceFixture.class)
 class BlossomNativeEncounterTest {
@@ -68,12 +71,15 @@ class BlossomNativeEncounterTest {
     void importedCampKeepsItsRosterOutOfTheInitialSuite() throws Exception {
         ScriptLoader.init();
         var bindings = ScriptLoader.getEngine().createBindings();
-        ScriptLoader.evalSource("imported camp fixture", """
+        ScriptLoader.evalSource(
+                "imported camp fixture",
+                """
                 monsters = {}
                 for i = 1, 9 do monsters[i] = { config_id = i, monster_id = 25503201 } end
                 gadgets = { { config_id = 343007, gadget_id = 70360056,
                               pos = {x = 1, y = 2, z = 3}, rot = {x = 0, y = 0, z = 0} } }
-                """, bindings);
+                """,
+                bindings);
         ImportedBlossomEncounter.complete(3, 133520343, bindings);
         var serializer = ScriptLoader.getSerializer();
         var suites = serializer.toList(SceneSuite.class, bindings.get("suites"));
@@ -81,8 +87,11 @@ class BlossomNativeEncounterTest {
         assertTrue(suites.getFirst().monsters.isEmpty());
         assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9), suites.get(1).monsters);
         var triggers = serializer.toList(SceneTrigger.class, bindings.get("triggers"));
-        assertEquals(List.of(EventType.EVENT_SELECT_OPTION, EventType.EVENT_ANY_MONSTER_DIE,
-                EventType.EVENT_BLOSSOM_PROGRESS_FINISH),
+        assertEquals(
+                List.of(
+                        EventType.EVENT_SELECT_OPTION,
+                        EventType.EVENT_ANY_MONSTER_DIE,
+                        EventType.EVENT_BLOSSOM_PROGRESS_FINISH),
                 triggers.stream().map(SceneTrigger::getEvent).toList());
         var gadgets = serializer.toList(SceneGadget.class, bindings.get("gadgets"));
         assertEquals(343009, gadgets.get(1).config_id);
@@ -94,15 +103,20 @@ class BlossomNativeEncounterTest {
         var request = GadgetInteractReq.newBuilder().setGadgetEntityId(10);
         assertFalse(BlossomManager.isClaimFinish(request.build()));
         request.setResinCostType(ResinCostType.ResinCostType_FRAGILE);
-        assertFalse(BlossomManager.isClaimFinish(
-                request.setOpType(InterOpType.InterOpType_INTER_OP_START).build()));
-        assertTrue(BlossomManager.isClaimFinish(
-                request.setOpType(InterOpType.InterOpType_INTER_OP_FINISH).build()));
-        assertTrue(BlossomManager.isClaimFinish(request.setResinCostType(
-                ResinCostType.ResinCostType_HCOIN).build()));
-        assertEquals(new ClaimCost(3, 107009, 1),
+        assertFalse(
+                BlossomManager.isClaimFinish(
+                        request.setOpType(InterOpType.InterOpType_INTER_OP_START).build()));
+        assertTrue(
+                BlossomManager.isClaimFinish(
+                        request.setOpType(InterOpType.InterOpType_INTER_OP_FINISH).build()));
+        assertTrue(
+                BlossomManager.isClaimFinish(
+                        request.setResinCostType(ResinCostType.ResinCostType_HCOIN).build()));
+        assertEquals(
+                new ClaimCost(3, 107009, 1),
                 BlossomManager.claimCost(ResinCostType.ResinCostType_MATERIAL, 0, 1));
-        assertEquals(new ClaimCost(3, 201, 50),
+        assertEquals(
+                new ClaimCost(3, 201, 50),
                 BlossomManager.claimCost(ResinCostType.ResinCostType_HCOIN, 0, 1));
     }
 
@@ -113,9 +127,11 @@ class BlossomNativeEncounterTest {
         assertTrue(BlossomManager.hasEncounter(group));
         assertEquals(List.of(36007, 36008), group.getSuiteByIndex(1).gadgets);
         assertTrue(group.getSuiteByIndex(1).monsters.isEmpty());
-        assertEquals(List.of(25131001, 25131401, 25131601),
+        assertEquals(
+                List.of(25131001, 25131401, 25131601),
                 group.getSuiteByIndex(2).sceneMonsters.stream().map(m -> m.monster_id).toList());
-        assertEquals(List.of(25131201, 25131201, 25131601),
+        assertEquals(
+                List.of(25131201, 25131201, 25131601),
                 group.getSuiteByIndex(3).sceneMonsters.stream().map(m -> m.monster_id).toList());
         assertTrue(group.gadgets.get(36009).is_blossom_chest);
         assertEquals(7683.596, group.gadgets.get(36007).pos.getX(), 0.001);
@@ -127,8 +143,11 @@ class BlossomNativeEncounterTest {
         for (int groupId : List.of(133403313, 133412177)) {
             var group = SceneGroup.of(groupId).load(3);
             assertTrue(BlossomManager.hasEncounter(group));
-            assertEquals(List.of(70360056, 70360057), group.getSuiteByIndex(1).sceneGadgets.stream()
-                    .map(gadget -> gadget.gadget_id).toList());
+            assertEquals(
+                    List.of(70360056, 70360057),
+                    group.getSuiteByIndex(1).sceneGadgets.stream()
+                            .map(gadget -> gadget.gadget_id)
+                            .toList());
             assertEquals(2, group.getSuiteByIndex(2).sceneMonsters.size());
             assertEquals(2, group.getSuiteByIndex(3).sceneMonsters.size());
         }
@@ -137,10 +156,11 @@ class BlossomNativeEncounterTest {
     @Test
     void erinnyesSuccessorsUseTheSurfaceRouteForOutcropsRewardsAndWaves() throws Exception {
         ScriptLoader.init();
-        var camps = List.of(
-                new Position(3612.2007f, 483.12573f, 3011.7634f),
-                new Position(3607.154f, 499.915f, 3077.438f),
-                new Position(3667.607f, 502.90576f, 3088.6006f));
+        var camps =
+                List.of(
+                        new Position(3612.2007f, 483.12573f, 3011.7634f),
+                        new Position(3607.154f, 499.915f, 3077.438f),
+                        new Position(3667.607f, 502.90576f, 3088.6006f));
         for (int i = 0; i < camps.size(); i++) {
             var group = SceneGroup.of(133412177 + i).load(3);
             var anchor = camps.get(i);
@@ -153,8 +173,12 @@ class BlossomNativeEncounterTest {
             var firstWave = group.getSuiteByIndex(2).sceneMonsters;
             assertEquals(i == 1 ? 5 : 2, firstWave.size());
             assertEquals(2, group.getSuiteByIndex(3).sceneMonsters.size());
-            assertTrue(group.monsters.values().stream().allMatch(monster ->
-                    monster.pos.computeDistance(anchor) <= 6 && Math.abs(monster.pos.getY() - anchor.getY()) <= 2.25));
+            assertTrue(
+                    group.monsters.values().stream()
+                            .allMatch(monster ->
+                                    monster.pos.computeDistance(anchor) <= 6
+                                            && Math.abs(monster.pos.getY() - anchor.getY())
+                                                    <= 2.25));
         }
     }
 }

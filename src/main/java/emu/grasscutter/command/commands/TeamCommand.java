@@ -11,10 +11,7 @@ import java.util.*;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
 
-@Command(
-        label = "team",
-        permission = "player.team",
-        permissionTargeted = "player.team.others")
+@Command(label = "team", permission = "player.team", permissionTargeted = "player.team.others")
 public final class TeamCommand implements CommandHandler {
     private static final int BASE_AVATARID = 10000000;
 
@@ -193,7 +190,8 @@ public final class TeamCommand implements CommandHandler {
             }
 
             if (!ignoreList.isEmpty()) {
-                CommandOutput.sendTranslatedMessage(sender, "commands.team.ignore_index", ignoreList);
+                CommandOutput.sendTranslatedMessage(
+                        sender, "commands.team.ignore_index", ignoreList);
             }
 
             currentTeamAvatars.removeAll(indexes);
@@ -250,7 +248,8 @@ public final class TeamCommand implements CommandHandler {
             }
 
             if (!targetPlayer.getAvatars().hasAvatar(avatarId)) {
-                CommandOutput.sendTranslatedMessage(sender, "commands.team.avatar_not_found", avatarId);
+                CommandOutput.sendTranslatedMessage(
+                        sender, "commands.team.avatar_not_found", avatarId);
                 return false;
             }
 
