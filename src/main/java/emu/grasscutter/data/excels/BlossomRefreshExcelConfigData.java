@@ -8,8 +8,7 @@ import lombok.Getter;
 @ResourceType(name = "BlossomRefreshExcelConfigData.json")
 @Getter
 public class BlossomRefreshExcelConfigData extends GameResource {
-    @Getter
-    private int id;
+    @Getter private int id;
     // Map details
     private long nameTextMapHash;
     private long descTextMapHash;
@@ -18,14 +17,18 @@ public class BlossomRefreshExcelConfigData extends GameResource {
 
     // Refresh details
     private String refreshType; // Leyline blossoms, magical ore outcrops
-    private int refreshCount; // Number of entries to spawn at refresh (1 for each leyline type for each city,
+    private int
+            refreshCount; // Number of entries to spawn at refresh (1 for each leyline type for each
+                          // city,
     // 4 for magical ore for each city)
     private String refreshTime; // Server time-of-day to refresh at
+
     @SerializedName(value = "RefreshCondVec", alternate = "refreshCondVec")
     private RefreshCond[] refreshCondVec; // AR requirements etc.
 
     private int cityId;
     private int blossomChestId; // 1 for mora, 2 for exp
+
     @SerializedName(value = "DropVec", alternate = "dropVec")
     private Drop[] dropVec;
 
@@ -37,6 +40,7 @@ public class BlossomRefreshExcelConfigData extends GameResource {
     public static class Drop {
         @SerializedName(value = "drop_id", alternate = "dropId")
         int dropId;
+
         @SerializedName(value = "preview_reward", alternate = "previewReward")
         int previewReward;
     }

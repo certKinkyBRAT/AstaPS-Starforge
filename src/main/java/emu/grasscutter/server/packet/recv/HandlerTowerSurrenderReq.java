@@ -54,7 +54,8 @@ public class HandlerTowerSurrenderReq extends PacketHandler {
             }
             Grasscutter.getLogger()
                     .info(
-                            "Tower surrender uid={} reconfigure=true seq={} chamber={} (restart current chamber)",
+                            "Tower surrender uid={} reconfigure=true seq={} chamber={} (restart"
+                                + " current chamber)",
                             player.getUid(),
                             clientSeq,
                             tower.getCurrentLevel());
@@ -62,7 +63,8 @@ public class HandlerTowerSurrenderReq extends PacketHandler {
         }
 
         if (inTower) {
-            if (player.getTowerManager().isInProgress()) player.getTowerManager().clearAbyssResume();
+            if (player.getTowerManager().isInProgress())
+                player.getTowerManager().clearAbyssResume();
             player.getTowerManager().clearAwaitingTeamReconfigure();
             TowerAbyssFix.endChallengeUi(player, true);
             player.getTowerManager().onEnd();
@@ -71,7 +73,10 @@ public class HandlerTowerSurrenderReq extends PacketHandler {
                 scene.setDontDestroyWhenEmpty(false);
             }
             Grasscutter.getLogger()
-                    .info("Tower surrender uid={} reconfigure=false seq={}", player.getUid(), clientSeq);
+                    .info(
+                            "Tower surrender uid={} reconfigure=false seq={}",
+                            player.getUid(),
+                            clientSeq);
         }
 
         session.send(new PacketTowerSurrenderRsp(0, clientSeq));

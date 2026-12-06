@@ -14,6 +14,7 @@ public class TowerData {
 
     /** A cleared chamber has a next chamber on the same floor. */
     boolean chamberCheckpoint;
+
     @Transient int currentLevelId;
 
     /** floorId - Record */
@@ -24,6 +25,7 @@ public class TowerData {
      * schedule floors (9-12) are wiped; entrance floors stay.
      */
     int lastScheduleId;
+
     long lastRotationPeriod;
 
     /**
@@ -49,7 +51,10 @@ public class TowerData {
     /** Which temporary team half was active when the session dropped. */
     int abyssTempTeamIndex = -1;
 
-    /** When true, login should restore {@link #abyssTeamGuids} instead of dumping the player outside. */
+    /**
+     * When true, login should restore {@link #abyssTeamGuids} instead of dumping the player
+     * outside.
+     */
     boolean resumeAbyssOnLogin;
 
     /** Buff cards offered for the current chamber; cleared when the chamber changes. */

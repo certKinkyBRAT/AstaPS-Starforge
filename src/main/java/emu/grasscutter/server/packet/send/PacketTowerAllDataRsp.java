@@ -15,8 +15,10 @@ public class PacketTowerAllDataRsp extends BasePacket {
     public PacketTowerAllDataRsp(TowerSystem towerScheduleManager, TowerManager towerManager) {
         super(PacketOpcodes.TowerAllDataRsp);
 
-        var schedule = towerManager == null
-                ? towerScheduleManager.getCurrentTowerScheduleData() : towerManager.getCurrentSchedule();
+        var schedule =
+                towerManager == null
+                        ? towerScheduleManager.getCurrentTowerScheduleData()
+                        : towerManager.getCurrentSchedule();
         if (schedule == null) {
             this.setData(TowerAllDataRsp.newBuilder().setRetcode(Retcode.RET_TOWER_NOT_OPEN_VALUE));
             return;
@@ -37,17 +39,18 @@ public class PacketTowerAllDataRsp extends BasePacket {
         int validRecordCount =
                 (int)
                         recordList.stream()
-                                .filter(
-                                        rec ->
-                                                rec.getPassedLevelMapMap().values().stream()
-                                                        .anyMatch(stars -> stars > 0))
+                                .filter(rec ->
+                                        rec.getPassedLevelMapMap().values().stream()
+                                                .anyMatch(stars -> stars > 0))
                                 .count();
 
         int skipTo = towerManager.getSkipToFloorIndex();
         var skipState =
                 TowerAllDataRsp._TowerSkipFloorState.forNumber(towerManager.getSkipFloorState());
         if (skipState == null) {
-            skipState = TowerAllDataRsp._TowerSkipFloorState._TowerSkipFloorState_TOWER_SKIP_FLOOR_STATE_NONE;
+            skipState =
+                    TowerAllDataRsp._TowerSkipFloorState
+                            ._TowerSkipFloorState_TOWER_SKIP_FLOOR_STATE_NONE;
         }
 
         var builder =
@@ -56,11 +59,14 @@ public class PacketTowerAllDataRsp extends BasePacket {
                         .setCurLevelRecord(towerManager.getChamberRecordForMenu())
                         .addAllTowerFloorRecordList(recordList)
                         .setScheduleStartTime(scheduleStart)
-                        .setValidTowerRecordNum(Math.max(validRecordCount, recordList.isEmpty() ? 0 : 1))
+                        .setValidTowerRecordNum(
+                                Math.max(validRecordCount, recordList.isEmpty() ? 0 : 1))
                         .setSkipToFloorIndex(skipTo)
                         .setTowerSkipFloorState(skipState)
                         .setNextScheduleChangeTime(
-                                TowerSystem.hasResetDeadline() ? DateHelper.getUnixTime(scheduleWindow.endTime()) : 0)
+                                TowerSystem.hasResetDeadline()
+                                        ? DateHelper.getUnixTime(scheduleWindow.endTime())
+                                        : 0)
                         .putAllFloorOpenTimeMap(openTimeMap)
                         .setIsFinishedEntranceFloor(towerManager.canEnterScheduleFloor());
 
@@ -74,7 +80,8 @@ public class PacketTowerAllDataRsp extends BasePacket {
 
     public static TowerFloorRecord toFloorProto(TowerLevelRecord rec) {
         var clean = cleanStarMap(rec.getPassedLevelMap());
-        // Claim cursor only — do not snap this up toward star totals or the client marks chests claimed.
+        // Claim cursor only — do not snap this up toward star totals or the client marks chests
+        // claimed.
         int progress = Math.max(0, Math.min(9, rec.getFloorStarRewardProgress()));
         progress = (progress / 3) * 3;
         return TowerFloorRecord.newBuilder()
@@ -88,20 +95,20 @@ public class PacketTowerAllDataRsp extends BasePacket {
     private static List<TowerLevelRecordOuterClass.TowerLevelRecord> buildFromPassedLevelMap(
             Map<Integer, Integer> map) {
         return map.entrySet().stream()
-                .map(
-                        item ->
-                                TowerLevelRecordOuterClass.TowerLevelRecord.newBuilder()
-                                        .setLevelId(item.getKey())
-                                        .addAllSatisfiedCondList(
-                                                IntStream.range(1, item.getValue() + 1).boxed().toList())
-                                        .build())
+                .map(item ->
+                        TowerLevelRecordOuterClass.TowerLevelRecord.newBuilder()
+                                .setLevelId(item.getKey())
+                                .addAllSatisfiedCondList(
+                                        IntStream.range(1, item.getValue() + 1).boxed().toList())
+                                .build())
                 .toList();
     }
 
     private static Map<Integer, Integer> cleanStarMap(Map<Integer, Integer> map) {
         if (map == null || map.isEmpty()) return Map.of();
         return map.entrySet().stream()
-                .filter(entry -> entry.getKey() != null && entry.getValue() != null && entry.getValue() > 0)
+                .filter(entry ->
+                        entry.getKey() != null && entry.getValue() != null && entry.getValue() > 0)
                 .collect(
                         java.util.stream.Collectors.toMap(
                                 Map.Entry::getKey,

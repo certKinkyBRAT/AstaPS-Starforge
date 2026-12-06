@@ -15,7 +15,10 @@ import java.util.Arrays;
 public final class ActionKillSelf extends AbilityActionHandler {
     @Override
     public boolean execute(
-            Ability ability, AbilityModifierAction action, ByteString abilityData, GameEntity target) {
+            Ability ability,
+            AbilityModifierAction action,
+            ByteString abilityData,
+            GameEntity target) {
         if (target == null) {
             Grasscutter.getLogger().warn("Tried killing null target");
             return false;
@@ -25,8 +28,9 @@ public final class ActionKillSelf extends AbilityActionHandler {
         // child selection is a no-op, so it cannot kill the boss that issued the action.
         if (action.otherTargets != null
                 && "SelectTargetsByChildren".equals(action.otherTargets.get("$type"))) {
-            var children = emu.grasscutter.game.ability.AbilityTargetSelector.select(
-                    action.otherTargets, ability, target);
+            var children =
+                    emu.grasscutter.game.ability.AbilityTargetSelector.select(
+                            action.otherTargets, ability, target);
             if (children != null) children.forEach(child -> finish(action, child));
             return true;
         }
@@ -42,21 +46,28 @@ public final class ActionKillSelf extends AbilityActionHandler {
 
         if (action.configIdArray != null && action.configIdArray.length > 0) {
             if (!(target instanceof EntityBaseGadget gadget)
-                    || Arrays.stream(action.configIdArray).noneMatch(id -> id == gadget.getGadgetId())) {
+                    || Arrays.stream(action.configIdArray)
+                            .noneMatch(id -> id == gadget.getGadgetId())) {
                 return true;
             }
         }
 
-        // killSelfType "Disappear" is the entity fading out or flying away - a bird leaving when the
-        // player walks up to it, a gadget whose disappear timer ran out. Going through killEntity here
-        // reported a death the player never caused: LifeStateChangeNotify(LIFE_DEAD), the creature's
-        // killDrop on the ground (crane meat and raw meat raining down from birds in flight), and the
+        // killSelfType "Disappear" is the entity fading out or flying away - a bird leaving when
+        // the
+        // player walks up to it, a gadget whose disappear timer ran out. Going through killEntity
+        // here
+        // reported a death the player never caused: LifeStateChangeNotify(LIFE_DEAD), the
+        // creature's
+        // killDrop on the ground (crane meat and raw meat raining down from birds in flight), and
+        // the
         // spawn recorded as consumed, so the wildlife stayed gone for the whole respawn interval.
-        // The client already played the disappear itself, so all that is left is taking the entity out.
+        // The client already played the disappear itself, so all that is left is taking the entity
+        // out.
         if (isDisappearKillSelf(action)) {
             Grasscutter.getLogger()
                     .debug(
-                            "ActionKillSelf: removing entity {} ({}) for killSelfType=Disappear without death",
+                            "ActionKillSelf: removing entity {} ({}) for killSelfType=Disappear"
+                                + " without death",
                             target.getId(),
                             target.getEntityTypeId());
             target.getScene().removeEntity(target, VisionType.VisionType_VISION_REMOVE);
@@ -68,6 +79,7 @@ public final class ActionKillSelf extends AbilityActionHandler {
     }
 
     private static boolean isDisappearKillSelf(AbilityModifierAction action) {
-        return action.killSelfType != null && "Disappear".equalsIgnoreCase(action.killSelfType.trim());
+        return action.killSelfType != null
+                && "Disappear".equalsIgnoreCase(action.killSelfType.trim());
     }
 }

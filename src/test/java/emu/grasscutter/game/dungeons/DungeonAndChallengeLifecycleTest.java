@@ -65,14 +65,21 @@ final class DungeonAndChallengeLifecycleTest {
         // The original pass rule for dungeon 1005 combines quest 30610 with a 480-second limit.
         int fixtureRuleId = 992092;
         var rules = GameData.getDungeonPassConfigDataMap();
-        var previous = rules.put(fixtureRuleId, JsonUtils.decode("""
-                {id:992092,logicType:'LOGIC_AND',conds:[
-                    {condType:'DUNGEON_COND_FINISH_QUEST',param:[30610,0,0]},
-                    {condType:'DUNGEON_COND_IN_TIME',param:[480,0,0]}
-                ]}
-                """, DungeonPassConfigData.class));
+        var previous =
+                rules.put(
+                        fixtureRuleId,
+                        JsonUtils.decode(
+                                """
+                                {id:992092,logicType:'LOGIC_AND',conds:[
+                                    {condType:'DUNGEON_COND_FINISH_QUEST',param:[30610,0,0]},
+                                    {condType:'DUNGEON_COND_IN_TIME',param:[480,0,0]}
+                                ]}
+                                """,
+                                DungeonPassConfigData.class));
         try {
-            var data = JsonUtils.decode("{id:1005,passCond:992092,type:'DUNGEON_PLOT'}", DungeonData.class);
+            var data =
+                    JsonUtils.decode(
+                            "{id:1005,passCond:992092,type:'DUNGEON_PLOT'}", DungeonData.class);
             var manager = new DungeonManager(scene, data);
             var settlements = new ArrayList<DungeonEndReason>();
             scene.setDungeonManager(manager);
@@ -122,8 +129,9 @@ final class DungeonAndChallengeLifecycleTest {
     void aLivingGuardTargetNeverReportsZeroPercent() {
         int gadgetId = 992093;
         var gadgets = GameData.getGadgetDataMap();
-        var previous = gadgets.put(gadgetId,
-                JsonUtils.decode("{id:992093,type:'Gadget'}", GadgetData.class));
+        var previous =
+                gadgets.put(
+                        gadgetId, JsonUtils.decode("{id:992093,type:'Gadget'}", GadgetData.class));
         try {
             var group = SceneGroup.of(234101003);
             var guard = new EntityGadget(scene, gadgetId, new Position());
@@ -154,13 +162,21 @@ final class DungeonAndChallengeLifecycleTest {
     void finalKillSendsTheResultWithoutAStaleTimerUpdate() throws Exception {
         var group = SceneGroup.of(242001001);
         var data = JsonUtils.decode("{id:992094,hpBase:10}", MonsterData.class);
-        var monster = new EntityMonster(scene, data, new Position(), new Position(), 1) {
-            @Override
-            public void initAbilities() {}
-        };
+        var monster =
+                new EntityMonster(scene, data, new Position(), new Position(), 1) {
+                    @Override
+                    public void initAbilities() {}
+                };
         monster.setGroupId(group.id);
-        var challenge = challenge(group, 5, 1001, 15,
-                List.of(new KillMonsterCountTrigger(), new KillMonsterTimeIncTrigger(15, 0)));
+        var challenge =
+                challenge(
+                        group,
+                        5,
+                        1001,
+                        15,
+                        List.of(
+                                new KillMonsterCountTrigger(),
+                                new KillMonsterTimeIncTrigger(15, 0)));
         challenge.start();
         scene.sent.clear();
 
@@ -180,19 +196,22 @@ final class DungeonAndChallengeLifecycleTest {
 
     @Test
     void abyssSendsTheActiveChamberBeforeTheTimersForBothHalves() throws Exception {
-        var participant = new Player() {
-            private final TowerManager tower = new TowerManager(this) {
-                @Override
-                public void onBegin() {
-                    scene.broadcastPacket(new PacketTowerCurLevelRecordChangeNotify(1044, 1));
-                }
-            };
+        var participant =
+                new Player() {
+                    private final TowerManager tower =
+                            new TowerManager(this) {
+                                @Override
+                                public void onBegin() {
+                                    scene.broadcastPacket(
+                                            new PacketTowerCurLevelRecordChangeNotify(1044, 1));
+                                }
+                            };
 
-            @Override
-            public TowerManager getTowerManager() {
-                return tower;
-            }
-        };
+                    @Override
+                    public TowerManager getTowerManager() {
+                        return tower;
+                    }
+                };
         scene.getPlayers().add(participant);
         var data = JsonUtils.decode("{id:3407,type:'DUNGEON_TOWER'}", DungeonData.class);
         var manager = new DungeonManager(scene, data);
@@ -204,8 +223,13 @@ final class DungeonAndChallengeLifecycleTest {
             scene.sent.clear();
             scene.now = half == 1 ? 100 : 140;
             int timeLimit = half == 1 ? 600 : 560;
-            var challenge = challenge(group, 196 + half, half, timeLimit,
-                    List.of(new KillMonsterCountTrigger(), new InTimeTrigger()));
+            var challenge =
+                    challenge(
+                            group,
+                            196 + half,
+                            half,
+                            timeLimit,
+                            List.of(new KillMonsterCountTrigger(), new InTimeTrigger()));
             challenge.start();
 
             assertInstanceOf(PacketTowerCurLevelRecordChangeNotify.class, scene.sent.get(0));
@@ -257,7 +281,8 @@ final class DungeonAndChallengeLifecycleTest {
 
     private WorldChallenge challenge(
             SceneGroup group, int id, int index, int timeLimit, List<ChallengeTrigger> triggers) {
-        var challenge = new WorldChallenge(scene, group, id, index, List.of(), timeLimit, 2, triggers);
+        var challenge =
+                new WorldChallenge(scene, group, id, index, List.of(), timeLimit, 2, triggers);
         scene.setChallenge(challenge);
         return challenge;
     }

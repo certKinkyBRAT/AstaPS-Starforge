@@ -31,14 +31,12 @@ public class WorldDataSystem extends BaseGameSystem {
 
         try {
             DataLoader.loadList("ChestReward.json", ChestReward.class)
-                    .forEach(
-                            reward ->
-                                    reward
-                                            .getObjNames()
-                                            .forEach(
-                                                    name ->
-                                                            chestInteractHandlerMap.computeIfAbsent(
-                                                                    name, x -> new NormalChestInteractHandler(reward))));
+                    .forEach(reward ->
+                            reward.getObjNames()
+                                    .forEach(name ->
+                                            chestInteractHandlerMap.computeIfAbsent(
+                                                    name,
+                                                    x -> new NormalChestInteractHandler(reward))));
         } catch (Exception e) {
             Grasscutter.getLogger().error("Unable to load chest reward config.", e);
         }
@@ -57,7 +55,11 @@ public class WorldDataSystem extends BaseGameSystem {
                 return group;
             } catch (LuaError luaError) {
                 Grasscutter.getLogger()
-                        .error("failed to get investigationGroup {} in scene{}:", groupId, sceneId, luaError);
+                        .error(
+                                "failed to get investigationGroup {} in scene{}:",
+                                groupId,
+                                sceneId,
+                                luaError);
             }
         }
         return sceneInvestigationGroupMap.get(key);
@@ -85,8 +87,8 @@ public class WorldDataSystem extends BaseGameSystem {
         }
     }
 
-    public List<InvestigationMonsterOuterClass.InvestigationMonster> getInvestigationMonstersByCityId(
-            Player player, int cityId) {
+    public List<InvestigationMonsterOuterClass.InvestigationMonster>
+            getInvestigationMonstersByCityId(Player player, int cityId) {
         var cityData = GameData.getCityDataMap().get(cityId);
         if (cityData == null) {
             Grasscutter.getLogger().warn("City not exist {}", cityId);
@@ -95,19 +97,27 @@ public class WorldDataSystem extends BaseGameSystem {
 
         // Sequential: InvestigationTrackHelper loads Lua groups via shared ScriptLoader bindings.
         var entries = GameData.getInvestigationMonsterDataMap();
-        var results = entries.values().stream()
-                .filter(imd -> imd.getCityId() == cityId)
-                .map(imd -> this.getInvestigationMonster(player, imd))
-                .filter(Objects::nonNull)
-                .collect(java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
-        if (cityId == 1 && GameData.getMonsterDataMap().containsKey(25134601)
+        var results =
+                entries.values().stream()
+                        .filter(imd -> imd.getCityId() == cityId)
+                        .map(imd -> this.getInvestigationMonster(player, imd))
+                        .filter(Objects::nonNull)
+                        .collect(
+                                java.util.stream.Collectors.toCollection(java.util.ArrayList::new));
+        if (cityId == 1
+                && GameData.getMonsterDataMap().containsKey(25134601)
                 && !entries.containsKey(WorldBossSpawnHelper.WAVEBINDER_INVESTIGATION)
-                && entries.values().stream().noneMatch(entry -> entry.getMonsterIdList() != null
-                        && entry.getMonsterIdList().contains(25134601))) {
-            var wavebinder = emu.grasscutter.utils.JsonUtils.decode("""
-                    {"id":104,"cityId":1,"monsterCategory":"Boss","groupIdList":[139000001],
-                     "monsterIdList":[25134601],"mapMarkCreateType":"ExtraConditions"}
-                    """, InvestigationMonsterData.class);
+                && entries.values().stream()
+                        .noneMatch(entry ->
+                                entry.getMonsterIdList() != null
+                                        && entry.getMonsterIdList().contains(25134601))) {
+            var wavebinder =
+                    emu.grasscutter.utils.JsonUtils.decode(
+                            """
+                            {"id":104,"cityId":1,"monsterCategory":"Boss","groupIdList":[139000001],
+                             "monsterIdList":[25134601],"mapMarkCreateType":"ExtraConditions"}
+                            """,
+                            InvestigationMonsterData.class);
             var entry = getInvestigationMonster(player, wavebinder);
             if (entry != null) results.add(entry);
         }

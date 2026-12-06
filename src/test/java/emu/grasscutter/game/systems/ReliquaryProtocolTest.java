@@ -5,7 +5,6 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.Gson;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
-
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.CombineReqOuterClass.CombineReq;
 import emu.grasscutter.net.proto.CombineRspOuterClass.CombineRsp;
@@ -19,11 +18,9 @@ import emu.grasscutter.net.proto.SaveReliquaryWearCustomDataRspOuterClass.SaveRe
 import emu.grasscutter.net.proto.ServerRedPointStateNotifyOuterClass.ServerRedPointStateNotify;
 import emu.grasscutter.net.proto.Uint32PairOuterClass.Uint32Pair;
 import emu.grasscutter.server.packet.send.*;
-
-import org.junit.jupiter.api.Test;
-
 import java.io.ByteArrayOutputStream;
 import java.util.*;
+import org.junit.jupiter.api.Test;
 
 final class ReliquaryProtocolTest {
     @Test
@@ -72,17 +69,18 @@ final class ReliquaryProtocolTest {
     @Test
     void transmuterSnapshotKeepsLegacyProgressWithoutCountersOrDeadline() throws Exception {
         var state =
-                new Gson().fromJson(
-                        """
-                        {
-                          "progress": 49.5,
-                          "extractedThisCycle": 1,
-                          "definedSuites": {"15041": 2},
-                          "cycleEndUnix": 1789156800,
-                          "scheduleId": 1789156800
-                        }
-                        """,
-                        ArtifactTransmuterSystem.PlayerState.class);
+                new Gson()
+                        .fromJson(
+                                """
+                                {
+                                  "progress": 49.5,
+                                  "extractedThisCycle": 1,
+                                  "definedSuites": {"15041": 2},
+                                  "cycleEndUnix": 1789156800,
+                                  "scheduleId": 1789156800
+                                }
+                                """,
+                                ArtifactTransmuterSystem.PlayerState.class);
         var packet = new PacketReliquaryOfferDataNotify(state);
         assertEquals(29798, packet.getOpcode());
         var fields = scalarFields(packet.getData());

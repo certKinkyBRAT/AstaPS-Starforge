@@ -1,7 +1,6 @@
 package emu.grasscutter.game.systems;
 
 import dev.morphia.annotations.Entity;
-
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.ItemData;
@@ -18,7 +17,6 @@ import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.FileUtils;
 import emu.grasscutter.utils.objects.WeightedList;
-
 import java.nio.file.Files;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -105,7 +103,8 @@ public final class ArtifactTransmuterSystem {
                 var c = ReliquaryConfig.get();
                 var st = state(player);
                 var inv = player.getInventory();
-                ReliquarySystem.require(req.getScheduleId() == ReliquaryState.Transmuter.SCHEDULE_ID);
+                ReliquarySystem.require(
+                        req.getScheduleId() == ReliquaryState.Transmuter.SCHEDULE_ID);
                 ReliquarySystem.require(
                         req.getReliquaryGuidListCount() <= c.value(OFFERING, 2)
                                 && req.getItemListCount() <= 64);
@@ -149,10 +148,9 @@ public final class ArtifactTransmuterSystem {
                 int count = (int) output;
                 var payment =
                         costs.entrySet().stream()
-                                .map(
-                                        e ->
-                                                new emu.grasscutter.data.common.ItemParamData(
-                                                        e.getKey(), e.getValue()))
+                                .map(e ->
+                                        new emu.grasscutter.data.common.ItemParamData(
+                                                e.getKey(), e.getValue()))
                                 .toList();
                 java.util.function.BooleanSupplier consume =
                         () -> {
@@ -332,10 +330,14 @@ public final class ArtifactTransmuterSystem {
         var current = item.getItemData();
         var append = item.getAppendPropIdList();
         var chosen = item.getPurchasedAppendPropIdList();
-        if (current == null || current.getItemType() != ItemType.ITEM_RELIQUARY
-                || chosen == null || chosen.isEmpty()
-                || item.getLevel() < 1 || item.getLevel() > 4
-                || append == null || append.size() != 3
+        if (current == null
+                || current.getItemType() != ItemType.ITEM_RELIQUARY
+                || chosen == null
+                || chosen.isEmpty()
+                || item.getLevel() < 1
+                || item.getLevel() > 4
+                || append == null
+                || append.size() != 3
                 || effectiveAppendPropNum(current) != 3
                 || current.getEquipType() == null) {
             return false;
@@ -376,7 +378,9 @@ public final class ArtifactTransmuterSystem {
     }
 
     private static boolean fillStartingSubstats(
-            List<Integer> append, Set<FightProperty> used, List<ReliquaryAffixData> affixes,
+            List<Integer> append,
+            Set<FightProperty> used,
+            List<ReliquaryAffixData> affixes,
             List<ReliquaryAffixData> standardAffixes) {
         while (append.size() < 4) {
             var affix = pickRandomMaxRoll(affixes, used);
@@ -467,9 +471,10 @@ public final class ArtifactTransmuterSystem {
     }
 
     /**
-     * Classic open-world 5-star families encode the initial affix count in the ones digit (71520..71524).
-     * Some server resource dumps wrongly flatten excel {@code appendPropNum} to 4 for every row -
-     * client still uses the real digit, so trust id%10 for classic 501+main depot pieces.
+     * Classic open-world 5-star families encode the initial affix count in the ones digit
+     * (71520..71524). Some server resource dumps wrongly flatten excel {@code appendPropNum} to 4
+     * for every row - client still uses the real digit, so trust id%10 for classic 501+main depot
+     * pieces.
      */
     static int effectiveAppendPropNum(ItemData data) {
         if (data == null) {
@@ -512,7 +517,11 @@ public final class ArtifactTransmuterSystem {
     }
 
     private static boolean isClassicMainDepot(int depotId) {
-        return depotId == 1000 || depotId == 2000 || depotId == 3000 || depotId == 4000 || depotId == 5000;
+        return depotId == 1000
+                || depotId == 2000
+                || depotId == 3000
+                || depotId == 4000
+                || depotId == 5000;
     }
 
     /** Classic 5-star main-prop depots by EquipType value. */
@@ -550,12 +559,18 @@ public final class ArtifactTransmuterSystem {
     private static List<ReliquaryAffixData> rollableAffixes(int depotId) {
         return GameData.getReliquaryAffixDataMap().values().stream()
                 .filter(a -> a.getDepotId() == depotId && a.getWeight() > 0)
-                .filter(a -> a.getFightProp() != null && a.getFightProp() != FightProperty.FIGHT_PROP_NONE)
+                .filter(a ->
+                        a.getFightProp() != null
+                                && a.getFightProp() != FightProperty.FIGHT_PROP_NONE)
                 .toList();
     }
 
-    private static ReliquaryAffixData maxRoll(List<ReliquaryAffixData> affixes, FightProperty prop) {
-        return affixes.stream().filter(a -> a.getFightProp() == prop).max(BY_ROLL_VALUE).orElse(null);
+    private static ReliquaryAffixData maxRoll(
+            List<ReliquaryAffixData> affixes, FightProperty prop) {
+        return affixes.stream()
+                .filter(a -> a.getFightProp() == prop)
+                .max(BY_ROLL_VALUE)
+                .orElse(null);
     }
 
     private static ReliquaryAffixData pickRandomMaxRoll(

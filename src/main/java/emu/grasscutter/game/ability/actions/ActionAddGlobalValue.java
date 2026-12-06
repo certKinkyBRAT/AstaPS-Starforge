@@ -15,12 +15,17 @@ import java.util.Map;
 public final class ActionAddGlobalValue extends AbilityActionHandler {
     @Override
     public boolean execute(
-            Ability ability, AbilityModifierAction action, ByteString abilityData, GameEntity target) {
+            Ability ability,
+            AbilityModifierAction action,
+            ByteString abilityData,
+            GameEntity target) {
         if (HymnOfTheMaelstrom.isClientOwnedGlobal(ability, action.key)) return true;
         if (action.predicates != null && !action.predicates.isEmpty()) {
             @SuppressWarnings("unchecked")
-            List<Map<String, Object>> preds = (List<Map<String, Object>>) (List<?>) action.predicates;
-            if (!PredicateEvaluator.all(preds, ability, ability.getOwner(), target, action)) return true;
+            List<Map<String, Object>> preds =
+                    (List<Map<String, Object>>) (List<?>) action.predicates;
+            if (!PredicateEvaluator.all(preds, ability, ability.getOwner(), target, action))
+                return true;
         }
         var properties = propertiesFor(ability);
         target = resolveTarget(ability, target, action.target);
@@ -45,7 +50,8 @@ public final class ActionAddGlobalValue extends AbilityActionHandler {
             var scene = target.getScene();
             var recipient = scene == null ? ability.getPlayerOwner() : scene.getHost();
             if (recipient != null) {
-                recipient.sendPacket(new PacketServerGlobalValueChangeNotify(target, valueKey, newValue));
+                recipient.sendPacket(
+                        new PacketServerGlobalValueChangeNotify(target, valueKey, newValue));
             }
         }
 

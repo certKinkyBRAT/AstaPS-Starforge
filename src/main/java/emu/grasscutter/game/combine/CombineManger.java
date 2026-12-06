@@ -12,9 +12,7 @@ import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.packet.send.*;
 import emu.grasscutter.utils.Utils;
-
 import it.unimi.dsi.fastutil.ints.*;
-
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -29,10 +27,9 @@ public class CombineManger extends BaseGameSystem {
     public static void initialize() {
         try {
             DataLoader.loadList("ReliquaryDecompose.json", ReliquaryDecomposeEntry.class)
-                    .forEach(
-                            entry -> {
-                                reliquaryDecomposeData.put(entry.getConfigId(), entry.getItems());
-                            });
+                    .forEach(entry -> {
+                        reliquaryDecomposeData.put(entry.getConfigId(), entry.getItems());
+                    });
             Grasscutter.getLogger()
                     .debug("Loaded {} reliquary decompose entries.", reliquaryDecomposeData.size());
         } catch (Exception ex) {
@@ -125,8 +122,7 @@ public class CombineManger extends BaseGameSystem {
 
         CombineResult result = new CombineResult();
         result.setMaterial(scaleItems(material, count));
-        result.setResult(
-                List.of(new ItemParamData(combineData.getResultItemId(), resultCount)));
+        result.setResult(List.of(new ItemParamData(combineData.getResultItemId(), resultCount)));
         result.setExtra(List.of());
         result.setBack(List.of());
 
@@ -167,7 +163,8 @@ public class CombineManger extends BaseGameSystem {
             if (relic == null
                     || emu.grasscutter.game.systems.ReliquarySystem.pending(player, relic)) {
                 player.sendPacket(
-                        new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+                        new PacketReliquaryDecomposeRsp(
+                                Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
                 return;
             }
         }

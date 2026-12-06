@@ -1,6 +1,6 @@
 /*
  * Decompiled with CFR 0.152.
- * 
+ *
  * Could not load the following classes:
  *  com.mongodb.client.MongoCollection
  *  com.mongodb.client.model.Filters
@@ -41,12 +41,6 @@ import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.inventory.MaterialType;
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.game.world.NodKraiExploreSpawnHelper;
-import emu.grasscutter.game.world.SnezhnayaExploreSpawnHelper;
-import emu.grasscutter.game.world.Scene;
-import emu.grasscutter.game.world.SceneGroupInstance;
-import emu.grasscutter.game.world.SpawnDataEntry;
-import emu.grasscutter.game.world.WorldBossSpawnHelper;
 import emu.grasscutter.scripts.data.SceneGadget;
 import emu.grasscutter.scripts.data.SceneGroup;
 import java.lang.reflect.Field;
@@ -102,8 +96,9 @@ public final class OpenWorldSpawnHelper {
     static Set<Integer> loadSpecialtyItemIds(java.nio.file.Path path) throws java.io.IOException {
         if (!Files.isRegularFile(path)) return Set.of();
         return JsonUtils.loadToList(path, MaterialSource.class).stream()
-                .filter(source -> source.jumpTargets != null
-                        && source.jumpTargets.contains("JUMP_TRACKING_GATHER_CIRCLE"))
+                .filter(source ->
+                        source.jumpTargets != null
+                                && source.jumpTargets.contains("JUMP_TRACKING_GATHER_CIRCLE"))
                 .map(source -> source.id)
                 .collect(Collectors.toUnmodifiableSet());
     }
@@ -116,20 +111,24 @@ public final class OpenWorldSpawnHelper {
     }
 
     public static boolean usesTimedMonsterCooldown(Scene scene, int groupId, int monsterId) {
-        return specialtyAnimalItemId(monsterId) > 0 || usesFixedMonsterCooldown(scene, groupId, monsterId);
+        return specialtyAnimalItemId(monsterId) > 0
+                || usesFixedMonsterCooldown(scene, groupId, monsterId);
     }
 
     public static boolean isLocalSpecialtyGadget(int pointType, int gadgetId) {
-        return isLocalSpecialty(emu.grasscutter.game.entity.gadget.GatherInteractHelper
-                .resolveGatherItemId(pointType, gadgetId));
+        return isLocalSpecialty(
+                emu.grasscutter.game.entity.gadget.GatherInteractHelper.resolveGatherItemId(
+                        pointType, gadgetId));
     }
 
     public static boolean isLocalSpecialty(int itemId) {
         if (itemId <= 0) return false;
         if (!SpecialtyItems.IDS.isEmpty()) return SpecialtyItems.IDS.contains(itemId);
         return GameData.getGatherDataMap().values().stream()
-                .anyMatch(gather -> gather.getItemId() == itemId
-                        && normalizeGatherRefreshId(gather.getRefreshId()) == GATHER_REFRESH_SPECIALTY);
+                .anyMatch(gather ->
+                        gather.getItemId() == itemId
+                                && normalizeGatherRefreshId(gather.getRefreshId())
+                                        == GATHER_REFRESH_SPECIALTY);
     }
 
     private static long entityKey(int groupId, int configId) {
@@ -137,30 +136,41 @@ public final class OpenWorldSpawnHelper {
     }
 
     private static Map<Long, Document> cooldowns(Scene scene, int ownerUid) {
-        return SCENE_COOLDOWNS.computeIfAbsent(scene, ignored -> {
-            Map<Long, Document> records = new ConcurrentHashMap<>();
-            var query = Filters.and(Filters.eq("ownerUid", ownerUid), Filters.eq("sceneId", scene.getId()));
-            for (Document record : col().find(query)) {
-                if (record.get("groupId") instanceof Number group
-                        && record.get("configId") instanceof Number config) {
-                    records.put(entityKey(group.intValue(), config.intValue()), record);
-                }
-            }
-            return records;
-        });
+        return SCENE_COOLDOWNS.computeIfAbsent(
+                scene,
+                ignored -> {
+                    Map<Long, Document> records = new ConcurrentHashMap<>();
+                    var query =
+                            Filters.and(
+                                    Filters.eq("ownerUid", ownerUid),
+                                    Filters.eq("sceneId", scene.getId()));
+                    for (Document record : col().find(query)) {
+                        if (record.get("groupId") instanceof Number group
+                                && record.get("configId") instanceof Number config) {
+                            records.put(entityKey(group.intValue(), config.intValue()), record);
+                        }
+                    }
+                    return records;
+                });
     }
 
-    private static void remember(Scene scene, int ownerUid, int groupId, int configId, Document record) {
+    private static void remember(
+            Scene scene, int ownerUid, int groupId, int configId, Document record) {
         try {
             cooldowns(scene, ownerUid).put(entityKey(groupId, configId), record);
         } catch (RuntimeException e) {
-            Grasscutter.getLogger().warn("Could not cache overworld cooldown for group {}", groupId, e);
+            Grasscutter.getLogger()
+                    .warn("Could not cache overworld cooldown for group {}", groupId, e);
         }
     }
 
     public static boolean usesFixedMonsterCooldown(Scene scene, int groupId, int monsterId) {
-        if (monsterId <= 0 || scene == null || scene.getSceneType() != SceneType.SCENE_WORLD || groupId <= 0
-                || !isOpenWorldScene(scene) || DomainDungeonHelper.isDomainScene(scene)
+        if (monsterId <= 0
+                || scene == null
+                || scene.getSceneType() != SceneType.SCENE_WORLD
+                || groupId <= 0
+                || !isOpenWorldScene(scene)
+                || DomainDungeonHelper.isDomainScene(scene)
                 || WorldBossSpawnHelper.isWorldBossGroup(groupId)
                 || (scene.getBlossomManager() != null
                         && scene.getBlossomManager().isNativeCampGroup(groupId))) return false;
@@ -168,7 +178,9 @@ public final class OpenWorldSpawnHelper {
         if (scripts != null) {
             var group = scripts.getGroupInstanceById(groupId);
             if (group == null) group = scripts.getCachedGroupInstances().get(groupId);
-            if (group != null && group.getLuaGroup() != null && group.getLuaGroup().dynamic_load
+            if (group != null
+                    && group.getLuaGroup() != null
+                    && group.getLuaGroup().dynamic_load
                     && InvestigationSpawnHelper.getInvestigationIdForGroup(groupId) == null) {
                 return false;
             }
@@ -176,10 +188,10 @@ public final class OpenWorldSpawnHelper {
         var data = GameData.getMonsterDataMap().get(monsterId);
         return data != null && data.getType() != MonsterType.MONSTER_BOSS;
     }
+
     private static volatile Field loadedGridBlocksField;
 
-    private OpenWorldSpawnHelper() {
-    }
+    private OpenWorldSpawnHelper() {}
 
     private static MongoCollection<Document> col() {
         return DatabaseManager.getGameDatabase().getCollection(COLLECTION);
@@ -195,7 +207,7 @@ public final class OpenWorldSpawnHelper {
         }
         List list = scene.getPlayers();
         if (list != null && !list.isEmpty() && list.get(0) != null) {
-            return ((Player)list.get(0)).getUid();
+            return ((Player) list.get(0)).getUid();
         }
         return 0;
     }
@@ -208,8 +220,7 @@ public final class OpenWorldSpawnHelper {
             if (scene.getDungeonManager() != null) {
                 return false;
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         int n = scene.getId();
@@ -219,14 +230,20 @@ public final class OpenWorldSpawnHelper {
     private static int resolveRefreshId(Scene scene, int n) {
         try {
             if (scene != null && scene.getScriptManager() != null) {
-                SceneGroupInstance sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n);
-                if (sceneGroupInstance != null && sceneGroupInstance.getLuaGroup() != null && sceneGroupInstance.getLuaGroup().refresh_id > 0) {
+                SceneGroupInstance sceneGroupInstance =
+                        scene.getScriptManager().getGroupInstanceById(n);
+                if (sceneGroupInstance != null
+                        && sceneGroupInstance.getLuaGroup() != null
+                        && sceneGroupInstance.getLuaGroup().refresh_id > 0) {
                     return sceneGroupInstance.getLuaGroup().refresh_id;
                 }
                 // Cooldown bookkeeping must not activate a group after its final death unloaded it.
                 // Cached instances and already-parsed block metadata are safe, non-loading sources.
-                SceneGroupInstance cached = scene.getScriptManager().getCachedGroupInstances().get(n);
-                if (cached != null && cached.getLuaGroup() != null && cached.getLuaGroup().refresh_id > 0) {
+                SceneGroupInstance cached =
+                        scene.getScriptManager().getCachedGroupInstances().get(n);
+                if (cached != null
+                        && cached.getLuaGroup() != null
+                        && cached.getLuaGroup().refresh_id > 0) {
                     return cached.getLuaGroup().refresh_id;
                 }
                 for (var block : scene.getScriptManager().getBlocks().values()) {
@@ -236,8 +253,7 @@ public final class OpenWorldSpawnHelper {
                     }
                 }
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         return 1000;
@@ -246,21 +262,28 @@ public final class OpenWorldSpawnHelper {
     public static int resolveGatherRefreshId(EntityGadget entityGadget, int n) {
         try {
             if (entityGadget != null) {
-                GatherData gatherData = (GatherData)GameData.getGatherDataMap().get(entityGadget.getPointType());
+                GatherData gatherData =
+                        (GatherData) GameData.getGatherDataMap().get(entityGadget.getPointType());
                 if (gatherData != null && gatherData.getRefreshId() > 0) {
                     return OpenWorldSpawnHelper.normalizeGatherRefreshId(gatherData.getRefreshId());
                 }
                 int n2 = entityGadget.getGadgetId();
                 for (GatherData gatherData2 : GameData.getGatherDataMap().values()) {
-                    if (gatherData2 != null && gatherData2.getGadgetId() == n2 && gatherData2.getRefreshId() > 0) {
-                        return OpenWorldSpawnHelper.normalizeGatherRefreshId(gatherData2.getRefreshId());
+                    if (gatherData2 != null
+                            && gatherData2.getGadgetId() == n2
+                            && gatherData2.getRefreshId() > 0) {
+                        return OpenWorldSpawnHelper.normalizeGatherRefreshId(
+                                gatherData2.getRefreshId());
                     }
-                    if (gatherData2 == null || n <= 0 || gatherData2.getItemId() != n || gatherData2.getRefreshId() <= 0) continue;
-                    return OpenWorldSpawnHelper.normalizeGatherRefreshId(gatherData2.getRefreshId());
+                    if (gatherData2 == null
+                            || n <= 0
+                            || gatherData2.getItemId() != n
+                            || gatherData2.getRefreshId() <= 0) continue;
+                    return OpenWorldSpawnHelper.normalizeGatherRefreshId(
+                            gatherData2.getRefreshId());
                 }
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         return OpenWorldSpawnHelper.guessGatherRefreshIdByItem(n);
@@ -304,12 +327,17 @@ public final class OpenWorldSpawnHelper {
         }
         try {
             int n2;
-            RefreshPolicyExcelConfigData refreshPolicyExcelConfigData = (RefreshPolicyExcelConfigData)GameData.getRefreshPolicyExcelConfigDataMap().get(n);
-            if (refreshPolicyExcelConfigData != null && scene != null && scene.getWorld() != null && (n2 = refreshPolicyExcelConfigData.getIntervalInSeconds(scene.getWorld())) > 0) {
+            RefreshPolicyExcelConfigData refreshPolicyExcelConfigData =
+                    (RefreshPolicyExcelConfigData)
+                            GameData.getRefreshPolicyExcelConfigDataMap().get(n);
+            if (refreshPolicyExcelConfigData != null
+                    && scene != null
+                    && scene.getWorld() != null
+                    && (n2 = refreshPolicyExcelConfigData.getIntervalInSeconds(scene.getWorld()))
+                            > 0) {
                 return n2;
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         return switch (n) {
@@ -328,9 +356,9 @@ public final class OpenWorldSpawnHelper {
         if (document == null) {
             return 0L;
         }
-        Object object = document.get((Object)"consumedAt");
+        Object object = document.get((Object) "consumedAt");
         if (object instanceof Number) {
-            Number number = (Number)object;
+            Number number = (Number) object;
             return number.longValue();
         }
         return 0L;
@@ -339,7 +367,9 @@ public final class OpenWorldSpawnHelper {
     private static int readRefreshId(Document document, Scene scene, int n) {
         Number number;
         Object object;
-        if (document != null && (object = document.get((Object)"refreshId")) instanceof Number && (number = (Number)object).intValue() > 0) {
+        if (document != null
+                && (object = document.get((Object) "refreshId")) instanceof Number
+                && (number = (Number) object).intValue() > 0) {
             return number.intValue();
         }
         return OpenWorldSpawnHelper.resolveRefreshId(scene, n);
@@ -367,9 +397,11 @@ public final class OpenWorldSpawnHelper {
         return interval != 0 && System.currentTimeMillis() / 1000L >= consumedAt + interval;
     }
 
-    static int respawnIntervalSeconds(Scene scene, int groupId, Document record, int itemId, int monsterId) {
+    static int respawnIntervalSeconds(
+            Scene scene, int groupId, Document record, int itemId, int monsterId) {
         if (isPermanentGather(itemId)) return 0;
-        if (isLocalSpecialty(itemId) || specialtyAnimalItemId(monsterId) > 0) return SPECIALTY_RESPAWN_SECONDS;
+        if (isLocalSpecialty(itemId) || specialtyAnimalItemId(monsterId) > 0)
+            return SPECIALTY_RESPAWN_SECONDS;
         if (usesFixedMonsterCooldown(scene, groupId, monsterId)) return MONSTER_RESPAWN_SECONDS;
         return intervalSeconds(scene, readRefreshId(record, scene, groupId));
     }
@@ -377,14 +409,13 @@ public final class OpenWorldSpawnHelper {
     public static void onGathered(EntityGadget entityGadget, int n) {
         try {
             if (entityGadget != null) {
-                NodKraiExploreSpawnHelper.markClaimed((EntityGadget)entityGadget);
+                NodKraiExploreSpawnHelper.markClaimed((EntityGadget) entityGadget);
                 try {
-                    SnezhnayaExploreSpawnHelper.markClaimed((EntityGadget)entityGadget);
+                    SnezhnayaExploreSpawnHelper.markClaimed((EntityGadget) entityGadget);
                 } catch (Throwable ignored) {
                 }
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         if (entityGadget == null) {
@@ -400,7 +431,9 @@ public final class OpenWorldSpawnHelper {
         }
         int n3 = entityGadget.getGroupId();
         int n4 = entityGadget.getConfigId();
-        if ((n3 <= 0 || n4 <= 0) && entityGadget.getSpawnEntry() != null && entityGadget.getSpawnEntry().getGroup() != null) {
+        if ((n3 <= 0 || n4 <= 0)
+                && entityGadget.getSpawnEntry() != null
+                && entityGadget.getSpawnEntry().getGroup() != null) {
             n3 = entityGadget.getSpawnEntry().getGroup().getGroupId();
             n4 = entityGadget.getSpawnEntry().getConfigId();
         }
@@ -410,27 +443,66 @@ public final class OpenWorldSpawnHelper {
         int n5 = OpenWorldSpawnHelper.resolveGatherRefreshId(entityGadget, n);
         long l = System.currentTimeMillis() / 1000L;
         try {
-            Document persistDoc = new Document("ownerUid", n2).append("sceneId", scene.getId()).append("groupId", n3).append("configId", n4).append("gadgetId", entityGadget.getGadgetId()).append("monsterId", 0).append("gatherItemId", n).append("posX", entityGadget.getPosition() != null ? entityGadget.getPosition().getX() : 0.0f).append("posY", entityGadget.getPosition() != null ? entityGadget.getPosition().getY() : 0.0f).append("posZ", entityGadget.getPosition() != null ? entityGadget.getPosition().getZ() : 0.0f).append("consumedAt", l).append("refreshId", n5);
+            Document persistDoc =
+                    new Document("ownerUid", n2)
+                            .append("sceneId", scene.getId())
+                            .append("groupId", n3)
+                            .append("configId", n4)
+                            .append("gadgetId", entityGadget.getGadgetId())
+                            .append("monsterId", 0)
+                            .append("gatherItemId", n)
+                            .append(
+                                    "posX",
+                                    entityGadget.getPosition() != null
+                                            ? entityGadget.getPosition().getX()
+                                            : 0.0f)
+                            .append(
+                                    "posY",
+                                    entityGadget.getPosition() != null
+                                            ? entityGadget.getPosition().getY()
+                                            : 0.0f)
+                            .append(
+                                    "posZ",
+                                    entityGadget.getPosition() != null
+                                            ? entityGadget.getPosition().getZ()
+                                            : 0.0f)
+                            .append("consumedAt", l)
+                            .append("refreshId", n5);
             remember(scene, n2, n3, n4, persistDoc);
-            OpenWorldSpawnHelper.col().replaceOne(Filters.and(Filters.eq("ownerUid", n2), Filters.eq("sceneId", scene.getId()), Filters.eq("groupId", n3), Filters.eq("configId", n4)), persistDoc, new ReplaceOptions().upsert(true));
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("OpenWorldSpawnHelper persist gather failed uid={} group={} cfg={}: {}", new Object[]{n2, n3, n4, throwable.toString()});
+            OpenWorldSpawnHelper.col()
+                    .replaceOne(
+                            Filters.and(
+                                    Filters.eq("ownerUid", n2),
+                                    Filters.eq("sceneId", scene.getId()),
+                                    Filters.eq("groupId", n3),
+                                    Filters.eq("configId", n4)),
+                            persistDoc,
+                            new ReplaceOptions().upsert(true));
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "OpenWorldSpawnHelper persist gather failed uid={} group={} cfg={}: {}",
+                            new Object[] {n2, n3, n4, throwable.toString()});
         }
         try {
             if (scene.getScriptManager() != null) {
-                SceneGroupInstance groupInstance = scene.getScriptManager().getGroupInstanceById(n3);
+                SceneGroupInstance groupInstance =
+                        scene.getScriptManager().getGroupInstanceById(n3);
                 if (groupInstance != null) {
                     groupInstance.getDeadEntities().add(n4);
                     groupInstance.save();
                 }
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         SpecialtyMaterialTrackHelper.onCollected(scene, n3, n4, n);
-        Grasscutter.getLogger().debug("GatherRefresh recorded item={} refreshId={} interval={}s group={} cfg={}", new Object[]{n, n5, OpenWorldSpawnHelper.intervalSeconds(scene, n5), n3, n4});
+        Grasscutter.getLogger()
+                .debug(
+                        "GatherRefresh recorded item={} refreshId={} interval={}s group={} cfg={}",
+                        new Object[] {
+                            n, n5, OpenWorldSpawnHelper.intervalSeconds(scene, n5), n3, n4
+                        });
     }
 
     public static void onMonsterKilled(EntityMonster entityMonster) {
@@ -458,39 +530,78 @@ public final class OpenWorldSpawnHelper {
         }
         int n4 = OpenWorldSpawnHelper.resolveRefreshId(scene, n2);
         long l = System.currentTimeMillis() / 1000L;
-        int n5 = entityMonster.getMonsterData() != null ? entityMonster.getMonsterData().getId() : 0;
+        int n5 =
+                entityMonster.getMonsterData() != null ? entityMonster.getMonsterData().getId() : 0;
         int specialty = specialtyAnimalItemId(n5);
         try {
-            Document document = new Document("ownerUid", n).append("sceneId", scene.getId()).append("groupId", n2).append("configId", n3).append("gadgetId", 0).append("monsterId", n5).append("gatherItemId", specialty).append("posX", entityMonster.getPosition() != null ? entityMonster.getPosition().getX() : 0.0f).append("posY", entityMonster.getPosition() != null ? entityMonster.getPosition().getY() : 0.0f).append("posZ", entityMonster.getPosition() != null ? entityMonster.getPosition().getZ() : 0.0f).append("consumedAt", l).append("refreshId", n4);
+            Document document =
+                    new Document("ownerUid", n)
+                            .append("sceneId", scene.getId())
+                            .append("groupId", n2)
+                            .append("configId", n3)
+                            .append("gadgetId", 0)
+                            .append("monsterId", n5)
+                            .append("gatherItemId", specialty)
+                            .append(
+                                    "posX",
+                                    entityMonster.getPosition() != null
+                                            ? entityMonster.getPosition().getX()
+                                            : 0.0f)
+                            .append(
+                                    "posY",
+                                    entityMonster.getPosition() != null
+                                            ? entityMonster.getPosition().getY()
+                                            : 0.0f)
+                            .append(
+                                    "posZ",
+                                    entityMonster.getPosition() != null
+                                            ? entityMonster.getPosition().getZ()
+                                            : 0.0f)
+                            .append("consumedAt", l)
+                            .append("refreshId", n4);
             remember(scene, n, n2, n3, document);
-            OpenWorldSpawnHelper.col().replaceOne(Filters.and(Filters.eq("ownerUid", n), Filters.eq("sceneId", scene.getId()), Filters.eq("groupId", n2), Filters.eq("configId", n3)), document, new ReplaceOptions().upsert(true));
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("OpenWorldSpawnHelper persist death failed uid={} group={} cfg={}: {}", new Object[]{n, n2, n3, throwable.toString()});
+            OpenWorldSpawnHelper.col()
+                    .replaceOne(
+                            Filters.and(
+                                    Filters.eq("ownerUid", n),
+                                    Filters.eq("sceneId", scene.getId()),
+                                    Filters.eq("groupId", n2),
+                                    Filters.eq("configId", n3)),
+                            document,
+                            new ReplaceOptions().upsert(true));
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "OpenWorldSpawnHelper persist death failed uid={} group={} cfg={}: {}",
+                            new Object[] {n, n2, n3, throwable.toString()});
         }
         try {
             SceneGroupInstance sceneGroupInstance;
-            if (scene.getScriptManager() != null && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n2)) != null) {
+            if (scene.getScriptManager() != null
+                    && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n2))
+                            != null) {
                 sceneGroupInstance.getDeadEntities().add(n3);
                 sceneGroupInstance.save();
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         if (specialty > 0) SpecialtyMaterialTrackHelper.onCollected(scene, n2, n3, specialty);
     }
 
     public static boolean isEntityRespawnBlocked(Scene scene, int groupId, int configId) {
-        if (!isOpenWorldScene(scene) || DomainDungeonHelper.isDomainScene(scene)
-                || groupId <= 0 || configId <= 0) return false;
+        if (!isOpenWorldScene(scene)
+                || DomainDungeonHelper.isDomainScene(scene)
+                || groupId <= 0
+                || configId <= 0) return false;
         int ownerUid = resolveOwnerUid(scene);
         if (ownerUid <= 0) return false;
         try {
             var record = cooldowns(scene, ownerUid).get(entityKey(groupId, configId));
             return record != null && !isExpired(scene, groupId, record);
         } catch (RuntimeException e) {
-            Grasscutter.getLogger().warn("Open-world cooldown lookup failed for group {}", groupId, e);
+            Grasscutter.getLogger()
+                    .warn("Open-world cooldown lookup failed for group {}", groupId, e);
             return false;
         }
     }
@@ -498,9 +609,11 @@ public final class OpenWorldSpawnHelper {
     public static long getMonsterReadyUnix(Scene scene, int groupId, int configId) {
         if (!isEntityRespawnBlocked(scene, groupId, configId)) return 0L;
         var record = cooldowns(scene, resolveOwnerUid(scene)).get(entityKey(groupId, configId));
-        if (record == null || !(record.get("monsterId") instanceof Number monster)
+        if (record == null
+                || !(record.get("monsterId") instanceof Number monster)
                 || !usesFixedMonsterCooldown(scene, groupId, monster.intValue())) return 0L;
-        return readConsumedAt(record) + respawnIntervalSeconds(scene, groupId, record, 0, monster.intValue());
+        return readConsumedAt(record)
+                + respawnIntervalSeconds(scene, groupId, record, 0, monster.intValue());
     }
 
     /** Restore timed spawns in the active suite when players remain near a loaded group. */
@@ -513,12 +626,14 @@ public final class OpenWorldSpawnHelper {
             if (!visibleGroups.contains(groupId)) continue;
             int configId = ((Number) record.get("configId")).intValue();
             int itemId = record.get("gatherItemId") instanceof Number item ? item.intValue() : 0;
-            int monsterId = record.get("monsterId") instanceof Number monster ? monster.intValue() : 0;
+            int monsterId =
+                    record.get("monsterId") instanceof Number monster ? monster.intValue() : 0;
             boolean specialty = isLocalSpecialty(itemId);
             if ((!specialty && !usesTimedMonsterCooldown(scene, groupId, monsterId))
                     || !isExpired(scene, groupId, record)) continue;
             var instance = scripts.getGroupInstanceById(groupId);
-            if (instance == null || !instance.getDeadEntities().contains(configId)
+            if (instance == null
+                    || !instance.getDeadEntities().contains(configId)
                     || scene.getEntityByConfigId(configId, groupId) != null) continue;
 
             var group = instance.getLuaGroup();
@@ -527,7 +642,8 @@ public final class OpenWorldSpawnHelper {
             if (suite == null) continue;
             if (monsterId <= 0) {
                 var gadget = group.gadgets == null ? null : group.gadgets.get(configId);
-                if (gadget == null || !suite.sceneGadgets.contains(gadget)
+                if (gadget == null
+                        || !suite.sceneGadgets.contains(gadget)
                         || instance.isScriptGadgetDestroyed(configId)) continue;
                 var entity = scripts.createGadget(groupId, group.block_id, gadget, gadget.state);
                 if (entity == null) continue;
@@ -552,12 +668,13 @@ public final class OpenWorldSpawnHelper {
         // even when the scene briefly has no resolvable owner uid.
         try {
             SceneGroupInstance sceneGroupInstance;
-            if (scene.getScriptManager() != null && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n)) != null) {
+            if (scene.getScriptManager() != null
+                    && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n))
+                            != null) {
                 sceneGroupInstance.getDeadEntities().clear();
                 sceneGroupInstance.save();
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         int n2 = OpenWorldSpawnHelper.resolveOwnerUid(scene);
@@ -567,10 +684,21 @@ public final class OpenWorldSpawnHelper {
         var records = SCENE_COOLDOWNS.get(scene);
         if (records != null) records.keySet().removeIf(key -> (int) (key >>> 32) == n);
         try {
-            OpenWorldSpawnHelper.col().deleteMany(Filters.and((Bson[])new Bson[]{Filters.eq((String)"ownerUid", (Object)n2), Filters.eq((String)"sceneId", (Object)scene.getId()), Filters.eq((String)"groupId", (Object)n)}));
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("OpenWorldSpawnHelper clearGroupDeathRecords failed: {}", (Object)throwable.toString());
+            OpenWorldSpawnHelper.col()
+                    .deleteMany(
+                            Filters.and(
+                                    (Bson[])
+                                            new Bson[] {
+                                                Filters.eq((String) "ownerUid", (Object) n2),
+                                                Filters.eq(
+                                                        (String) "sceneId", (Object) scene.getId()),
+                                                Filters.eq((String) "groupId", (Object) n)
+                                            }));
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "OpenWorldSpawnHelper clearGroupDeathRecords failed: {}",
+                            (Object) throwable.toString());
         }
     }
 
@@ -585,19 +713,32 @@ public final class OpenWorldSpawnHelper {
         var records = SCENE_COOLDOWNS.get(scene);
         if (records != null) records.remove(entityKey(n, n2));
         try {
-            OpenWorldSpawnHelper.col().deleteMany(Filters.and((Bson[])new Bson[]{Filters.eq((String)"ownerUid", (Object)n3), Filters.eq((String)"sceneId", (Object)scene.getId()), Filters.eq((String)"groupId", (Object)n), Filters.eq((String)"configId", (Object)n2)}));
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("OpenWorldSpawnHelper clearGroupEntityDeathRecord failed: {}", (Object)throwable.toString());
+            OpenWorldSpawnHelper.col()
+                    .deleteMany(
+                            Filters.and(
+                                    (Bson[])
+                                            new Bson[] {
+                                                Filters.eq((String) "ownerUid", (Object) n3),
+                                                Filters.eq(
+                                                        (String) "sceneId", (Object) scene.getId()),
+                                                Filters.eq((String) "groupId", (Object) n),
+                                                Filters.eq((String) "configId", (Object) n2)
+                                            }));
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "OpenWorldSpawnHelper clearGroupEntityDeathRecord failed: {}",
+                            (Object) throwable.toString());
         }
         try {
             SceneGroupInstance sceneGroupInstance;
-            if (scene.getScriptManager() != null && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n)) != null) {
+            if (scene.getScriptManager() != null
+                    && (sceneGroupInstance = scene.getScriptManager().getGroupInstanceById(n))
+                            != null) {
                 sceneGroupInstance.getDeadEntities().remove(n2);
                 sceneGroupInstance.save();
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
     }
@@ -613,11 +754,10 @@ public final class OpenWorldSpawnHelper {
             }
             if ((object = field.get(scene)) instanceof Set) {
                 Set set;
-                Set set2 = set = (Set)object;
+                Set set2 = set = (Set) object;
                 return set2;
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         return null;
@@ -628,7 +768,7 @@ public final class OpenWorldSpawnHelper {
             return false;
         }
         try {
-            SceneGadget sceneGadget = (SceneGadget)sceneGroup.gadgets.get(n);
+            SceneGadget sceneGadget = (SceneGadget) sceneGroup.gadgets.get(n);
             if (sceneGadget == null) {
                 return false;
             }
@@ -637,8 +777,7 @@ public final class OpenWorldSpawnHelper {
                 if (gatherData == null || gatherData.getGadgetId() != n2) continue;
                 return true;
             }
-        }
-        catch (Throwable throwable) {
+        } catch (Throwable throwable) {
             // empty catch block
         }
         return false;
@@ -676,7 +815,9 @@ public final class OpenWorldSpawnHelper {
             }
             try {
                 Field field =
-                        scene.getScriptManager().getClass().getDeclaredField("sceneGroupsInstances");
+                        scene.getScriptManager()
+                                .getClass()
+                                .getDeclaredField("sceneGroupsInstances");
                 field.setAccessible(true);
                 Object object3 = field.get(scene.getScriptManager());
                 if (object3 instanceof Map) {
@@ -703,7 +844,8 @@ public final class OpenWorldSpawnHelper {
                 if (sceneGroup == null) {
                     try {
                         sceneGroup =
-                                scene.getScriptManager().getGroupById(sceneGroupInstance2.getGroupId());
+                                scene.getScriptManager()
+                                        .getGroupById(sceneGroupInstance2.getGroupId());
                     } catch (Throwable throwable) {
                         // empty catch block
                     }
@@ -724,7 +866,8 @@ public final class OpenWorldSpawnHelper {
                                                     Filters.eq("ownerUid", n),
                                                     Filters.eq("sceneId", scene.getId()),
                                                     Filters.eq(
-                                                            "groupId", sceneGroupInstance2.getGroupId()),
+                                                            "groupId",
+                                                            sceneGroupInstance2.getGroupId()),
                                                     Filters.eq("configId", configId)))
                                     .first();
                     if (document == null
@@ -765,23 +908,21 @@ public final class OpenWorldSpawnHelper {
             if (set == null) {
                 return;
             }
-            set.removeIf(
-                    spawnDataEntry -> {
-                        if (spawnDataEntry == null || spawnDataEntry.getGroup() == null) {
-                            return false;
-                        }
-                        boolean isMonster = spawnDataEntry.getMonsterId() > 0;
-                        boolean isGather =
-                                spawnDataEntry.getGatherItemId() > 0
-                                        || spawnDataEntry.getGadgetId() > 0;
-                        if (!isMonster && !isGather) {
-                            return false;
-                        }
-                        return !OpenWorldSpawnHelper.isEntityRespawnBlocked(
-                                scene,
-                                spawnDataEntry.getGroup().getGroupId(),
-                                spawnDataEntry.getConfigId());
-                    });
+            set.removeIf(spawnDataEntry -> {
+                if (spawnDataEntry == null || spawnDataEntry.getGroup() == null) {
+                    return false;
+                }
+                boolean isMonster = spawnDataEntry.getMonsterId() > 0;
+                boolean isGather =
+                        spawnDataEntry.getGatherItemId() > 0 || spawnDataEntry.getGadgetId() > 0;
+                if (!isMonster && !isGather) {
+                    return false;
+                }
+                return !OpenWorldSpawnHelper.isEntityRespawnBlocked(
+                        scene,
+                        spawnDataEntry.getGroup().getGroupId(),
+                        spawnDataEntry.getConfigId());
+            });
             Set<SpawnDataEntry.GridBlockId> set2 = OpenWorldSpawnHelper.getLoadedGridBlocks(scene);
             if (set2 == null) {
                 return;
@@ -793,18 +934,28 @@ public final class OpenWorldSpawnHelper {
             for (SpawnDataEntry.GridBlockId gridBlockId : set2) {
                 Object v = hashMap.get(gridBlockId);
                 if (!(v instanceof ArrayList)) continue;
-                ArrayList arrayList = (ArrayList)v;
+                ArrayList arrayList = (ArrayList) v;
                 for (Object e : arrayList) {
                     boolean bl;
                     SpawnDataEntry spawnDataEntry2;
-                    if (!(e instanceof SpawnDataEntry) || (spawnDataEntry2 = (SpawnDataEntry)e).getGroup() == null || !(bl = spawnDataEntry2.getMonsterId() > 0 || spawnDataEntry2.getGatherItemId() > 0 || spawnDataEntry2.getGadgetId() > 0) || !OpenWorldSpawnHelper.isEntityRespawnBlocked(scene, spawnDataEntry2.getGroup().getGroupId(), spawnDataEntry2.getConfigId())) continue;
+                    if (!(e instanceof SpawnDataEntry)
+                            || (spawnDataEntry2 = (SpawnDataEntry) e).getGroup() == null
+                            || !(bl =
+                                    spawnDataEntry2.getMonsterId() > 0
+                                            || spawnDataEntry2.getGatherItemId() > 0
+                                            || spawnDataEntry2.getGadgetId() > 0)
+                            || !OpenWorldSpawnHelper.isEntityRespawnBlocked(
+                                    scene,
+                                    spawnDataEntry2.getGroup().getGroupId(),
+                                    spawnDataEntry2.getConfigId())) continue;
                     set.add(spawnDataEntry2);
                 }
             }
-        }
-        catch (Throwable throwable) {
-            Grasscutter.getLogger().warn("OpenWorldSpawnHelper syncGridSpawnCooldowns failed: {}", (Object)throwable.toString());
+        } catch (Throwable throwable) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "OpenWorldSpawnHelper syncGridSpawnCooldowns failed: {}",
+                            (Object) throwable.toString());
         }
     }
 }
-

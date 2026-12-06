@@ -19,19 +19,19 @@ import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.DeleteReliquarySetSchemeReqOuterClass.DeleteReliquarySetSchemeReq;
-import emu.grasscutter.net.proto.GetReliquarySetSchemeRspOuterClass.GetReliquarySetSchemeRsp;
 import emu.grasscutter.net.proto.GetReliquaryDustReqOuterClass.GetReliquaryDustReq;
 import emu.grasscutter.net.proto.GetReliquaryDustSelectReqOuterClass.GetReliquaryDustSelectReq;
+import emu.grasscutter.net.proto.GetReliquaryLockGeneralOptionRspOuterClass.GetReliquaryLockGeneralOptionRsp;
 import emu.grasscutter.net.proto.GetReliquaryOfferingReqOuterClass.GetReliquaryOfferingReq;
 import emu.grasscutter.net.proto.GetReliquaryOfferingRspOuterClass.GetReliquaryOfferingRsp;
-import emu.grasscutter.net.proto.GetReliquaryLockGeneralOptionRspOuterClass.GetReliquaryLockGeneralOptionRsp;
 import emu.grasscutter.net.proto.GetReliquaryPurchaseReqOuterClass.GetReliquaryPurchaseReq;
 import emu.grasscutter.net.proto.GetReliquaryPurchaseRspOuterClass.GetReliquaryPurchaseRsp;
+import emu.grasscutter.net.proto.GetReliquarySetSchemeRspOuterClass.GetReliquarySetSchemeRsp;
 import emu.grasscutter.net.proto.ItemParamOuterClass.ItemParam;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
-import emu.grasscutter.net.proto.ReliquaryReforgeDataNotifyOuterClass.ReliquaryReforgeDataNotify;
 import emu.grasscutter.net.proto.ReliquaryFilterStateNotifyOuterClass.ReliquaryFilterStateNotify;
 import emu.grasscutter.net.proto.ReliquaryFilterStateSaveNotifyOuterClass.ReliquaryFilterStateSaveNotify;
+import emu.grasscutter.net.proto.ReliquaryReforgeDataNotifyOuterClass.ReliquaryReforgeDataNotify;
 import emu.grasscutter.net.proto.SetEquipLockStateBatchReqOuterClass.SetEquipLockStateBatchReq;
 import emu.grasscutter.net.proto.SetReliquaryDefaultSchemeReqOuterClass.SetReliquaryDefaultSchemeReq;
 import emu.grasscutter.net.proto.SetReliquaryLockGeneralOptionReqOuterClass.SetReliquaryLockGeneralOptionReq;
@@ -65,9 +65,13 @@ final class ReliquaryTransactionTest {
     @BeforeEach
     void setup() throws Exception {
         var config = new ReliquaryConfig();
-        config.options.put(1, new ReliquaryConfig.LockOption("GENERAL_LOCK", EquipType.EQUIP_RING, List.of(30)));
-        config.options.put(5, new ReliquaryConfig.LockOption(
-                "ANY_EQUIP_TYPE_ADD_PROP_GENERAL_LOCK", null, List.of(20, 22)));
+        config.options.put(
+                1,
+                new ReliquaryConfig.LockOption("GENERAL_LOCK", EquipType.EQUIP_RING, List.of(30)));
+        config.options.put(
+                5,
+                new ReliquaryConfig.LockOption(
+                        "ANY_EQUIP_TYPE_ADD_PROP_GENERAL_LOCK", null, List.of(20, 22)));
         config.constants.put(
                 "CONST_VALUE_COMPOUND_SPE_RELIQUARY_PARAMS_1",
                 List.of("220109", "2", "2", "105005", "1;1;2;4;3", "14"));
@@ -138,15 +142,27 @@ final class ReliquaryTransactionTest {
         var gson = new Gson();
         int critRate = 990001;
         int critDamage = 990002;
-        var previousRate = affixes.put(critRate, gson.fromJson(
-                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}", ReliquaryAffixData.class));
-        var previousDamage = affixes.put(critDamage, gson.fromJson(
-                "{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}", ReliquaryAffixData.class));
+        var previousRate =
+                affixes.put(
+                        critRate,
+                        gson.fromJson(
+                                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}",
+                                ReliquaryAffixData.class));
+        var previousDamage =
+                affixes.put(
+                        critDamage,
+                        gson.fromJson(
+                                "{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}",
+                                ReliquaryAffixData.class));
         try {
-            var recipient = new Player() {
-                @Override public void sendPacket(BasePacket packet) {}
-                @Override public void save() {}
-            };
+            var recipient =
+                    new Player() {
+                        @Override
+                        public void sendPacket(BasePacket packet) {}
+
+                        @Override
+                        public void save() {}
+                    };
             recipient.getReliquaryState().enabledOptions.add(5);
             var inventory = recipient.getInventory();
             var previouslyObtained = lockTestArtifact(5, List.of(critRate, critDamage));
@@ -179,7 +195,8 @@ final class ReliquaryTransactionTest {
             state.enabledOptions.clear();
             state.schemes.put(15041, List.of(plan));
             assertTrue(ReliquaryAutoLock.matches(matching, state, ReliquaryConfig.get()));
-            assertFalse(ReliquaryAutoLock.matches(twoRollsOfTheSameStat, state, ReliquaryConfig.get()));
+            assertFalse(
+                    ReliquaryAutoLock.matches(twoRollsOfTheSameStat, state, ReliquaryConfig.get()));
 
             state.schemes.clear();
             ReliquaryConfig.get().defaults.put(15041, List.of(plan));
@@ -195,9 +212,15 @@ final class ReliquaryTransactionTest {
     }
 
     private static GameItem lockTestArtifact(int rank, List<Integer> affixes) {
-        var item = new GameItem(new Gson().fromJson("""
-                {"id":990003,"itemType":"ITEM_RELIQUARY","rankLevel":%d,"equipType":"EQUIP_RING","setId":15041}
-                """.formatted(rank), ItemData.class));
+        var item =
+                new GameItem(
+                        new Gson()
+                                .fromJson(
+                                        """
+                                        {"id":990003,"itemType":"ITEM_RELIQUARY","rankLevel":%d,"equipType":"EQUIP_RING","setId":15041}
+                                        """
+                                                .formatted(rank),
+                                        ItemData.class));
         item.getAppendPropIdList().addAll(affixes);
         return item;
     }
@@ -210,27 +233,49 @@ final class ReliquaryTransactionTest {
         int mainCritRate = 990004;
         int minorCritRate = 990005;
         int minorCritDamage = 990006;
-        var previousMain = mainProps.put(mainCritRate, gson.fromJson(
-                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}", ReliquaryMainPropData.class));
-        var previousRate = affixes.put(minorCritRate, gson.fromJson(
-                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}", ReliquaryAffixData.class));
-        var previousDamage = affixes.put(minorCritDamage, gson.fromJson(
-                "{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}", ReliquaryAffixData.class));
+        var previousMain =
+                mainProps.put(
+                        mainCritRate,
+                        gson.fromJson(
+                                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}",
+                                ReliquaryMainPropData.class));
+        var previousRate =
+                affixes.put(
+                        minorCritRate,
+                        gson.fromJson(
+                                "{\"propType\":\"FIGHT_PROP_CRITICAL\"}",
+                                ReliquaryAffixData.class));
+        var previousDamage =
+                affixes.put(
+                        minorCritDamage,
+                        gson.fromJson(
+                                "{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}",
+                                ReliquaryAffixData.class));
         try {
-            var circlet = new GameItem(gson.fromJson("""
-                    {"id":990007,"itemType":"ITEM_RELIQUARY","rankLevel":5,"equipType":"EQUIP_DRESS","setId":15041}
-                    """, ItemData.class)) {
-                @Override public void save() {}
-            };
+            var circlet =
+                    new GameItem(
+                            gson.fromJson(
+                                    """
+                                    {"id":990007,"itemType":"ITEM_RELIQUARY","rankLevel":5,"equipType":"EQUIP_DRESS","setId":15041}
+                                    """,
+                                    ItemData.class)) {
+                        @Override
+                        public void save() {}
+                    };
             circlet.setMainPropId(mainCritRate);
             circlet.getAppendPropIdList().add(minorCritDamage);
             player.inventory.relics.put(10L, circlet);
 
-            var doubleCrit = new GameItem(gson.fromJson("""
-                    {"id":990008,"itemType":"ITEM_RELIQUARY","rankLevel":5,"equipType":"EQUIP_RING","setId":15041}
-                    """, ItemData.class)) {
-                @Override public void save() {}
-            };
+            var doubleCrit =
+                    new GameItem(
+                            gson.fromJson(
+                                    """
+                                    {"id":990008,"itemType":"ITEM_RELIQUARY","rankLevel":5,"equipType":"EQUIP_RING","setId":15041}
+                                    """,
+                                    ItemData.class)) {
+                        @Override
+                        public void save() {}
+                    };
             doubleCrit.getAppendPropIdList().addAll(List.of(minorCritRate, minorCritDamage));
             player.inventory.relics.put(11L, doubleCrit);
 
@@ -243,13 +288,20 @@ final class ReliquaryTransactionTest {
             assertTrue(doubleCrit.isLocked());
             doubleCrit.setLocked(false);
 
-            var quickLock = SetEquipLockStateBatchReq.newBuilder()
-                    .setIsLocked(true).addEquipGuidList(10).addEquipGuidList(11);
+            var quickLock =
+                    SetEquipLockStateBatchReq.newBuilder()
+                            .setIsLocked(true)
+                            .addEquipGuidList(10)
+                            .addEquipGuidList(11);
             system.handle(PacketOpcodes.SetEquipLockStateBatchReq, quickLock.build().toByteArray());
             assertFalse(circlet.isLocked());
             assertTrue(doubleCrit.isLocked());
-            var update = StoreItemChangeNotify.parseFrom(player.sent.get(player.sent.size() - 2).getData());
-            assertEquals(StoreItemChangeNotify._ChangeReason._ChangeReason_LOCK_OR_STAR, update.getReason());
+            var update =
+                    StoreItemChangeNotify.parseFrom(
+                            player.sent.get(player.sent.size() - 2).getData());
+            assertEquals(
+                    StoreItemChangeNotify._ChangeReason._ChangeReason_LOCK_OR_STAR,
+                    update.getReason());
             assertFalse(update.getItemList(0).getEquip().getIsLocked());
             assertTrue(update.getItemList(1).getEquip().getIsLocked());
 
@@ -258,12 +310,17 @@ final class ReliquaryTransactionTest {
             assertFalse(ReliquaryAutoLock.matches(circlet, player.state, ReliquaryConfig.get()));
 
             var config = ReliquaryConfig.get();
-            config.options.put(2, new ReliquaryConfig.LockOption("GENERAL_LOCK", EquipType.EQUIP_DRESS, List.of(20)));
+            config.options.put(
+                    2,
+                    new ReliquaryConfig.LockOption(
+                            "GENERAL_LOCK", EquipType.EQUIP_DRESS, List.of(20)));
             player.state.enabledOptions.add(2);
             system.handle(PacketOpcodes.SetEquipLockStateBatchReq, quickLock.build().toByteArray());
             assertTrue(circlet.isLocked());
 
-            system.handle(PacketOpcodes.SetEquipLockStateBatchReq, quickLock.setIsLocked(false).build().toByteArray());
+            system.handle(
+                    PacketOpcodes.SetEquipLockStateBatchReq,
+                    quickLock.setIsLocked(false).build().toByteArray());
             assertFalse(circlet.isLocked());
             assertFalse(doubleCrit.isLocked());
         } finally {
@@ -282,7 +339,8 @@ final class ReliquaryTransactionTest {
         var request = SetReliquaryLockGeneralOptionReq.newBuilder().setOptionId(1);
         for (boolean enabled : new boolean[] {true, false}) {
             player.sent.clear();
-            system.handle(PacketOpcodes.SetReliquaryLockGeneralOptionReq,
+            system.handle(
+                    PacketOpcodes.SetReliquaryLockGeneralOptionReq,
                     request.setIsOpen(enabled).build().toByteArray());
 
             assertEquals(1, player.sent.size());
@@ -295,15 +353,18 @@ final class ReliquaryTransactionTest {
             system.handle(PacketOpcodes.GetReliquaryLockGeneralOptionReq, new byte[0]);
             packet = player.sent.getLast();
             assertEquals(24123, packet.getOpcode());
-            assertEquals(enabled ? List.of(1) : List.of(),
-                    GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData()).getEnabledOptionIdListList());
+            assertEquals(
+                    enabled ? List.of(1) : List.of(),
+                    GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData())
+                            .getEnabledOptionIdListList());
         }
         assertEquals(2, player.saves);
 
         system.reject(PacketOpcodes.SetReliquaryLockGeneralOptionReq);
         var error = player.sent.getLast();
         assertEquals(26750, error.getOpcode());
-        assertNotEquals(0, SetReliquaryLockGeneralOptionRsp.parseFrom(error.getData()).getRetcode());
+        assertNotEquals(
+                0, SetReliquaryLockGeneralOptionRsp.parseFrom(error.getData()).getRetcode());
     }
 
     @Test
@@ -313,10 +374,11 @@ final class ReliquaryTransactionTest {
         try {
             var system = new ReliquarySystem(player, 42);
             player.state.disabledSets.add(15041);
-            var request = SetReliquaryDefaultSchemeReq.newBuilder()
-                    .setReliquarySetId(15041)
-                    .setIsOpen(true)
-                    .build();
+            var request =
+                    SetReliquaryDefaultSchemeReq.newBuilder()
+                            .setReliquarySetId(15041)
+                            .setIsOpen(true)
+                            .build();
             system.handle(PacketOpcodes.SetReliquaryDefaultSchemeReq, request.toByteArray());
 
             assertTrue(player.sent.isEmpty());
@@ -326,8 +388,10 @@ final class ReliquaryTransactionTest {
             system.handle(PacketOpcodes.GetReliquaryLockGeneralOptionReq, new byte[0]);
             var packet = player.sent.getLast();
             assertEquals(24123, packet.getOpcode());
-            assertEquals(0, GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData())
-                    .getDisabledReliquarySetIdListCount());
+            assertEquals(
+                    0,
+                    GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData())
+                            .getDisabledReliquarySetIdListCount());
         } finally {
             if (previous == null) sets.remove(15041);
             else sets.put(15041, previous);
@@ -348,11 +412,17 @@ final class ReliquaryTransactionTest {
 
         try {
             var system = new ReliquarySystem(player, 43);
-            var selection = DeleteReliquarySetSchemeReq.Selection.newBuilder()
-                    .setReliquarySetId(setId).setSchemeId(removed.schemeId);
-            var invalid = DeleteReliquarySetSchemeReq.newBuilder().addSelectionList(selection)
-                    .addSelectionList(selection.clone().setReliquarySetId(0)).build();
-            assertThrows(IllegalArgumentException.class,
+            var selection =
+                    DeleteReliquarySetSchemeReq.Selection.newBuilder()
+                            .setReliquarySetId(setId)
+                            .setSchemeId(removed.schemeId);
+            var invalid =
+                    DeleteReliquarySetSchemeReq.newBuilder()
+                            .addSelectionList(selection)
+                            .addSelectionList(selection.clone().setReliquarySetId(0))
+                            .build();
+            assertThrows(
+                    IllegalArgumentException.class,
                     () -> system.handle(20354, invalid.toByteArray()));
             assertEquals(List.of(removed, retained), player.state.schemes.get(setId));
             assertEquals(0, player.saves);
@@ -363,7 +433,9 @@ final class ReliquaryTransactionTest {
             assertEquals(List.of(retained), player.state.schemes.get(setId));
             assertEquals(1, player.saves);
             assertEquals(25669, player.sent.getFirst().getOpcode());
-            assertEquals(43, PacketHead.parseFrom(player.sent.getFirst().getHeader()).getClientSequenceId());
+            assertEquals(
+                    43,
+                    PacketHead.parseFrom(player.sent.getFirst().getHeader()).getClientSequenceId());
             assertEquals(27096, player.sent.getLast().getOpcode());
             var refresh = GetReliquarySetSchemeRsp.parseFrom(player.sent.getLast().getData());
             var row = refresh.getSetSchemeList(0);
@@ -483,7 +555,8 @@ final class ReliquaryTransactionTest {
         var pieces = GameData.getItemDataMap();
         var mainProps = GameData.getReliquaryMainPropDataMap();
         var affixes = GameData.getReliquaryAffixDataMap();
-        var template = """
+        var template =
+                """
                 {"id":%d,"itemType":"ITEM_RELIQUARY","equipType":"EQUIP_BRACER","rankLevel":5,
                  "setId":9999,"mainPropDepotId":9999,"appendPropDepotId":9999,"appendPropNum":%d}
                 """;
@@ -491,35 +564,49 @@ final class ReliquaryTransactionTest {
         var previousThreeLinePiece = pieces.put(threeLinePiece.getId(), threeLinePiece);
         var piece = gson.fromJson(template.formatted(98884, 4), ItemData.class);
         var previousPiece = pieces.put(piece.getId(), piece);
-        var main = gson.fromJson(
-                """
-                {"id":999900,"propDepotId":9999,"propType":"FIGHT_PROP_HP","weight":1}
-                """, ReliquaryMainPropData.class);
+        var main =
+                gson.fromJson(
+                        """
+                        {"id":999900,"propDepotId":9999,"propType":"FIGHT_PROP_HP","weight":1}
+                        """,
+                        ReliquaryMainPropData.class);
         var previousMain = mainProps.put(main.getId(), main);
         var oldAffixes = new HashMap<Integer, ReliquaryAffixData>();
         try {
-            for (var prop : List.of(FightProperty.FIGHT_PROP_HP, FightProperty.FIGHT_PROP_CRITICAL,
-                    FightProperty.FIGHT_PROP_CRITICAL_HURT, FightProperty.FIGHT_PROP_ELEMENT_MASTERY,
-                    FightProperty.FIGHT_PROP_CHARGE_EFFICIENCY)) {
+            for (var prop :
+                    List.of(
+                            FightProperty.FIGHT_PROP_HP,
+                            FightProperty.FIGHT_PROP_CRITICAL,
+                            FightProperty.FIGHT_PROP_CRITICAL_HURT,
+                            FightProperty.FIGHT_PROP_ELEMENT_MASTERY,
+                            FightProperty.FIGHT_PROP_CHARGE_EFFICIENCY)) {
                 // The lower tier has a higher ID and selection weight than the top tier.
                 for (int tier = 0; tier <= 1; tier++) {
                     int id = 999910 + 2 * prop.getId() + tier;
-                    var affix = gson.fromJson(
-                            """
-                            {"id":%d,"depotId":9999,"propType":"%s","propValue":%d,"weight":%d}
-                            """.formatted(id, prop, 2 - tier, 1 + 99 * tier),
-                            ReliquaryAffixData.class);
+                    var affix =
+                            gson.fromJson(
+                                    """
+                                    {"id":%d,"depotId":9999,"propType":"%s","propValue":%d,"weight":%d}
+                                    """
+                                            .formatted(id, prop, 2 - tier, 1 + 99 * tier),
+                                    ReliquaryAffixData.class);
                     oldAffixes.put(id, affixes.put(id, affix));
                 }
             }
             player.inventory.materials.put(220109, 1);
             player.inventory.materials.put(105005, 3);
-            var request = GetReliquaryPurchaseReq.newBuilder()
-                    .setScheduleId(ReliquaryState.Transmuter.SCHEDULE_ID)
-                    .setConfigId(1).setReliquaryType(1).setMainPropType(2);
+            var request =
+                    GetReliquaryPurchaseReq.newBuilder()
+                            .setScheduleId(ReliquaryState.Transmuter.SCHEDULE_ID)
+                            .setConfigId(1)
+                            .setReliquaryType(1)
+                            .setMainPropType(2);
             assertNotEquals(0, define(request.addAllAppendPropTypeList(List.of(20, 20))));
             assertNotEquals(
-                    0, define(request.clearAppendPropTypeList().addAllAppendPropTypeList(List.of(2, 20))));
+                    0,
+                    define(
+                            request.clearAppendPropTypeList()
+                                    .addAllAppendPropTypeList(List.of(2, 20))));
             assertEquals(3, player.inventory.getItemCountById(105005));
 
             request.clearAppendPropTypeList().addAllAppendPropTypeList(List.of(20, 22));
@@ -542,8 +629,10 @@ final class ReliquaryTransactionTest {
                                 .map(id -> affixes.get(id.intValue()).getFightProp().getId())
                                 .toList());
                 assertEquals(
-                        item.getAppendPropIdList().subList(0, 2), item.getPurchasedAppendPropIdList());
-                assertEquals(item.getPurchasedAppendPropIdList(), item.getDefiniteAppendPropIdList());
+                        item.getAppendPropIdList().subList(0, 2),
+                        item.getPurchasedAppendPropIdList());
+                assertEquals(
+                        item.getPurchasedAppendPropIdList(), item.getDefiniteAppendPropIdList());
             }
 
             var legacy = player.inventory.grants.getFirst().copyForGrant();
@@ -579,8 +668,11 @@ final class ReliquaryTransactionTest {
         player.sent.clear();
         new ReliquarySystem(player, 41)
                 .handle(PacketOpcodes.GetReliquaryPurchaseReq, request.build().toByteArray());
-        var packet = player.sent.stream().filter(p -> p.getOpcode() == PacketOpcodes.ReliquaryOfferDefineRsp)
-                .findFirst().orElseThrow();
+        var packet =
+                player.sent.stream()
+                        .filter(p -> p.getOpcode() == PacketOpcodes.ReliquaryOfferDefineRsp)
+                        .findFirst()
+                        .orElseThrow();
         return GetReliquaryPurchaseRsp.parseFrom(packet.getData()).getRetcode();
     }
 
@@ -638,19 +730,26 @@ final class ReliquaryTransactionTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void fourLineArtifactCanReshapeAnyPairAtPlusTwenty(boolean elixirDefined) throws Exception {
-        ReliquaryConfig.get().constants.put("CONST_VALUE_RELIQUARY_DUST_PARAM_1",
-                List.of("2", "21;5;3", "105006", "1,1", "1,1", "1,2"));
+        ReliquaryConfig.get()
+                .constants
+                .put(
+                        "CONST_VALUE_RELIQUARY_DUST_PARAM_1",
+                        List.of("2", "21;5;3", "105006", "1,1", "1,1", "1,2"));
         ReliquaryConfig.get().constants.put("CONST_VALUE_RELIQUARY_DUST_PARAM_2", List.of("6,2"));
         var gson = new Gson();
-        var definition = gson.fromJson("""
-                {"id":75553,"itemType":"ITEM_RELIQUARY","equipType":"EQUIP_BRACER","rankLevel":5,
-                 "appendPropNum":3,"appendPropDepotId":501,"mainPropDepotId":4000,
-                 "maxLevel":21,"addPropLevels":[5,9,13,17,21]}
-                """, ItemData.class);
-        var relic = new GameItem(definition) {
-            @Override
-            public void save() {}
-        };
+        var definition =
+                gson.fromJson(
+                        """
+                        {"id":75553,"itemType":"ITEM_RELIQUARY","equipType":"EQUIP_BRACER","rankLevel":5,
+                         "appendPropNum":3,"appendPropDepotId":501,"mainPropDepotId":4000,
+                         "maxLevel":21,"addPropLevels":[5,9,13,17,21]}
+                        """,
+                        ItemData.class);
+        var relic =
+                new GameItem(definition) {
+                    @Override
+                    public void save() {}
+                };
         long guid = 99L;
         var guidField = GameItem.class.getDeclaredField("guid");
         guidField.setAccessible(true);
@@ -667,17 +766,29 @@ final class ReliquaryTransactionTest {
         try {
             for (int i = 0; i < props.size(); i++) {
                 int id = rolls.get(i);
-                previous.put(id, affixes.put(id, gson.fromJson("""
-                        {"id":%d,"depotId":501,"propType":"FIGHT_PROP_%s","propValue":0.05,
-                         "weight":100,"upgradeWeight":100}
-                        """.formatted(id, props.get(i)), ReliquaryAffixData.class)));
+                previous.put(
+                        id,
+                        affixes.put(
+                                id,
+                                gson.fromJson(
+                                        """
+                                        {"id":%d,"depotId":501,"propType":"FIGHT_PROP_%s","propValue":0.05,
+                                         "weight":100,"upgradeWeight":100}
+                                        """
+                                                .formatted(id, props.get(i)),
+                                        ReliquaryAffixData.class)));
             }
             var system = new ReliquarySystem(player, 41);
-            var request = GetReliquaryDustReq.newBuilder().setGuid(guid)
-                    .addAppendPropTypeList(20).addAppendPropTypeList(22).build();
+            var request =
+                    GetReliquaryDustReq.newBuilder()
+                            .setGuid(guid)
+                            .addAppendPropTypeList(20)
+                            .addAppendPropTypeList(22)
+                            .build();
             relic.setLevel(20);
-            assertThrows(IllegalArgumentException.class, () -> system.handle(
-                    PacketOpcodes.GetReliquaryDustReq, request.toByteArray()));
+            assertThrows(
+                    IllegalArgumentException.class,
+                    () -> system.handle(PacketOpcodes.GetReliquaryDustReq, request.toByteArray()));
             assertEquals(1, player.inventory.getItemCountById(105006));
 
             relic.setLevel(21);
@@ -688,7 +799,8 @@ final class ReliquaryTransactionTest {
                 var result = ReliquaryDustSystem.reshuffleNative(relic, chosenStats, 0);
                 assertNotNull(result);
                 for (int id : result.subList(4, result.size())) {
-                    if (chosenStats.contains(affixes.get(id).getFightProp().getId())) selectedRolls++;
+                    if (chosenStats.contains(affixes.get(id).getFightProp().getId()))
+                        selectedRolls++;
                     rollsSampled++;
                 }
             }
@@ -702,7 +814,8 @@ final class ReliquaryTransactionTest {
             assertEquals(rolls.size(), candidate.size());
             assertEquals(rolls, relic.getAppendPropIdList());
             assertEquals(0, player.inventory.getItemCountById(105006));
-            var confirm = GetReliquaryDustSelectReq.newBuilder().setGuid(guid).setIsUseNew(true).build();
+            var confirm =
+                    GetReliquaryDustSelectReq.newBuilder().setGuid(guid).setIsUseNew(true).build();
             system.handle(PacketOpcodes.GetReliquaryDustSelectReq, confirm.toByteArray());
             assertEquals(candidate, relic.getAppendPropIdList());
             if (elixirDefined) assertEquals(originalChoices, relic.getPurchasedAppendPropIdList());
@@ -802,13 +915,12 @@ final class ReliquaryTransactionTest {
             confirmed.run();
             return new InventoryAddResult(
                     items.stream()
-                            .map(
-                                    item ->
-                                            new InventoryAddResult.Entry(
-                                                    item.getItemId(),
-                                                    item.getCount(),
-                                                    item.getCount(),
-                                                    InventoryAddResult.Status.ADDED))
+                            .map(item ->
+                                    new InventoryAddResult.Entry(
+                                            item.getItemId(),
+                                            item.getCount(),
+                                            item.getCount(),
+                                            InventoryAddResult.Status.ADDED))
                             .toList());
         }
     }

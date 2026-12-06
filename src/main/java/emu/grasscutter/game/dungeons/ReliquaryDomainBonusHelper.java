@@ -21,8 +21,11 @@ final class ReliquaryDomainBonusHelper {
 
         rewards.removeIf(item -> item.getItemId() == SANCTIFYING_ELIXIR);
         int convertedExp = replaceLowRarityArtifacts(rewards);
-        if (convertedExp == 0 && rewards.stream().noneMatch(item ->
-                item.getItemId() == SANCTIFYING_ESSENCE || item.getItemId() == SANCTIFYING_UNCTION)) {
+        if (convertedExp == 0
+                && rewards.stream()
+                        .noneMatch(item ->
+                                item.getItemId() == SANCTIFYING_ESSENCE
+                                        || item.getItemId() == SANCTIFYING_UNCTION)) {
             var random = ThreadLocalRandom.current();
             rewards.add(new GameItem(SANCTIFYING_ESSENCE, random.nextInt(6, 13)));
             rewards.add(new GameItem(SANCTIFYING_UNCTION, random.nextInt(7, 11)));
@@ -38,9 +41,11 @@ final class ReliquaryDomainBonusHelper {
             if (item.getItemData().getRankLevel() == 1) {
                 int baseExp = item.getItemData().getBaseConvExp();
                 if (baseExp <= 0) {
-                    throw new IllegalArgumentException("Missing artifact XP for " + item.getItemId());
+                    throw new IllegalArgumentException(
+                            "Missing artifact XP for " + item.getItemId());
                 }
-                convertedExp = Math.addExact(convertedExp, Math.multiplyExact(baseExp, item.getCount()));
+                convertedExp =
+                        Math.addExact(convertedExp, Math.multiplyExact(baseExp, item.getCount()));
                 iterator.remove();
             } else {
                 item.rollDomainStartingSubstats();

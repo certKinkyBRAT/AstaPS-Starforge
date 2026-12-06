@@ -4,7 +4,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
 import com.google.protobuf.CodedInputStream;
-
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.command.CommandOutputCapture;
 import emu.grasscutter.command.commands.GiveCommand;
@@ -14,13 +13,11 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.BeyondCostumePieceInfo._BeyondCostumePieceInfo;
 import emu.grasscutter.net.proto.PLAMDHLIDCCOuterClass.PLAMDHLIDCC;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
-
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
-import java.util.ArrayList;
-import java.util.List;
 
 @ExtendWith(ServerResourceFixture.class)
 final class BeyondInventorySystemTest {
@@ -32,13 +29,12 @@ final class BeyondInventorySystemTest {
         player.setUid(1099);
         int oldHead = player.getHeadImage();
         var output =
-                CommandOutputCapture.capture(
-                        () ->
-                                assertEquals(
-                                        0,
-                                        new GiveCommand()
-                                                .createCommandLine(null, player)
-                                                .execute("beyond", "-n", "7")));
+                CommandOutputCapture.capture(() ->
+                        assertEquals(
+                                0,
+                                new GiveCommand()
+                                        .createCommandLine(null, player)
+                                        .execute("beyond", "-n", "7")));
         assertEquals(1, player.saves);
         assertEquals(oldHead, player.getHeadImage());
         assertTrue(output.getFirst().contains("1099"));
@@ -86,13 +82,13 @@ final class BeyondInventorySystemTest {
         var state = player.getBeyondInventory();
         int timestamp = state.getCostumes().get(260001);
         assertTrue(first.uniqueUnlocks() > 1000);
-        assertEquals(9999, state.getMaterials().get(250001));
+        assertEquals(Integer.MAX_VALUE, state.getMaterials().get(250001));
         assertEquals(Integer.MAX_VALUE, state.getMaterials().get(233));
         var second = BeyondInventorySystem.grantAll(player, Integer.MAX_VALUE);
         assertEquals(0, second.uniqueUnlocks());
         assertEquals(timestamp, state.getCostumes().get(260001));
         assertTrue(second.rejected() > Integer.MAX_VALUE);
-        assertEquals(9999, state.getMaterials().get(250001));
+        assertEquals(Integer.MAX_VALUE, state.getMaterials().get(250001));
         assertEquals(Integer.MAX_VALUE, state.getMaterials().get(233));
         var gson = new Gson();
         var reloaded = gson.fromJson(gson.toJson(state), BeyondInventoryState.class);

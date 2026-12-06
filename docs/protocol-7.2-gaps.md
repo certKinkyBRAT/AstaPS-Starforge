@@ -49,19 +49,19 @@ Java 21 compilation, strict generated-protocol compilation, JAR packaging, and t
 
 This does not implement the whole missing-feature list. In particular, the two multiplayer/home result replies, home-scene initialization reply, world revival reply, entity-update payload, train/ice/TPS payloads, full Stygian Onslaught gameplay, and the separate quest-condition repairs remain incomplete. Identified requests whose reply identity is unresolved remain disabled. Custom lock defaults are not invented for other sets; absent recommendation statistics return typed empty results.
 
-## Disabled CmdId bindings (56)
+## Disabled CmdId bindings (55)
 
 These remain 0 in `PacketOpcodes`. Their handlers are not registered and outbound packets are not sent. Some messages are identified, but still need their fields or nested payloads checked.
 
-`AvatarChangeElementTypeRsp`, `AvatarDelNotify`, `BuyBattlePassLevelRsp`, `CheckUgcStateReq`, `CheckUgcStateRsp`, `DeleteFriendReq`, `DungeonPlayerDieRsp`, `EntityAiKillSelfNotify`, `ExecuteGadgetLuaRsp`, `ExecuteGroupTriggerRsp`, `GetFriendShowAvatarInfoReq`, `GetFriendShowNameCardInfoReq`, `GetHomeLevelUpRewardRsp`, `GetWorldMpInfoRsp`, `HomeAvatarSummonEventRsp`, `HomeAvatarSummonFinishRsp`, `HomeResourceTakeHomeCoinRsp`, `HomeSceneInitFinishReq`, `HomeSceneJumpRsp`, `IceCreatureDataNotify`, `IceCreatureGadgetDisappearNotify`, `IceCreatureSetTypeGadgetReq`, `MarkNewNotify`, `MusicGameSettleReq`, `MusicGameSettleRsp`, `MusicGameStartRsp`, `NALBKOPFIFD`, `PlayerApplyEnterHomeResultReq`, `PlayerApplyEnterHomeResultRsp`, `PlayerApplyEnterMpResultRsp`, `PlayerChatRsp`, `QuestDelNotify`, `ReadPrivateChatRsp`, `ReformFireworksRsp`, `SceneEntityDrownReq`, `SceneEntityDrownRsp`, `SceneEntityUpdateNotify`, `SetBattlePassViewedRsp`, `SetPlayerHeadImageRsp`, `SetPlayerPropRsp`, `ShowClientGuideNotify`, `SkipPlayerGameTimeReq`, `SkipPlayerGameTimeRsp`, `SnezhnayaTrainCallNotify`, `SnezhnayaTrainCallReq`, `SnezhnayaTrainSetRouteReq`, `SnezhnayaTrainStateNotify`, `TpsAmmunitionChangeNotify`, `TpsEquipChangeNotify`, `UnfreezeGroupLimitNotify`, `WatcherChangeNotify`, `WearTpsEquipReq`, `WearTpsEquipRsp`, `WidgetDoBagRsp`, `WorldPlayerReviveRsp`
+`AvatarChangeElementTypeRsp`, `AvatarDelNotify`, `BuyBattlePassLevelRsp`, `CheckUgcStateReq`, `CheckUgcStateRsp`, `DeleteFriendReq`, `DungeonPlayerDieRsp`, `EntityAiKillSelfNotify`, `ExecuteGadgetLuaRsp`, `ExecuteGroupTriggerRsp`, `GetFriendShowAvatarInfoReq`, `GetFriendShowNameCardInfoReq`, `GetHomeLevelUpRewardRsp`, `GetWorldMpInfoRsp`, `HomeAvatarSummonEventRsp`, `HomeAvatarSummonFinishRsp`, `HomeResourceTakeHomeCoinRsp`, `HomeSceneInitFinishReq`, `HomeSceneJumpRsp`, `IceCreatureDataNotify`, `IceCreatureGadgetDisappearNotify`, `IceCreatureSetTypeGadgetReq`, `MarkNewNotify`, `MusicGameSettleReq`, `MusicGameSettleRsp`, `MusicGameStartRsp`, `NALBKOPFIFD`, `PlayerApplyEnterHomeResultReq`, `PlayerApplyEnterHomeResultRsp`, `PlayerApplyEnterMpResultRsp`, `PlayerChatRsp`, `QuestDelNotify`, `ReadPrivateChatRsp`, `ReformFireworksRsp`, `SceneEntityDrownRsp`, `SceneEntityUpdateNotify`, `SetBattlePassViewedRsp`, `SetPlayerHeadImageRsp`, `SetPlayerPropRsp`, `ShowClientGuideNotify`, `SkipPlayerGameTimeReq`, `SkipPlayerGameTimeRsp`, `SnezhnayaTrainCallNotify`, `SnezhnayaTrainCallReq`, `SnezhnayaTrainSetRouteReq`, `SnezhnayaTrainStateNotify`, `TpsAmmunitionChangeNotify`, `TpsEquipChangeNotify`, `UnfreezeGroupLimitNotify`, `WatcherChangeNotify`, `WearTpsEquipReq`, `WearTpsEquipRsp`, `WidgetDoBagRsp`, `WorldPlayerReviveRsp`
 
-## Message schemas still requiring 7.2 bindings (67)
+## Message schemas still requiring 7.2 bindings (66)
 
 These server protocol paths still require verified 7.2 bindings. Some empty requests are identified but await their paired replies or business transitions; other payloads remain incomplete.
 
-`AABLEDJBAKK`, `AbilityMetaSpecialEnergy`, `AvatarChangeElementTypeRsp`, `AvatarDelNotify`, `AvatarTraceEffectChangeNotify`, `BMJNJLKCODG`, `BPAEPJHBOFM`, `BuyBattlePassLevelRsp`, `CheckUgcStateReq`, `CheckUgcStateRsp`, `CheckUgcUpdateReq`, `DeleteFriendReq`, `DungeonPlayerDieRsp`, `EntityAiKillSelfNotify`, `ExecuteGadgetLuaRsp`, `ExecuteGroupTriggerRsp`, `GetFriendShowAvatarInfoReq`, `GetFriendShowNameCardInfoReq`, `GetHomeLevelUpRewardRsp`, `GetShopReqNew`, `GetShopRspNew`, `GetUgcBriefInfoReq`, `GetWorldMpInfoRsp`, `HomeAvatarSummonEventRsp`, `HomeAvatarSummonFinishRsp`, `HomeResourceTakeHomeCoinRsp`, `HomeSceneInitFinishReq`, `HomeSceneJumpRsp`, `IceCreatureDataNotify`, `IceCreatureGadgetDisappearNotify`, `IceCreatureGadgetInfo`, `IceCreatureSetTypeGadgetReq`, `MarkNewNotify`, `MusicGameSettleReq`, `NALBKOPFIFD`, `PlayerApplyEnterHomeResultReq`, `PlayerApplyEnterHomeResultRsp`, `PlayerApplyEnterMpResultRsp`, `PlayerChatRsp`, `PropChangeDetailInfo`, `QuestDelNotify`, `ReadPrivateChatRsp`, `ReformFireworksRsp`, `SceneEntityDrownReq`, `SceneEntityDrownRsp`, `SceneEntityUpdateNotify`, `SetBattlePassViewedRsp`, `SetPlayerHeadImageRsp`, `SetPlayerPropRsp`, `ShowClientGuideNotify`, `SkipPlayerGameTimeReq`, `SkipPlayerGameTimeRsp`, `SnezhnayaTrainCallNotify`, `SnezhnayaTrainCallReq`, `SnezhnayaTrainSetRouteReq`, `SnezhnayaTrainStateNotify`, `TowerMiddleLevelChangeTeamNotify`, `TpsAmmunitionChangeNotify`, `TpsEquipChangeNotify`, `TpsWeaponAmmunitionInfo`, `UnfreezeGroupLimitNotify`, `WatcherChangeNotify`, `WearTpsEquipReq`, `WearTpsEquipRsp`, `WidgetDoBagRsp`, `WorldPlayerReviveRsp`
+`AABLEDJBAKK`, `AbilityMetaSpecialEnergy`, `AvatarChangeElementTypeRsp`, `AvatarDelNotify`, `AvatarTraceEffectChangeNotify`, `BMJNJLKCODG`, `BPAEPJHBOFM`, `BuyBattlePassLevelRsp`, `CheckUgcStateReq`, `CheckUgcStateRsp`, `CheckUgcUpdateReq`, `DeleteFriendReq`, `DungeonPlayerDieRsp`, `EntityAiKillSelfNotify`, `ExecuteGadgetLuaRsp`, `ExecuteGroupTriggerRsp`, `GetFriendShowAvatarInfoReq`, `GetFriendShowNameCardInfoReq`, `GetHomeLevelUpRewardRsp`, `GetShopReqNew`, `GetShopRspNew`, `GetUgcBriefInfoReq`, `GetWorldMpInfoRsp`, `HomeAvatarSummonEventRsp`, `HomeAvatarSummonFinishRsp`, `HomeResourceTakeHomeCoinRsp`, `HomeSceneInitFinishReq`, `HomeSceneJumpRsp`, `IceCreatureDataNotify`, `IceCreatureGadgetDisappearNotify`, `IceCreatureGadgetInfo`, `IceCreatureSetTypeGadgetReq`, `MarkNewNotify`, `MusicGameSettleReq`, `NALBKOPFIFD`, `PlayerApplyEnterHomeResultReq`, `PlayerApplyEnterHomeResultRsp`, `PlayerApplyEnterMpResultRsp`, `PlayerChatRsp`, `PropChangeDetailInfo`, `QuestDelNotify`, `ReadPrivateChatRsp`, `ReformFireworksRsp`, `SceneEntityDrownRsp`, `SceneEntityUpdateNotify`, `SetBattlePassViewedRsp`, `SetPlayerHeadImageRsp`, `SetPlayerPropRsp`, `ShowClientGuideNotify`, `SkipPlayerGameTimeReq`, `SkipPlayerGameTimeRsp`, `SnezhnayaTrainCallNotify`, `SnezhnayaTrainCallReq`, `SnezhnayaTrainSetRouteReq`, `SnezhnayaTrainStateNotify`, `TowerMiddleLevelChangeTeamNotify`, `TpsAmmunitionChangeNotify`, `TpsEquipChangeNotify`, `TpsWeaponAmmunitionInfo`, `UnfreezeGroupLimitNotify`, `WatcherChangeNotify`, `WearTpsEquipReq`, `WearTpsEquipRsp`, `WidgetDoBagRsp`, `WorldPlayerReviveRsp`
 
-## Fields with no verified 7.2 number (245 in 82 messages)
+## Fields with no verified 7.2 number (242 in 82 messages)
 
 Parked at field 20000 and up until verified. These are not current client field numbers; protobuf still writes them if server code explicitly sets them. The three displaced legacy fields stay available as Java API names, but must not be used as current client fields.
 
@@ -83,7 +83,7 @@ Parked at field 20000 and up until verified. These are not current client field 
 - `ChapterStateNotify`: MLBMNAKEEOM, EHKKFCAGELK
 - `ChatInfo`: ALKIPKCAPFL
 - `CodexDataUpdateNotify`: OBEHJKBNDJG
-- `CompoundQueueData`: wait_count, output_time, output_count
+- `CompoundQueueData`: output_time
 - `CoopChapter`: ODECGJCJBAB, JKAGGEGDKOH, lock_reason_list
 - `DailyDungeonEntryInfo`: ODDLACNLJOF, EDEOIILGGJC, AKNPDDFHEKO
 - `DoGachaRsp`: is_epitomized
@@ -92,11 +92,12 @@ Parked at field 20000 and up until verified. These are not current client field 
 - `EnterSceneDoneRsp`: PPKIKFGEINK
 - `EntityFightPropChangeReasonNotify`: EFIBMPKIJJH
 - `EvtAvatarEnterFocusNotify`: KLNNOPGOMKN, JLNKDGGPICE, ADMFCLBHILF
-- `EvtBeingHealedNotify`: GOKLCPHOLGL, real_heal_amount, CMCCNKMGKHG, heal_amount
+- `EvtBeingHealedNotify`: real_heal_amount, heal_amount. The tag and mute fields now use 2 and 13;
+  the two float fields at 9 and 12 remain semantically ambiguous and are not guessed.
 - `EvtBulletHitNotify`: single_bullet_id, hit_entity_id
 - `EvtCreateGadgetNotify`: AAMABJDMIFN, NHNFGNMNDDE, LMLMALLLGBB, PBLACGNNCDF
 - `FurnitureMakeRsp`: NDADFCDJOBK
-- `GadgetInteractReq`: DOGHJJCHDLF, IKMNHOHNBKJ, LPCDPGNKGFL, IKDIFBEOEKM, HDJABIODGCI, EBEELPIEKEL
+- `GadgetInteractReq`: DOGHJJCHDLF, IKMNHOHNBKJ, LPCDPGNKGFL, IKDIFBEOEKM, HDJABIODGCI
 - `GetAllMailResultNotify`: total_page_count, page_index
 - `GetPlayerTokenReq`: BIIJMKDGAGI, account_type, sub_channel_id, FDCECMCNKGC
 - `GetPlayerTokenRsp`: gm_uid, reg_platform, MGNAAEGCEDL, KONAINKDJCN, CGPIOKGGDPB, is_proficient_player, account_type, sub_channel_id
@@ -169,8 +170,8 @@ Pairs where a message has exactly one unmatched 7.1 field and one unmatched 7.2 
 - DailyDungeonEntryInfo.ODDLACNLJOF: 20000 -> 1 (7.1 HAOOOFEBAMI = 7.2 BMOKOMEOKCP, single-message)
 - EnterSceneDoneRsp.PPKIKFGEINK: 20000 -> 12 (7.1 OGCIHDJAHHL = 7.2 MFLHLEMFIGI, single-message)
 - EntityFightPropChangeReasonNotify.EFIBMPKIJJH: 20000 -> 3 (7.1 HNBCFDELLDN = 7.2 GCFBFOHHHJJ, single-message)
-- EvtBeingHealedNotify.CMCCNKMGKHG: 20002 -> 13 (7.1 AFAHAOFIJJO = 7.2 is_mute, single-message)
-- EvtBeingHealedNotify.GOKLCPHOLGL: 20000 -> 2 (7.1 JONDCAMLJOF = 7.2 heal_tag, single-message)
+- EvtBeingHealedNotify.CMCCNKMGKHG: 20002 -> 13 (applied 2026-12-01 as is_mute)
+- EvtBeingHealedNotify.GOKLCPHOLGL: 20000 -> 2 (applied 2026-12-01 as heal_tag)
 - ParentQuest.GFFBOKNBJLC: 20000 -> 7 (7.1 PAJJMIMGHHI = 7.2 KANNCEMKHIG, single-message)
 - FurnitureMakeRsp.NDADFCDJOBK: 20000 -> 11 (7.1 IKCDMDEPMDC = 7.2 OEGCONFIHLI, single-message)
 - IceCreatureAllGadgetInfoNotify.ice_creature_gadget_info_list: 20000 -> 10 (7.1 \_ice_creature_gadget_info_list = 7.2 \_ice_creature_info_list, single-message)

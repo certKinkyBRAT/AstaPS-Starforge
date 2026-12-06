@@ -6,7 +6,6 @@ import com.google.gson.Gson;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
 import com.google.protobuf.UnknownFieldSet;
-
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.GameDepot;
@@ -40,22 +39,10 @@ import emu.grasscutter.server.game.GameServer;
 import emu.grasscutter.server.game.GameServerPacketHandler;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.game.GameSession.SessionState;
-
 import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
 import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
-
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
-import org.junit.jupiter.api.parallel.ResourceLock;
-import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.ValueSource;
-
-import sun.misc.Unsafe;
-
 import java.io.ByteArrayOutputStream;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
@@ -63,6 +50,14 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
+import sun.misc.Unsafe;
 
 @ExtendWith(ServerResourceFixture.class)
 @ResourceLock("GameData")
@@ -205,7 +200,8 @@ final class WeaponUpgradeRequestTest {
         var counts = Map.copyOf(inventory.counts);
         for (var guids : List.of(List.of(FOOD), List.of(SECOND_FOOD), List.of(TARGET))) {
             route(true, guids, SMALL_ORE, 1);
-            var preview = CalcWeaponUpgradeReturnItemsRsp.parseFrom(player.packets.getLast().getData());
+            var preview =
+                    CalcWeaponUpgradeReturnItemsRsp.parseFrom(player.packets.getLast().getData());
             assertNotEquals(0, preview.getRetcode());
             route(false, guids, SMALL_ORE, 1);
             var upgrade = WeaponUpgradeRsp.parseFrom(player.packets.getLast().getData());
@@ -232,9 +228,14 @@ final class WeaponUpgradeRequestTest {
 
     @Test
     void artifactEnhancementFavorsBothCritStatsWithoutChangingOtherWeights() {
-        var critRate = GSON.fromJson("{\"propType\":\"FIGHT_PROP_CRITICAL\"}", ReliquaryAffixData.class);
-        var critDamage = GSON.fromJson("{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}", ReliquaryAffixData.class);
-        var attack = GSON.fromJson("{\"propType\":\"FIGHT_PROP_ATTACK_PERCENT\"}", ReliquaryAffixData.class);
+        var critRate =
+                GSON.fromJson("{\"propType\":\"FIGHT_PROP_CRITICAL\"}", ReliquaryAffixData.class);
+        var critDamage =
+                GSON.fromJson(
+                        "{\"propType\":\"FIGHT_PROP_CRITICAL_HURT\"}", ReliquaryAffixData.class);
+        var attack =
+                GSON.fromJson(
+                        "{\"propType\":\"FIGHT_PROP_ATTACK_PERCENT\"}", ReliquaryAffixData.class);
         assertEquals(1.25, ArtifactRollBias.ENHANCEMENT.weigh(critRate));
         assertEquals(1.25, ArtifactRollBias.ENHANCEMENT.weigh(critDamage));
         assertEquals(1.0, ArtifactRollBias.ENHANCEMENT.weigh(attack));
@@ -247,30 +248,42 @@ final class WeaponUpgradeRequestTest {
         int low = 9915011;
         int high = 9915012;
         var affixes = GameData.getReliquaryAffixDataMap();
-        var depots = (Int2ObjectMap<List<ReliquaryAffixData>>)
-                field(GameDepot.class, "relicAffixDepot").get(null);
+        var depots =
+                (Int2ObjectMap<List<ReliquaryAffixData>>)
+                        field(GameDepot.class, "relicAffixDepot").get(null);
         var oldLevel = relicLevels().get(RANK_FIVE_LEVEL_ONE + 19);
         try {
             for (int id : List.of(low, high)) {
-                affixes.put(id, GSON.fromJson("""
-                        {"id":%d,"depotId":%d,"propType":"FIGHT_PROP_CRITICAL",
-                         "propValue":%s,"weight":100,"upgradeWeight":100}
-                        """.formatted(id, depot, id == low ? "0.0272" : "0.0389"),
-                        ReliquaryAffixData.class));
+                affixes.put(
+                        id,
+                        GSON.fromJson(
+                                """
+                                {"id":%d,"depotId":%d,"propType":"FIGHT_PROP_CRITICAL",
+                                 "propValue":%s,"weight":100,"upgradeWeight":100}
+                                """
+                                        .formatted(id, depot, id == low ? "0.0272" : "0.0389"),
+                                ReliquaryAffixData.class));
             }
             depots.put(depot, List.of(affixes.get(low), affixes.get(high)));
 
             var relic = relic(TARGET, 20);
-            var definition = GSON.fromJson("""
-                    {"id":991501,"itemType":"ITEM_RELIQUARY","rankLevel":5,"maxLevel":21,
-                     "appendPropDepotId":9915,"addPropLevels":[5,9,13,17,21]}
-                    """, ItemData.class);
+            var definition =
+                    GSON.fromJson(
+                            """
+                            {"id":991501,"itemType":"ITEM_RELIQUARY","rankLevel":5,"maxLevel":21,
+                             "appendPropDepotId":9915,"addPropLevels":[5,9,13,17,21]}
+                            """,
+                            ItemData.class);
             definition.onLoad();
             relic.setItemData(definition);
             var oldAffixes = List.of(low, low, low, low);
             relic.getAppendPropIdList().addAll(oldAffixes);
-            relicLevels().put(RANK_FIVE_LEVEL_ONE + 19, GSON.fromJson(
-                    "{\"rank\":5,\"level\":20,\"exp\":100}", ReliquaryLevelData.class));
+            relicLevels()
+                    .put(
+                            RANK_FIVE_LEVEL_ONE + 19,
+                            GSON.fromJson(
+                                    "{\"rank\":5,\"level\":20,\"exp\":100}",
+                                    ReliquaryLevelData.class));
             relic(FOOD, 1);
 
             system.upgradeRelic(player, TARGET, List.of(FOOD), List.of());
@@ -279,15 +292,25 @@ final class WeaponUpgradeRequestTest {
             var newAffixes = List.of(low, low, low, low, high);
             assertEquals(newAffixes, relic.getAppendPropIdList());
             assertEquals(0.0389f, affixes.get(high).getPropValue(), 0.000001f);
-            assertEquals(List.of(PacketOpcodes.StoreItemChangeNotify,
-                            PacketOpcodes.ReliquaryUpgradeRsp, PacketOpcodes.ReliquaryReforgeDataNotify),
+            assertEquals(
+                    List.of(
+                            PacketOpcodes.StoreItemChangeNotify,
+                            PacketOpcodes.ReliquaryUpgradeRsp,
+                            PacketOpcodes.ReliquaryReforgeDataNotify),
                     player.packets.stream().map(BasePacket::getOpcode).toList());
             var wire = UnknownFieldSet.parseFrom(player.packets.get(1).getData());
             assertEquals(oldAffixes, packedUInt32(wire, 6));
             assertEquals(newAffixes, packedUInt32(wire, 5));
-            assertTrue(StoreItemChangeNotify.parseFrom(player.packets.getFirst().getData())
-                    .getItemListList().stream().anyMatch(item -> item.getGuid() == TARGET
-                            && item.getEquip().getReliquary().getAppendPropIdListList().equals(newAffixes)));
+            assertTrue(
+                    StoreItemChangeNotify.parseFrom(player.packets.getFirst().getData())
+                            .getItemListList()
+                            .stream()
+                            .anyMatch(item ->
+                                    item.getGuid() == TARGET
+                                            && item.getEquip()
+                                                    .getReliquary()
+                                                    .getAppendPropIdListList()
+                                                    .equals(newAffixes)));
         } finally {
             depots.remove(depot);
             affixes.remove(low);
@@ -297,9 +320,14 @@ final class WeaponUpgradeRequestTest {
         }
     }
 
-    private static List<Integer> packedUInt32(UnknownFieldSet wire, int fieldNumber) throws Exception {
-        var input = CodedInputStream.newInstance(
-                wire.getField(fieldNumber).getLengthDelimitedList().getFirst().asReadOnlyByteBuffer());
+    private static List<Integer> packedUInt32(UnknownFieldSet wire, int fieldNumber)
+            throws Exception {
+        var input =
+                CodedInputStream.newInstance(
+                        wire.getField(fieldNumber)
+                                .getLengthDelimitedList()
+                                .getFirst()
+                                .asReadOnlyByteBuffer());
         var values = new ArrayList<Integer>();
         while (!input.isAtEnd()) values.add(input.readUInt32());
         return values;
@@ -308,25 +336,32 @@ final class WeaponUpgradeRequestTest {
     @Test
     @SuppressWarnings("unchecked")
     void definedArtifactUsesStandardRollsAndSendsOnlyEarnedGuaranteeHits() throws Exception {
-        var data = GSON.fromJson("""
-                {"id":991501,"itemType":"ITEM_RELIQUARY","rankLevel":5,"maxLevel":21,
-                 "appendPropDepotId":961,"addPropLevels":[5,9,13,17,21]}
-                """, ItemData.class);
+        var data =
+                GSON.fromJson(
+                        """
+                        {"id":991501,"itemType":"ITEM_RELIQUARY","rankLevel":5,"maxLevel":21,
+                         "appendPropDepotId":961,"addPropLevels":[5,9,13,17,21]}
+                        """,
+                        ItemData.class);
         var relic = new GameItem(data);
         var affixes = GameData.getReliquaryAffixDataMap();
-        var depots = (Int2ObjectMap<List<ReliquaryAffixData>>)
-                field(GameDepot.class, "relicAffixDepot").get(null);
+        var depots =
+                (Int2ObjectMap<List<ReliquaryAffixData>>)
+                        field(GameDepot.class, "relicAffixDepot").get(null);
         var props = List.of("CRITICAL", "CRITICAL_HURT", "ATTACK_PERCENT", "CHARGE_EFFICIENCY");
         var pool = new ArrayList<ReliquaryAffixData>();
         var original = new HashMap<Integer, ReliquaryAffixData>();
         for (int i = 0; i < props.size(); i++) {
             for (int tier = 0; tier < 2; tier++) {
                 int id = 9916000 + i * 2 + tier;
-                var affix = GSON.fromJson("""
-                        {"id":%d,"depotId":501,"propType":"FIGHT_PROP_%s",
-                         "propValue":%d,"weight":1,"upgradeWeight":%d}
-                        """.formatted(id, props.get(i), tier + 1, i < 2 ? 1 : 10000),
-                        ReliquaryAffixData.class);
+                var affix =
+                        GSON.fromJson(
+                                """
+                                {"id":%d,"depotId":501,"propType":"FIGHT_PROP_%s",
+                                 "propValue":%d,"weight":1,"upgradeWeight":%d}
+                                """
+                                        .formatted(id, props.get(i), tier + 1, i < 2 ? 1 : 10000),
+                                ReliquaryAffixData.class);
                 original.put(id, affixes.put(id, affix));
                 pool.add(affix);
             }
@@ -409,11 +444,13 @@ final class WeaponUpgradeRequestTest {
     @Test
     void weaponAscensionUsesTheNextStageAdventureRank() throws Exception {
         weapon.setLevel(20);
-        var next = GSON.fromJson(
-                """
-                {"weaponPromoteId":11501,"promoteLevel":1,"unlockMaxLevel":40,
-                 "requiredPlayerLevel":15,"coinCost":100,"costItems":[]}
-                """, WeaponPromoteData.class);
+        var next =
+                GSON.fromJson(
+                        """
+                        {"weaponPromoteId":11501,"promoteLevel":1,"unlockMaxLevel":40,
+                         "requiredPlayerLevel":15,"coinCost":100,"costItems":[]}
+                        """,
+                        WeaponPromoteData.class);
         GameData.getWeaponPromoteDataMap().put(next.getId(), next);
         player.rank = 14;
         system.promoteWeapon(player, TARGET);
@@ -430,17 +467,23 @@ final class WeaponUpgradeRequestTest {
 
     @SuppressWarnings("unchecked")
     private static Int2ObjectMap<ReliquaryLevelData> relicLevels() {
-        return (Int2ObjectMap<ReliquaryLevelData>) GameData.getMapByResourceDef(ReliquaryLevelData.class);
+        return (Int2ObjectMap<ReliquaryLevelData>)
+                GameData.getMapByResourceDef(ReliquaryLevelData.class);
     }
 
     private RecordingGameItem relic(long guid, int level) throws Exception {
-        var definition = GSON.fromJson(
-                """
-                {"id":991501,"itemType":"ITEM_RELIQUARY","maxLevel":21,"rankLevel":5,"baseConvExp":100}
-                """, ItemData.class);
+        var definition =
+                GSON.fromJson(
+                        """
+                        {"id":991501,"itemType":"ITEM_RELIQUARY","maxLevel":21,"rankLevel":5,"baseConvExp":100}
+                        """,
+                        ItemData.class);
         GameData.getItemDataMap().put(RELIC_ID, definition);
-        relicLevels().put(RANK_FIVE_LEVEL_ONE, GSON.fromJson(
-                "{\"rank\":5,\"level\":1,\"exp\":1000}", ReliquaryLevelData.class));
+        relicLevels()
+                .put(
+                        RANK_FIVE_LEVEL_ONE,
+                        GSON.fromJson(
+                                "{\"rank\":5,\"level\":1,\"exp\":1000}", ReliquaryLevelData.class));
         var relic = new RecordingGameItem(definition);
         field(GameItem.class, "guid").set(relic, guid);
         relic.setLevel(level);
@@ -704,11 +747,10 @@ final class WeaponUpgradeRequestTest {
 
         @Override
         public void removeItems(List<GameItem> foods) {
-            foods.forEach(
-                    food -> {
-                        items.remove(food.getGuid());
-                        food.setCount(0);
-                    });
+            foods.forEach(food -> {
+                items.remove(food.getGuid());
+                food.setCount(0);
+            });
         }
 
         @Override

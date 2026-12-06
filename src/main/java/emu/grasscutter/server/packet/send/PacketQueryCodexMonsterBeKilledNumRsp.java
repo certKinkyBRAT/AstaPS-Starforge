@@ -11,7 +11,8 @@ public class PacketQueryCodexMonsterBeKilledNumRsp extends BasePacket {
 
     public PacketQueryCodexMonsterBeKilledNumRsp(Player player, List<Integer> codexList) {
         super(PacketOpcodes.QueryCodexMonsterBeKilledNumRsp);
-        QueryCodexMonsterBeKilledNumRsp.Builder proto = QueryCodexMonsterBeKilledNumRsp.newBuilder();
+        QueryCodexMonsterBeKilledNumRsp.Builder proto =
+                QueryCodexMonsterBeKilledNumRsp.newBuilder();
 
         var counts = player.getCodex().getUnlockedAnimal();
         for (int animal : codexList) {
@@ -19,7 +20,8 @@ public class PacketQueryCodexMonsterBeKilledNumRsp extends BasePacket {
             if (count == null) continue;
 
             var entry = GameData.getCodexAnimalDataMap().get(animal);
-            boolean captured = entry != null && entry.getCountType() == CountType.CODEX_COUNT_TYPE_CAPTURE;
+            boolean captured =
+                    entry != null && entry.getCountType() == CountType.CODEX_COUNT_TYPE_CAPTURE;
             proto.addCodexIdList(animal)
                     .addBeKilledNumList(captured ? 0 : count)
                     .addBeCapturedNumList(captured ? count : 0);

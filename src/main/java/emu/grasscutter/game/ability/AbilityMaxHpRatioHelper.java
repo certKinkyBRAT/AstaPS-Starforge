@@ -8,7 +8,6 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
-
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -22,23 +21,29 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>These never arrive through {@code ActionAttachModifier}: the client attaches them itself and
  * only reports them as a {@code MODIFIER_CHANGE}, so {@link GameEntity#onAddAbilityModifier} has no
  * chance to fold them into the fight props. Every ratio that is currently live on an entity is
- * tracked here instead, and folded back in whenever stats are recomputed - the same shape as
- * {@link WaterResonanceHelper}, which multiplies MAX_HP after {@code recalcStats} rather than
- * trying to inject an extra HP% term into the stat pass itself.
+ * tracked here instead, and folded back in whenever stats are recomputed - the same shape as {@link
+ * WaterResonanceHelper}, which multiplies MAX_HP after {@code recalcStats} rather than trying to
+ * inject an extra HP% term into the stat pass itself.
  *
  * <p>Ratios stack additively: two live +0.2 modifiers give 1.4x, not 1.44x. Current HP is carried
  * across at a constant fraction of max, so gaining or losing a ratio never heals or kills.
  */
 public final class AbilityMaxHpRatioHelper {
     // Hymn's stack handlers select exactly one tier for the wielder.
-    private static final Set<String> HYMN_TIERS = Set.of(
-            "Weapon_Bludnye_Buff_Weak1", "Weapon_Bludnye_Buff_Weak2", "Weapon_Bludnye_Buff_Weak3",
-            "Weapon_Bludnye_Buff_Strong1", "Weapon_Bludnye_Buff_Strong2", "Weapon_Bludnye_Buff_Strong3");
+    private static final Set<String> HYMN_TIERS =
+            Set.of(
+                    "Weapon_Bludnye_Buff_Weak1",
+                    "Weapon_Bludnye_Buff_Weak2",
+                    "Weapon_Bludnye_Buff_Weak3",
+                    "Weapon_Bludnye_Buff_Strong1",
+                    "Weapon_Bludnye_Buff_Strong2",
+                    "Weapon_Bludnye_Buff_Strong3");
 
     /** entityId -> (modifier name -> live entry). */
     private static final Map<Integer, Map<String, Entry>> ACTIVE = new ConcurrentHashMap<>();
 
-    private static final ThreadLocal<Boolean> IN_APPLY = ThreadLocal.withInitial(() -> Boolean.FALSE);
+    private static final ThreadLocal<Boolean> IN_APPLY =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private AbilityMaxHpRatioHelper() {}
 
@@ -75,7 +80,10 @@ public final class AbilityMaxHpRatioHelper {
     }
 
     public static void onModifierAdded(
-            Ability ability, String modifierName, AbilityModifier data, GameEntity entity,
+            Ability ability,
+            String modifierName,
+            AbilityModifier data,
+            GameEntity entity,
             Integer instanceId) {
         if (entity == null || modifierName == null || !hasMaxHpRatio(data)) {
             return;
@@ -85,12 +93,17 @@ public final class AbilityMaxHpRatioHelper {
             return;
         }
         boolean hymn = HYMN_TIERS.contains(modifierName);
-        ACTIVE.compute(entity.getId(), (id, active) -> {
-            var live = active == null ? new ConcurrentHashMap<String, Entry>() : active;
-            if (hymn) live.keySet().removeIf(name -> HYMN_TIERS.contains(name) && !name.equals(modifierName));
-            live.put(modifierName, entry);
-            return live;
-        });
+        ACTIVE.compute(
+                entity.getId(),
+                (id, active) -> {
+                    var live = active == null ? new ConcurrentHashMap<String, Entry>() : active;
+                    if (hymn)
+                        live.keySet()
+                                .removeIf(name ->
+                                        HYMN_TIERS.contains(name) && !name.equals(modifierName));
+                    live.put(modifierName, entry);
+                    return live;
+                });
         refresh(entity, hymn);
     }
 
@@ -110,21 +123,24 @@ public final class AbilityMaxHpRatioHelper {
         // Two successive client instances can share the exact same modifier definition.
         Entry current = live.get(modifierName);
         if (current == null
-                || (instanceId != null && current.instanceId() != null
+                || (instanceId != null
+                        && current.instanceId() != null
                         && !instanceId.equals(current.instanceId()))
                 || !live.remove(modifierName, current)) {
             return;
         }
         if (live.isEmpty()) {
-            ACTIVE.computeIfPresent(entity.getId(), (id, entries) ->
-                    entries == live && entries.isEmpty() ? null : entries);
+            ACTIVE.computeIfPresent(
+                    entity.getId(),
+                    (id, entries) -> entries == live && entries.isEmpty() ? null : entries);
         }
         refresh(entity, HYMN_TIERS.contains(modifierName));
     }
 
     /**
      * An ability instance is rebuilt whenever its specials change (talent level, constellation).
-     * Re-point tracked entries at the new instance so dynamic ratios resolve against fresh specials.
+     * Re-point tracked entries at the new instance so dynamic ratios resolve against fresh
+     * specials.
      */
     public static void onAbilityCreated(Ability ability) {
         if (ability == null || ability.getOwner() == null || ability.getData() == null) {
@@ -138,13 +154,17 @@ public final class AbilityMaxHpRatioHelper {
         for (var e : live.entrySet()) {
             AbilityModifier tracked = ability.getData().modifiers.get(e.getKey());
             if (tracked != null && tracked == e.getValue().data()) {
-                live.replace(e.getKey(), e.getValue(),
+                live.replace(
+                        e.getKey(),
+                        e.getValue(),
                         new Entry(tracked, ability, e.getValue().instanceId()));
                 changed = true;
             }
         }
         if (changed) {
-            refresh(ability.getOwner(), "Weapon_Catalyst_Bludnye".equals(ability.getData().abilityName));
+            refresh(
+                    ability.getOwner(),
+                    "Weapon_Catalyst_Bludnye".equals(ability.getData().abilityName));
         }
     }
 
@@ -177,7 +197,8 @@ public final class AbilityMaxHpRatioHelper {
         }
         try {
             if (entity instanceof EntityAvatar avatarEntity && avatarEntity.getAvatar() != null) {
-                // A stat modifier changes numbers, so there is no need to resend the client ability block.
+                // A stat modifier changes numbers, so there is no need to resend the client ability
+                // block.
                 if (hymn) {
                     avatarEntity.getAvatar().refreshClientOwnedHpRatio(avatarEntity);
                 } else {

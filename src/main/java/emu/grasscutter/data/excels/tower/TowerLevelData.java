@@ -14,8 +14,10 @@ public class TowerLevelData extends GameResource {
     private int dungeonId;
     private List<TowerLevelCond> conds;
     private int monsterLevel;
+
     /** Chamber first-clear reward from RewardExcelConfigData. */
     private int firstPassRewardId;
+
     /** Weighted buff pools; one buff is rolled from each entry for the selection UI. */
     private List<String> towerBuffConfigStrList;
 
@@ -71,9 +73,11 @@ public class TowerLevelData extends GameResource {
     }
 
     public TowerCondTimeParams getTimeCond(int star) {
-        if (getCondType(star) != TowerCondType.TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN) return null;
+        if (getCondType(star) != TowerCondType.TOWER_COND_CHALLENGE_LEFT_TIME_MORE_THAN)
+            return null;
         var params = conds.get(star).argumentList;
-        if (params == null || params.size() < 2 || params.get(0) == null || params.get(1) == null) return null;
+        if (params == null || params.size() < 2 || params.get(0) == null || params.get(1) == null)
+            return null;
         return new TowerCondTimeParams(params.get(0), params.get(1));
     }
 

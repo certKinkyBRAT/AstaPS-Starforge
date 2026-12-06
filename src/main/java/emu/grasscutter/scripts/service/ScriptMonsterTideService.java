@@ -5,7 +5,6 @@ import emu.grasscutter.scripts.SceneScriptManager;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.scripts.listener.ScriptMonsterListener;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -35,6 +34,7 @@ public final class ScriptMonsterTideService {
 
         /** Null in older snapshots, whose first turn was already published. */
         public Boolean started;
+
         public Integer refillThreshold;
     }
 
@@ -133,7 +133,9 @@ public final class ScriptMonsterTideService {
     private void fillWave() {
         int count = Math.min(monsterTideCount.get(), monsterSceneLimit - monsterAlive.get());
         for (int i = 0; !unloaded && i < count; i++) {
-            var monster = sceneScriptManager.createMonster(currentGroup.id, currentGroup.block_id, getNextMonster());
+            var monster =
+                    sceneScriptManager.createMonster(
+                            currentGroup.id, currentGroup.block_id, getNextMonster());
             if (monster != null) sceneScriptManager.addEntity(monster);
         }
     }
@@ -141,7 +143,8 @@ public final class ScriptMonsterTideService {
     public class OnMonsterCreated implements ScriptMonsterListener {
         @Override
         public void onNotify(EntityMonster sceneMonster) {
-            if (!unloaded && sceneMonster.getGroupId() == currentGroup.id
+            if (!unloaded
+                    && sceneMonster.getGroupId() == currentGroup.id
                     && monsterConfigIds.contains(sceneMonster.getConfigId())
                     && monsterSceneLimit > 0) {
                 monsterAlive.incrementAndGet();
@@ -170,8 +173,9 @@ public final class ScriptMonsterTideService {
             if (unloaded || monsterSceneLimit <= 0) {
                 return;
             }
-            if (sceneMonster != null && (sceneMonster.getGroupId() != currentGroup.id
-                    || !monsterConfigIds.contains(sceneMonster.getConfigId()))) return;
+            if (sceneMonster != null
+                    && (sceneMonster.getGroupId() != currentGroup.id
+                            || !monsterConfigIds.contains(sceneMonster.getConfigId()))) return;
             int alive = monsterAlive.decrementAndGet();
             monsterKillCount.incrementAndGet();
             if (alive < refillThreshold) fillWave();

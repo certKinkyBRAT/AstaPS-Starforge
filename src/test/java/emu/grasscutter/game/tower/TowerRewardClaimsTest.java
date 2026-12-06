@@ -3,7 +3,6 @@ package emu.grasscutter.game.tower;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
-
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.ItemData;
@@ -14,12 +13,9 @@ import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.server.game.GameServer;
-
-import org.junit.jupiter.api.*;
-
-import sun.misc.Unsafe;
-
 import java.util.*;
+import org.junit.jupiter.api.*;
+import sun.misc.Unsafe;
 
 /**
  * Exercises the real star-claim, chamber-settlement loot, and skipped-floor loot paths. Reward ids
@@ -30,8 +26,8 @@ final class TowerRewardClaimsTest {
     private final Map<Integer, TowerFloorData> oldFloors = new HashMap<>();
     private final Map<Integer, TowerLevelData> oldLevels = new HashMap<>();
     private final Map<Integer, RewardData> oldRewards = new HashMap<>();
+    private final Map<Integer, TowerRewardData> oldGroupRows = new HashMap<>();
     private ItemData oldPrimogem;
-    private TowerRewardData oldGroup;
     private TestPlayer player;
     private TestTower manager;
     private TowerLevelRecord record;
@@ -46,9 +42,13 @@ final class TowerRewardClaimsTest {
         oldFloors.putAll(GameData.getTowerFloorDataMap());
         oldLevels.putAll(GameData.getTowerLevelDataMap());
         oldRewards.putAll(GameData.getRewardDataMap());
+        oldGroupRows.putAll(GameData.getTowerRewardDataMap());
         GameData.getTowerFloorDataMap().clear();
         GameData.getTowerLevelDataMap().clear();
         GameData.getRewardDataMap().clear();
+        // The rotation table must contain only this test's row; a real pack also carries group 4,
+        // which would make the absent-group fallback check select authored rewards instead.
+        GameData.getTowerRewardDataMap().clear();
         GameData.getTowerFloorDataMap()
                 .put(
                         1044,
@@ -106,13 +106,14 @@ final class TowerRewardClaimsTest {
                                 + "\"rewardId6Stars\":610029,\"rewardId9Stars\":610053,"
                                 + "\"rewardIdRoom\":[626301,626302,626303]}",
                         TowerRewardData.class);
-        oldGroup = GameData.getTowerRewardDataMap().put(row.getId(), row);
+        GameData.getTowerRewardDataMap().put(row.getId(), row);
     }
 
     @AfterEach
     void restore() {
-        if (oldGroup == null) GameData.getTowerRewardDataMap().remove(1509);
-        else GameData.getTowerRewardDataMap().put(1509, oldGroup);
+        GameData.getTowerRewardDataMap().clear();
+        GameData.getTowerRewardDataMap().putAll(oldGroupRows);
+        oldGroupRows.clear();
         if (oldPrimogem == null) GameData.getItemDataMap().remove(201);
         else GameData.getItemDataMap().put(201, oldPrimogem);
         GameData.getTowerFloorDataMap().clear();
@@ -137,8 +138,11 @@ final class TowerRewardClaimsTest {
 
     @Test
     void bothFloorCurrenciesAreMultiplied() {
-        var oldMora = GameData.getItemDataMap().put(202,
-                json("{\"id\":202,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class));
+        var oldMora =
+                GameData.getItemDataMap()
+                        .put(
+                                202,
+                                json("{\"id\":202,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class));
         try {
             GameData.getRewardDataMap().get(610009).rewardItemList =
                     List.of(new ItemParamData(201, 50), new ItemParamData(202, 15_000));
@@ -215,8 +219,9 @@ final class TowerRewardClaimsTest {
 
     @Test
     void refusedChamberTreasureCanBeCollectedOnReplay() throws Exception {
-        var method = TowerDungeonSettleListener.class.getDeclaredMethod(
-                "grantFirstPassRewards", TowerManager.class, int.class);
+        var method =
+                TowerDungeonSettleListener.class.getDeclaredMethod(
+                        "grantFirstPassRewards", TowerManager.class, int.class);
         method.setAccessible(true);
         player.inventory.allowGrant = false;
         assertTrue(((List<?>) method.invoke(null, manager, 131)).isEmpty());
@@ -316,10 +321,15 @@ final class TowerRewardClaimsTest {
                 return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
             }
             grants.addAll(items);
-            return new InventoryAddResult(items.stream()
-                    .map(item -> new InventoryAddResult.Entry(
-                            item.getItemId(), item.getCount(), item.getCount(), InventoryAddResult.Status.ADDED))
-                    .toList());
+            return new InventoryAddResult(
+                    items.stream()
+                            .map(item ->
+                                    new InventoryAddResult.Entry(
+                                            item.getItemId(),
+                                            item.getCount(),
+                                            item.getCount(),
+                                            InventoryAddResult.Status.ADDED))
+                            .toList());
         }
 
         int total() {
