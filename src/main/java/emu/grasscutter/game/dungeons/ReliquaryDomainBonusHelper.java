@@ -48,7 +48,7 @@ final class ReliquaryDomainBonusHelper {
                         Math.addExact(convertedExp, Math.multiplyExact(baseExp, item.getCount()));
                 iterator.remove();
             } else {
-                item.rollDomainStartingSubstats();
+                item.rollDomainStartingStats();
             }
         }
         return convertedExp;

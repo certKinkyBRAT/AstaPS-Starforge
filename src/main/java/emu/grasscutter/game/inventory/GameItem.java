@@ -283,14 +283,24 @@ public class GameItem {
         maximizeAppendRolls(affixes, before);
     }
 
-    /** Roll four fresh substats with normal selection weights, then maximize their values. */
-    public void rollDomainStartingSubstats() {
+    /** Roll weighted starting stats for an artifact domain reward. */
+    public void rollDomainStartingStats() {
         var affixes = GameDepot.getRelicAffixList(itemData.getAppendPropDepotId());
         if (affixes == null) {
             throw new IllegalStateException("Missing substat depot for artifact " + itemId);
         }
+        var mainProps = GameDepot.getRelicMainPropList(itemData.getMainPropDepotId());
+        if (mainProps != null) {
+            var weightedMainProps = new WeightedList<ReliquaryMainPropData>();
+            for (var prop : mainProps) {
+                weightedMainProps.add(
+                        prop.getWeight() * ArtifactRollBias.domainStatWeight(prop.getFightProp()),
+                        prop);
+            }
+            mainPropId = weightedMainProps.next().getId();
+        }
         appendPropIdList.clear();
-        addAppendProps(4);
+        addAppendProps(4, ArtifactRollBias.DOMAIN);
         if (appendPropIdList.size() != 4) {
             throw new IllegalStateException("Could not roll four substats for artifact " + itemId);
         }
