@@ -74,7 +74,9 @@ public final class WorldChestLootHelper {
 
         java.util.Map<Integer, Integer> items;
         boolean nativeAutoCollect = false;
-        if (nativeInteract) {
+        boolean nativeMoraBox =
+                "mora".equals(chestType) && meta != null && meta.chest_drop_id > 0;
+        if (nativeInteract || nativeMoraBox) {
             var nativeDrop = player.getServer().getDropSystem().rollNativeInteractDrop(meta);
             nativeAutoCollect = !nativeDrop.fallToGround();
             items = new java.util.LinkedHashMap<>();

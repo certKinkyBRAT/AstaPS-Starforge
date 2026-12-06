@@ -262,6 +262,24 @@ class BundledChestRewardsTest {
     }
 
     @Test
+    void importedChestsResolveRegionalSigilsAndSeparateRemarkableRewards() throws Exception {
+        var loot = loot();
+        var config = new RewardConfiguration(loot, CssRewards.parse(chestCss(), items(), loot));
+        int[] sigils = {302, 301, 308, 306};
+        for (int i = 0; i < sigils.length; i++) {
+            int city = i + 5;
+            var normal = Map.of("type", "normal", "grade", "exquisite", "level", 1, "city", city);
+            var rolled = config.roll("chest", normal, new Random(1));
+            assertEquals(1250, rolled.get(201));
+            assertEquals(3, rolled.get(sigils[i]));
+        }
+        for (int city : new int[] {7, 8}) {
+            var remarkable = Map.of("type", "remarkable", "level", 1, "city", city);
+            assertEquals(Map.of(102, 30, 201, 5), config.roll("chest", remarkable, new Random(1)));
+        }
+    }
+
+    @Test
     void allTiersHaveWeaponAndEnhancementOreCandidates() throws Exception {
         var loot = loot();
         var css = CssRewards.parse(chestCss(), items(), loot);

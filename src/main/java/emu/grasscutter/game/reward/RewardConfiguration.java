@@ -193,6 +193,8 @@ public final class RewardConfiguration {
     static void requireChestLootKeys(
             String targetType, CssRewards.KeySelection selected, Map<String, ?> properties) {
         if ("chest".equals(targetType)
+                && !("remarkable".equals(properties.get("type"))
+                        && selected.items().values().stream().anyMatch(count -> count > 0))
                 && selected.loot().values().stream().noneMatch(count -> count > 0)
                 && selected.rangedLoot().isEmpty()) {
             throw new IllegalStateException(
@@ -226,6 +228,8 @@ public final class RewardConfiguration {
     static void requireChestLoot(
             String targetType, CssRewards.Selection selected, Map<String, ?> properties) {
         if ("chest".equals(targetType)
+                && !("remarkable".equals(properties.get("type"))
+                        && selected.items().values().stream().anyMatch(count -> count > 0))
                 && selected.loot().values().stream().noneMatch(count -> count > 0)
                 && selected.rangedLoot().isEmpty()) {
             throw new IllegalStateException(
