@@ -95,8 +95,10 @@ genshin.currency.sigil.pyro	301
 genshin.experience.adventure	102
 genshin.experience.character	101
 genshin.experience.companionship	105
+genshin.material.dust_of_enlightenment	105006
 genshin.material.fowl	100064
 genshin.material.raw_meat	100061
+genshin.material.sanctifying_elixir	105005
 genshin.recipe.mora_meat.item	109406
 genshin.recipe.mushroom_pizza.item	109207
 genshin.recipe.northern_smoked_chicken.item	109202

@@ -3,6 +3,7 @@ package emu.grasscutter.game.reward;
 import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.data.ItemIdRegistry;
+import emu.grasscutter.data.ResourceRegistry;
 import emu.grasscutter.game.drop.ArtifactResolver;
 import emu.grasscutter.game.drop.YamlLootTables;
 import java.nio.charset.StandardCharsets;
@@ -18,24 +19,14 @@ class BundledChestRewardsTest {
         }
     }
 
-    private static ItemIdRegistry items() {
-        var names = new java.util.HashMap<Integer, String>(ItemIdRegistry.chestDropNames());
-        names.put(101, "Character EXP");
-        names.put(102, "Adventure EXP");
-        names.put(105, "Companionship EXP");
-        names.put(201, "Primogem");
-        names.put(202, "Mora");
-        names.put(104001, "Wanderer's Advice");
-        names.put(104002, "Adventurer's Experience");
-        names.put(104003, "Hero's Wit");
-        names.put(104011, "Enhancement Ore");
-        names.put(104012, "Fine Enhancement Ore");
-        names.put(104013, "Mystic Enhancement Ore");
-        names.put(303, "Dendro Sigil");
-        names.put(304, "Electro Sigil");
-        names.put(305, "Anemo Sigil");
-        names.put(307, "Geo Sigil");
-        return new ItemIdRegistry(names);
+    private static ResourceRegistry items() throws Exception {
+        var entries = new java.util.HashMap<String, Integer>();
+        RewardConfiguration.readBundled("registry.tsv")
+                .lines()
+                .filter(line -> !line.isBlank() && !line.startsWith("#"))
+                .map(line -> line.split("\t"))
+                .forEach(row -> entries.put(row[0], Integer.parseInt(row[1])));
+        return new ResourceRegistry(entries);
     }
 
     static ArtifactResolver artifacts() {
@@ -167,27 +158,28 @@ class BundledChestRewardsTest {
     }
 
     @Test
-    void regionalPrimogemsAndThirtyAdventureExpRemainCssOwned() throws Exception {
+    void primogemsAndArtifactMaterialsFollowChestGradeAcrossRegions() throws Exception {
         var loot = loot();
         var css = CssRewards.parse(chestCss(), items(), loot);
         String[] kinds = {"common", "exquisite", "precious", "luxurious"};
-        int[] base = {8000, 12800, 16000, 16000}, low = {4800, 8000, 12800, 16000};
+        int[] primogems = {1000, 1250, 2000, 3000};
         for (int k = 0; k < kinds.length; k++) {
+            int artifactMaterials = "luxurious".equals(kinds[k]) ? 2 : 0;
             assertEquals(
-                    base[k],
+                    primogems[k],
                     css.resolveIds("chest", Map.of("type", "normal", "grade", kinds[k]))
                             .items()
                             .get(201)
                             .intValue());
             assertEquals(
-                    low[k],
+                    primogems[k],
                     css.resolveIds("chest", Map.of("type", "normal", "grade", kinds[k], "city", 1))
                             .items()
                             .get(201)
                             .intValue());
             for (int area : new int[] {10, 77, 8, 19, 40, 41, 47, 300}) {
                 assertEquals(
-                        base[k],
+                        primogems[k],
                         css.resolveIds(
                                         "chest",
                                         Map.of(
@@ -206,7 +198,9 @@ class BundledChestRewardsTest {
                         RewardRoller.rollIds(
                                 selected, loot, new Random(seed), new RewardContext(3, 0, "liyue"));
                 assertEquals(30, rolled.get(102).intValue());
-                assertEquals(low[k], rolled.getOrDefault(201, 0).intValue());
+                assertEquals(primogems[k], rolled.getOrDefault(201, 0).intValue());
+                assertEquals(artifactMaterials, rolled.getOrDefault(105005, 0).intValue());
+                assertEquals(artifactMaterials, rolled.getOrDefault(105006, 0).intValue());
                 assertTrue(rolled.get(202) >= 240 && rolled.get(202) <= 2160);
                 assertTrue(rolled.get(307) >= 1 && rolled.get(307) <= 6);
             }
