@@ -33,9 +33,11 @@ class DailyTaskRewardRecoveryTest {
                         ItemData.class);
         var reward =
                 GSON.fromJson(
-                        "{id:991902,previewItemsArray:[{id:991901,count:2}]}",
+                        "{id:991902,previewItemsArray:[{id:991901,count:2},{id:201,count:8000}]}",
                         RewardPreviewData.class);
         var oldItem = GameData.getItemDataMap().put(MATERIAL, item);
+        var oldPrimogem = GameData.getItemDataMap().put(
+                201, GSON.fromJson("{id:201,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldReward = GameData.getRewardPreviewDataMap().put(PREVIEW, reward);
         try {
             var player = new RewardPlayer();
@@ -64,9 +66,12 @@ class DailyTaskRewardRecoveryTest {
             assertTrue(reloaded.getPendingTaskRewards().isEmpty());
             reloaded.onPlayerLogin();
             assertEquals(4, player.inventory.delivered);
+            assertEquals(6_000, player.inventory.primogems);
         } finally {
             if (oldItem == null) GameData.getItemDataMap().remove(MATERIAL);
             else GameData.getItemDataMap().put(MATERIAL, oldItem);
+            if (oldPrimogem == null) GameData.getItemDataMap().remove(201);
+            else GameData.getItemDataMap().put(201, oldPrimogem);
             if (oldReward == null) GameData.getRewardPreviewDataMap().remove(PREVIEW);
             else GameData.getRewardPreviewDataMap().put(PREVIEW, oldReward);
         }
@@ -118,6 +123,7 @@ class DailyTaskRewardRecoveryTest {
     private static final class RewardInventory extends Inventory {
         private boolean accept;
         private int delivered;
+        private int primogems;
 
         private RewardInventory(Player player) {
             super(player);
@@ -128,7 +134,10 @@ class DailyTaskRewardRecoveryTest {
             assertEquals(ActionReason.DailyTaskHost, reason);
             if (!accept)
                 return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
-            delivered += items.stream().mapToInt(GameItem::getCount).sum();
+            for (var item : items) {
+                if (item.getItemId() == MATERIAL) delivered += item.getCount();
+                if (item.getItemId() == 201) primogems += item.getCount();
+            }
             return new InventoryAddResult(
                     items.stream()
                             .map(item ->

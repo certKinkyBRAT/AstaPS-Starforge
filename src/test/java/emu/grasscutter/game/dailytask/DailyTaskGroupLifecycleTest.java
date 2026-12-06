@@ -612,9 +612,8 @@ public final class DailyTaskGroupLifecycleTest {
                 combatTask.isFinished() && combatTask.getProgress() == 8 && manager.saves == 8,
                 "actual normal death-notification chain reaches capped8/8");
         check(
-                owner.inventory.receipts == 1 && owner.inventory.count == 10 && owner.saves == 1,
-                "actual preserved preview-reward body pays recording inventory once and persists"
-                        + " virtual-reward owner once");
+                owner.inventory.receipts == 1 && owner.inventory.count == 3_000 && owner.saves == 1,
+                "commission completion pays 3000 Primogems once and saves the player");
         manager.onMonsterDeath(scene, group.id, owner.position);
         manager.onMonsterDeath(scene, 999, owner.position);
         check(

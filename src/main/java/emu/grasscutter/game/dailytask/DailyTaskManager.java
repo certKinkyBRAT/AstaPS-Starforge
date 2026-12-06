@@ -47,6 +47,8 @@ import org.bson.types.ObjectId;
 @Entity(value = "dailytasks", useDiscriminator = false)
 public class DailyTaskManager {
     private static final int DAILY_TASK_COUNT = 4;
+    private static final int PRIMOGEM_ITEM_ID = 201;
+    private static final int COMMISSION_PRIMOGEMS = 3_000;
 
     private static final int RANDOM_CITY_ID = 0;
     private static final int MONDSTADT_CITY_ID = 1;
@@ -1122,7 +1124,16 @@ public class DailyTaskManager {
 
         return Arrays.stream(reward.getPreviewItems())
                 .filter(item -> item != null && item.getId() > 0 && item.getCount() > 0)
+                .map(item -> item.getId() == PRIMOGEM_ITEM_ID
+                        ? new ItemParamData(item.getId(), rewardCount(item))
+                        : item)
                 .toList();
+    }
+
+    private static int rewardCount(ItemParamData item) {
+        return item.getId() == PRIMOGEM_ITEM_ID && item.getCount() > 0
+                ? COMMISSION_PRIMOGEMS
+                : item.getCount();
     }
 
     public synchronized boolean claimScoreReward() {
@@ -1189,7 +1200,7 @@ public class DailyTaskManager {
             if (item.getCount() == 0) continue;
             var data = GameData.getItemDataMap().get(item.getId());
             try {
-                grant.addAll(InventoryGrantBuilder.create(data, item.getCount(), 1));
+                grant.addAll(InventoryGrantBuilder.create(data, rewardCount(item), 1));
             } catch (IllegalArgumentException ex) {
                 return false;
             }

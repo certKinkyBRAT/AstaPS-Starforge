@@ -36,6 +36,8 @@ final class DailyTaskScorePreviewTest {
         var oldHighPreview = previews.put(2004, preview(2004, 6425));
         var oldMora =
                 items.put(202, GSON.fromJson("{id:202,itemType:ITEM_VIRTUAL}", ItemData.class));
+        var oldPrimogem =
+                items.put(201, GSON.fromJson("{id:201,itemType:ITEM_VIRTUAL}", ItemData.class));
         try {
             var player = new RecordingPlayer();
             int date = GameDay.dateKey(Utils.getCurrentSeconds());
@@ -53,8 +55,11 @@ final class DailyTaskScorePreviewTest {
             assertTrue(manager.claimScoreReward());
             assertEquals(16, player.getLevel());
             assertEquals(5575, player.moraPaid);
+            assertEquals(3_000, player.primogemsPaid);
             assertEquals(2003, manager.getScoreRewardId());
             assertEquals(5575, manager.getScoreRewardItems().getFirst().getCount());
+            assertEquals(3_000, manager.getScoreRewardItems().getLast().getCount());
+            assertEquals(8_000, previews.get(2003).getPreviewItems()[1].getCount());
             assertFalse(manager.claimScoreReward());
 
             var reloaded = GSON.fromJson(GSON.toJson(manager), RecordingManager.class);
@@ -67,6 +72,7 @@ final class DailyTaskScorePreviewTest {
             restore(previews, 2003, oldLowPreview);
             restore(previews, 2004, oldHighPreview);
             restore(items, 202, oldMora);
+            restore(items, 201, oldPrimogem);
         }
     }
 
@@ -79,7 +85,8 @@ final class DailyTaskScorePreviewTest {
 
     private static RewardPreviewData preview(int id, int mora) {
         return GSON.fromJson(
-                "{id:%d,previewItemsArray:[{id:202,count:%d}]}".formatted(id, mora),
+                "{id:%d,previewItemsArray:[{id:202,count:%d},{id:201,count:8000}]}"
+                        .formatted(id, mora),
                 RewardPreviewData.class);
     }
 
@@ -96,6 +103,7 @@ final class DailyTaskScorePreviewTest {
     private static final class RecordingPlayer extends Player {
         int rank = 15;
         int moraPaid;
+        int primogemsPaid;
         private final Inventory inventory =
                 new Inventory(this) {
                     @Override
@@ -107,7 +115,10 @@ final class DailyTaskScorePreviewTest {
                     @Override
                     public InventoryAddResult addItems(
                             Collection<GameItem> items, ActionReason reason) {
-                        recordPayout(items.stream().mapToInt(GameItem::getCount).sum());
+                        for (var item : items) {
+                            if (item.getItemId() == 202) recordPayout(item.getCount());
+                            if (item.getItemId() == 201) primogemsPaid += item.getCount();
+                        }
                         return new InventoryAddResult(
                                 items.stream()
                                         .map(item ->
