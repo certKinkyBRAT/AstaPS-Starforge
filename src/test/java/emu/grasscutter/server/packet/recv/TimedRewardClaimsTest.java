@@ -17,6 +17,7 @@ import emu.grasscutter.game.inventory.InventoryAddResult;
 import emu.grasscutter.game.inventory.InventoryAddResult.Status;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.AvatarExpeditionCallBackReqOuterClass.AvatarExpeditionCallBackReq;
@@ -45,6 +46,8 @@ class TimedRewardClaimsTest {
     private final List<BasePacket> sent = new ArrayList<>();
     private TestPlayer player;
     private GameSession session;
+    private ItemData previousPrimogem;
+    private ItemData previousElixir;
 
     @BeforeEach
     void setUp() {
@@ -55,6 +58,18 @@ class TimedRewardClaimsTest {
                         """,
                         ItemData.class);
         GameData.getItemDataMap().put(ITEM, item);
+        previousPrimogem =
+                GameData.getItemDataMap()
+                        .put(201, GSON.fromJson("{id:201,itemType:ITEM_VIRTUAL}", ItemData.class));
+        int elixirId = ArtifactTransmuterSystem.ELIXIR_ITEM_ID;
+        previousElixir =
+                GameData.getItemDataMap()
+                        .put(
+                                elixirId,
+                                GSON.fromJson(
+                                        "{id:%d,itemType:ITEM_MATERIAL,materialType:MATERIAL_CONSUME,stackLimit:99999}"
+                                                .formatted(elixirId),
+                                        ItemData.class));
         player = new TestPlayer();
         session =
                 new GameSession(null) {
@@ -70,6 +85,13 @@ class TimedRewardClaimsTest {
     void clearFixtures() {
         GameData.getItemDataMap().remove(ITEM);
         GameData.getRewardPreviewDataMap().remove(SCORE_REWARD);
+        restoreItem(201, previousPrimogem);
+        restoreItem(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, previousElixir);
+    }
+
+    private static void restoreItem(int id, ItemData previous) {
+        if (previous == null) GameData.getItemDataMap().remove(id);
+        else GameData.getItemDataMap().put(id, previous);
     }
 
     @Test
@@ -143,7 +165,7 @@ class TimedRewardClaimsTest {
                         SCORE_REWARD,
                         GSON.fromJson(
                                 """
-                                {"id":981052,"previewItemsArray":[{"id":107004,"count":0},{"id":981051,"count":2}]}
+                                {"id":981052,"previewItemsArray":[{"id":107004,"count":0},{"id":201,"count":8000}]}
                                 """,
                                 RewardPreviewData.class));
         for (int i = 0; i < 4; i++) {
@@ -157,17 +179,23 @@ class TimedRewardClaimsTest {
         assertEquals(Retcode.RET_FAIL_VALUE, blocked.getRetcode());
         assertEquals(0, blocked.getItemListCount());
         assertFalse(player.daily.isScoreRewardTaken());
+        assertEquals(0, player.inventory.delivered);
 
         player.inventory.accept = true;
         var paid = claimDailyBonus();
         assertEquals(Retcode.RET_SUCC_VALUE, paid.getRetcode());
-        assertEquals(1, paid.getItemListCount());
-        assertEquals(2, paid.getItemList(0).getCount());
+        assertEquals(2, paid.getItemListCount());
+        assertEquals(201, paid.getItemList(0).getItemId());
+        assertEquals(3_000, paid.getItemList(0).getCount());
+        assertEquals(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, paid.getItemList(1).getItemId());
+        assertEquals(1, paid.getItemList(1).getCount());
         assertTrue(player.daily.isScoreRewardTaken());
-        assertEquals(Retcode.RET_SUCC_VALUE, claimDailyBonus().getRetcode());
+        var repeat = claimDailyBonus();
+        assertEquals(Retcode.RET_SUCC_VALUE, repeat.getRetcode());
+        assertEquals(paid.getItemListList(), repeat.getItemListList());
         generationDate.setInt(player.daily, 20200101);
         assertEquals(Retcode.RET_DAILY_TASK_NOT_FINISH_VALUE, claimDailyBonus().getRetcode());
-        assertEquals(2, player.inventory.delivered);
+        assertEquals(3_001, player.inventory.delivered);
     }
 
     private AvatarExpeditionGetRewardRsp claimExpeditions() throws Exception {
