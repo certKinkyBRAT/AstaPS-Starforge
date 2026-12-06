@@ -7,6 +7,10 @@ import emu.grasscutter.game.entity.EntityGadget;
  * distinguish normal, Mora, and Remarkable chests.
  */
 public final class ChestTypeResolver {
+    private static final java.util.regex.Pattern ORDINARY = java.util.regex.Pattern.compile(
+            "SceneObj_(?:Chest|EssenceChest)_(?:Default|Locked|Bramble|Frozen|Rock)_Lv[1-5]"
+                    + "(?:_UnderWater|_Amphibious|_AboveWater|_V70)?");
+
     private ChestTypeResolver() {}
 
     /** The imported point's kind is source metadata, not a chest reward grade. */
@@ -54,12 +58,7 @@ public final class ChestTypeResolver {
     }
 
     /** Recognize the native ordinary chest prefabs without guessing unknown gadget identities. */
-    static String fromNativeJsonName(String jsonName) {
-        if (jsonName == null) return null;
-        if (jsonName.matches(
-                "SceneObj_(?:Chest|EssenceChest)_(?:Default|Locked|Bramble|Frozen|Rock)_Lv[0-9]+")) {
-            return "normal";
-        }
-        return null;
+    public static String fromNativeJsonName(String jsonName) {
+        return jsonName != null && ORDINARY.matcher(jsonName).matches() ? "normal" : null;
     }
 }

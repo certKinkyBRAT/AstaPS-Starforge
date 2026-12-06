@@ -83,6 +83,25 @@ public final class SceneGroupInstance {
         }
     }
 
+    // Partial clears belong to the host and survive unloading or restarting during a fight.
+    private Set<Integer> defeatedChestGuards;
+    @Getter private volatile boolean campChestsUnlocked;
+
+    public synchronized boolean isDefeatedChestGuard(int config) {
+        return !campChestsUnlocked && defeatedChestGuards != null && defeatedChestGuards.contains(config);
+    }
+
+    synchronized boolean defeatChestGuard(int config) {
+        if (campChestsUnlocked || !luaGroup.campChestGuards.contains(config)) return false;
+        if (isDefeatedChestGuard(config)) return false;
+        // A queued database save may be iterating the previous snapshot.
+        var defeated = defeatedChestGuards == null ? new HashSet<Integer>() : new HashSet<>(defeatedChestGuards);
+        defeated.add(config);
+        campChestsUnlocked = defeated.containsAll(luaGroup.campChestGuards);
+        defeatedChestGuards = campChestsUnlocked ? null : defeated;
+        return true;
+    }
+
     public void cacheGadgetState(SceneGadget g, int state) {
         if (g.persistent) // Only cache when is persistent
         cachedGadgetStates.put(g.config_id, state);

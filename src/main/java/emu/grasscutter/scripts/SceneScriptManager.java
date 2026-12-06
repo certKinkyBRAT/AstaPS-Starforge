@@ -16,6 +16,7 @@ import emu.grasscutter.game.quest.*;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.proto.VisionTypeOuterClass;
 import emu.grasscutter.scripts.constants.EventType;
+import emu.grasscutter.scripts.constants.ScriptGadgetState;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.scripts.service.*;
 import emu.grasscutter.server.event.game.SceneMetaLoadEvent;
@@ -957,6 +958,7 @@ public class SceneScriptManager {
     public List<EntityGadget> getGadgetsInGroupSuite(
             SceneGroupInstance groupInstance, SceneSuite suite) {
         var group = groupInstance.getLuaGroup();
+        RegionalCampChests.restoreRecordedKills(scene, groupInstance);
         return suite.sceneGadgets.stream()
                 .filter(m -> {
                     var entity = scene.getEntityByConfigId(m.config_id, group.id);
@@ -1696,6 +1698,11 @@ public class SceneScriptManager {
         entity.setConfigId(g.config_id);
         entity.setGroupId(groupId);
         entity.getRotation().set(g.rot);
+        if (g.group != null && g.group.campChests.contains(g.config_id)) {
+            var instance = getGroupInstanceById(groupId);
+            state = instance != null && instance.isCampChestsUnlocked()
+                    ? ScriptGadgetState.Default : ScriptGadgetState.ChestLocked;
+        }
         entity.setState(state);
 
         entity.setPointType(g.point_type);
@@ -1774,6 +1781,10 @@ public class SceneScriptManager {
             return null;
         }
 
+        if (monster.group != null && monster.group.campChestGuards.contains(monster.config_id)) {
+            var instance = getGroupInstanceById(groupId);
+            if (instance != null && instance.isDefeatedChestGuard(monster.config_id)) return null;
+        }
         if (OpenWorldSpawnHelper.usesTimedMonsterCooldown(activeScene, groupId, monster.monster_id)
                 && OpenWorldSpawnHelper.isEntityRespawnBlocked(
                         activeScene, groupId, monster.config_id)) {

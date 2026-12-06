@@ -269,16 +269,19 @@ public final class NodKraiExploreSpawnHelper {
                                 o.get("itemId").getAsInt())) {
                     continue;
                 }
+                String kind = o.has("kind") ? o.get("kind").getAsString() : "chest";
+                String region = o.has("region") && !o.get("region").isJsonNull()
+                        ? o.get("region").getAsString()
+                        : name.equals(POINTS_FILE) ? "nodkrai" : null;
+                if (kind.startsWith("chest") && !"sumeru36".equals(region)) continue;
                 list.add(
                         new ExplorePoint(
                                 o.get("id").getAsInt(),
-                                o.has("kind") ? o.get("kind").getAsString() : "chest",
+                                kind,
                                 o.get("gadgetId").getAsInt(),
                                 o.has("pointType") ? o.get("pointType").getAsInt() : 0,
                                 o.has("itemId") ? o.get("itemId").getAsInt() : 0,
-                                o.has("region") && !o.get("region").isJsonNull()
-                                        ? o.get("region").getAsString()
-                                        : name.equals(POINTS_FILE) ? "nodkrai" : null,
+                                region,
                                 new Position(
                                         o.get("x").getAsFloat(),
                                         o.get("y").getAsFloat(),

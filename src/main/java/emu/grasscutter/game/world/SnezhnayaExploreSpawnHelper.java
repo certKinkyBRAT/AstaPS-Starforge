@@ -113,10 +113,12 @@ public final class SnezhnayaExploreSpawnHelper {
                     for (JsonElement el : arr) {
                         if (!el.isJsonObject()) continue;
                         JsonObject o = el.getAsJsonObject();
+                        String kind = o.has("kind") ? o.get("kind").getAsString() : "chest";
+                        if (kind.startsWith("chest")) continue;
                         list.add(
                                 new ExplorePoint(
                                         o.get("id").getAsInt(),
-                                        o.has("kind") ? o.get("kind").getAsString() : "chest",
+                                        kind,
                                         o.get("gadgetId").getAsInt(),
                                         o.has("pointType") ? o.get("pointType").getAsInt() : 0,
                                         new Position(

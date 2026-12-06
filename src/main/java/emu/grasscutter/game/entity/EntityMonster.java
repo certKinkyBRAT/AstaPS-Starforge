@@ -361,6 +361,7 @@ public class EntityMonster extends GameEntity {
     public void onDeath(int killerId) {
         super.onDeath(killerId); // Invoke super class's onDeath() method.
         var scene = this.getScene();
+        emu.grasscutter.game.world.RegionalCampChests.onDeath(this);
         try {
             emu.grasscutter.game.world.EffigyCombatHelper.onMonsterDeath(this);
         } catch (Throwable ignored) {

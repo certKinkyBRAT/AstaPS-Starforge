@@ -31,6 +31,9 @@ class ChestTypeResolverTest {
                 new String[] {
                     "SceneObj_Chest_Default_Lv1",
                     "SceneObj_Chest_Locked_Lv2",
+                    "SceneObj_Chest_Locked_Lv2_UnderWater",
+                    "SceneObj_Chest_Default_Lv4_Amphibious",
+                    "SceneObj_Chest_Locked_Lv1_V70",
                     "SceneObj_Chest_Bramble_Lv3",
                     "SceneObj_Chest_Frozen_Lv4",
                     "SceneObj_Chest_Rock_Lv1",
