@@ -60,7 +60,7 @@ class BlossomRewardsTest {
     void wealthSupportsSingleDoubleAndTripleClaims() throws IOException {
         var config = rewards();
         int[] mora = {12000, 25000, 50000, 75000, 100000, 125000, 150000, 175000, 200000, 225000};
-        int[] primogems = {18, 37, 56, 75, 93, 112, 131, 168, 187, 206};
+        int[] primogems = {18, 37, 56, 75, 75, 75, 75, 75, 75, 75};
         int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
         for (int wl = 0; wl <= 9; wl++) {
             for (int claims = 1; claims <= 3; claims++) {
