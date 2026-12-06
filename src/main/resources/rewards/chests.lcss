@@ -47,6 +47,12 @@ chest[type="normal"][grade="luxurious"] {
     genshin.material.sanctifying_elixir: 2;
 }
 
+/* Imported Remarkable markers have no furnishing blueprint IDs. */
+chest[type="remarkable"][city in (7, 8)] {
+    genshin.experience.adventure: 30;
+    genshin.currency.primogem: 5;
+}
+
 /* 印记元素绑定：city 8/9 共用冰元素。 */
 chest[type="normal"][city=1] {
     --element: anemo;

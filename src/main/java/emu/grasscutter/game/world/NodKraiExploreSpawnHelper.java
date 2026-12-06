@@ -11,9 +11,12 @@ import emu.grasscutter.data.excels.world.WorldLevelData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
+import emu.grasscutter.scripts.data.SceneGadget;
+import emu.grasscutter.utils.FileUtils;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -27,7 +30,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Spawn exploration / specialty markers near players on scene 3: Nod-Krai (lunar oculi / chests),
- * Snezhnaya (cryo oculi / chests), Fontaine/Natlan/Sumeru (hydro/pyro/dendro oculi plus chests from
+ * Fontaine/Natlan/Sumeru (hydro/pyro/dendro oculi plus chests from
  * region_explore_points.json), specialty plants.
  */
 public final class NodKraiExploreSpawnHelper {
@@ -35,11 +38,9 @@ public final class NodKraiExploreSpawnHelper {
     private static final double LEAVE_DIST = 200.0;
     private static final long CHECK_INTERVAL_MS = 2500L;
     private static final int SYNTH_GROUP_BASE = 910700000;
-    private static final Path POINTS_FILE = Path.of("data", "nodkrai_explore_points.json");
-    private static final Path SNEZHNAYA_POINTS_FILE =
-            Path.of("data", "snezhnaya_explore_points.json");
-    private static final Path MATERIALS_FILE = Path.of("data", "specialty_materials_points.json");
-    private static final Path REGION_POINTS_FILE = Path.of("data", "region_explore_points.json");
+    private static final String POINTS_FILE = "nodkrai_explore_points.json";
+    private static final String MATERIALS_FILE = "specialty_materials_points.json";
+    private static final String REGION_POINTS_FILE = "region_explore_points.json";
     private static final Path CLAIMED_FILE = Path.of("data", "nodkrai_explore_claimed.json");
     private static final Path GUARD_KILL_FILE = Path.of("data", "nodkrai_guard_respawn.json");
 
@@ -244,7 +245,6 @@ public final class NodKraiExploreSpawnHelper {
             if (points != null) return;
             ArrayList<ExplorePoint> list = new ArrayList<ExplorePoint>();
             loadPointsFile(POINTS_FILE, list);
-            loadPointsFile(SNEZHNAYA_POINTS_FILE, list);
             loadPointsFile(MATERIALS_FILE, list);
             loadPointsFile(REGION_POINTS_FILE, list);
             points = List.copyOf(list);
@@ -254,34 +254,34 @@ public final class NodKraiExploreSpawnHelper {
         }
     }
 
-    private static void loadPointsFile(Path file, ArrayList<ExplorePoint> list) {
+    private static void loadPointsFile(String name, ArrayList<ExplorePoint> list) {
         try {
+            Path file = FileUtils.getDataPath(name);
             if (!Files.isRegularFile(file)) return;
             String raw = Files.readString(file, StandardCharsets.UTF_8);
             JsonArray arr = JsonParser.parseString(raw).getAsJsonArray();
             for (JsonElement el : arr) {
                 if (!el.isJsonObject()) continue;
                 JsonObject o = el.getAsJsonObject();
-                if (file.equals(MATERIALS_FILE)
+                if (name.equals(MATERIALS_FILE)
                         && o.has("itemId")
                         && !SpecialtyMaterialTrackHelper.includeSupplementalPoint(
                                 o.get("itemId").getAsInt())) {
                     continue;
                 }
+                String kind = o.has("kind") ? o.get("kind").getAsString() : "chest";
+                String region = o.has("region") && !o.get("region").isJsonNull()
+                        ? o.get("region").getAsString()
+                        : name.equals(POINTS_FILE) ? "nodkrai" : null;
+                if (kind.startsWith("chest") && !"sumeru36".equals(region)) continue;
                 list.add(
                         new ExplorePoint(
                                 o.get("id").getAsInt(),
-                                o.has("kind") ? o.get("kind").getAsString() : "chest",
+                                kind,
                                 o.get("gadgetId").getAsInt(),
                                 o.has("pointType") ? o.get("pointType").getAsInt() : 0,
                                 o.has("itemId") ? o.get("itemId").getAsInt() : 0,
-                                o.has("region") && !o.get("region").isJsonNull()
-                                        ? o.get("region").getAsString()
-                                        : file.equals(POINTS_FILE)
-                                                ? "nodkrai"
-                                                : file.equals(SNEZHNAYA_POINTS_FILE)
-                                                        ? "snezhnaya"
-                                                        : null,
+                                region,
                                 new Position(
                                         o.get("x").getAsFloat(),
                                         o.get("y").getAsFloat(),
@@ -289,7 +289,7 @@ public final class NodKraiExploreSpawnHelper {
             }
         } catch (Exception e) {
             Grasscutter.getLogger()
-                    .warn("NodKraiExploreSpawnHelper load {} failed: {}", file, e.toString());
+                    .warn("NodKraiExploreSpawnHelper load {} failed: {}", name, e.toString());
         }
     }
 
@@ -401,6 +401,11 @@ public final class NodKraiExploreSpawnHelper {
 
     static int specialtyGroupId(int id) {
         return SYNTH_GROUP_BASE + id;
+    }
+
+    static boolean wasPointClaimed(int id) {
+        ensureClaimedLoaded();
+        return claimed.contains(id);
     }
 
     public static void markClaimed(EntityGadget gadget) {
@@ -540,7 +545,7 @@ public final class NodKraiExploreSpawnHelper {
 
     private static boolean inExploreBand(Position pos) {
         if (pos == null) return false;
-        if (pos.getZ() >= 8800.0f) return true; // Nod-Krai
+        if (pos.getZ() >= 8600.0f) return true; // Nod-Krai, including the southern approaches
         if (inSnezhnayaBand(pos)) return true;
         // Fontaine (incl. 4.0-4.6 Remuria / Nostoi)
         if (pos.getZ() >= 2700.0f
@@ -913,38 +918,28 @@ public final class NodKraiExploreSpawnHelper {
         }
     }
 
-    /*
-     * The escaped literals in the drop-tag methods below are keys into data/ChestDrop.json, whose
-     * index values are Chinese (215 of them). They are data identifiers, not display text -
-     * translating them would make DropSystem.queryDropData miss and silently drop no loot at all.
-     * Written as escapes so this source stays pure ASCII while the keys remain byte-identical.
-     */
-    /** Region-aware drop tags so WorldChestLootHelper grants the correct region sigil. */
-    private static String dropTagForKind(ExplorePoint ep) {
-        String region = regionNameForPoint(ep);
-        String kind = ep != null ? ep.kind : null;
-        if (kind == null) return "\u89e3\u8c1c\u4f4e\u7ea7" + region;
-        switch (kind) {
-            case "chest_luxurious":
-            case "chest_remarkable":
-                return "\u89e3\u8c1c\u8d85\u7ea7" + region;
-            case "chest_precious":
-                return "\u89e3\u8c1c\u9ad8\u7ea7" + region;
-            case "chest_exquisite":
-            case "chest_puzzle":
-                return "\u89e3\u8c1c\u4e2d\u7ea7" + region;
-            default:
-                return "\u89e3\u8c1c\u4f4e\u7ea7" + region;
+    static SceneGadget importedChestMeta(int gadgetId, int configId, String kind, String region) {
+        var meta = new SceneGadget();
+        meta.gadget_id = gadgetId;
+        meta.config_id = configId;
+        meta.chestType = ChestTypeResolver.fromExploreKind(kind);
+        meta.chestGrade = ChestTypeResolver.gradeFromExploreKind(kind);
+        meta.rewardRegion = region;
+        // The markers omit the Lua reward level. Use the lowest configured tier.
+        meta.level = 1;
+        if ("mora".equals(meta.chestType)) {
+            // These regional Mora-box tables have the same payout and weights.
+            meta.chest_drop_id =
+                    switch (region == null ? "" : region) {
+                        case "sumeru36", "sumeru" -> 8100300;
+                        case "fontaine" -> 8100400;
+                        case "natlan" -> 8100500;
+                        case "snezhnaya" -> 8100600;
+                        default -> 8100000;
+                    };
         }
-    }
-
-    private static String regionNameForPoint(ExplorePoint ep) {
-        if (ep == null) return "\u632a\u5fb7\u5361\u83b1";
-        if (ep.id >= 40000 && ep.id < 50000) return "\u987b\u5f25";
-        if (ep.id >= 30000 && ep.id < 40000) return "\u7eb3\u5854";
-        if (ep.id >= 20000 && ep.id < 30000) return "\u67ab\u4e39";
-        if (ep.id >= 10000 && ep.id < 20000) return "\u81f3\u51ac";
-        return "\u632a\u5fb7\u5361\u83b1";
+        meta.isOneoff = true;
+        return meta;
     }
 
     private static void spawnOne(Scene scene, ExplorePoint ep, Player player) {
@@ -959,20 +954,7 @@ public final class NodKraiExploreSpawnHelper {
         }
         // Preserve the source chest type: several types share the same gadget ID.
         if (ep.kind != null && ep.kind.startsWith("chest")) {
-            emu.grasscutter.scripts.data.SceneGadget meta =
-                    new emu.grasscutter.scripts.data.SceneGadget();
-            meta.gadget_id = gadgetId;
-            meta.config_id = ep.id;
-            meta.chestType =
-                    emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver.fromExploreKind(
-                            ep.kind);
-            meta.chestGrade =
-                    emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver.gradeFromExploreKind(
-                            ep.kind);
-            meta.drop_tag = dropTagForKind(ep);
-            meta.rewardRegion = ep.sourceRegion;
-            meta.isOneoff = true;
-            gadget.setMetaGadget(meta);
+            gadget.setMetaGadget(importedChestMeta(gadgetId, ep.id, ep.kind, ep.sourceRegion));
         }
         // Specialty materials: force gather item, needed when GatherExcel has no row for it.
         if (ep.itemId > 0) {

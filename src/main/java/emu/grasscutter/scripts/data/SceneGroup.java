@@ -33,6 +33,9 @@ public final class SceneGroup {
     public List<SceneSuite> suites;
     public List<SceneVar> variables;
 
+    public transient Set<Integer> campChestGuards = Set.of();
+    public transient Set<Integer> campChests = Set.of();
+
     public SceneBusiness business;
     public SceneGarbage garbages;
     public SceneInitConfig init_config;
@@ -187,6 +190,7 @@ public final class SceneGroup {
 
             // Add monsters and gadgets to suite
             this.suites.forEach(i -> i.init(this));
+            emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
         } catch (ScriptException e) {
             Grasscutter.getLogger()
                     .error(

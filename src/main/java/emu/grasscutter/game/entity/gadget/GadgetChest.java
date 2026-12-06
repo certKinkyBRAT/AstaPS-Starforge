@@ -28,6 +28,7 @@ import emu.grasscutter.net.proto.ResinCostTypeOuterClass;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass;
 import emu.grasscutter.net.proto.VisionTypeOuterClass;
 import emu.grasscutter.scripts.SceneScriptManager;
+import emu.grasscutter.scripts.constants.ScriptGadgetState;
 import emu.grasscutter.scripts.data.SceneBossChest;
 import emu.grasscutter.scripts.data.SceneGadget;
 import emu.grasscutter.scripts.data.SceneGroup;
@@ -248,6 +249,7 @@ public class GadgetChest extends GadgetContent {
     /** Ordinary chests open once, for the world host. */
     private boolean canOpenOrdinary(Player player) {
         return player == player.getWorld().getHost()
+                && getGadget().getState() != ScriptGadgetState.ChestLocked
                 && !ordinaryClaimed
                 && getGadget().getState() != CHEST_OPENED_STATE;
     }

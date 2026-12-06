@@ -14,6 +14,7 @@ import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
+import emu.grasscutter.utils.FileUtils;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -40,7 +41,7 @@ public final class SnezhnayaExploreSpawnHelper {
     /** Separate from Nod-Krai (910700000) so claim ids never collide. */
     private static final int SYNTH_GROUP_BASE = 910800000;
 
-    private static final Path POINTS_FILE = Path.of("data", "snezhnaya_explore_points.json");
+    private static final String POINTS_FILE = "snezhnaya_explore_points.json";
     private static final Path CLAIMED_FILE = Path.of("data", "snezhnaya_explore_claimed.json");
     private static final Path GUARD_KILL_FILE = Path.of("data", "snezhnaya_guard_respawn.json");
 
@@ -105,16 +106,19 @@ public final class SnezhnayaExploreSpawnHelper {
             if (points != null) return;
             ArrayList<ExplorePoint> list = new ArrayList<ExplorePoint>();
             try {
-                if (Files.isRegularFile(POINTS_FILE)) {
-                    String raw = Files.readString(POINTS_FILE, StandardCharsets.UTF_8);
+                Path file = FileUtils.getDataPath(POINTS_FILE);
+                if (Files.isRegularFile(file)) {
+                    String raw = Files.readString(file, StandardCharsets.UTF_8);
                     JsonArray arr = JsonParser.parseString(raw).getAsJsonArray();
                     for (JsonElement el : arr) {
                         if (!el.isJsonObject()) continue;
                         JsonObject o = el.getAsJsonObject();
+                        String kind = o.has("kind") ? o.get("kind").getAsString() : "chest";
+                        if (kind.startsWith("chest")) continue;
                         list.add(
                                 new ExplorePoint(
                                         o.get("id").getAsInt(),
-                                        o.has("kind") ? o.get("kind").getAsString() : "chest",
+                                        kind,
                                         o.get("gadgetId").getAsInt(),
                                         o.has("pointType") ? o.get("pointType").getAsInt() : 0,
                                         new Position(
@@ -301,7 +305,10 @@ public final class SnezhnayaExploreSpawnHelper {
                     }
                     if (d > NEAR_DIST) continue;
 
-                    boolean chestClaimed = claimed.contains(ep.id);
+                    // Older builds could spawn these same points through the Nod-Krai helper.
+                    boolean chestClaimed =
+                            claimed.contains(ep.id)
+                                    || NodKraiExploreSpawnHelper.wasPointClaimed(ep.id);
                     if (chestClaimed) {
                         // Chest already looted once - still refresh/maintain guard camp.
                         if (wantsGuards(ep)) {
@@ -609,29 +616,6 @@ public final class SnezhnayaExploreSpawnHelper {
         }
     }
 
-    /*
-     * The escaped literals in the drop-tag methods below are keys into data/ChestDrop.json, whose
-     * index values are Chinese (215 of them). They are data identifiers, not display text -
-     * translating them would make DropSystem.queryDropData miss and silently drop no loot at all.
-     * Written as escapes so this source stays pure ASCII while the keys remain byte-identical.
-     */
-    /** Region-aware drop tags so WorldChestLootHelper grants the Snezhnaya cryo sigil. */
-    private static String dropTagForKind(String kind) {
-        if (kind == null) return "\u89e3\u8c1c\u4f4e\u7ea7\u81f3\u51ac";
-        switch (kind) {
-            case "chest_luxurious":
-            case "chest_remarkable":
-                return "\u89e3\u8c1c\u8d85\u7ea7\u81f3\u51ac";
-            case "chest_precious":
-                return "\u89e3\u8c1c\u9ad8\u7ea7\u81f3\u51ac";
-            case "chest_exquisite":
-            case "chest_puzzle":
-                return "\u89e3\u8c1c\u4e2d\u7ea7\u81f3\u51ac";
-            default:
-                return "\u89e3\u8c1c\u4f4e\u7ea7\u81f3\u51ac";
-        }
-    }
-
     private static void spawnOne(Scene scene, ExplorePoint ep, Player player) {
         Position pos = ep.pos.clone();
         Position rot = new Position(0.0f, 0.0f, 0.0f);
@@ -644,20 +628,9 @@ public final class SnezhnayaExploreSpawnHelper {
         }
         // Preserve the source chest type: several types share the same gadget ID.
         if (ep.kind != null && ep.kind.startsWith("chest")) {
-            emu.grasscutter.scripts.data.SceneGadget meta =
-                    new emu.grasscutter.scripts.data.SceneGadget();
-            meta.gadget_id = gadgetId;
-            meta.config_id = ep.id;
-            meta.chestType =
-                    emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver.fromExploreKind(
-                            ep.kind);
-            meta.chestGrade =
-                    emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver.gradeFromExploreKind(
-                            ep.kind);
-            meta.drop_tag = dropTagForKind(ep.kind);
-            meta.rewardRegion = "snezhnaya"; // The point source is Snezhnaya-specific.
-            meta.isOneoff = true;
-            gadget.setMetaGadget(meta);
+            gadget.setMetaGadget(
+                    NodKraiExploreSpawnHelper.importedChestMeta(
+                            gadgetId, ep.id, ep.kind, "snezhnaya"));
         }
         gadget.setInteractEnabled(true);
         gadget.buildContent();
