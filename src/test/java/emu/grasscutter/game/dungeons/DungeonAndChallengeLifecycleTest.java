@@ -195,6 +195,46 @@ final class DungeonAndChallengeLifecycleTest {
     }
 
     @Test
+    void abyssMonsterHealthAppliesTheExtraMultiplierOnEveryFloor() {
+        class TowerParticipant extends Player {
+            int floor;
+            private final TowerManager tower = new TowerManager(this) {
+                @Override
+                public int getCurrentFloorNumber() {
+                    return floor;
+                }
+            };
+
+            @Override
+            public TowerManager getTowerManager() {
+                return tower;
+            }
+        }
+        var participant = new TowerParticipant();
+        var dungeon = JsonUtils.decode("{id:3407,type:'DUNGEON_TOWER'}", DungeonData.class);
+        var monsterData = JsonUtils.decode("{id:992094,hpBase:10}", MonsterData.class);
+        var dungeonManager = new DungeonManager(scene, dungeon);
+        dungeonManager.setTowerDungeon(true);
+        scene.setDungeonManager(dungeonManager);
+        scene.getPlayers().add(participant);
+        float[] previousMultipliers = {1f, 1f, 1.5f, 1.5f, 1.5f, 1.5f, 1.5f, 2f, 4f, 4f, 4f, 5f};
+        for (int floor = 1; floor <= previousMultipliers.length; floor++) {
+            participant.floor = floor;
+            var monster = new EntityMonster(scene, monsterData, new Position(), new Position(), 1) {
+                @Override
+                public void initAbilities() {}
+            };
+            float expected = 10f * previousMultipliers[floor - 1] * 5f;
+            assertEquals(expected, monster.getFightProperty(FIGHT_PROP_MAX_HP), "Floor " + floor);
+            assertEquals(expected, monster.getFightProperty(FIGHT_PROP_CUR_HP), "Floor " + floor);
+            monster.setFightProperty(FIGHT_PROP_CUR_HP, expected / 2f);
+            monster.recalcStats();
+            assertEquals(expected, monster.getFightProperty(FIGHT_PROP_MAX_HP));
+            assertEquals(expected / 2f, monster.getFightProperty(FIGHT_PROP_CUR_HP));
+        }
+    }
+
+    @Test
     void abyssSendsTheActiveChamberBeforeTheTimersForBothHalves() throws Exception {
         var participant =
                 new Player() {

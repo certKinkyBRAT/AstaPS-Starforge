@@ -542,34 +542,28 @@ public class EntityMonster extends GameEntity {
                                 + (this.getFightProperty(c.getBase())
                                         * (1f + this.getFightProperty(c.getPercent())))));
 
-        // If in tower, scale max hp by
-        //   +50%: Floors 3 – 7
-        //  +100%: Floor 8
-        //  +300%: Floors 9 – 11 (double their previous final HP)
-        //  +400%: Floor 12 (double its previous final HP)
         var dungeonManager = getScene().getDungeonManager();
-        // recalcStats() runs from the constructor, so a monster can be built while the scene has no
-        // players yet (scene setup, or the teardown window in DungeonSystem.restartDungeon).
-        // Resolve the tower manager lazily so an empty player list can't blow up an ordinary spawn.
-        var players = getScene().getPlayers();
-        var towerManager = players.isEmpty() ? null : players.get(0).getTowerManager();
-        if (dungeonManager != null && dungeonManager.isTowerDungeon() && towerManager != null) {
-            var floor = towerManager.getCurrentFloorNumber();
-            float additionalScaleFactor = 0f;
+        if (dungeonManager != null && dungeonManager.isTowerDungeon()) {
+            // Monsters can be constructed before a player joins the scene.
+            var players = getScene().getPlayers();
+            var towerManager = players.isEmpty() ? null : players.getFirst().getTowerManager();
+            int floor = towerManager == null ? 0 : towerManager.getCurrentFloorNumber();
+            float floorMultiplier = 1f;
             if (floor >= 12) {
-                additionalScaleFactor = 4f;
+                floorMultiplier = 5f;
             } else if (floor >= 9) {
-                additionalScaleFactor = 3f;
+                floorMultiplier = 4f;
             } else if (floor >= 8) {
-                additionalScaleFactor = 1.f;
+                floorMultiplier = 2f;
             } else if (floor >= 3) {
-                additionalScaleFactor = .5f;
+                floorMultiplier = 1.5f;
             }
 
             this.setFightProperty(
                     FightProperty.FIGHT_PROP_MAX_HP,
                     this.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP)
-                            * (1 + additionalScaleFactor));
+                            * floorMultiplier
+                            * 5f);
         }
 
         boolean worldBoss =

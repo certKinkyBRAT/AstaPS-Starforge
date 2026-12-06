@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.tower.TowerFloorData;
 import emu.grasscutter.data.excels.tower.TowerLevelData;
@@ -13,7 +14,11 @@ import emu.grasscutter.data.excels.tower.TowerScheduleData;
 import emu.grasscutter.game.dungeons.DungeonEndStats;
 import emu.grasscutter.game.dungeons.dungeon_results.BaseDungeonResult.DungeonEndReason;
 import emu.grasscutter.game.dungeons.dungeon_results.TowerResult;
+import emu.grasscutter.game.inventory.GameItem;
+import emu.grasscutter.game.inventory.Inventory;
+import emu.grasscutter.game.inventory.InventoryAddResult;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.TowerAllDataRspOuterClass.TowerAllDataRsp;
 import emu.grasscutter.net.proto.TowerFloorRecordOuterClass.TowerFloorRecord;
@@ -36,6 +41,7 @@ import sun.misc.Unsafe;
 import java.lang.reflect.Field;
 import java.nio.file.Files;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.IdentityHashMap;
@@ -505,8 +511,32 @@ public final class TowerScheduleAvailabilityTest {
         GAME_OPTIONS.tower.scheduleId = 0;
         var system = system(schedule("schedules"));
         markFixtureScenesScripted(system);
-        var winner = new TowerManager(player(system));
+        var winnerPlayer = player(system);
+        var winner = new TowerManager(winnerPlayer);
         var otherPlayer = new TowerManager(player(system));
+        var expectedBonus = Map.of(104319, 1, 105006, 5, 105005, 2);
+        var paid = new HashMap<Integer, Integer>();
+        isolate(GameData.getItemDataMap());
+        for (int id : expectedBonus.keySet()) {
+            GameData.getItemDataMap().put(id, JsonUtils.decode(
+                    "{id:%d,itemType:'ITEM_MATERIAL'}".formatted(id), ItemData.class));
+        }
+        winnerPlayer.inventory = new Inventory(winnerPlayer) {
+            @Override
+            public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
+                if (!winnerPlayer.acceptRewards) {
+                    return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
+                }
+                for (var item : items) {
+                    paid.merge(item.getItemId(), item.getCount(), Integer::sum);
+                }
+                return new InventoryAddResult(items.stream()
+                        .map(item -> new InventoryAddResult.Entry(
+                                item.getItemId(), item.getCount(), item.getCount(),
+                                InventoryAddResult.Status.ADDED))
+                        .toList());
+            }
+        };
         long period = system.rotationPeriod(new Date());
         assertEquals(hourly, period != 0);
         var records = winner.getRecordMap();
@@ -524,9 +554,17 @@ public final class TowerScheduleAvailabilityTest {
         records.get(2012).setLevelStars(1203, 2);
         winner.resetCompletedSchedule();
         assertEquals(8, records.get(2012).getStarCount());
+        assertTrue(paid.isEmpty());
 
         records.get(2012).setLevelStars(1203, 3);
         winner.resetCompletedSchedule();
+        assertEquals(9, records.get(2012).getStarCount());
+        assertTrue(paid.isEmpty());
+
+        winnerPlayer.acceptRewards = true;
+        winner.resetCompletedSchedule();
+        winner.resetCompletedSchedule();
+        assertEquals(expectedBonus, paid);
         assertFalse(records.containsKey(2012));
         assertEquals(0, records.get(2009).getStarCount());
         assertEquals(9, records.get(1008).getStarCount());
@@ -616,6 +654,13 @@ public final class TowerScheduleAvailabilityTest {
     private static final class RecordingPlayer extends Player {
         private GameServer server;
         private int saves;
+        private Inventory inventory;
+        private boolean acceptRewards;
+
+        @Override
+        public Inventory getInventory() {
+            return inventory;
+        }
 
         @Override
         public void dropMessage(Object message) {}
