@@ -469,6 +469,50 @@
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_DAILY",
         "shopRefreshParam": 1
+      },
+      {
+        "goodsId": 203009,
+        "goodsItem": {
+          "id": 105003,
+          "count": 1
+        },
+        "scoin": 0,
+        "hcoin": 0,
+        "costItemList": [
+          {
+            "id": 201,
+            "count": 100
+          }
+        ],
+        "buyLimit": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "minLevel": 1,
+        "maxLevel": 99,
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 1
+      },
+      {
+        "goodsId": 203010,
+        "goodsItem": {
+          "id": 107009,
+          "count": 1
+        },
+        "scoin": 0,
+        "hcoin": 0,
+        "costItemList": [
+          {
+            "id": 201,
+            "count": 50
+          }
+        ],
+        "buyLimit": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "minLevel": 1,
+        "maxLevel": 99,
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 1
       }
     ]
   },
@@ -1479,8 +1523,13 @@
           "id": 220024,
           "count": 1
         },
-        "scoin": 150000,
-        "costItemList": [],
+        "scoin": 0,
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
         "buyLimit": 1,
         "beginTime": 0,
         "endTime": 2051215200,
@@ -1493,8 +1542,13 @@
           "id": 220025,
           "count": 1
         },
-        "scoin": 150000,
-        "costItemList": [],
+        "scoin": 0,
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
         "buyLimit": 1,
         "beginTime": 0,
         "endTime": 2051215200,
@@ -1507,13 +1561,1338 @@
           "id": 220027,
           "count": 1
         },
-        "scoin": 150000,
-        "costItemList": [],
+        "scoin": 0,
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
         "buyLimit": 1,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99
+      },
+      {
+        "goodsId": 216051,
+        "goodsItem": {
+          "id": 100021,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216052,
+        "goodsItem": {
+          "id": 100022,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216004,
+        "goodsItem": {
+          "id": 100023,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216049,
+        "goodsItem": {
+          "id": 100024,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216005,
+        "goodsItem": {
+          "id": 100025,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216006,
+        "goodsItem": {
+          "id": 100027,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216007,
+        "goodsItem": {
+          "id": 100028,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216008,
+        "goodsItem": {
+          "id": 100029,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216009,
+        "goodsItem": {
+          "id": 100030,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216010,
+        "goodsItem": {
+          "id": 100031,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216011,
+        "goodsItem": {
+          "id": 100033,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216012,
+        "goodsItem": {
+          "id": 100034,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216013,
+        "goodsItem": {
+          "id": 100055,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216014,
+        "goodsItem": {
+          "id": 100056,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216015,
+        "goodsItem": {
+          "id": 100057,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216016,
+        "goodsItem": {
+          "id": 100058,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216017,
+        "goodsItem": {
+          "id": 101201,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216018,
+        "goodsItem": {
+          "id": 101202,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216019,
+        "goodsItem": {
+          "id": 101203,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216020,
+        "goodsItem": {
+          "id": 101204,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216021,
+        "goodsItem": {
+          "id": 101205,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216022,
+        "goodsItem": {
+          "id": 101206,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216023,
+        "goodsItem": {
+          "id": 101207,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216024,
+        "goodsItem": {
+          "id": 101208,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216025,
+        "goodsItem": {
+          "id": 101209,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216026,
+        "goodsItem": {
+          "id": 101213,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216027,
+        "goodsItem": {
+          "id": 101214,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216050,
+        "goodsItem": {
+          "id": 101215,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216028,
+        "goodsItem": {
+          "id": 101217,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216029,
+        "goodsItem": {
+          "id": 101220,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216030,
+        "goodsItem": {
+          "id": 101222,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216031,
+        "goodsItem": {
+          "id": 101223,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216032,
+        "goodsItem": {
+          "id": 101224,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216033,
+        "goodsItem": {
+          "id": 101225,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216034,
+        "goodsItem": {
+          "id": 101232,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216035,
+        "goodsItem": {
+          "id": 101233,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216036,
+        "goodsItem": {
+          "id": 101235,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216037,
+        "goodsItem": {
+          "id": 101236,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216038,
+        "goodsItem": {
+          "id": 101237,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216039,
+        "goodsItem": {
+          "id": 101238,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216040,
+        "goodsItem": {
+          "id": 101239,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216041,
+        "goodsItem": {
+          "id": 101240,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216042,
+        "goodsItem": {
+          "id": 101241,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216043,
+        "goodsItem": {
+          "id": 101247,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216044,
+        "goodsItem": {
+          "id": 101248,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216045,
+        "goodsItem": {
+          "id": 101249,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216046,
+        "goodsItem": {
+          "id": 101250,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216047,
+        "goodsItem": {
+          "id": 101252,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216048,
+        "goodsItem": {
+          "id": 101253,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216054,
+        "goodsItem": {
+          "id": 101257,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "scoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200
+      },
+      {
+        "goodsId": 216055,
+        "goodsItem": {
+          "id": 101261,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "scoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200
+      },
+      {
+        "goodsId": 216056,
+        "goodsItem": {
+          "id": 101263,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "scoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200
+      },
+      {
+        "goodsId": 216057,
+        "goodsItem": {
+          "id": 101268,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "scoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200
+      },
+      {
+        "goodsId": 216058,
+        "goodsItem": {
+          "id": 101269,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "scoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200
+      },
+      {
+        "goodsId": 216059,
+        "goodsItem": {
+          "id": 101272,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216060,
+        "goodsItem": {
+          "id": 101273,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216061,
+        "goodsItem": {
+          "id": 101274,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216062,
+        "goodsItem": {
+          "id": 101275,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216063,
+        "goodsItem": {
+          "id": 101276,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
+      },
+      {
+        "goodsId": 216064,
+        "goodsItem": {
+          "id": 101277,
+          "count": 5
+        },
+        "costItemList": [
+          {
+            "id": 221,
+            "count": 250
+          }
+        ],
+        "minLevel": 1,
+        "maxLevel": 99,
+        "mcoin": 0,
+        "hcoin": 0,
+        "buyLimit": 0,
+        "shopRefreshParam": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "scoin": 0
       }
     ]
   },
@@ -12836,27 +14215,6 @@
         "shopRefreshParam": 1
       },
       {
-        "goodsId": 102012,
-        "goodsItem": {
-          "id": 104319,
-          "count": 1
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 50
-          }
-        ],
-        "buyLimit": 1,
-        "beginTime": 1575129600,
-        "endTime": 2051193600,
-        "minLevel": 4,
-        "maxLevel": 99,
-        "secondarySheetId": 3,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
-      },
-      {
         "goodsId": 102013,
         "goodsItem": {
           "id": 112016,
@@ -13015,7 +14373,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13036,7 +14394,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13057,7 +14415,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13078,7 +14436,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13099,7 +14457,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13120,7 +14478,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13141,7 +14499,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13162,7 +14520,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13225,7 +14583,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13267,7 +14625,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13309,7 +14667,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13414,7 +14772,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13435,7 +14793,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13561,7 +14919,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13582,7 +14940,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13708,7 +15066,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13729,7 +15087,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -13838,69 +15196,6 @@
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 4,
-        "maxLevel": 99,
-        "secondarySheetId": 2,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
-      },
-      {
-        "goodsId": 102503,
-        "goodsItem": {
-          "id": 104003,
-          "count": 1
-        },
-        "costItemList": [
-          {
-            "id": 222,
-            "count": 8
-          }
-        ],
-        "buyLimit": 300,
-        "beginTime": 1575129600,
-        "endTime": 2051193600,
-        "minLevel": 10,
-        "maxLevel": 99,
-        "secondarySheetId": 2,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
-      },
-      {
-        "goodsId": 102504,
-        "goodsItem": {
-          "id": 104013,
-          "count": 1
-        },
-        "costItemList": [
-          {
-            "id": 222,
-            "count": 5
-          }
-        ],
-        "buyLimit": 1500,
-        "beginTime": 1575129600,
-        "endTime": 2051193600,
-        "minLevel": 10,
-        "maxLevel": 99,
-        "secondarySheetId": 2,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
-      },
-      {
-        "goodsId": 102506,
-        "goodsItem": {
-          "id": 202,
-          "count": 10000
-        },
-        "costItemList": [
-          {
-            "id": 222,
-            "count": 20
-          }
-        ],
-        "buyLimit": 10000,
-        "beginTime": 1575129600,
-        "endTime": 2051193600,
-        "minLevel": 10,
         "maxLevel": 99,
         "secondarySheetId": 2,
         "refreshType": "SHOP_REFRESH_MONTHLY",
@@ -14065,7 +15360,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14086,7 +15381,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14107,7 +15402,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14128,7 +15423,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14149,7 +15444,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14170,7 +15465,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14191,7 +15486,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14212,7 +15507,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14233,7 +15528,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14254,7 +15549,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14275,7 +15570,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14296,7 +15591,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14317,7 +15612,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14338,7 +15633,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14359,7 +15654,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14380,7 +15675,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14401,7 +15696,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14443,7 +15738,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14464,7 +15759,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14485,7 +15780,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14527,7 +15822,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14569,7 +15864,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14590,7 +15885,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14611,7 +15906,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14653,7 +15948,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14674,7 +15969,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14695,7 +15990,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14737,7 +16032,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14758,7 +16053,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14779,7 +16074,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14821,7 +16116,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14863,7 +16158,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14905,7 +16200,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14947,7 +16242,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14968,7 +16263,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -14989,7 +16284,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15010,7 +16305,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15031,7 +16326,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15073,7 +16368,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15115,7 +16410,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15157,7 +16452,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15199,7 +16494,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15241,7 +16536,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15262,7 +16557,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15283,7 +16578,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15304,7 +16599,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15325,7 +16620,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15367,7 +16662,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15409,7 +16704,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15451,7 +16746,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15493,7 +16788,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15535,7 +16830,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15556,7 +16851,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15577,7 +16872,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 30,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15598,7 +16893,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15619,7 +16914,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15661,7 +16956,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15703,7 +16998,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15787,7 +17082,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15829,7 +17124,7 @@
             "count": 5
           }
         ],
-        "buyLimit": 35,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 10,
@@ -15871,7 +17166,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -15892,7 +17187,7 @@
             "count": 2
           }
         ],
-        "buyLimit": 50,
+        "buyLimit": 25,
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
@@ -17448,1134 +18743,6 @@
         "mcoin": 0,
         "hcoin": 0,
         "buyLimit": 3,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103252,
-        "goodsItem": {
-          "id": 113001,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103253,
-        "goodsItem": {
-          "id": 113002,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103254,
-        "goodsItem": {
-          "id": 113009,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103255,
-        "goodsItem": {
-          "id": 113010,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103256,
-        "goodsItem": {
-          "id": 113011,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103257,
-        "goodsItem": {
-          "id": 113012,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103258,
-        "goodsItem": {
-          "id": 113016,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103259,
-        "goodsItem": {
-          "id": 113020,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103260,
-        "goodsItem": {
-          "id": 113022,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103261,
-        "goodsItem": {
-          "id": 113023,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103262,
-        "goodsItem": {
-          "id": 113024,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103263,
-        "goodsItem": {
-          "id": 113028,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103264,
-        "goodsItem": {
-          "id": 113029,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103265,
-        "goodsItem": {
-          "id": 113030,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103266,
-        "goodsItem": {
-          "id": 113031,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103267,
-        "goodsItem": {
-          "id": 113035,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103268,
-        "goodsItem": {
-          "id": 113036,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103269,
-        "goodsItem": {
-          "id": 113037,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103270,
-        "goodsItem": {
-          "id": 113038,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103271,
-        "goodsItem": {
-          "id": 113039,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103272,
-        "goodsItem": {
-          "id": 113040,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103273,
-        "goodsItem": {
-          "id": 113044,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103274,
-        "goodsItem": {
-          "id": 113045,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103275,
-        "goodsItem": {
-          "id": 113049,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103276,
-        "goodsItem": {
-          "id": 113050,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103277,
-        "goodsItem": {
-          "id": 113051,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103278,
-        "goodsItem": {
-          "id": 113052,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103279,
-        "goodsItem": {
-          "id": 113053,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103280,
-        "goodsItem": {
-          "id": 113057,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103281,
-        "goodsItem": {
-          "id": 113058,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103282,
-        "goodsItem": {
-          "id": 113059,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103283,
-        "goodsItem": {
-          "id": 113064,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103284,
-        "goodsItem": {
-          "id": 113065,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103285,
-        "goodsItem": {
-          "id": 113066,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103286,
-        "goodsItem": {
-          "id": 113067,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103287,
-        "goodsItem": {
-          "id": 113071,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103288,
-        "goodsItem": {
-          "id": 113079,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103289,
-        "goodsItem": {
-          "id": 113086,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103290,
-        "goodsItem": {
-          "id": 113085,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103291,
-        "goodsItem": {
-          "id": 113072,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103292,
-        "goodsItem": {
-          "id": 113076,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103293,
-        "goodsItem": {
-          "id": 113077,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103294,
-        "goodsItem": {
-          "id": 113078,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103295,
-        "goodsItem": {
-          "id": 113080,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103296,
-        "goodsItem": {
-          "id": 113084,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103297,
-        "goodsItem": {
-          "id": 113090,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
-        "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 0,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "scoin": 0
-      },
-      {
-        "goodsId": 103298,
-        "goodsItem": {
-          "id": 113091,
-          "count": 10
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 80
-          }
-        ],
-        "minLevel": 1,
-        "maxLevel": 99,
-        "secondarySheetId": 0,
-        "mcoin": 0,
-        "hcoin": 0,
-        "buyLimit": 4,
         "refreshType": "SHOP_REFRESH_NONE",
         "shopRefreshParam": 0,
         "beginTime": 0,
