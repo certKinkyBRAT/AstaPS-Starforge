@@ -1,0 +1,48 @@
+diff --git a/src/main/java/com/github/jie65535/opencommand/OpenCommandHandler.java b/src/main/java/com/github/jie65535/opencommand/OpenCommandHandler.java
+index 9ab31f2..cd02e0c 100644
+--- a/src/main/java/com/github/jie65535/opencommand/OpenCommandHandler.java
++++ b/src/main/java/com/github/jie65535/opencommand/OpenCommandHandler.java
+@@ -26,7 +26,7 @@ import emu.grasscutter.game.player.Player;
+ import emu.grasscutter.server.http.Router;
+ import emu.grasscutter.utils.Crypto;
+ import emu.grasscutter.utils.Utils;
+-import io.javalin.Javalin;
++import io.javalin.config.RoutesConfig;
+ import io.javalin.http.Context;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+@@ -39,8 +39,8 @@ import java.util.Map;
+ public final class OpenCommandHandler implements Router {
+ 
+     @Override
+-    public void applyRoutes(Javalin javalin) {
+-        javalin.post("/opencommand/api", OpenCommandHandler::handle);
++    public void applyRoutes(RoutesConfig routes) {
++        routes.post("/opencommand/api", OpenCommandHandler::handle);
+     }
+ 
+     private static final Map<String, Integer> codes = new HashMap<>();
+diff --git a/src/main/java/com/github/jie65535/opencommand/OpenCommandOnlyHttpHandler.java b/src/main/java/com/github/jie65535/opencommand/OpenCommandOnlyHttpHandler.java
+index 7a1cc3f..31a7ced 100644
+--- a/src/main/java/com/github/jie65535/opencommand/OpenCommandOnlyHttpHandler.java
++++ b/src/main/java/com/github/jie65535/opencommand/OpenCommandOnlyHttpHandler.java
+@@ -30,7 +30,7 @@ import com.github.jie65535.opencommand.socket.packet.player.PlayerEnum;
+ import emu.grasscutter.server.http.Router;
+ import emu.grasscutter.utils.Crypto;
+ import emu.grasscutter.utils.Utils;
+-import io.javalin.Javalin;
++import io.javalin.config.RoutesConfig;
+ import io.javalin.http.Context;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+ import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
+@@ -42,8 +42,8 @@ import java.util.Map;
+ public final class OpenCommandOnlyHttpHandler implements Router {
+ 
+     @Override
+-    public void applyRoutes(Javalin javalin) {
+-        javalin.post("/opencommand/api", OpenCommandOnlyHttpHandler::handle);
++    public void applyRoutes(RoutesConfig routes) {
++        routes.post("/opencommand/api", OpenCommandOnlyHttpHandler::handle);
+     }
+ 
+     private static final Map<String, Integer> codes = new HashMap<>();
