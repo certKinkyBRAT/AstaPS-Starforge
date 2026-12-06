@@ -7,9 +7,9 @@
 /* 地脉：基础经验、藏金之花、启示之花 */
 /* ========================================================================== */
 
-/* 每次领取地脉之花固定获得 100 冒险阅历。 */
+/* 每份地脉之花奖励固定获得 600 冒险阅历。 */
 blossom {
-    genshin.experience.adventure: 1250;
+    genshin.experience.adventure: 600;
 }
 
 /* 藏金之花：世界等级 WR 决定摩拉和好感经验。 */
@@ -18,61 +18,61 @@ blossom {
 blossom[type="wealth"] {
     &[WR=0] {
         genshin.currency.mora: 12000;
-        genshin.currency.primogem: 25;
+        genshin.currency.primogem: 6;
         genshin.experience.companionship: 10;
     }
 
     &[WR=1] {
         genshin.currency.mora: 25000;
-        genshin.currency.primogem: 50;
+        genshin.currency.primogem: 12;
         genshin.experience.companionship: 15;
     }
 
     &[WR=2] {
         genshin.currency.mora: 50000;
-        genshin.currency.primogem: 75;
+        genshin.currency.primogem: 18;
         genshin.experience.companionship: 15;
     }
 
     &[WR=3] {
         genshin.currency.mora: 75000;
-        genshin.currency.primogem: 100;
+        genshin.currency.primogem: 25;
         genshin.experience.companionship: 15;
     }
 
     &[WR=4] {
         genshin.currency.mora: 100000;
-        genshin.currency.primogem: 125;
+        genshin.currency.primogem: 31;
         genshin.experience.companionship: 15;
     }
 
     &[WR=5] {
         genshin.currency.mora: 125000;
-        genshin.currency.primogem: 150;
+        genshin.currency.primogem: 37;
         genshin.experience.companionship: 20;
     }
 
     &[WR=6] {
         genshin.currency.mora: 150000;
-        genshin.currency.primogem: 175;
+        genshin.currency.primogem: 43;
         genshin.experience.companionship: 20;
     }
 
     &[WR=7] {
 		genshin.currency.mora: 175000;
-		genshin.currency.primogem: 225;
+		genshin.currency.primogem: 56;
 		genshin.experience.companionship: 20;
 	}
 
 	&[WR=8] {
 		genshin.currency.mora: 200000;
-		genshin.currency.primogem: 250;
+		genshin.currency.primogem: 62;
 		genshin.experience.companionship: 20;
 	}
 
 	&[WR=9] {
 		genshin.currency.mora: 225000;
-		genshin.currency.primogem: 275;
+		genshin.currency.primogem: 68;
 		genshin.experience.companionship: 20;
 	}
 }
@@ -84,68 +84,68 @@ blossom[type="revelation"] {
     &[WR=0] {
         genshin.avatar_up.wanderers_advice: "7~8";
         genshin.avatar_up.adventurers_experience: "3~4";
-        genshin.weapon_up.mystic_ore: 5;
+        genshin.weapon_up.mystic_ore: 1;
         genshin.experience.companionship: 10;
     }
 
     &[WR=1] {
         genshin.avatar_up.wanderers_advice: "10~12";
         genshin.avatar_up.adventurers_experience: "5~6";
-        genshin.weapon_up.mystic_ore: 5;
+        genshin.weapon_up.mystic_ore: 1;
         genshin.experience.companionship: 15;
     }
 
     &[WR=2] {
         genshin.avatar_up.adventurers_experience: "10~11";
-        genshin.weapon_up.mystic_ore: 10;
+        genshin.weapon_up.mystic_ore: 2;
         genshin.experience.companionship: 15;
     }
 
     &[WR=3] {
         genshin.avatar_up.adventurers_experience: "13~14";
-        genshin.weapon_up.mystic_ore: 10;
+        genshin.weapon_up.mystic_ore: 2;
         genshin.experience.companionship: 15;
     }
 
     &[WR=4] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "2~3";
-        genshin.weapon_up.mystic_ore: 15;
+        genshin.weapon_up.mystic_ore: 3;
         genshin.experience.companionship: 15;
     }
 
     &[WR=5] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "3~4";
-        genshin.weapon_up.mystic_ore: 15;
+        genshin.weapon_up.mystic_ore: 3;
         genshin.experience.companionship: 20;
     }
 
     &[WR=6] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "4~5";
-        genshin.weapon_up.mystic_ore: 20;
+        genshin.weapon_up.mystic_ore: 5;
         genshin.experience.companionship: 20;
     }
 
     &[WR=7] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "5~6";
-        genshin.weapon_up.mystic_ore: 20;
+        genshin.weapon_up.mystic_ore: 5;
         genshin.experience.companionship: 20;
     }
 
     &[WR=8] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "6~7";
-        genshin.weapon_up.mystic_ore: 25;
+        genshin.weapon_up.mystic_ore: 6;
         genshin.experience.companionship: 20;
     }
 
     &[WR=9] {
         genshin.avatar_up.adventurers_experience: "6~7";
         genshin.avatar_up.heros_wit: "7~8";
-        genshin.weapon_up.mystic_ore: 25;
+        genshin.weapon_up.mystic_ore: 6;
         genshin.experience.companionship: 20;
     }
 }
