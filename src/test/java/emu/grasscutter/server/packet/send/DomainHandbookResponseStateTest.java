@@ -12,8 +12,14 @@ import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.PlayerProperty;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.DailyDungeonEntryInfoOuterClass.DailyDungeonEntryInfo;
+import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoReqOuterClass.GetDailyDungeonEntryInfoReq;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoRspOuterClass.GetDailyDungeonEntryInfoRsp;
+import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
+import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.recv.HandlerGetDailyDungeonEntryInfoReq;
 import java.time.Instant;
 import java.util.List;
 import org.junit.jupiter.api.Test;
@@ -24,6 +30,21 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 @ExtendWith(ServerResourceFixture.class)
 final class DomainHandbookResponseStateTest {
     private static final Gson GSON = new Gson();
+
+    @Test
+    void handbookResponseEchoesTheRequestSequence() throws Exception {
+        var session = new CaptureSession();
+        var request = GetDailyDungeonEntryInfoReq.newBuilder().setSceneId(3).build();
+        var handler = new HandlerGetDailyDungeonEntryInfoReq();
+        for (int sequence : List.of(340, 341)) {
+            var header = PacketHead.newBuilder().setClientSequenceId(sequence).build();
+            handler.handle(session, header.toByteArray(), request.toByteArray());
+            assertEquals(PacketOpcodes.GetDailyDungeonEntryInfoRsp, session.reply.getOpcode());
+            assertEquals(
+                    sequence,
+                    PacketHead.parseFrom(session.reply.getHeader()).getClientSequenceId());
+        }
+    }
 
     @Test
     void missingHandbookFlagDoesNotListDomain() {
@@ -183,5 +204,24 @@ final class DomainHandbookResponseStateTest {
             throws Exception {
         return GetDailyDungeonEntryInfoRsp.parseFrom(
                 new PacketGetDailyDungeonEntryInfoRsp(player, sceneId).getData());
+    }
+
+    private static final class CaptureSession extends GameSession {
+        private final Player player = new Player();
+        private BasePacket reply;
+
+        CaptureSession() {
+            super(null);
+        }
+
+        @Override
+        public Player getPlayer() {
+            return player;
+        }
+
+        @Override
+        public void send(BasePacket packet) {
+            reply = packet;
+        }
     }
 }

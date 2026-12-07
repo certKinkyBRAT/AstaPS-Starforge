@@ -2,6 +2,7 @@ package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoReqOuterClass;
+import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketGetDailyDungeonEntryInfoRsp;
 
@@ -17,6 +18,9 @@ public class HandlerGetDailyDungeonEntryInfoReq extends PacketHandler {
         if (sceneId <= 0) {
             sceneId = 3;
         }
-        PacketGetDailyDungeonEntryInfoRsp.send(session.getPlayer(), sceneId);
+        int sequence = header == null ? 0 : PacketHead.parseFrom(header).getClientSequenceId();
+        session.send(
+                new PacketGetDailyDungeonEntryInfoRsp(session.getPlayer(), sceneId)
+                        .buildHeader(sequence));
     }
 }
