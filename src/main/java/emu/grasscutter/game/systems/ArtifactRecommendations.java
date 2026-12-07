@@ -14,6 +14,7 @@ import emu.grasscutter.net.proto.GameplayRecommendationReliquaryResponseOuterCla
 import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetResponse._GameplayRecommendationReliquarySetResponse;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
+import emu.grasscutter.net.proto.IEKIAKEBONHOuterClass.IEKIAKEBONH;
 import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
 import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
 import emu.grasscutter.utils.JsonUtils;
@@ -76,12 +77,13 @@ final class ArtifactRecommendations {
                             .setElementType(element)
                             .addAllReliquaryDataList(sets));
         }
-        for (int slot = EquipType.EQUIP_SHOES.getValue(); slot <= EquipType.EQUIP_DRESS.getValue(); slot++) {
-            var props = profile.mainProps(slot);
-            if (!props.isEmpty()) {
-                response.addBHLMMIHDOIA(GameplayRecommendationReliquaryResponse.newBuilder()
-                        .setEquipType(slot)
-                        .addAllMainPropDataList(props));
+        for (int slot = EquipType.EQUIP_BRACER.getValue();
+                slot <= EquipType.EQUIP_DRESS.getValue();
+                slot++) {
+            if (element == 0) {
+                response.addBHLMMIHDOIA(slotData(profile, slot));
+            } else {
+                response.addKAKPLBGLBPN(elementSlotData(profile, slot, element));
             }
         }
         return response.build();
@@ -95,19 +97,14 @@ final class ArtifactRecommendations {
             case RELIQUARYREQUEST -> {
                 int slot = req.getReliquaryRequest().getEquipType();
                 var profile = find(avatarId, avatarElement);
-                response.setReliquaryResponse(GameplayRecommendationReliquaryResponse.newBuilder()
-                        .setEquipType(slot)
-                        .addAllMainPropDataList(profile == null ? List.of() : profile.mainProps(slot)));
+                response.setReliquaryResponse(slotData(profile, slot));
             }
             case ELEMENTRELIQUARYREQUEST -> {
                 var detail = req.getElementReliquaryRequest();
                 int slot = detail.getEquipType();
                 int element = detail.getElementType();
                 var profile = find(avatarId, element);
-                response.setElementReliquaryResponse(GameplayRecommendationElementReliquaryResponse.newBuilder()
-                        .setElementType(element)
-                        .setEquipType(slot)
-                        .addAllMainPropDataList(profile == null ? List.of() : profile.mainProps(slot)));
+                response.setElementReliquaryResponse(elementSlotData(profile, slot, element));
             }
             case RELIQUARYSETREQUEST -> {
                 var profile = find(avatarId, avatarElement);
@@ -128,6 +125,27 @@ final class ArtifactRecommendations {
         return response.build();
     }
 
+    private static GameplayRecommendationReliquaryResponse.Builder slotData(Profile profile, int slot) {
+        var data = GameplayRecommendationReliquaryResponse.newBuilder().setEquipType(slot);
+        if (profile != null) {
+            data.addAllMainPropDataList(profile.mainProps(slot))
+                    .addAllIKNMJACHBGN(profile.minorProps());
+        }
+        return data;
+    }
+
+    private static GameplayRecommendationElementReliquaryResponse.Builder elementSlotData(
+            Profile profile, int slot, int element) {
+        var data = GameplayRecommendationElementReliquaryResponse.newBuilder()
+                .setEquipType(slot)
+                .setElementType(element);
+        if (profile != null) {
+            data.addAllMainPropDataList(profile.mainProps(slot))
+                    .addAllIKNMJACHBGN(profile.minorProps());
+        }
+        return data;
+    }
+
     private record Key(int avatarId, int elementType) {}
 
     private record Profile(
@@ -136,7 +154,8 @@ final class ArtifactRecommendations {
             @SerializedName(value = "sets", alternate = "FKNCPGFLIGE") List<List<Integer>> sets,
             @SerializedName(value = "sands", alternate = "MMNEKPNJALP") List<Integer> sands,
             @SerializedName(value = "goblet", alternate = "LGPELOLNALF") List<Integer> goblet,
-            @SerializedName(value = "circlet", alternate = "CNBODFEGNHI") List<Integer> circlet) {
+            @SerializedName(value = "circlet", alternate = "CNBODFEGNHI") List<Integer> circlet,
+            @SerializedName(value = "minor", alternate = "KKJJGEEEHMB") List<Integer> minor) {
         Key key() {
             return new Key(avatarId, elementType == null ? 0 : elementType.getValue());
         }
@@ -157,6 +176,19 @@ final class ArtifactRecommendations {
                 result.add(GameplayRecommendationReliquaryMainPropData.newBuilder()
                         .setMainPropId(ids.get(index))
                         .setPermillage(share(ids.size(), index))
+                        .build());
+            }
+            return result;
+        }
+
+        List<IEKIAKEBONH> minorProps() {
+            if (minor == null) return List.of();
+            var ids = minor.stream().filter(id -> id != null && id > 0).distinct().toList();
+            var result = new ArrayList<IEKIAKEBONH>();
+            for (int index = 0; index < ids.size(); index++) {
+                result.add(IEKIAKEBONH.newBuilder()
+                        .setCBELIAIPJAN(share(ids.size(), index))
+                        .setHAGPHFNDOEH(ids.get(index))
                         .build());
             }
             return result;

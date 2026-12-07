@@ -32,10 +32,11 @@ final class ArtifactRecommendationsTest {
             var set = reply.getKKEALIACELJ().getReliquaryDataList(0);
             assertEquals(Map.of(shimenawa, 4), set.getNNFOOLCKFEFMap());
             assertEquals(1000, set.getPermillage());
-            assertEquals(3, reply.getBHLMMIHDOIACount());
-            var goblet = reply.getBHLMMIHDOIA(1);
+            assertEquals(5, reply.getBHLMMIHDOIACount());
+            var goblet = reply.getBHLMMIHDOIA(3);
             assertEquals(4, goblet.getEquipType());
             assertEquals(40, goblet.getMainPropDataList(0).getMainPropId());
+            assertTrue(goblet.getIKNMJACHBGNCount() > 0);
         } finally {
             if (previous == null) sets.remove(shimenawa);
             else sets.put(shimenawa, previous);
