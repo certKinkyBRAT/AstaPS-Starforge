@@ -2,8 +2,9 @@ package emu.grasscutter.game.quest;
 
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.PointData;
-import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData.SpecialProudSkillOpens;
+import emu.grasscutter.data.excels.quest.HexenzirkelTopicData;
+import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.quest.enums.QuestCond;
@@ -117,14 +118,24 @@ public final class WitchHomework {
                         && GameData.getHexenzirkelTopicDataMap().containsKey(data.getMainId() * 100 + 1));
     }
 
-    public static boolean acceptFromDictionary(Player player, int parentQuestId) {
-        var topic = GameData.getHexenzirkelTopicDataMap().values().stream()
+    static boolean isHomeworkParent(int parentQuestId) {
+        var intro = GameData.getQuestDataMap().get(INTRO);
+        return (intro != null && intro.getMainId() == parentQuestId)
+                || findTopicForParent(parentQuestId) != null;
+    }
+
+    private static HexenzirkelTopicData findTopicForParent(int parentQuestId) {
+        return GameData.getHexenzirkelTopicDataMap().values().stream()
                 .filter(entry -> {
                     var starter = GameData.getQuestDataMap().get(entry.getQuestId());
                     return starter != null && starter.getMainId() == parentQuestId;
                 })
                 .findFirst()
                 .orElse(null);
+    }
+
+    public static boolean acceptFromDictionary(Player player, int parentQuestId) {
+        var topic = findTopicForParent(parentQuestId);
         if (topic == null || !QuestManager.isQuestingActive()) return false;
 
         var manager = player.getQuestManager();

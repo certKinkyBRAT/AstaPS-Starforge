@@ -17,7 +17,9 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.quest.enums.QuestCond;
+import emu.grasscutter.game.world.Position;
 import emu.grasscutter.utils.JsonUtils;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -106,6 +108,48 @@ class WitchHomeworkTest {
             else topics.put(1001001, oldTopic);
             SERVER.game.enableScriptInBigWorld = scripts;
             GAME_OPTIONS.questing.enabled = enabled;
+        }
+    }
+
+    @Test
+    void repeatedLoginKeepsHomeworkProgressWithoutRestartingTheQuest() {
+        var player = new Player();
+        var parent = new GameMainQuest(player, 10010) {
+            @Override
+            public List<Position> rewind() {
+                throw new AssertionError("An accepted homework quest must not be rewound at login");
+            }
+        };
+        var data = JsonUtils.decode(
+                """
+                {subId:1001001,mainId:10010,
+                 finishCond:[{type:QUEST_CONTENT_ADD_QUEST_PROGRESS,param:[1,2]}],
+                 failCond:[]}
+                """,
+                QuestData.class);
+        var quest = new GameQuest(parent, data);
+        quest.setState(QUEST_STATE_UNFINISHED);
+        quest.setAcceptTime(123);
+        quest.setStartTime(124);
+        quest.setFinishProgress(0, 1);
+        parent.getChildQuests().put(1001001, quest);
+        var definitions = GameData.getQuestDataMap();
+        var topics = GameData.getHexenzirkelTopicDataMap();
+        var oldDefinition = definitions.put(1001001, data);
+        var oldTopic = topics.put(1001001, JsonUtils.decode(
+                "{questId:1001001,avatarId:10000029}", HexenzirkelTopicData.class));
+        try {
+            assertNull(parent.resumeOnLogin());
+            assertNull(parent.resumeOnLogin());
+            assertEquals(QUEST_STATE_UNFINISHED, quest.getState());
+            assertEquals(123, quest.getAcceptTime());
+            assertEquals(124, quest.getStartTime());
+            assertArrayEquals(new int[] {1}, quest.getFinishProgressList());
+        } finally {
+            if (oldDefinition == null) definitions.remove(1001001);
+            else definitions.put(1001001, oldDefinition);
+            if (oldTopic == null) topics.remove(1001001);
+            else topics.put(1001001, oldTopic);
         }
     }
 

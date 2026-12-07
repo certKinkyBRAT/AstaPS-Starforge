@@ -464,6 +464,7 @@ public class GameMainQuest {
     /** Resume reviewed parallel stages without replaying completed talks or resetting counters. */
     public List<Position> resumeOnLogin() {
         if (this.questManager == null) this.questManager = getOwner().getQuestManager();
+        if (WitchHomework.isHomeworkParent(getParentQuestId())) return null;
         if (QuestManager.isQuestingActive()) {
             var jadePosition = LiyueJadeChamberRecovery.resumeOnLogin(this);
             if (jadePosition != null) return jadePosition;
