@@ -934,13 +934,15 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
 
-        ability.getAbilitySpecials().put(key, valueChange.getFloatValue());
+        var yoimiyaOverrides = yoimiyaOverrides(ability);
+        float value = yoimiyaOverrides.getOrDefault(key, valueChange.getFloatValue());
+        ability.getAbilitySpecials().put(key, value);
         Grasscutter.getLogger()
                 .trace(
                         "Ability {} changed {} to {}",
                         ability.getData().abilityName,
                         key,
-                        valueChange.getFloatValue());
+                        value);
     }
 
     private void handleOverrideParam(AbilityInvokeEntry invoke) throws Exception {
@@ -1157,6 +1159,7 @@ public final class AbilityManager extends BasePlayerManager {
         if (finalAbility != null) {
             computedVarOverrides.forEach((k, v) -> finalAbility.getAbilitySpecials().put(k, v));
         }
+        if (ability != null) syncYoimiyaConstellations(ability, head.getInstancedAbilityId());
     }
 
     private void handleModifierChange(AbilityInvokeEntry invoke) throws Exception {
@@ -1933,6 +1936,9 @@ public final class AbilityManager extends BasePlayerManager {
         } else {
             abilities.add(newAbility);
         }
+        if (abilities.get(targetIndex) == newAbility) {
+            syncYoimiyaConstellations(newAbility, targetIndex + 1);
+        }
 
         if (abilityName != null && entity instanceof EntityClientGadget clientGadget) {
             var talentVars = GameData.getAbilityTalentVarMap().get(abilityName);
@@ -2009,6 +2015,40 @@ public final class AbilityManager extends BasePlayerManager {
                 }
             }
         }
+    }
+
+    public void syncYoimiyaConstellationsAfterInit(int entityId) {
+        if (player.getScene() == null
+                || !(player.getScene().getEntityById(entityId) instanceof EntityAvatar avatar)
+                || avatar.getPlayer() != player
+                || avatar.getAvatar().getAvatarId() != YoimiyaConstellations.AVATAR_ID) {
+            return;
+        }
+        var abilities = avatar.getInstancedAbilities();
+        if (abilities.isEmpty()) initializeEntityAbilities(avatar);
+
+        for (int index = 0; index < abilities.size(); index++) {
+            var ability = abilities.get(index);
+            if (ability != null) syncYoimiyaConstellations(ability, index + 1);
+        }
+    }
+
+    private void syncYoimiyaConstellations(Ability ability, int instanceId) {
+        var overrides = yoimiyaOverrides(ability);
+        if (overrides.isEmpty()) return;
+
+        ability.getAbilitySpecials().putAll(overrides);
+        player.sendPacket(new PacketAbilityInvocationsNotify(
+                YoimiyaConstellations.buildInvokes(ability.getOwner().getId(), instanceId, overrides)));
+    }
+
+    private Map<String, Float> yoimiyaOverrides(Ability ability) {
+        String abilityName = ability.getData().abilityName;
+        if (abilityName == null || !abilityName.contains("_Yoimiya_")) return Map.of();
+        var caster = ability.getCasterEntity();
+        return caster != null && caster.getPlayer() == this.player
+                ? YoimiyaConstellations.overrides(caster.getAvatar(), abilityName)
+                : Map.of();
     }
 
     private void handleKillState(AbilityInvokeEntry invoke) throws InvalidProtocolBufferException {
