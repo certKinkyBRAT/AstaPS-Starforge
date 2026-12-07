@@ -1,0 +1,194 @@
+package emu.grasscutter.game.systems;
+
+import com.google.gson.annotations.SerializedName;
+import emu.grasscutter.Grasscutter;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.inventory.EquipType;
+import emu.grasscutter.game.props.ElementType;
+import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.net.proto.GHOKJJIDEFHOuterClass.GHOKJJIDEFH;
+import emu.grasscutter.net.proto.GameplayRecommendationElementReliquaryResponseOuterClass.GameplayRecommendationElementReliquaryResponse;
+import emu.grasscutter.net.proto.GameplayRecommendationElementReliquarySetResponse._GameplayRecommendationElementReliquarySetResponse;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquaryMainPropDataOuterClass.GameplayRecommendationReliquaryMainPropData;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquaryResponseOuterClass.GameplayRecommendationReliquaryResponse;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetResponse._GameplayRecommendationReliquarySetResponse;
+import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
+import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
+import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
+import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
+import emu.grasscutter.utils.JsonUtils;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.*;
+
+final class ArtifactRecommendations {
+    private static final String FALLBACK_RESOURCE = "/ArtifactRecommendationProfiles.json";
+
+    private ArtifactRecommendations() {}
+
+    private static final class Profiles {
+        private static final Map<Key, Profile> BY_AVATAR = load();
+
+        private static Map<Key, Profile> load() {
+            var profiles = new HashMap<Key, Profile>();
+            try (var input = ArtifactRecommendations.class.getResourceAsStream(FALLBACK_RESOURCE)) {
+                if (input != null) {
+                    var reader = new InputStreamReader(input, StandardCharsets.UTF_8);
+                    for (var profile : JsonUtils.loadToList(reader, Profile.class)) {
+                        profiles.put(profile.key(), profile);
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                Grasscutter.getLogger().warn("Unable to load bundled artifact recommendations", e);
+            }
+            try {
+                for (var row : ReliquaryConfig.rows("AvatarRecommendDataExcelConfigData")) {
+                    var profile = JsonUtils.decode(row, Profile.class);
+                    profiles.put(profile.key(), profile);
+                }
+            } catch (RuntimeException e) {
+                Grasscutter.getLogger().warn("Unable to load resource-pack artifact recommendations", e);
+            }
+            return Map.copyOf(profiles);
+        }
+    }
+
+    private static Profile find(int avatarId, int elementType) {
+        var profile = Profiles.BY_AVATAR.get(new Key(avatarId, elementType));
+        return profile != null ? profile : Profiles.BY_AVATAR.get(new Key(avatarId, 0));
+    }
+
+    static JAEFNNHIAPC batch(PBPOECKENDB req, int avatarElement) {
+        int element = req.getElementType();
+        var response = JAEFNNHIAPC.newBuilder().setAvatarId(req.getAvatarId()).setElementType(element);
+        var profile = find(req.getAvatarId(), element == 0 ? avatarElement : element);
+        if (profile == null) return response.build();
+
+        var sets = profile.setData();
+        if (element == 0) {
+            response.setKKEALIACELJ(
+                    _GameplayRecommendationReliquarySetResponse.newBuilder()
+                            .addAllReliquaryDataList(sets));
+        } else {
+            response.setNBEEDKFFMNM(
+                    _GameplayRecommendationElementReliquarySetResponse.newBuilder()
+                            .setElementType(element)
+                            .addAllReliquaryDataList(sets));
+        }
+        for (int slot = EquipType.EQUIP_SHOES.getValue(); slot <= EquipType.EQUIP_DRESS.getValue(); slot++) {
+            var props = profile.mainProps(slot);
+            if (!props.isEmpty()) {
+                response.addBHLMMIHDOIA(GameplayRecommendationReliquaryResponse.newBuilder()
+                        .setEquipType(slot)
+                        .addAllMainPropDataList(props));
+            }
+        }
+        return response.build();
+    }
+
+    /** Returns null for requests outside artifact recommendations. */
+    static GetGameplayRecommendationRsp gameplay(GetGameplayRecommendationReq req, int avatarElement) {
+        int avatarId = req.getAvatarId();
+        var response = GetGameplayRecommendationRsp.newBuilder().setAvatarId(avatarId).setType(req.getType());
+        switch (req.getDetailCase()) {
+            case RELIQUARYREQUEST -> {
+                int slot = req.getReliquaryRequest().getEquipType();
+                var profile = find(avatarId, avatarElement);
+                response.setReliquaryResponse(GameplayRecommendationReliquaryResponse.newBuilder()
+                        .setEquipType(slot)
+                        .addAllMainPropDataList(profile == null ? List.of() : profile.mainProps(slot)));
+            }
+            case ELEMENTRELIQUARYREQUEST -> {
+                var detail = req.getElementReliquaryRequest();
+                int slot = detail.getEquipType();
+                int element = detail.getElementType();
+                var profile = find(avatarId, element);
+                response.setElementReliquaryResponse(GameplayRecommendationElementReliquaryResponse.newBuilder()
+                        .setElementType(element)
+                        .setEquipType(slot)
+                        .addAllMainPropDataList(profile == null ? List.of() : profile.mainProps(slot)));
+            }
+            case RELIQUARYSETREQUEST -> {
+                var profile = find(avatarId, avatarElement);
+                response.setReliquarySetResponse(_GameplayRecommendationReliquarySetResponse.newBuilder()
+                        .addAllReliquaryDataList(profile == null ? List.of() : profile.setData()));
+            }
+            case ELEMENTRELIQUARYSETREQUEST -> {
+                int element = req.getElementReliquarySetRequest().getElementType();
+                var profile = find(avatarId, element);
+                response.setElementReliquarySetResponse(_GameplayRecommendationElementReliquarySetResponse.newBuilder()
+                        .setElementType(element)
+                        .addAllReliquaryDataList(profile == null ? List.of() : profile.setData()));
+            }
+            default -> {
+                return null;
+            }
+        }
+        return response.build();
+    }
+
+    private record Key(int avatarId, int elementType) {}
+
+    private record Profile(
+            int avatarId,
+            ElementType elementType,
+            @SerializedName(value = "sets", alternate = "FKNCPGFLIGE") List<List<Integer>> sets,
+            @SerializedName(value = "sands", alternate = "MMNEKPNJALP") List<Integer> sands,
+            @SerializedName(value = "goblet", alternate = "LGPELOLNALF") List<Integer> goblet,
+            @SerializedName(value = "circlet", alternate = "CNBODFEGNHI") List<Integer> circlet) {
+        Key key() {
+            return new Key(avatarId, elementType == null ? 0 : elementType.getValue());
+        }
+
+        List<GameplayRecommendationReliquaryMainPropData> mainProps(int slot) {
+            var props = switch (EquipType.getTypeByValue(slot)) {
+                case EQUIP_BRACER -> List.of(FightProperty.FIGHT_PROP_HP.getId());
+                case EQUIP_NECKLACE -> List.of(FightProperty.FIGHT_PROP_ATTACK.getId());
+                case EQUIP_SHOES -> sands;
+                case EQUIP_RING -> goblet;
+                case EQUIP_DRESS -> circlet;
+                default -> null;
+            };
+            if (props == null) return List.of();
+            var ids = props.stream().filter(id -> id != null && id > 0).distinct().toList();
+            var result = new ArrayList<GameplayRecommendationReliquaryMainPropData>();
+            for (int index = 0; index < ids.size(); index++) {
+                result.add(GameplayRecommendationReliquaryMainPropData.newBuilder()
+                        .setMainPropId(ids.get(index))
+                        .setPermillage(share(ids.size(), index))
+                        .build());
+            }
+            return result;
+        }
+
+        List<GHOKJJIDEFH> setData() {
+            if (sets == null) return List.of();
+            var groups = sets.stream()
+                    .filter(Objects::nonNull)
+                    .map(group -> group.stream().filter(Objects::nonNull).distinct().toList())
+                    .filter(group -> group.size() >= 1 && group.size() <= 2)
+                    .filter(group -> group.stream().allMatch(GameData.getReliquarySetDataMap()::containsKey))
+                    .distinct()
+                    .toList();
+            var result = new ArrayList<GHOKJJIDEFH>();
+            for (int index = 0; index < groups.size(); index++) {
+                var group = groups.get(index);
+                var data = GHOKJJIDEFH.newBuilder()
+                        .setPermillage(share(groups.size(), index))
+                        .addAllBDKPHGAIMOL(group);
+                int pieces = 4 / group.size();
+                for (int id : group) {
+                    data.putNNFOOLCKFEF(id, pieces);
+                }
+                result.add(data.build());
+            }
+            return result;
+        }
+
+        // The wire format expects a share. Each listed guide option contributes one vote.
+        private static int share(int total, int index) {
+            return 1000 / total + (index < 1000 % total ? 1 : 0);
+        }
+    }
+}

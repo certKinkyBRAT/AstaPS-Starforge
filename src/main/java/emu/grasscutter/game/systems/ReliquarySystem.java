@@ -795,14 +795,16 @@ public final class ReliquarySystem {
         send(PacketOpcodes.ReliquaryFilterStateNotify, rsp.build());
     }
 
+    private int recommendationElement(int avatarId) {
+        var avatar = player.getAvatars().getAvatarById(avatarId);
+        if (avatar == null || avatar.getSkillDepot() == null) return 0;
+        var element = avatar.getSkillDepot().getElementType();
+        return element == null ? 0 : element.getValue();
+    }
+
     private void recommendation(PBPOECKENDB req) {
-        send(
-                PacketOpcodes.JAEFNNHIAPC,
-                JAEFNNHIAPC
-                        .newBuilder()
-                        .setAvatarId(req.getAvatarId())
-                        .setElementType(req.getElementType())
-                        .build());
+        send(PacketOpcodes.JAEFNNHIAPC,
+                ArtifactRecommendations.batch(req, recommendationElement(req.getAvatarId())));
     }
 
     private void avatarFilters(ONKDGOGEBIK req) {
@@ -852,6 +854,12 @@ public final class ReliquarySystem {
     }
 
     private void gameplay(GetGameplayRecommendationReq req) {
+        var artifactResponse =
+                ArtifactRecommendations.gameplay(req, recommendationElement(req.getAvatarId()));
+        if (artifactResponse != null) {
+            send(PacketOpcodes.GetGameplayRecommendationRsp, artifactResponse);
+            return;
+        }
         var rsp =
                 GetGameplayRecommendationRsp.newBuilder()
                         .setAvatarId(req.getAvatarId())
