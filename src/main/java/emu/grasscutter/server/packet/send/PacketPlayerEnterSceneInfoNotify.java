@@ -11,6 +11,7 @@ import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.tps.TpsWeaponSystem;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.AbilityAppliedAbilityOuterClass.AbilityAppliedAbility;
@@ -27,14 +28,7 @@ import java.util.stream.Collectors;
 
 public class PacketPlayerEnterSceneInfoNotify extends BasePacket {
 
-    private static volatile Set<Integer> HEX_IDS_CACHE;
     private static volatile Set<Integer> MOON_IDS_CACHE;
-
-    public static Set<Integer> getHexenzirkelIds() {
-        Set<Integer> s = HEX_IDS_CACHE;
-        if (s == null) HEX_IDS_CACHE = s = buildTaggedSet("AVATAR_TAG_HEXENZIRKEL");
-        return s;
-    }
 
     public static Set<Integer> getMoonphaseIds() {
         Set<Integer> s = MOON_IDS_CACHE;
@@ -52,20 +46,14 @@ public class PacketPlayerEnterSceneInfoNotify extends BasePacket {
     public PacketPlayerEnterSceneInfoNotify(Player player) {
         super(PacketOpcodes.PlayerEnterSceneInfoNotify);
 
-        long hexCount =
-                player.getTeamManager().getActiveTeam().stream()
-                        .filter(e ->
-                                e != null
-                                        && getHexenzirkelIds()
-                                                .contains(e.getAvatar().getAvatarId()))
-                        .count();
+        int hexCount = player.getTeamManager().getHexereiLevel();
 
         AbilityScalarValueEntry hexLevel =
                 AbilityScalarValueEntry.newBuilder()
                         .setKey(
                                 AbilityString.newBuilder()
-                                        .setHash(Utils.abilityHash("SGV_HexenzirkelLevel"))
-                                        .setStr("SGV_HexenzirkelLevel")
+                                        .setHash(Utils.abilityHash(WitchHomework.HEXEREI_LEVEL))
+                                        .setStr(WitchHomework.HEXEREI_LEVEL)
                                         .build())
                         .setFloatValue(hexCount)
                         .build();

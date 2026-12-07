@@ -431,6 +431,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> AdventureRankAscension.offerQuest(this));
             eventExecutor.submit(() -> LiyueDainsleifEntrySupport.resumeOnLogin(this));
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
+            eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 

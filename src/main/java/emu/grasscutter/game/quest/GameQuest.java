@@ -351,6 +351,7 @@ public class GameQuest {
                         this.getOwner().getInventory().addItem(item, ActionReason.QuestItem));
 
         this.save();
+        WitchHomework.onQuestFinished(this.getOwner(), this.subQuestId);
         Grasscutter.getLogger().debug("Quest {} was completed.", subQuestId);
     }
 

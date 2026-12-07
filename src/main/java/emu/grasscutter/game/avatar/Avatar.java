@@ -25,6 +25,7 @@ import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.tps.TpsWeaponSystem;
 import emu.grasscutter.net.proto.AvatarFetterInfoOuterClass.AvatarFetterInfo;
 import emu.grasscutter.net.proto.AvatarInfoOuterClass.AvatarInfo;
@@ -294,20 +295,6 @@ public class Avatar {
         this.skillDepot
                 .getSkillsAndEnergySkill()
                 .forEach(skillId -> this.skillLevelMap.putIfAbsent(skillId, 1));
-        // Add proud skills
-        this.proudSkillList.clear();
-        skillDepot.getInherentProudSkillOpens().stream()
-                .filter(openData -> openData.getProudSkillGroupId() > 0)
-                .filter(openData -> openData.getNeedAvatarPromoteLevel() <= this.getPromoteLevel())
-                .mapToInt(openData -> (openData.getProudSkillGroupId() * 100) + 1)
-                .filter(proudSkillId -> GameData.getProudSkillDataMap().containsKey(proudSkillId))
-                .forEach(proudSkillId -> this.proudSkillList.add(proudSkillId));
-        skillDepot
-                .getQuestProudSkillGroupIds()
-                .intStream()
-                .map(groupId -> (groupId * 100) + 1)
-                .filter(proudSkillId -> GameData.getProudSkillDataMap().containsKey(proudSkillId))
-                .forEach(proudSkillId -> this.proudSkillList.add(proudSkillId));
         this.recalcStats();
 
         if (notify) {
@@ -903,8 +890,11 @@ public class Avatar {
                     }
                 }
             }
-            for (int groupId : skillDepot.getQuestProudSkillGroupIds()) {
-                int proudSkillId = (groupId * 100) + 1;
+            for (var special : skillDepot.getSpecialProudSkillOpens()) {
+                if (special.getProudSkillGroupId() <= 0 || !WitchHomework.hasUnlocked(this, special)) {
+                    continue;
+                }
+                int proudSkillId = (special.getProudSkillGroupId() * 100) + 1;
                 if (GameData.getProudSkillDataMap().containsKey(proudSkillId)) {
                     this.getProudSkillList().add(proudSkillId);
                 }

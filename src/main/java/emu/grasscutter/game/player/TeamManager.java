@@ -12,6 +12,7 @@ import emu.grasscutter.game.ability.PartyReviveHelper;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.props.*;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.tps.TpsAvatarSystem;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.packet.*;
@@ -410,19 +411,27 @@ public final class TeamManager extends BasePlayerDataManager {
 
         this.sendMoonsignState();
 
-        long hexenzirkelCount =
-                this.getActiveTeam().stream()
-                        .filter(e ->
-                                PacketPlayerEnterSceneInfoNotify.getHexenzirkelIds()
-                                        .contains(e.getAvatar().getAvatarId()))
-                        .count();
+        this.sendHexereiState();
+    }
+
+    public int getHexereiLevel() {
+        return (int) new ArrayList<>(this.getActiveTeam()).stream()
+                .filter(Objects::nonNull)
+                .map(EntityAvatar::getAvatar)
+                .filter(WitchHomework::isHexerei)
+                .map(Avatar::getAvatarId)
+                .distinct()
+                .count();
+    }
+
+    public void sendHexereiState() {
+        if (this.getEntity() == null) return;
+        int level = this.getHexereiLevel();
+        this.getEntity().getGlobalAbilityValues().put(WitchHomework.HEXEREI_LEVEL, (float) level);
         this.getPlayer()
                 .sendPacket(
                         new PacketServerGlobalValueChangeNotify(
-                                this.getEntity().getId(),
-                                "SGV_HexenzirkelLevel",
-                                (float) hexenzirkelCount));
-        this.getPlayer().sendPacket(new PacketTeamHexenzirkelChangeNotify((int) hexenzirkelCount));
+                                this.getEntity().getId(), WitchHomework.HEXEREI_LEVEL, level));
     }
 
     /** How many Moonsign characters the active team is fielding - the client's Moonsign level. */

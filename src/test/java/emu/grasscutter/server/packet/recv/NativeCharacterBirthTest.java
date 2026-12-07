@@ -23,7 +23,6 @@ import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.game.GameSession.SessionState;
 import emu.grasscutter.server.packet.send.PacketPlayerNicknameNotify;
 import emu.grasscutter.server.packet.send.PacketSetPlayerBornDataRsp;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -228,7 +227,7 @@ final class NativeCharacterBirthTest {
         set(depot, "talents", List.of());
         set(depot, "elementType", ElementType.None);
         set(depot, "inherentProudSkillOpens", List.of());
-        set(depot, "questProudSkillGroupIds", new IntArrayList());
+
         GameData.getAvatarSkillDepotDataMap().put(depotId, depot);
 
         var data = new AvatarData();

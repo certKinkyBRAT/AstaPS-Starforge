@@ -55,14 +55,7 @@ public class HandlerSceneInitFinishReq extends PacketHandler {
                                                 .contains(e.getAvatar().getAvatarId()))
                                 .count();
         session.send(new PacketTeamMoonPhaseChangeNotify(moonPhaseCount));
-        int hexenzirkelCount =
-                (int)
-                        player.getTeamManager().getActiveTeam().stream()
-                                .filter(e ->
-                                        PacketPlayerEnterSceneInfoNotify.getHexenzirkelIds()
-                                                .contains(e.getAvatar().getAvatarId()))
-                                .count();
-        session.send(new PacketTeamHexenzirkelChangeNotify(hexenzirkelCount));
+        player.getTeamManager().sendHexereiState();
         if (!player.getQuestManager().restoreActiveQuestWeather(player.getSceneId())) {
             session.send(new PacketSceneAreaWeatherNotify(player));
         }

@@ -11,7 +11,6 @@ import emu.grasscutter.data.common.FightPropData;
 import emu.grasscutter.data.excels.ProudSkillData;
 import emu.grasscutter.data.excels.avatar.*;
 import emu.grasscutter.game.props.ElementType;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.lang.reflect.Field;
 import java.util.*;
 import org.junit.jupiter.api.AfterEach;
@@ -91,7 +90,7 @@ class AvatarExtraTalentsTest {
         set(depot, "skills", source == OwnerSource.SKILL ? List.of(90002) : List.of());
         set(depot, "talents", source == OwnerSource.CONSTELLATION ? List.of(90003) : List.of());
         set(depot, "elementType", ElementType.None);
-        set(depot, "questProudSkillGroupIds", new IntArrayList());
+
         set(depot, "inherentProudSkillOpens", List.of());
         String ownedConfig = owner + "_ExistingTalent";
         addEntry(ownedConfig, "Avatar_" + owner + "_ExistingTalent");

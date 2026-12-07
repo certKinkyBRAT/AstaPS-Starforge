@@ -8,7 +8,6 @@ import emu.grasscutter.data.excels.avatar.AvatarData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
-import it.unimi.dsi.fastutil.ints.IntArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -49,7 +48,7 @@ final class AvatarStatePersistTest {
         setField(depot, "talents", List.of());
         setField(depot, "elementType", ElementType.None);
         setField(depot, "inherentProudSkillOpens", List.of());
-        setField(depot, "questProudSkillGroupIds", new IntArrayList());
+
         setField(data, "skillDepot", depot);
         return new Avatar(data);
     }
