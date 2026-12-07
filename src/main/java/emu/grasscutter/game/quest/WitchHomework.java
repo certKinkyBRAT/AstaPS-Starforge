@@ -118,6 +118,22 @@ public final class WitchHomework {
                         && GameData.getHexenzirkelTopicDataMap().containsKey(data.getMainId() * 100 + 1));
     }
 
+    public static boolean acceptFromDictionary(Player player, int parentQuestId) {
+        var topic = GameData.getHexenzirkelTopicDataMap().values().stream()
+                .filter(entry -> {
+                    var starter = GameData.getQuestDataMap().get(entry.getQuestId());
+                    return starter != null && starter.getMainId() == parentQuestId;
+                })
+                .findFirst()
+                .orElse(null);
+        if (topic == null || !QuestManager.isQuestingActive()) return false;
+
+        var manager = player.getQuestManager();
+        var parent = manager.getMainQuestById(parentQuestId);
+        if (parent != null && !QuestManager.canResumeUnlinkedParent(parent)) return true;
+        return quickLaunch(player, topic.getQuestId());
+    }
+
     public static boolean quickLaunch(Player player, int questId) {
         var manager = player.getQuestManager();
         if (!QuestManager.isQuestingActive()) return false;

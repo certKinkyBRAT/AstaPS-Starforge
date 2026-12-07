@@ -1,5 +1,7 @@
 package emu.grasscutter.game.quest;
 
+import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
+import static emu.grasscutter.config.Configuration.SERVER;
 import static emu.grasscutter.game.quest.enums.QuestState.*;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -54,6 +56,56 @@ class WitchHomeworkTest {
                     if (indexed.isEmpty()) index.remove(key);
                 }
             }
+        }
+    }
+
+    @Test
+    void dictionaryParentIdStartsItsEligibleHomeworkOnlyOnce() {
+        var definitions = GameData.getQuestDataMap();
+        var topics = GameData.getHexenzirkelTopicDataMap();
+        boolean scripts = SERVER.game.enableScriptInBigWorld;
+        boolean enabled = GAME_OPTIONS.questing.enabled;
+        var player = new Player();
+        var intro = quest(player, 70690, 7069001);
+        var starter = quest(player, 10010, 1001001);
+        var oldIntro = definitions.put(7069001, intro.getQuestData());
+        var oldStarter = definitions.put(1001001, starter.getQuestData());
+        var oldTopic = topics.put(1001001, JsonUtils.decode(
+                "{questId:1001001,avatarId:10000029,JIOBOGGBONI:70}", HexenzirkelTopicData.class));
+        var startCalls = new java.util.concurrent.atomic.AtomicInteger();
+        var testQuest = new GameQuest(starter.getMainQuest(), starter.getQuestData()) {
+            @Override
+            public void start() {
+                startCalls.incrementAndGet();
+                setState(QUEST_STATE_UNFINISHED);
+            }
+        };
+        starter.getMainQuest().getChildQuests().put(1001001, testQuest);
+        try {
+            GAME_OPTIONS.questing.enabled = true;
+            SERVER.game.enableScriptInBigWorld = true;
+            assertFalse(WitchHomework.acceptFromDictionary(player, 10010));
+            intro.setState(QUEST_STATE_FINISHED);
+            assertFalse(WitchHomework.acceptFromDictionary(player, 10010));
+            var klee = new Avatar();
+            klee.setLevel(69);
+            player.getAvatars().getAvatars().put(10000029, klee);
+            assertFalse(WitchHomework.acceptFromDictionary(player, 10010));
+            klee.setLevel(70);
+            assertFalse(WitchHomework.acceptFromDictionary(player, 1001001));
+            assertTrue(WitchHomework.acceptFromDictionary(player, 10010));
+            testQuest.setState(QUEST_STATE_FINISHED);
+            assertTrue(WitchHomework.acceptFromDictionary(player, 10010));
+            assertEquals(1, startCalls.get());
+        } finally {
+            if (oldStarter == null) definitions.remove(1001001);
+            else definitions.put(1001001, oldStarter);
+            if (oldIntro == null) definitions.remove(7069001);
+            else definitions.put(7069001, oldIntro);
+            if (oldTopic == null) topics.remove(1001001);
+            else topics.put(1001001, oldTopic);
+            SERVER.game.enableScriptInBigWorld = scripts;
+            GAME_OPTIONS.questing.enabled = enabled;
         }
     }
 
