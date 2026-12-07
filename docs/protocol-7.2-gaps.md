@@ -85,7 +85,6 @@ Parked at field 20000 and up until verified. These are not current client field 
 - `CodexDataUpdateNotify`: OBEHJKBNDJG
 - `CompoundQueueData`: output_time
 - `CoopChapter`: ODECGJCJBAB, JKAGGEGDKOH, lock_reason_list
-- `DailyDungeonEntryInfo`: EDEOIILGGJC, AKNPDDFHEKO
 - `DoGachaRsp`: is_epitomized
 - `DungeonEntryInfo`: max_boss_chest_num, boss_chest_num
 - `DungeonPlayerDieNotify`: murderer_entity_id, OBOKABMLGHI, AOMDIHGJMNK

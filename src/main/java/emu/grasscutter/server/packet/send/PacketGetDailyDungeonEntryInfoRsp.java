@@ -121,6 +121,8 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
                         && player.getPlayerProgress().getCompletedDungeons().contains(recommend);
 
         return DailyDungeonEntryInfo.newBuilder()
+                .setFHAEFOBOCPA(true)
+                .setFKGGIKIPKOB(true)
                 .setIsQuickOpen(unlocked)
                 .setRecommendDungeonId(recommend)
                 .setRecommendDungeonEntryInfo(

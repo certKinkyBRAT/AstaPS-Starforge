@@ -72,6 +72,10 @@ final class DomainHandbookResponseStateTest {
             assertEquals(configId, entry.getDungeonEntryConfigId());
             assertEquals(List.of(dungeonId), entry.getDungeonIdListList());
             assertEquals(1, DailyDungeonEntryInfo.DUNGEON_ID_LIST_FIELD_NUMBER);
+            assertEquals(12, DailyDungeonEntryInfo.FHAEFOBOCPA_FIELD_NUMBER);
+            assertEquals(13, DailyDungeonEntryInfo.FKGGIKIPKOB_FIELD_NUMBER);
+            assertTrue(entry.getFHAEFOBOCPA());
+            assertTrue(entry.getFKGGIKIPKOB());
             assertFalse(locked.getDailyDungeonInfoList(0).getIsQuickOpen());
             assertFalse(
                     locked.getDailyDungeonInfoList(0).getRecommendDungeonEntryInfo().getIsPassed());
