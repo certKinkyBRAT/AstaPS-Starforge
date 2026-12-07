@@ -357,9 +357,14 @@ public class EntityMonster extends GameEntity {
         return (int) Math.max(0d, Math.min(100d, 100d * currentHp / maxHp));
     }
 
+    public boolean isQuestEncounter() {
+        return false;
+    }
+
     @Override
     public void onDeath(int killerId) {
         super.onDeath(killerId); // Invoke super class's onDeath() method.
+        if (isQuestEncounter()) return;
         var scene = this.getScene();
         emu.grasscutter.game.world.RegionalCampChests.onDeath(this);
         try {

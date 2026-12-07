@@ -1,0 +1,247 @@
+package emu.grasscutter.game.quest;
+
+import static emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_LUA_NOTIFY;
+import static emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_UNFINISHED;
+
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.data.excels.quest.QuestData;
+import emu.grasscutter.game.entity.EntityGadget;
+import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.entity.gadget.CreditsOwnInteraction;
+import emu.grasscutter.game.entity.gadget.GadgetContent;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.world.Position;
+import emu.grasscutter.game.world.Scene;
+import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
+import emu.grasscutter.net.proto.InterOpTypeOuterClass.InterOpType;
+import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
+import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass.SceneGadgetInfo;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
+import emu.grasscutter.scripts.constants.ScriptGadgetState;
+import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
+import emu.grasscutter.utils.FileUtils;
+import java.nio.file.Files;
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** Local replacements for the missing combat and chest callbacks. */
+public final class WitchHomeworkEncounters {
+    private static final int CHEST_GADGET_ID = 70211101;
+    private static final int HILICHURL = 21010201;
+    private static final int ANEMO_SLIME = 20010301;
+    private static final int ELECTRO_SLIME = 20010501;
+
+    record Objective(int questId, int sceneId, Position position, int radius,
+            List<Integer> nativeGroups, List<Round> rounds) {}
+
+    record Round(String signal, List<Integer> enemies) {
+        boolean isChest() {
+            return enemies.isEmpty();
+        }
+    }
+
+    static final List<Objective> OBJECTIVES = List.of(
+            new Objective(1001004, 3, new Position(2384.473f, 204.613f, -1142.478f), 25,
+                    List.of(133003186, 133003155),
+                    List.of(new Round("Q100100401", List.of(ANEMO_SLIME, ANEMO_SLIME)),
+                            new Round("Q100100402", List.of(ELECTRO_SLIME, ANEMO_SLIME)))),
+            new Objective(1001007, 3, new Position(2562.470f, 212.922f, -1333.075f), 30,
+                    List.of(133003134),
+                    List.of(new Round("Q1001007", List.of(HILICHURL, HILICHURL, ANEMO_SLIME)))),
+            new Objective(7615907, 20354, new Position(49.194f, 5.831f, -4.851f), 40,
+                    List.of(220354001),
+                    List.of(new Round("Q7615906", List.of()))));
+
+    private final Player player;
+    private final Set<String> dispatchedSignals = new HashSet<>();
+    private final List<GameEntity> spawned = new ArrayList<>();
+    private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
+    private GameQuest quest;
+    private Objective encounter;
+    private boolean replayQueued;
+    private int startedAt;
+    private Scene scene;
+    private Round round;
+
+    WitchHomeworkEncounters(Player player) {
+        this.player = player;
+    }
+
+    synchronized void tick() {
+        var currentScene = player.getScene();
+        if (!QuestManager.isQuestingActive()
+                || currentScene == null
+                || currentScene.getWorld().getHost() != player
+                || currentScene.getWorld().isMultiplayer()
+                || player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
+            reset();
+            return;
+        }
+
+        for (var objective : OBJECTIVES) {
+            if (currentScene.getId() != objective.sceneId()
+                    || player.getPosition().computeDistance(objective.position()) > objective.radius()) {
+                continue;
+            }
+            var active = player.getQuestManager().getQuestById(objective.questId());
+            if (!isActive(active)) continue;
+            if (quest != active || scene != currentScene || startedAt != active.getStartTime()) {
+                reset();
+                if (!matchesObjectives(active.getQuestData(), objective)
+                        || objective.nativeGroups().stream().anyMatch(group -> Files.isRegularFile(
+                                FileUtils.getResourcePath("Scripts/Scene/%d/scene%d_group%d.lua"
+                                        .formatted(objective.sceneId(), objective.sceneId(), group))))) return;
+                quest = active;
+                encounter = objective;
+                startedAt = active.getStartTime();
+                scene = currentScene;
+                remainingRounds.addAll(objective.rounds());
+            }
+            if (round == null) advance(objective);
+            return;
+        }
+        reset();
+    }
+
+    private static boolean isActive(GameQuest quest) {
+        return quest != null && quest.getState() == QUEST_STATE_UNFINISHED
+                && !quest.getMainQuest().isFinished();
+    }
+
+    static boolean matchesObjectives(QuestData data, Objective objective) {
+        return data.getSubId() == objective.questId()
+                && data.getFinishCond().size() == objective.rounds().size()
+                && objective.rounds().stream().allMatch(round -> data.getFinishCond().stream()
+                        .anyMatch(cond -> cond.getType() == QUEST_CONTENT_LUA_NOTIFY
+                                && round.signal().equals(cond.getParamStr())
+                                && cond.getCount() == 1));
+    }
+
+    private void advance(Objective objective) {
+        while (!remainingRounds.isEmpty()) {
+            var next = remainingRounds.peek();
+            if (hasProgress(next)) {
+                remainingRounds.remove();
+                continue;
+            }
+            if (next.isChest()) {
+                if (!GameData.getGadgetDataMap().containsKey(CHEST_GADGET_ID)) return;
+                var chest = new EntityGadget(scene, CHEST_GADGET_ID, objective.position());
+                chest.replaceContent(new QuestChest(chest));
+                spawned.add(chest);
+            } else {
+                if (!next.enemies().stream().allMatch(GameData.getMonsterDataMap()::containsKey)) return;
+                for (int i = 0; i < next.enemies().size(); i++) {
+                    var data = GameData.getMonsterDataMap().get(next.enemies().get(i));
+                    var position = new Position(objective.position());
+                    position.add(new Position((i - 1) * 2.5f, 0, 2f));
+                    spawned.add(new QuestMonster(scene, data, position));
+                }
+            }
+            round = remainingRounds.remove();
+            spawned.forEach(scene::addEntity);
+            return;
+        }
+        if (!replayQueued) {
+            replayQueued = true;
+            dispatch(null);
+        }
+    }
+
+    private boolean hasProgress(Round action) {
+        return player.getPlayerProgress().getCurrentProgress(action.signal()) >= 1;
+    }
+
+    private void dispatch(Round completed) {
+        if (completed != null && !dispatchedSignals.add(completed.signal())) return;
+        var active = quest;
+        var objective = encounter;
+        int startedAt = active.getStartTime();
+        QuestManager.eventExecutor.execute(() -> {
+            if (!isActive(active) || active.getStartTime() != startedAt) return;
+            if (completed != null && !hasProgress(completed)) {
+                player.getPlayerProgress().addToCurrentProgress(completed.signal(), 1);
+                player.save();
+            }
+            // The exported first fight has no explicit AND combinator. Hold callbacks until
+            // the player clears every fallback wave, then use the existing quest dispatcher.
+            if (objective.rounds().stream().allMatch(this::hasProgress)) {
+                for (var wave : objective.rounds()) {
+                    if (!isActive(active)) break;
+                    player.getQuestManager().triggerEvent(QUEST_CONTENT_LUA_NOTIFY, wave.signal(), 0);
+                }
+            }
+        });
+    }
+
+    private synchronized void defeated(QuestMonster monster) {
+        if (!spawned.remove(monster) || !spawned.isEmpty() || !isActive(quest)) return;
+        dispatch(round);
+        round = null;
+    }
+
+    private synchronized boolean openChest(Player actor, EntityGadget chest, GadgetInteractReq req) {
+        if (actor != player || actor.getScene() != scene
+                || !spawned.contains(chest) || !isActive(quest)
+                || actor.getPosition().computeDistance(chest.getPosition()) > 6) return false;
+
+        actor.sendPacket(new PacketGadgetInteractRsp(
+                chest, InteractType.InteractType_INTERACT_OPEN_CHEST, req.getOpType()));
+        if (req.getOpType() == InterOpType.InterOpType_INTER_OP_FINISH && chest.getState() != ScriptGadgetState.ChestOpened) {
+            chest.setState(ScriptGadgetState.ChestOpened);
+            dispatch(round);
+        }
+        // The parent quest owns the reward. Retain the chest until the next quest-state check.
+        return false;
+    }
+
+    private void reset() {
+        if (scene != null) scene.removeEntities(spawned, VisionType.VisionType_VISION_REMOVE);
+        spawned.clear();
+        remainingRounds.clear();
+        dispatchedSignals.clear();
+        quest = null;
+        encounter = null;
+        replayQueued = false;
+        scene = null;
+        round = null;
+    }
+
+    private final class QuestMonster extends EntityMonster {
+        QuestMonster(Scene scene, MonsterData data, Position position) {
+            super(scene, data, position, new Position(), Math.clamp(player.getWorldLevel() * 8 + 12, 12, 90));
+        }
+
+        @Override
+        public boolean isQuestEncounter() {
+            return true;
+        }
+
+        @Override
+        public void onDeath(int killerId) {
+            super.onDeath(killerId);
+            defeated(this);
+        }
+    }
+
+    private final class QuestChest extends GadgetContent implements CreditsOwnInteraction {
+        QuestChest(EntityGadget gadget) {
+            super(gadget);
+        }
+
+        @Override
+        public boolean onInteract(Player actor, GadgetInteractReq req) {
+            return openChest(actor, getGadget(), req);
+        }
+
+        @Override
+        public void onBuildProto(SceneGadgetInfo.Builder info) {
+            info.setIsEnableInteract(getGadget().getState() != ScriptGadgetState.ChestOpened);
+        }
+    }
+}
