@@ -47,6 +47,7 @@ public class Ability {
         if (casterAvatar != null) {
             applyConstellationSpecials(casterAvatar);
             applySkillSpecials(casterAvatar);
+            abilitySpecials.putAll(YoimiyaConstellations.overrides(casterAvatar, data.abilityName));
         }
 
         hash = Utils.abilityHash(data.abilityName);

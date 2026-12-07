@@ -73,11 +73,18 @@ public class AvatarTalentData extends GameResource {
 
         ArrayList<FightPropData> parsed = new ArrayList<FightPropData>(getAddProps().length);
         for (FightPropData prop : getAddProps()) {
-            if (prop.getPropType() != null || prop.getValue() == 0f) {
+            if ((prop.getPropType() != null || prop.getValue() == 0f)
+                    && !isYoimiyaConstellationCritBonus(prop)) {
                 prop.onLoad();
                 parsed.add(prop);
             }
         }
         this.addProps = parsed.toArray(new FightPropData[parsed.size()]);
+    }
+
+    private boolean isYoimiyaConstellationCritBonus(FightPropData prop) {
+        return talentId >= 491 && talentId <= 496
+                && ("FIGHT_PROP_CRITICAL".equals(prop.getPropType())
+                        || "FIGHT_PROP_CRITICAL_HURT".equals(prop.getPropType()));
     }
 }

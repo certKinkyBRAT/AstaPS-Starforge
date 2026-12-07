@@ -9,6 +9,7 @@ import lombok.Getter;
 @ResourceType(name = "AvatarSkillExcelConfigData.json", loadPriority = LoadPriority.HIGHEST)
 @Getter
 public class AvatarSkillData extends GameResource {
+    private static final int ODETTE_BURST_ID = 11505;
     @Getter private int id;
 
     private float cdTime;
@@ -35,4 +36,8 @@ public class AvatarSkillData extends GameResource {
             value = "specialEnergyMax",
             alternate = {"GHCNBMAPHML", "specialEnergyCostStart"})
     public float specialEnergyMax;
+
+    public int getCostElemVal() {
+        return this.id == ODETTE_BURST_ID ? 60 : this.costElemVal;
+    }
 }

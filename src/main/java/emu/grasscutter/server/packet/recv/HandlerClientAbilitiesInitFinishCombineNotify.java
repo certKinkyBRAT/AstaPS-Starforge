@@ -41,6 +41,7 @@ public class HandlerClientAbilitiesInitFinishCombineNotify extends PacketHandler
                 session.getPlayer().getClientAbilityInitFinishHandler().update(session.getPlayer());
             }
             TpsWeaponSystem.onClientAbilityInit(player, entry.getEntityId());
+            player.getAbilityManager().syncYoimiyaConstellationsAfterInit(entry.getEntityId());
         }
     }
 }
