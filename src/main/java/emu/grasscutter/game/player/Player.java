@@ -764,13 +764,14 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     public boolean setLevel(int level) {
-        if (this.getLevel() == level) {
+        int previousLevel = this.getLevel();
+        if (previousLevel == level) {
             return true;
         }
 
         if (this.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, level)) {
 
-            this.updateWorldLevel();
+            this.updateWorldLevel(level < previousLevel);
             this.updateProfile();
 
             this.getProgressManager().tryUnlockOpenStates();
@@ -802,7 +803,7 @@ public class Player implements PlayerHook, FieldFetch {
 
     public boolean setWorldLevel(int level) {
         if (this.setProperty(PlayerProperty.PROP_PLAYER_WORLD_LEVEL, level)) {
-            if (this.world.getHost() == this) this.world.setWorldLevel(level);
+            if (this.world != null && this.world.getHost() == this) this.world.setWorldLevel(level);
             this.updateProfile();
             return true;
         }
@@ -936,52 +937,40 @@ public class Player implements PlayerHook, FieldFetch {
         addExpDirectly((int) (exp * getExpModifier()));
     }
 
-    public void addExpDirectly(int gain) {
+    public synchronized void addExpDirectly(int gain) {
         int level = getLevel();
-        int exp = getExp();
+        int initialExp = getExp();
+        long exp = (long) initialExp + gain;
+        int cap = QuestManager.isQuestingActive()
+                ? AdventureRankAscension.rankCap(
+                        level, id -> AdventureRankAscension.isComplete(this.getQuestManager(), id))
+                : PlayerProperty.PROP_PLAYER_LEVEL.getMax();
         int reqExp = getExpRequired(level);
 
-        exp += gain;
-
-        while (exp >= reqExp && reqExp > 0) {
+        while (level < cap && exp >= reqExp && reqExp > 0) {
+            if (!this.setLevel(level + 1)) break;
             exp -= reqExp;
-            level += 1;
-            reqExp = getExpRequired(level);
-
-            this.setLevel(level);
+            reqExp = getExpRequired(++level);
         }
 
-        this.setProperty(PlayerProperty.PROP_PLAYER_EXP, exp);
+        int remaining = (int) Math.min(Integer.MAX_VALUE, exp);
+        if (remaining != initialExp) this.setProperty(PlayerProperty.PROP_PLAYER_EXP, remaining);
     }
 
-    private void updateWorldLevel() {
-        int currentWorldLevel = this.getWorldLevel();
-        int currentLevel = this.getLevel();
+    public void resumeAdventureRankProgression() {
+        this.updateWorldLevel(false);
+        this.addExpDirectly(0);
+    }
 
-        int newWorldLevel =
-                (currentLevel >= 58)
-                        ? 9
-                        : (currentLevel >= 55)
-                                ? 8
-                                : (currentLevel >= 50)
-                                        ? 7
-                                        : (currentLevel >= 45)
-                                                ? 6
-                                                : (currentLevel >= 40)
-                                                        ? 5
-                                                        : (currentLevel >= 35)
-                                                                ? 4
-                                                                : (currentLevel >= 30)
-                                                                        ? 3
-                                                                        : (currentLevel >= 25)
-                                                                                ? 2
-                                                                                : (currentLevel
-                                                                                                >= 20)
-                                                                                        ? 1
-                                                                                        : 0;
-
-        if (newWorldLevel != currentWorldLevel) {
-            this.setWorldLevel(newWorldLevel);
+    private void updateWorldLevel(boolean rankDecreased) {
+        boolean questing = QuestManager.isQuestingActive();
+        int target = AdventureRankAscension.worldLevel(
+                this.getLevel(), id -> !questing
+                        || AdventureRankAscension.isComplete(this.getQuestManager(), id));
+        // Preserve existing World Levels granted by earlier builds or by an administrator.
+        if (target > this.getWorldLevel()
+                || (target < this.getWorldLevel() && (rankDecreased || !questing))) {
+            this.setWorldLevel(target);
         }
     }
 

@@ -8,6 +8,9 @@ import emu.grasscutter.game.dungeons.enums.*;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.scripts.data.SceneConfig;
 import emu.grasscutter.scripts.data.SceneMeta;
+import emu.grasscutter.utils.FileUtils;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 import lombok.Getter;
 
@@ -107,9 +110,21 @@ public class DungeonData extends GameResource {
 
     @Override
     public void onLoad() {
+        reuseAscensionEncounter(FileUtils.getScriptPath("Scene"));
         if (this.passRewardPreviewID > 0) {
             this.rewardPreviewData =
                     GameData.getRewardPreviewDataMap().get(this.passRewardPreviewID);
+        }
+    }
+
+    void reuseAscensionEncounter(Path scenes) {
+        if (id != 2017 || sceneId != 20029) return;
+
+        // Dungeon 2017 keeps its own quest completion, enemy level and pass conditions.
+        var ascensionFour = scenes.resolve("20028");
+        if (Files.isRegularFile(ascensionFour.resolve("scene20028.lua"))
+                && Files.isRegularFile(ascensionFour.resolve("scene20028_block20028.lua"))) {
+            sceneId = 20028;
         }
     }
 }

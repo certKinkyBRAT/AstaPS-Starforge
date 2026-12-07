@@ -8,6 +8,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.*;
 import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
+import emu.grasscutter.game.player.AdventureRankAscension;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.PushTipsManager;
 import emu.grasscutter.game.props.ActionReason;
@@ -421,7 +422,13 @@ public class GameQuest {
         if (this.state != QuestState.QUEST_STATE_UNFINISHED) return List.of();
 
         return this.getQuestData().getFinishCond().stream()
-                .filter(cond -> cond.getType() == QuestContent.QUEST_CONTENT_ENTER_DUNGEON)
+                // Keep the entrance available when a player leaves an ascension trial mid-run.
+                .filter(cond -> cond.getType() == QuestContent.QUEST_CONTENT_ENTER_DUNGEON
+                        || (AdventureRankAscension.isAscensionQuest(this.mainQuestId)
+                                && cond.getType() == QuestContent.QUEST_CONTENT_FINISH_DUNGEON
+                                && cond.getParam() != null
+                                && cond.getParam().length >= 2
+                                && cond.getParam()[1] > 0))
                 .map(condition -> {
                     var params = condition.getParam();
                     // The first parameter is the ID of the dungeon.

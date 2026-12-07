@@ -39,6 +39,21 @@ public final class MissingDomainFallbackManager {
     // Shared fallback starter key config id used in the resource group scripts.
     private static final int STARTER_KEY_CONFIG_ID = 9001;
 
+    private static final int WORLD_LEVEL_ASCENSION_SCENE = 20029;
+    private static final FallbackDomainConfig WORLD_LEVEL_ASCENSION =
+            FallbackDomainConfig.exactDungeonIds(
+                    WORLD_LEVEL_ASCENSION_SCENE,
+                    Set.of(2017),
+                    220029901,
+                    0,
+                    STARTER_KEY_CONFIG_ID,
+                    300,
+                    new int[][] {{1001, 1002, 1003, 1004, 1005}});
+    // Pyro shooters, an Anemo Samachurl, a Ruin Guard and a Blazing Axe Mitachurl.
+    private static final int[] ASCENSION_MONSTERS = {
+        21010501, 21030301, 24010101, 21020201, 21010501
+    };
+
     private static final Map<Integer, FallbackDomainConfig> CONFIGS_BY_SCENE =
             Map.ofEntries(
 
@@ -562,6 +577,7 @@ public final class MissingDomainFallbackManager {
 
     private static FallbackDomainConfig configFor(DungeonData dungeon) {
         int sceneId = dungeon.getSceneId();
+        if (sceneId == WORLD_LEVEL_ASCENSION_SCENE) return WORLD_LEVEL_ASCENSION;
         var material = MaterialDomainFallback.encounterFor(dungeon);
         if (material != null) {
             int groupBase = (200000 + sceneId) * 1000;
@@ -634,6 +650,19 @@ public final class MissingDomainFallbackManager {
 
         var dungeon = scene.getDungeonManager();
         if (dungeon == null) return;
+        if (config == WORLD_LEVEL_ASCENSION) {
+            scene.runWhenHostInitialized(
+                    () -> scene.getScriptManager().whenInitialized(
+                            ready -> {
+                                if (ready) {
+                                    scheduleForRun(
+                                            scene,
+                                            dungeon,
+                                            () -> prepareWorldLevelAscension(scene, dungeonData));
+                                }
+                            }));
+            return;
+        }
         scene.runWhenHostInitialized(() ->
                 dungeon.whenDomainPrepared(() ->
                         scheduleForRun(
@@ -671,10 +700,14 @@ public final class MissingDomainFallbackManager {
             // The fallback key carries its temporary combat group as gadget metadata.
             var material = MaterialDomainFallback.encounterFor(dungeon.getDungeonData());
             boolean temporaryGroup =
-                    (material != null || ArtifactDomainFallback.supports(dungeon.getDungeonData()))
+                    (material != null
+                                    || config == WORLD_LEVEL_ASCENSION
+                                    || ArtifactDomainFallback.supports(dungeon.getDungeonData()))
                             && group != null
                             && !group.isLoaded();
-            if (material != null && !temporaryGroup) return true;
+            if ((material != null || config == WORLD_LEVEL_ASCENSION) && !temporaryGroup) {
+                return true;
+            }
             if (!temporaryGroup) {
                 group = scene.getScriptManager().getGroupById(config.combatGroupId);
             }
@@ -775,11 +808,70 @@ public final class MissingDomainFallbackManager {
             Position keyPosition,
             int rewardGadgetId,
             Position rewardPosition) {
+        var group = createCombatGroup(scene, dungeon, combatGroupId, waves, monsters, keyPosition);
+        if (group == null) return false;
+
+        var key = createGadget(scene, group, keyConfigId, 70360010, keyPosition);
+        var rewardGroup = SceneGroup.of(rewardGroupId);
+        rewardGroup.block_id = group.block_id;
+        var tree = createGadget(scene, rewardGroup, 4001, rewardGadgetId, rewardPosition);
+        if (key == null || !(key.getContent() instanceof GadgetWorktop worktop) || tree == null) {
+            Grasscutter.getLogger()
+                    .warn("Missing challenge gadgets for dungeon {}", dungeon.getId());
+            return false;
+        }
+        worktop.addWorktopOptions(new int[] {startOption});
+        tree.setInteractEnabled(false);
+        scene.addEntity(tree);
+        scene.addEntity(key);
+        Grasscutter.getLogger()
+                .info(
+                        "Prepared fallback dungeon {} in arena {}",
+                        dungeon.getId(),
+                        DomainDungeonHelper.resolveClientSceneId(scene.getId()));
+        return true;
+    }
+
+    static boolean prepareWorldLevelAscension(Scene scene, DungeonData dungeon) {
+        var config = WORLD_LEVEL_ASCENSION;
+        if (scene.getId() != config.sceneId
+                || !config.acceptsDungeonId(dungeon.getId())
+                || scene.getDungeonManager().isEnded()
+                || scene.getEntityByConfigId(config.starterKeyConfigId, config.combatGroupId) != null) {
+            return false;
+        }
+
+        // Prefer authored encounters once the resource pack supplies the scene block.
+        var block = scene.getScriptManager().getBlocks().get(config.sceneId);
+        if (block != null) {
+            scene.loadBlock(block);
+            if (!block.groups.isEmpty()) return false;
+        }
+
+        // Flat floor of the final chamber, just before dungeon quit point 2.
+        var position = new Position(122, -92.28f, -201);
+        var group = createCombatGroup(
+                scene, dungeon, config.combatGroupId, config.waves, ASCENSION_MONSTERS, position);
+        if (group == null) return false;
+
+        var key = createGadget(scene, group, config.starterKeyConfigId, 70360010, position);
+        if (key == null || !(key.getContent() instanceof GadgetWorktop worktop)) {
+            Grasscutter.getLogger().warn("Missing AR 58 ascension starter key");
+            return false;
+        }
+        worktop.addWorktopOptions(new int[] {START_OPTION_ID});
+        scene.addEntity(key);
+        return true;
+    }
+
+    private static SceneGroup createCombatGroup(
+            Scene scene, DungeonData dungeon, int combatGroupId, int[][] waves,
+            int[] monsters, Position keyPosition) {
         if (monsters.length == 0
                 || Arrays.stream(monsters)
                         .anyMatch(id -> !GameData.getMonsterDataMap().containsKey(id))) {
             Grasscutter.getLogger().warn("Missing monsters for dungeon {}", dungeon.getId());
-            return false;
+            return null;
         }
         SceneGroup group = SceneGroup.of(combatGroupId);
         group.block_id = scene.getId();
@@ -803,25 +895,7 @@ public final class MissingDomainFallbackManager {
             }
         }
 
-        var key = createGadget(scene, group, keyConfigId, 70360010, keyPosition);
-        var rewardGroup = SceneGroup.of(rewardGroupId);
-        rewardGroup.block_id = group.block_id;
-        var tree = createGadget(scene, rewardGroup, 4001, rewardGadgetId, rewardPosition);
-        if (key == null || !(key.getContent() instanceof GadgetWorktop worktop) || tree == null) {
-            Grasscutter.getLogger()
-                    .warn("Missing challenge gadgets for dungeon {}", dungeon.getId());
-            return false;
-        }
-        worktop.addWorktopOptions(new int[] {startOption});
-        tree.setInteractEnabled(false);
-        scene.addEntity(tree);
-        scene.addEntity(key);
-        Grasscutter.getLogger()
-                .info(
-                        "Prepared fallback dungeon {} in arena {}",
-                        dungeon.getId(),
-                        DomainDungeonHelper.resolveClientSceneId(scene.getId()));
-        return true;
+        return group;
     }
 
     private static EntityGadget createGadget(

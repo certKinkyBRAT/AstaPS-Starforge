@@ -427,6 +427,8 @@ public final class QuestManager extends BasePlayerManager {
 
         if (isQuestingActive()) {
             this.resumeMainQuestHandoffs();
+            this.player.resumeAdventureRankProgression();
+            eventExecutor.submit(() -> AdventureRankAscension.offerQuest(this));
             eventExecutor.submit(() -> LiyueDainsleifEntrySupport.resumeOnLogin(this));
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
@@ -805,6 +807,9 @@ public final class QuestManager extends BasePlayerManager {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         MondstadtStoryQuestSupport.onConditionEvent(this, condType, params);
         LiyueActFourEntrySupport.onConditionEvent(this, condType, params);
+        if (condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER) {
+            AdventureRankAscension.offerQuest(this);
+        }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
                         ? questsAtOrBelowAdventureRank(player.getLevel())
