@@ -5,7 +5,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import emu.grasscutter.Grasscutter;
-import emu.grasscutter.server.packet.send.PacketGetDailyDungeonEntryInfoRsp;
 import emu.grasscutter.server.packet.send.PacketGetSceneAreaRsp;
 import emu.grasscutter.server.packet.send.PacketSceneAreaUnlockNotify;
 import emu.grasscutter.server.packet.send.PacketScenePointUnlockNotify;
@@ -37,8 +36,6 @@ public final class DomainHandbookHelper {
     private static final Map<Integer, List<Integer>> HANDBOOK_ENTRIES = new HashMap<>();
     private static final Map<Integer, Set<Integer>> HANDBOOK_AREAS = new HashMap<>();
     private static final Set<Integer> DEFERRED_DONE = ConcurrentHashMap.newKeySet();
-    private static final Map<Integer, Long> LAST_FULL_SYNC_MS = new ConcurrentHashMap<>();
-    private static final long FULL_SYNC_COOLDOWN_MS = 30_000L;
 
     private DomainHandbookHelper() {}
 
@@ -49,7 +46,6 @@ public final class DomainHandbookHelper {
         try {
             ensureLoaded();
             DEFERRED_DONE.remove(player.getUid());
-            LAST_FULL_SYNC_MS.remove(player.getUid());
             scheduleDeferredSync(player);
             Grasscutter.getLogger()
                     .debug(
@@ -89,7 +85,7 @@ public final class DomainHandbookHelper {
         try {
             ensureLoaded();
             // Avoid re-sending GetScenePointRsp here (resets handbook scroll).
-            // Handler sends both wire layouts after this returns.
+            // The handler sends the handbook response after this returns.
             return true;
         } catch (Throwable t) {
             Grasscutter.getLogger().warn("DomainHandbook interact failed: {}", t.toString());
@@ -97,21 +93,11 @@ public final class DomainHandbookHelper {
         }
     }
 
-    public static void syncToClient(Player player, String reason) {
+    private static void syncToClient(Player player, String reason) {
         if (player == null || player.getSession() == null) {
             return;
         }
         ensureLoaded();
-        long now = System.currentTimeMillis();
-        Long last = LAST_FULL_SYNC_MS.get(player.getUid());
-        if (last != null
-                && now - last < FULL_SYNC_COOLDOWN_MS
-                && !"deferred".equals(reason)
-                && !"enter-scene".equals(reason)) {
-            PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(player, 3);
-            return;
-        }
-        LAST_FULL_SYNC_MS.put(player.getUid(), now);
         int points = 0;
         int areas = 0;
         for (Map.Entry<Integer, List<Integer>> entry : HANDBOOK_ENTRIES.entrySet()) {
@@ -143,7 +129,6 @@ public final class DomainHandbookHelper {
                 }
             }
             player.getSession().send(new PacketGetSceneAreaRsp(player, sceneId));
-            PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(player, sceneId);
         }
         Grasscutter.getLogger()
                 .debug(

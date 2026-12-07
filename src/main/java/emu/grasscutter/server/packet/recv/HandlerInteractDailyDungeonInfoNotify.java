@@ -12,8 +12,8 @@ public class HandlerInteractDailyDungeonInfoNotify extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         Player player = session.getPlayer();
-        // Unlock points/areas; do not echo on 3913 (that notify is an empty message).
+        // The notification refreshes the handbook without changing map discovery.
         DomainHandbookHelper.onInteractDailyDungeon(player);
-        PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(player, 3);
+        PacketGetDailyDungeonEntryInfoRsp.send(player, 3);
     }
 }
