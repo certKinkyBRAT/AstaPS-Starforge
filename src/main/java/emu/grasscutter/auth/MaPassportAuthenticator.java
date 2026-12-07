@@ -1,6 +1,5 @@
 package emu.grasscutter.auth;
 
-import at.favre.lib.crypto.bcrypt.BCrypt;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.game.Account;
@@ -9,10 +8,6 @@ import emu.grasscutter.utils.RSADecryptionUtil;
 import java.util.ArrayList;
 
 public class MaPassportAuthenticator {
-    private static String hashPassword(String password) {
-        return BCrypt.withDefaults().hashToString(10, password.toCharArray());
-    }
-
     public static LoginByPasswordResponseJson appLoginByPassword(
             LoginByPasswordRequestJson request) {
         Grasscutter.getLogger().debug("ma-passport login req detected");
@@ -42,9 +37,13 @@ public class MaPassportAuthenticator {
                 return createLoginErrorResponse(MaPassportError.CREDENTIAL_DECRYPTION_FAILED);
             }
 
+            if (password == null || password.isEmpty()) {
+                return createLoginErrorResponse(MaPassportError.MISSING_CREDENTIALS);
+            }
+
             Account account = DatabaseHelper.getAccountByName(username);
             if (account == null && emu.grasscutter.config.Configuration.ACCOUNT.autoCreate) {
-                account = DatabaseHelper.createAccountWithUid(username, 0);
+                account = DatabaseHelper.createAccountWithHashedPassword(username, password, null);
                 Grasscutter.getLogger().info("Auto-created account for: " + username);
             }
             if (account == null) {
@@ -52,15 +51,7 @@ public class MaPassportAuthenticator {
                 return createLoginErrorResponse(MaPassportError.ACCOUNT_NOT_FOUND);
             }
 
-            if ((account.getPassword() == null || account.getPassword().isEmpty())
-                    && password != null
-                    && !password.isEmpty()) {
-                account.setPassword(hashPassword(password));
-                account.save();
-                Grasscutter.getLogger().info("Password locked for account: " + username);
-            }
-
-            if (!account.verifyPassword(password)) {
+            if (!DefaultAuthenticators.verifyExistingPassword(account, password)) {
                 Grasscutter.getLogger().info("Password verification failed for: " + username);
                 return createLoginErrorResponse(MaPassportError.LOGIN_FAILED);
             }
