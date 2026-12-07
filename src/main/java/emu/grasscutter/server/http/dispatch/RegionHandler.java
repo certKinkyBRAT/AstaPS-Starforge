@@ -18,6 +18,9 @@ import emu.grasscutter.server.http.objects.QueryCurRegionRspJson;
 import emu.grasscutter.utils.*;
 import io.javalin.config.RoutesConfig;
 import io.javalin.http.Context;
+import java.net.Inet4Address;
+import java.net.InetAddress;
+import java.net.UnknownHostException;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
@@ -50,6 +53,19 @@ public final class RegionHandler implements Router {
      * IP / domain all join.
      */
     private static String getEffectiveGameAddress(Context ctx) {
+        String publicHost = getPublicDispatchHost(ctx);
+        if (publicHost != null) {
+            try {
+                for (InetAddress address : InetAddress.getAllByName(publicHost)) {
+                    if (address instanceof Inet4Address) {
+                        return address.getHostAddress();
+                    }
+                }
+            } catch (UnknownHostException e) {
+                Grasscutter.getLogger().warn("Public AstaPS hostname could not be resolved: {}", publicHost);
+            }
+            return publicHost;
+        }
         var configured = GAME_INFO.accessAddress;
         if (configured != null && !configured.isEmpty() && !configured.equals("0.0.0.0")) {
             return configured;
@@ -64,8 +80,22 @@ public final class RegionHandler implements Router {
         return GAME_INFO.bindAddress;
     }
 
+    private static String getPublicDispatchHost(Context ctx) {
+        String host = System.getProperty("astaps.publicDispatchHost", "");
+        if (host.isEmpty()
+                || !"127.0.0.1".equals(ctx.req().getRemoteAddr())
+                || !"1".equals(ctx.header("X-AstaPS-Public-Dispatch"))) {
+            return null;
+        }
+        return host;
+    }
+
     /** Determines the effective dispatch domain for a request (config -^ request host -^ bind). */
     private static String getEffectiveDispatchDomain(Context ctx) {
+        String publicHost = getPublicDispatchHost(ctx);
+        if (publicHost != null) {
+            return "https://" + publicHost;
+        }
         var scheme = "http" + (HTTP_ENCRYPTION.useInRouting ? "s" : "");
         var configured = HTTP_INFO.accessAddress;
         if (configured != null && !configured.isEmpty() && !configured.equals("0.0.0.0")) {
@@ -553,7 +583,7 @@ public final class RegionHandler implements Router {
     }
 
     public static void queryServerAddress(Context ctx) {
-        var addr = Grasscutter.getConfig().server.game.accessAddress;
+        var addr = getEffectiveGameAddress(ctx);
         var port =
                 Grasscutter.getConfig().server.game.accessPort == 0
                         ? Grasscutter.getConfig().server.game.bindPort
