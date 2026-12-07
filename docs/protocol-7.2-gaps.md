@@ -85,7 +85,7 @@ Parked at field 20000 and up until verified. These are not current client field 
 - `CodexDataUpdateNotify`: OBEHJKBNDJG
 - `CompoundQueueData`: output_time
 - `CoopChapter`: ODECGJCJBAB, JKAGGEGDKOH, lock_reason_list
-- `DailyDungeonEntryInfo`: ODDLACNLJOF, EDEOIILGGJC, AKNPDDFHEKO
+- `DailyDungeonEntryInfo`: EDEOIILGGJC, AKNPDDFHEKO
 - `DoGachaRsp`: is_epitomized
 - `DungeonEntryInfo`: max_boss_chest_num, boss_chest_num
 - `DungeonPlayerDieNotify`: murderer_entity_id, OBOKABMLGHI, AOMDIHGJMNK
@@ -167,7 +167,6 @@ Pairs where a message has exactly one unmatched 7.1 field and one unmatched 7.2 
 - CardProductRewardNotify.OABOKBGPEHG: 20000 -> 8 (7.1 DDOINBPHJMP = 7.2 FOFGCGMLPIB, single-message)
 - ChatInfo.ALKIPKCAPFL: 20000 -> 4 (7.1 LOEJDBPKKNF = 7.2 MIBOFEIBECN, single-message)
 - CodexDataUpdateNotify.OBEHJKBNDJG: 20000 -> 2 (7.1 NELOMLLAKME = 7.2 KBGFCJCMNFP, single-message)
-- DailyDungeonEntryInfo.ODDLACNLJOF: 20000 -> 1 (7.1 HAOOOFEBAMI = 7.2 BMOKOMEOKCP, single-message)
 - EnterSceneDoneRsp.PPKIKFGEINK: 20000 -> 12 (7.1 OGCIHDJAHHL = 7.2 MFLHLEMFIGI, single-message)
 - EntityFightPropChangeReasonNotify.EFIBMPKIJJH: 20000 -> 3 (7.1 HNBCFDELLDN = 7.2 GCFBFOHHHJJ, single-message)
 - EvtBeingHealedNotify.CMCCNKMGKHG: 20002 -> 13 (applied 2026-12-01 as is_mute)

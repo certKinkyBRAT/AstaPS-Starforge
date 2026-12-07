@@ -89,7 +89,7 @@ public final class DomainHandbookHelper {
         try {
             ensureLoaded();
             // Avoid re-sending GetScenePointRsp here (resets handbook scroll).
-            // Handler sends both wire layouts after this returns.
+            // The handler sends the handbook response after this returns.
             return true;
         } catch (Throwable t) {
             Grasscutter.getLogger().warn("DomainHandbook interact failed: {}", t.toString());
@@ -108,7 +108,7 @@ public final class DomainHandbookHelper {
                 && now - last < FULL_SYNC_COOLDOWN_MS
                 && !"deferred".equals(reason)
                 && !"enter-scene".equals(reason)) {
-            PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(player, 3);
+            PacketGetDailyDungeonEntryInfoRsp.send(player, 3);
             return;
         }
         LAST_FULL_SYNC_MS.put(player.getUid(), now);
@@ -143,7 +143,7 @@ public final class DomainHandbookHelper {
                 }
             }
             player.getSession().send(new PacketGetSceneAreaRsp(player, sceneId));
-            PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(player, sceneId);
+            PacketGetDailyDungeonEntryInfoRsp.send(player, sceneId);
         }
         Grasscutter.getLogger()
                 .debug(

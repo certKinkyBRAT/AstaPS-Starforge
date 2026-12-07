@@ -17,6 +17,6 @@ public class HandlerGetDailyDungeonEntryInfoReq extends PacketHandler {
         if (sceneId <= 0) {
             sceneId = 3;
         }
-        PacketGetDailyDungeonEntryInfoRsp.sendBothLayouts(session.getPlayer(), sceneId);
+        PacketGetDailyDungeonEntryInfoRsp.send(session.getPlayer(), sceneId);
     }
 }
