@@ -9,6 +9,7 @@ import emu.grasscutter.data.excels.RewardData;
 import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.database.DatabaseHelper;
 import emu.grasscutter.game.inventory.*;
+import emu.grasscutter.game.player.AdventureRankAscension;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.quest.enums.*;
@@ -278,6 +279,12 @@ public class GameMainQuest {
         this.getOwner().getSession().send(new PacketCodexDataUpdateNotify(this));
 
         this.tryGrantCompletionReward();
+
+        if (QuestManager.isQuestingActive()
+                && AdventureRankAscension.isAscensionQuest(this.parentQuestId)) {
+            this.getOwner().resumeAdventureRankProgression();
+            AdventureRankAscension.offerQuest(this.getOwner().getQuestManager());
+        }
 
         this.tryStartFollowingQuests();
     }
