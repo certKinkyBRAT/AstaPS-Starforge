@@ -170,7 +170,24 @@ final class ArtifactRecommendations {
                 default -> null;
             };
             if (props == null) return List.of();
-            var ids = props.stream().filter(id -> id != null && id > 0).distinct().toList();
+            int depot = switch (EquipType.getTypeByValue(slot)) {
+                case EQUIP_BRACER -> 4000;
+                case EQUIP_NECKLACE -> 2000;
+                case EQUIP_SHOES -> 1000;
+                case EQUIP_RING -> 5000;
+                case EQUIP_DRESS -> 3000;
+                default -> 0;
+            };
+            var available = GameData.getReliquaryMainPropDataMap().values().stream()
+                    .filter(stat -> stat.getPropDepotId() == depot && stat.getWeight() > 0)
+                    .toList();
+            var ids = props.stream().filter(Objects::nonNull)
+                    .map(id -> available.stream()
+                            .filter(stat -> stat.getFightProp() != null && stat.getFightProp().getId() == id)
+                            .mapToInt(stat -> stat.getId())
+                            .min().orElse(0))
+                    .filter(id -> id != 0)
+                    .distinct().toList();
             var result = new ArrayList<GameplayRecommendationReliquaryMainPropData>();
             for (int index = 0; index < ids.size(); index++) {
                 result.add(GameplayRecommendationReliquaryMainPropData.newBuilder()
@@ -187,8 +204,9 @@ final class ArtifactRecommendations {
             var result = new ArrayList<IEKIAKEBONH>();
             for (int index = 0; index < ids.size(); index++) {
                 result.add(IEKIAKEBONH.newBuilder()
-                        .setCBELIAIPJAN(share(ids.size(), index))
-                        .setHAGPHFNDOEH(ids.get(index))
+                        // The client looks up minor affixes by FightProperty, unlike main affixes.
+                        .setCBELIAIPJAN(ids.get(index))
+                        .setHAGPHFNDOEH(share(ids.size(), index))
                         .build());
             }
             return result;

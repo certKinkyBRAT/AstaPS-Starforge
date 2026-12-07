@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.reliquary.ReliquaryMainPropData;
 import emu.grasscutter.data.excels.reliquary.ReliquarySetData;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquaryRequestOuterClass.GameplayRecommendationElementReliquaryRequest;
 import emu.grasscutter.net.proto.GameplayRecommendationReliquaryRequestOuterClass.GameplayRecommendationReliquaryRequest;
@@ -13,9 +14,37 @@ import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGamep
 import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
 import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
 import java.util.Map;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 final class ArtifactRecommendationsTest {
+    private ReliquaryMainPropData previousPyro;
+    private ReliquaryMainPropData previousDendro;
+
+    @BeforeEach
+    void installGobletStats() {
+        var stats = GameData.getReliquaryMainPropDataMap();
+        previousPyro = stats.put(15008, mainProp(15008, "FIGHT_PROP_FIRE_ADD_HURT"));
+        previousDendro = stats.put(15014, mainProp(15014, "FIGHT_PROP_GRASS_ADD_HURT"));
+    }
+
+    @AfterEach
+    void restoreGobletStats() {
+        var stats = GameData.getReliquaryMainPropDataMap();
+        if (previousPyro == null) stats.remove(15008);
+        else stats.put(15008, previousPyro);
+        if (previousDendro == null) stats.remove(15014);
+        else stats.put(15014, previousDendro);
+    }
+
+    private static ReliquaryMainPropData mainProp(int id, String type) {
+        return new Gson().fromJson(
+                """
+                {"id":%d,"propDepotId":5000,"propType":"%s","weight":200}
+                """.formatted(id, type),
+                ReliquaryMainPropData.class);
+    }
     @Test
     void batchIncludesARealSetAndMainStatsForAnOlderCharacter() throws Exception {
         int shimenawa = 15019;
@@ -35,8 +64,10 @@ final class ArtifactRecommendationsTest {
             assertEquals(5, reply.getBHLMMIHDOIACount());
             var goblet = reply.getBHLMMIHDOIA(3);
             assertEquals(4, goblet.getEquipType());
-            assertEquals(40, goblet.getMainPropDataList(0).getMainPropId());
-            assertTrue(goblet.getIKNMJACHBGNCount() > 0);
+            assertEquals(15008, goblet.getMainPropDataList(0).getMainPropId());
+            var minor = goblet.getIKNMJACHBGN(0);
+            assertEquals(20, minor.getCBELIAIPJAN());
+            assertTrue(minor.getHAGPHFNDOEH() > 0);
         } finally {
             if (previous == null) sets.remove(shimenawa);
             else sets.put(shimenawa, previous);
@@ -59,7 +90,7 @@ final class ArtifactRecommendationsTest {
         assertEquals(request.getType(), response.getType());
         var detail = response.getElementReliquaryResponse();
         assertEquals(3, detail.getElementType());
-        assertEquals(43, detail.getMainPropDataList(0).getMainPropId());
+        assertEquals(15014, detail.getMainPropDataList(0).getMainPropId());
     }
 
     @Test
