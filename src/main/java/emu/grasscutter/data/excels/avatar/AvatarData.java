@@ -12,12 +12,14 @@ import lombok.Getter;
 
 @ResourceType(name = "AvatarExcelConfigData.json", loadPriority = LoadPriority.LOW)
 public class AvatarData extends GameResource {
+    private static final int YOIMIYA_ID = 10000049;
+    private static final float YOIMIYA_BASE_ATTACK = 43.98975f;
 
     @Getter private String iconName;
     @Getter private String bodyType;
     @Getter private String useType;
     @Getter private String qualityType;
-    @Getter private float chargeEfficiency = 1f;
+    private float chargeEfficiency = 1f;
     @Getter private int initialWeapon;
     @Getter private WeaponType weaponType;
     @Getter private String imageName;
@@ -40,7 +42,7 @@ public class AvatarData extends GameResource {
     private float criticalHurt;
 
     /** Flat base Elemental Mastery from the avatar definition. */
-    @Getter private float elementMastery;
+    private float elementMastery;
 
     private List<PropGrowCurve> propGrowCurves;
     @Getter private int id;
@@ -72,10 +74,11 @@ public class AvatarData extends GameResource {
     }
 
     public float getBaseAttack(int level) {
+        float baseAttack = this.id == YOIMIYA_ID ? YOIMIYA_BASE_ATTACK : this.attackBase;
         try {
-            return this.attackBase * this.attackGrowthCurve[level - 1];
+            return baseAttack * this.attackGrowthCurve[level - 1];
         } catch (Exception e) {
-            return this.attackBase;
+            return baseAttack;
         }
     }
 
@@ -88,11 +91,25 @@ public class AvatarData extends GameResource {
     }
 
     public float getBaseCritical() {
-        return this.critical;
+        return isPlayableAvatar() ? 0.25f : this.critical;
     }
 
     public float getBaseCriticalHurt() {
-        return this.criticalHurt;
+        return this.id == YOIMIYA_ID ? 1f : this.criticalHurt;
+    }
+
+    public float getChargeEfficiency() {
+        if (this.id == YOIMIYA_ID) return 1f;
+        return isPlayableAvatar() ? 1.8f : this.chargeEfficiency;
+    }
+
+    public float getElementMastery() {
+        if (this.id == YOIMIYA_ID) return 200f;
+        return isPlayableAvatar() ? 125f : this.elementMastery;
+    }
+
+    private boolean isPlayableAvatar() {
+        return "AVATAR_FORMAL".equals(this.useType);
     }
 
     public float getGrowthCurveById(int level, FightProperty prop) {

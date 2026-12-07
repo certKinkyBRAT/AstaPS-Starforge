@@ -9,6 +9,8 @@ import lombok.Getter;
 
 @ResourceType(name = "ProudSkillExcelConfigData.json")
 public class ProudSkillData extends GameResource {
+    private static final int YOIMIYA_SKILL_GROUP_ID = 4932;
+    private static final int SKILL_COOLDOWN_PARAM_INDEX = 2;
     private int proudSkillId;
     @Getter private int proudSkillGroupId;
     @Getter private int level;
@@ -56,6 +58,10 @@ public class ProudSkillData extends GameResource {
 
         this.addProps = parsed.toArray(new FightPropData[0]);
 
+        if (proudSkillGroupId == YOIMIYA_SKILL_GROUP_ID
+                && paramList.length > SKILL_COOLDOWN_PARAM_INDEX) {
+            paramList[SKILL_COOLDOWN_PARAM_INDEX] = 10f;
+        }
         for (int i = 0; i < paramList.length; i++) {
             this.paramListMap.put(Integer.toString(i + 1), paramList[i]);
         }

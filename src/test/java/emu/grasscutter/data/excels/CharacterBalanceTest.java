@@ -1,0 +1,81 @@
+package emu.grasscutter.data.excels;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import com.google.gson.Gson;
+import emu.grasscutter.data.excels.avatar.AvatarData;
+import emu.grasscutter.data.excels.avatar.AvatarSkillData;
+import org.junit.jupiter.api.Test;
+
+class CharacterBalanceTest {
+    private final Gson gson = new Gson();
+
+    @Test
+    void playableStatsOverrideStockAndPreviouslyCustomizedResources() {
+        for (String fields : new String[] {
+            "\"critical\":0.05,\"chargeEfficiency\":1",
+            "\"critical\":0.25,\"chargeEfficiency\":1.8,\"elementMastery\":125",
+            "\"critical\":0.1,\"chargeEfficiency\":5,\"elementMastery\":200"
+        }) {
+            var avatar = gson.fromJson(
+                    "{\"id\":10000150,\"useType\":\"AVATAR_FORMAL\",\"criticalHurt\":0.5," + fields + "}",
+                    AvatarData.class);
+            assertEquals(0.25f, avatar.getBaseCritical());
+            assertEquals(125f, avatar.getElementMastery());
+            assertEquals(1.8f, avatar.getChargeEfficiency());
+            assertEquals(0.5f, avatar.getBaseCriticalHurt());
+        }
+    }
+
+    @Test
+    void yoimiyaUsesHerOwnBaseStatsWithoutStackingResourceEdits() {
+        for (float resourceAttack : new float[] {25.136999f, 43.98975f}) {
+            var avatar = gson.fromJson(
+                    """
+                    {"id":10000049,"useType":"AVATAR_FORMAL","attackBase":%s,
+                     "critical":0.05,"criticalHurt":0.5,"elementMastery":125,"chargeEfficiency":1}
+                    """.formatted(resourceAttack),
+                    AvatarData.class);
+            assertEquals(43.98975f, avatar.getBaseAttack(1));
+            assertEquals(0.25f, avatar.getBaseCritical());
+            assertEquals(1f, avatar.getBaseCriticalHurt());
+            assertEquals(200f, avatar.getElementMastery());
+            assertEquals(1f, avatar.getChargeEfficiency());
+        }
+    }
+
+    @Test
+    void leavesNonPlayableStatsAndOtherBurstCostsFromResources() {
+        var trial = gson.fromJson(
+                """
+                {"id":11000011,"useType":"AVATAR_SYNC_TEST","attackBase":30,
+                 "critical":0.05,"criticalHurt":0.5,"elementMastery":42,"chargeEfficiency":1.3}
+                """,
+                AvatarData.class);
+        assertEquals(30f, trial.getBaseAttack(1));
+        assertEquals(0.05f, trial.getBaseCritical());
+        assertEquals(0.5f, trial.getBaseCriticalHurt());
+        assertEquals(42f, trial.getElementMastery());
+        assertEquals(1.3f, trial.getChargeEfficiency());
+        assertEquals(60, skill(11505, 1).getCostElemVal());
+        assertEquals(60, skill(11505, 60).getCostElemVal());
+        assertEquals(40, skill(10495, 40).getCostElemVal());
+    }
+
+    @Test
+    void yoimiyaSkillTalentExposesTunedValueToBothParameterReaders() {
+        var skill = gson.fromJson(
+                """
+                {"proudSkillGroupId":4932,"paramList":[0.38,10,18,1.38],"addProps":[]}
+                """,
+                ProudSkillData.class);
+        skill.onLoad();
+        assertEquals(10f, skill.getParamList()[2]);
+        assertEquals(10f, skill.getParamListMap().getFloat("3"));
+    }
+
+    private AvatarSkillData skill(int id, int resourceCost) {
+        return gson.fromJson(
+                "{\"id\":" + id + ",\"costElemVal\":" + resourceCost + "}", AvatarSkillData.class);
+    }
+}
