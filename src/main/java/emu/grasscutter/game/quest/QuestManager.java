@@ -422,6 +422,7 @@ public final class QuestManager extends BasePlayerManager {
             if (isQuestingActive()) {
                 quest.getChildQuests().values().forEach(GameQuest::resumeSceneTriggers);
                 quest.getChildQuests().values().forEach(this::activateStepGivings);
+                quest.getChildQuests().values().forEach(WitchHomework::enableDungeonEntrance);
             }
         }
 

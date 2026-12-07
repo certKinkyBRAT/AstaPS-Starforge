@@ -1,13 +1,17 @@
 package emu.grasscutter.game.quest;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.common.PointData;
+import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData.SpecialProudSkillOpens;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.quest.enums.ParentQuestState;
 import emu.grasscutter.game.quest.enums.QuestCond;
+import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.quest.enums.QuestState;
 import emu.grasscutter.server.packet.send.PacketProudSkillChangeNotify;
+import emu.grasscutter.server.packet.send.PacketScenePointUnlockNotify;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Map;
@@ -26,6 +30,18 @@ public final class WitchHomework {
                     1001003, 1001001,
                     1000905, 1000903,
                     1000908, 1000905);
+
+    private record DungeonEntrance(int pointId, int dungeonId, int destinationScene) {}
+
+    // The resources retain the dungeon/scene objectives and the later LOCK_POINT actions.
+    // Restore access to the corresponding temporary doors when the player reaches the entry step.
+    private static final Map<Integer, DungeonEntrance> DUNGEON_ENTRANCES =
+            Map.of(
+                    1000404, new DungeonEntrance(1798, 1278, 20300),
+                    1000607, new DungeonEntrance(1797, 1280, 20302),
+                    7009204, new DungeonEntrance(2049, 1324, 20355),
+                    7009608, new DungeonEntrance(2112, 1337, 20369),
+                    7615905, new DungeonEntrance(1998, 1323, 20354));
 
     private WitchHomework() {}
 
@@ -49,6 +65,49 @@ public final class WitchHomework {
                 manager.addQuest(data);
             }
         }
+    }
+
+    static boolean matchesDungeonEntrance(QuestData data, PointData point, int destinationScene) {
+        var door = DUNGEON_ENTRANCES.get(data.getSubId());
+        if (door == null
+                || point == null
+                || destinationScene != door.destinationScene()
+                || !"DungeonEntry".equals(point.getType())
+                || !point.isForbidSimpleUnlock()
+                || point.getDungeonIds() == null
+                || Arrays.stream(point.getDungeonIds()).noneMatch(id -> id == door.dungeonId())) {
+            return false;
+        }
+        for (var objective : data.getFinishCond()) {
+            int[] params = objective.getParam();
+            if (params == null || params.length == 0) continue;
+            if (objective.getType() == QuestContent.QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE
+                    && params[0] == destinationScene) return true;
+            if (objective.getType() == QuestContent.QUEST_CONTENT_ENTER_DUNGEON
+                    && params.length >= 2
+                    && params[0] == door.dungeonId()
+                    && params[1] == door.pointId()
+                    && "3".equals(objective.getParamStr())) return true;
+        }
+        return false;
+    }
+
+    static void enableDungeonEntrance(GameQuest quest) {
+        var door = DUNGEON_ENTRANCES.get(quest.getSubQuestId());
+        if (door == null || !QuestManager.isQuestingActive()
+                || quest.getState() != QuestState.QUEST_STATE_UNFINISHED
+                || quest.getMainQuest().isFinished()) return;
+        int sceneId = 3;
+        var entry = GameData.getScenePointEntryById(sceneId, door.pointId());
+        var dungeon = GameData.getDungeonDataMap().get(door.dungeonId());
+        if (entry == null || dungeon == null
+                || !matchesDungeonEntrance(quest.getQuestData(), entry.getPointData(), dungeon.getSceneId())) return;
+
+        var player = quest.getOwner();
+        boolean changed = player.getUnlockedScenePoints(sceneId).add(door.pointId());
+        changed |= player.getForceLockedScenePoints(sceneId).remove(door.pointId());
+        if (changed) player.save();
+        player.sendPacket(new PacketScenePointUnlockNotify(sceneId, door.pointId()));
     }
 
     public static boolean handlesQuickLaunch(int questId) {

@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.avatar.AvatarData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.data.excels.quest.HexenzirkelTopicData;
@@ -67,6 +68,29 @@ class WitchHomeworkTest {
         assertEquals(10000123, topic.getAvatarId());
         assertEquals(70, topic.getRequiredAvatarLevel());
         assertArrayEquals(new int[] {16004}, topic.getRequiredMainQuestIds());
+    }
+
+    @Test
+    void dungeonDoorsMatchTheAuthoredQuestObjectiveAndPoint() {
+        int[][] destinations = {
+            {1000404, 1798, 1278, 20300}, {1000607, 1797, 1280, 20302},
+            {7009204, 2049, 1324, 20355}, {7009608, 2112, 1337, 20369},
+            {7615905, 1998, 1323, 20354}
+        };
+        for (int[] door : destinations) {
+            String objective = door[0] == 1000607
+                    ? "{type:QUEST_CONTENT_ENTER_DUNGEON,param:[%d,%d],param_str:'3'}"
+                            .formatted(door[2], door[1])
+                    : "{type:QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE,param:[%d,0]}"
+                            .formatted(door[3]);
+            var quest = JsonUtils.decode("{subId:%d,finishCond:[%s]}".formatted(door[0], objective),
+                    QuestData.class);
+            var point = JsonUtils.decode(
+                    "{'$type':DungeonEntry,forbidSimpleUnlock:true,dungeonIds:[%d]}".formatted(door[2]),
+                    PointData.class);
+            assertTrue(WitchHomework.matchesDungeonEntrance(quest, point, door[3]));
+            assertFalse(WitchHomework.matchesDungeonEntrance(quest, point, door[3] + 1));
+        }
     }
 
     @Test
