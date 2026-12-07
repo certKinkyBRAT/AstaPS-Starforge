@@ -71,7 +71,7 @@ class WitchHomeworkTest {
         var oldIntro = definitions.put(7069001, intro.getQuestData());
         var oldStarter = definitions.put(1001001, starter.getQuestData());
         var oldTopic = topics.put(1001001, JsonUtils.decode(
-                "{questId:1001001,avatarId:10000029,JIOBOGGBONI:70}", HexenzirkelTopicData.class));
+                "{questId:1001001,avatarId:10000029,JIOBOGGBONI:70,ILADHBPPBNA:[6017]}", HexenzirkelTopicData.class));
         var startCalls = new java.util.concurrent.atomic.AtomicInteger();
         var testQuest = new GameQuest(starter.getMainQuest(), starter.getQuestData()) {
             @Override
@@ -110,7 +110,7 @@ class WitchHomeworkTest {
     }
 
     @Test
-    void topicReadsTheSevenTwoLevelAndStoryPrerequisites() {
+    void topicReadsTheSevenTwoCharacterLevelRequirement() {
         var topic = JsonUtils.decode(
                 """
                 {"questId":1000601,"avatarId":10000123,"JIOBOGGBONI":70,"ILADHBPPBNA":[16004]}
@@ -119,7 +119,6 @@ class WitchHomeworkTest {
         assertEquals(1000601, topic.getId());
         assertEquals(10000123, topic.getAvatarId());
         assertEquals(70, topic.getRequiredAvatarLevel());
-        assertArrayEquals(new int[] {16004}, topic.getRequiredMainQuestIds());
     }
 
     @Test

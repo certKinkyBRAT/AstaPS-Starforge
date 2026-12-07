@@ -14,9 +14,6 @@ public class HexenzirkelTopicData extends GameResource {
     @SerializedName(value = "requiredAvatarLevel", alternate = "JIOBOGGBONI")
     private int requiredAvatarLevel;
 
-    @SerializedName(value = "requiredMainQuestIds", alternate = "ILADHBPPBNA")
-    private int[] requiredMainQuestIds = {};
-
     @Override
     public int getId() {
         return questId;

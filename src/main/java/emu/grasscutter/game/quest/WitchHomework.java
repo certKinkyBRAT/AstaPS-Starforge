@@ -6,7 +6,6 @@ import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData.SpecialProudSkillOpens;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.game.quest.enums.ParentQuestState;
 import emu.grasscutter.game.quest.enums.QuestCond;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.quest.enums.QuestState;
@@ -150,12 +149,7 @@ public final class WitchHomework {
         var avatar = player.getAvatars().getAvatarById(topic.getAvatarId());
         if (avatar == null || avatar.getLevel() < topic.getRequiredAvatarLevel()) return false;
 
-        for (int prerequisite : topic.getRequiredMainQuestIds()) {
-            var parent = manager.getMainQuestById(prerequisite);
-            if (parent == null || parent.getState() != ParentQuestState.PARENT_QUEST_STATE_FINISHED) {
-                return false;
-            }
-        }
+        // The Dictionary can send these requests before the suggested story quests are cleared.
         return manager.addQuest(questId) != null;
     }
 
