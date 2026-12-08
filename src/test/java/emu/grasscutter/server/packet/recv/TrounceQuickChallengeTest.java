@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.recv;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.protobuf.CodedOutputStream;
+import com.google.protobuf.UnknownFieldSet;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.ScenePointEntry;
@@ -103,7 +104,7 @@ final class TrounceQuickChallengeTest {
             var header = PacketHead.newBuilder().setClientSequenceId(42).build().toByteArray();
             var request = new ByteArrayOutputStream();
             var encoded = CodedOutputStream.newInstance(request);
-            encoded.writeUInt32(11, configId);
+            encoded.writeUInt32(13, configId);
             encoded.flush();
             var quick = new HandlerDungeonQuickOpenReq();
 
@@ -112,6 +113,8 @@ final class TrounceQuickChallengeTest {
             quick.handle(session, header, request.toByteArray());
             assertNotEquals(
                     0, _DungeonQuickOpenRsp.parseFrom(replies.getLast().getData()).getRetcode());
+            var errorWire = UnknownFieldSet.parseFrom(replies.getLast().getData());
+            assertTrue(errorWire.hasField(4));
             assertTrue(world.transfers.isEmpty());
 
             player.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, 40, false);
@@ -128,6 +131,9 @@ final class TrounceQuickChallengeTest {
             var response = _DungeonQuickOpenRsp.parseFrom(replies.getLast().getData());
             assertEquals(0, response.getRetcode());
             assertEquals(configId, response.getDungeonEntryConfigId());
+            var wire = UnknownFieldSet.parseFrom(replies.getLast().getData());
+            assertEquals(List.of((long) configId), wire.getField(14).getVarintList());
+            assertFalse(wire.hasField(8));
             assertEquals(
                     42, PacketHead.parseFrom(replies.getLast().getHeader()).getClientSequenceId());
             assertTrue(world.transfers.isEmpty(), "opening the picker must not enter the arena");
