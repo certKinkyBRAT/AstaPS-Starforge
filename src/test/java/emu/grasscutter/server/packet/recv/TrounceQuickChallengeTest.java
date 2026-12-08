@@ -20,6 +20,7 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.DungeonEntryInfoReqOuterClass.DungeonEntryInfoReq;
 import emu.grasscutter.net.proto.DungeonEntryInfoRspOuterClass.DungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.DungeonQuickOpenRsp._DungeonQuickOpenRsp;
+import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoReqOuterClass.GetDailyDungeonEntryInfoReq;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoRspOuterClass.GetDailyDungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
 import emu.grasscutter.net.proto.PlayerEnterDungeonReqOuterClass.PlayerEnterDungeonReq;
@@ -127,6 +128,12 @@ final class TrounceQuickChallengeTest {
             assertFalse(quickAvailable(player, sceneId));
             multiplayer.setBoolean(world, false);
 
+            var handbook = new HandlerGetDailyDungeonEntryInfoReq(() -> 0L);
+            var handbookRequest =
+                    GetDailyDungeonEntryInfoReq.newBuilder().setSceneId(sceneId).build().toByteArray();
+            handbook.handle(session, header, handbookRequest);
+            var initialHandbook = replies.getLast();
+
             quick.handle(session, header, request.toByteArray());
             var response = _DungeonQuickOpenRsp.parseFrom(replies.getLast().getData());
             assertEquals(0, response.getRetcode());
@@ -144,6 +151,13 @@ final class TrounceQuickChallengeTest {
                     .getDungeonEntryPointList(0);
             assertEquals(3, menu.getDungeonEntryListCount());
             assertEquals(recommended, menu.getRecommendDungeonId());
+
+            handbook.handle(session, header, handbookRequest);
+            assertEquals(initialHandbook.getOpcode(), replies.getLast().getOpcode());
+            assertArrayEquals(initialHandbook.getData(), replies.getLast().getData());
+            int replyCount = replies.size();
+            handbook.handle(session, header, handbookRequest);
+            assertEquals(replyCount, replies.size(), "unchanged Handbook polling still stays quiet");
 
             new HandlerPlayerEnterDungeonReq()
                     .handle(

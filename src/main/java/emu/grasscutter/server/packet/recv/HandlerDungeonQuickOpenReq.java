@@ -19,6 +19,10 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
         int entryConfigId = _DungeonQuickOpenReq.parseFrom(payload).getDungeonEntryConfigId();
         var player = session.getPlayer();
         boolean accepted = DomainDungeonHelper.handleQuickOpen(player, entryConfigId);
+        if (accepted) {
+            // The client rebuilds the Handbook list when it returns from the picker.
+            session.requestDomainHandbookRefresh();
+        }
         var code = accepted ? Retcode.RET_SUCC : Retcode.RET_DUNGEON_ENTER_FAIL;
         var response = new BasePacket(PacketOpcodes.DungeonQuickOpenRsp);
         response.setData(
