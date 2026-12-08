@@ -9,10 +9,12 @@ import static org.junit.jupiter.api.Assertions.*;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.GadgetData;
+import emu.grasscutter.data.excels.NpcData;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.entity.EntityNPC;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.player.Player;
@@ -335,6 +337,90 @@ class WitchHomeworkEncountersTest {
             awaitQuestEvents();
             assertEquals(List.of("Q1000405"), fixture.completed);
             assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+        }
+    }
+
+    @Test
+    void durinLibraryRestoresBothDialogueActorsAndPreservesTheNativeTalks() {
+        var npcs = GameData.getNpcDataMap();
+        var quests = GameData.getQuestDataMap();
+        var oldDurin = npcs.put(2624, JsonUtils.decode("{id:2624}", NpcData.class));
+        var oldSebas = npcs.put(15861, JsonUtils.decode("{id:15861}", NpcData.class));
+        var oldIntro = quests.get(1000602);
+        var oldEnding = quests.get(1000606);
+        try (var fixture = new Fixture(13)) {
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            var intro = addDurinTalk(fixture, 1000602, 1000605);
+            fixture.player.getPosition().set(new Position(1.160f, 56.703f, -21.727f));
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            assertEquals(List.of(2624, 15861),
+                    fixture.scene.getEntities().values().stream().map(GameEntity::getEntityTypeId).sorted().toList());
+            var durin = fixture.scene.getEntities().values().stream()
+                    .filter(entity -> entity.getEntityTypeId() == 2624).findFirst().orElseThrow();
+            assertInstanceOf(EntityNPC.class, durin);
+            assertTrue(DurinHomework.matchesChainedIntro(fixture.player, 1000605, durin));
+            assertFalse(DurinHomework.matchesChainedIntro(fixture.player, 1000604, durin));
+            fixture.player.getPosition().addX(13);
+            assertFalse(DurinHomework.matchesChainedIntro(fixture.player, 1000605, durin));
+            assertEquals(QUEST_STATE_UNFINISHED, intro.getState());
+
+            intro.setState(QUEST_STATE_FINISHED);
+            fixture.encounters.tick();
+            assertTrue(fixture.scene.getEntities().isEmpty());
+            var ending = addDurinTalk(fixture, 1000606, 1000609);
+            fixture.encounters.tick();
+            assertEquals(List.of(2624, 15861),
+                    fixture.scene.getEntities().values().stream().map(GameEntity::getEntityTypeId).sorted().toList());
+            assertEquals(QUEST_STATE_UNFINISHED, ending.getState());
+        } finally {
+            Fixture.restore(npcs, 2624, oldDurin);
+            Fixture.restore(npcs, 15861, oldSebas);
+            Fixture.restore(quests, 1000602, oldIntro);
+            Fixture.restore(quests, 1000606, oldEnding);
+        }
+    }
+
+    private static GameQuest addDurinTalk(Fixture fixture, int id, int talkId) {
+        var data = JsonUtils.decode(
+                """
+                {subId:%d,mainId:10006,
+                 finishCond:[{type:QUEST_CONTENT_COMPLETE_TALK,param:[%d,0]}],failCond:[]}
+                """.formatted(id, talkId),
+                QuestData.class);
+        GameData.getQuestDataMap().put(id, data);
+        var quest = new GameQuest(fixture.quest.getMainQuest(), data);
+        quest.setState(QUEST_STATE_UNFINISHED);
+        quest.getMainQuest().getChildQuests().put(id, quest);
+        return quest;
+    }
+
+    @Test
+    void durinWavesRespawnAfterReentryAndCreditTheirOwnQuestStep() throws Exception {
+        var expected = List.of(
+                List.of(20010901, 20010901, 26090501, 26090501, 26090501),
+                List.of(21040201),
+                List.of(20051101, 20051101));
+        for (int wave = 0; wave < expected.size(); wave++) {
+            try (var fixture = new Fixture(13 + wave)) {
+                fixture.encounters.tick();
+                assertEquals(expected.get(wave).size(), fixture.scene.getEntities().size());
+                fixture.player.setSceneLoadState(Player.SceneLoadState.LOADING);
+                fixture.encounters.tick();
+                assertTrue(fixture.scene.getEntities().isEmpty());
+                fixture.player.setSceneLoadState(Player.SceneLoadState.LOADED);
+                fixture.encounters.tick();
+                fixture.encounters.tick();
+                var enemies = new ArrayList<>(fixture.scene.getEntities().values());
+                assertEquals(expected.get(wave), enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+                for (var enemy : enemies.subList(0, enemies.size() - 1)) fixture.scene.killEntity(enemy);
+                awaitQuestEvents();
+                assertTrue(fixture.completed.isEmpty());
+                fixture.scene.killEntity(enemies.getLast());
+                awaitQuestEvents();
+                assertEquals(List.of("Q" + (1000603 + wave)), fixture.completed);
+                assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+            }
         }
     }
 

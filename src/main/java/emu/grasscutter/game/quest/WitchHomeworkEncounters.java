@@ -57,6 +57,11 @@ public final class WitchHomeworkEncounters {
     private static final int LARGE_HYDRO_SLIME = 20011101;
     private static final int WILDERNESS_EXILE_FEMALE = 22130005;
     private static final int WILDERNESS_EXILE_MALE = 22130110;
+    private static final int LARGE_CRYO_SLIME = 20010901;
+    private static final int WHIRLING_CRYO_FUNGUS = 26090501;
+    private static final int HYDRO_HILICHURL_ROGUE = 21040201;
+    private static final int WATER_SPOUTING_PHANTASM = 20051101;
+    private static final Position DURIN_ARENA = new Position(0.166f, 56.703f, -26);
     private static final float WHOPPERFLOWER_DEFEAT_HP_RATIO = 0.03f;
     private static final long WHOPPERFLOWER_DEATH_DELAY = TimeUnit.SECONDS.toNanos(5);
 
@@ -109,10 +114,18 @@ public final class WitchHomeworkEncounters {
                     List.of(), List.of(new Round("Q1000310", List.of(WILDERNESS_EXILE_FEMALE, WILDERNESS_EXILE_MALE)))),
             new Objective(MONA_ABYSSAL_FIGHT, 20300, new Position(451.250f, 53.007f, 6033.828f), 20,
                     List.of(), List.of(new Round("Q1000405",
-                            List.of(ANEMO_MIMESIS, TENEBROUS_MIMIFLORA, TENEBROUS_MIMIFLORA)))));
+                            List.of(ANEMO_MIMESIS, TENEBROUS_MIMIFLORA, TENEBROUS_MIMIFLORA)))),
+            new Objective(1000603, DurinHomework.SCENE_ID, DURIN_ARENA, 38, List.of(),
+                    List.of(new Round("Q1000603", List.of(LARGE_CRYO_SLIME, LARGE_CRYO_SLIME,
+                            WHIRLING_CRYO_FUNGUS, WHIRLING_CRYO_FUNGUS, WHIRLING_CRYO_FUNGUS)))),
+            new Objective(1000604, DurinHomework.SCENE_ID, DURIN_ARENA, 38, List.of(),
+                    List.of(new Round("Q1000604", List.of(HYDRO_HILICHURL_ROGUE)))),
+            new Objective(1000605, DurinHomework.SCENE_ID, DURIN_ARENA, 38, List.of(),
+                    List.of(new Round("Q1000605", List.of(WATER_SPOUTING_PHANTASM, WATER_SPOUTING_PHANTASM)))));
 
     private final Player player;
     private final VentiHomework venti;
+    private final DurinHomework durin;
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -126,6 +139,7 @@ public final class WitchHomeworkEncounters {
     WitchHomeworkEncounters(Player player) {
         this.player = player;
         this.venti = new VentiHomework(player);
+        this.durin = new DurinHomework(player);
     }
 
     void tick() {
@@ -140,6 +154,7 @@ public final class WitchHomeworkEncounters {
                 || currentScene.getWorld().isMultiplayer()
                 || player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
             venti.reset();
+            durin.reset();
             reset();
             return;
         }
@@ -149,6 +164,7 @@ public final class WitchHomeworkEncounters {
             reset();
             return;
         }
+        durin.tick(currentScene);
 
         for (var objective : OBJECTIVES) {
             if (currentScene.getId() != objective.sceneId()
@@ -189,6 +205,7 @@ public final class WitchHomeworkEncounters {
     }
 
     private static boolean hasNativeEncounter(Objective objective) {
+        if (objective.sceneId() == DurinHomework.SCENE_ID) return DurinHomework.hasNativeBlock();
         if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT) {
             int sceneId = objective.sceneId();
             return Files.isRegularFile(FileUtils.getResourcePath(
@@ -245,6 +262,10 @@ public final class WitchHomeworkEncounters {
             if (objective.questId() == MONA_ABYSSAL_FIGHT) {
                 Grasscutter.getLogger().info("Spawned {} Abyssal monsters for Mona's homework uid={}",
                         spawned.size(), player.getUid());
+            }
+            if (objective.sceneId() == DurinHomework.SCENE_ID) {
+                Grasscutter.getLogger().info("Spawned {} monsters for Durin's homework wave {} uid={}",
+                        spawned.size(), objective.questId() - 1000602, player.getUid());
             }
             return;
         }
