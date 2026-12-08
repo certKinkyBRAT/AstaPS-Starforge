@@ -95,6 +95,60 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void sucroseSpringvaleRequiresTheFinishedFightAndArrivalAtTheMarker() throws Exception {
+        try (var fixture = new Fixture(4)) {
+            assertEquals(1000905, fixture.objective.questId());
+            assertEquals(List.of(133002178), fixture.objective.nativeGroups());
+            var parent = fixture.quest.getMainQuest();
+            var fightData = JsonUtils.decode(
+                    "{subId:1000903,mainId:10009,finishCond:[],failCond:[]}", QuestData.class);
+            var fight = new GameQuest(parent, fightData);
+            fight.setState(QUEST_STATE_UNFINISHED);
+            parent.getChildQuests().put(1000903, fight);
+
+            fixture.encounters.tick();
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+
+            fight.setState(QUEST_STATE_FINISHED);
+            fixture.player.getPosition().addX(15);
+            fixture.encounters.tick();
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+
+            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000905"), fixture.completed);
+            assertEquals(1, fixture.player.getPlayerProgress().getCurrentProgress("Q1000905"));
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+            assertTrue(fixture.scene.getEntities().isEmpty());
+        }
+    }
+
+    @Test
+    void sucroseDragonspineFightRequiresDefeatingTheQuestWhopperflower() throws Exception {
+        try (var fixture = new Fixture(5)) {
+            assertEquals(1000910, fixture.objective.questId());
+            assertEquals(List.of(133002177), fixture.objective.nativeGroups());
+            fixture.encounters.tick();
+            assertTrue(fixture.completed.isEmpty());
+            assertEquals(1, fixture.scene.getEntities().size());
+            var target = (EntityMonster) fixture.scene.getEntities().values().iterator().next();
+            assertTrue(target.isQuestEncounter());
+            assertEquals(26010105, target.getEntityTypeId());
+            assertEquals(10544, target.getMetaMonster().title_id);
+            assertEquals(10455, target.getMetaMonster().special_name_id);
+            fixture.scene.getEntities().remove(target.getId());
+            target.onDeath(0);
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000910"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+        }
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();

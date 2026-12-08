@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.PointData;
+import emu.grasscutter.data.excels.ProudSkillData;
 import emu.grasscutter.data.excels.avatar.AvatarData;
 import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.data.excels.quest.HexenzirkelTopicData;
@@ -16,9 +17,13 @@ import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
+import emu.grasscutter.game.quest.content.ContentCompleteTalk;
 import emu.grasscutter.game.quest.enums.QuestCond;
 import emu.grasscutter.game.world.Position;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.server.packet.send.PacketProudSkillChangeNotify;
 import emu.grasscutter.utils.JsonUtils;
+import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -150,6 +155,85 @@ class WitchHomeworkTest {
             else definitions.put(1001001, oldDefinition);
             if (oldTopic == null) topics.remove(1001001);
             else topics.put(1001001, oldTopic);
+        }
+    }
+
+    @Test
+    void sucroseFinalDialogueUnlocksAndSendsTheProudSkill() {
+        var packets = new ArrayList<BasePacket>();
+        var player = new Player() {
+            private final TeamManager team = new TeamManager(this);
+
+            @Override
+            public TeamManager getTeamManager() {
+                return team;
+            }
+
+            @Override
+            public void sendPacket(BasePacket packet) {
+                packets.add(packet);
+            }
+        };
+        var depot = JsonUtils.decode(
+                """
+                {id:4301,skills:[],talents:[431],specialProudSkillOpens:[
+                  {proudSkillGroupId:4351,LOFMEPDPLBL:[1000911]}]}
+                """,
+                AvatarSkillDepotData.class);
+        depot.onLoad();
+        var data = JsonUtils.decode(
+                """
+                {id:10000043,iconName:'UI_AvatarIcon_Sucrose',skillDepotId:4301,
+                 tags:['AVATAR_TAG_HEXENZIRKEL'],propGrowCurves:[]}
+                """,
+                AvatarData.class);
+        var skill = JsonUtils.decode(
+                "{proudSkillId:435101,openConfig:'Sucrose_Hexenzirkel_1',addProps:[]}",
+                ProudSkillData.class);
+        var talk = JsonUtils.decode(
+                """
+                {subId:1000911,mainId:10009,finishParent:true,failCond:[],
+                 finishCond:[{type:QUEST_CONTENT_COMPLETE_TALK,param:[1000911,0]}]}
+                """,
+                QuestData.class);
+        var depots = GameData.getAvatarSkillDepotDataMap();
+        var skills = GameData.getProudSkillDataMap();
+        var quests = GameData.getQuestDataMap();
+        var previousDepot = depots.put(4301, depot);
+        var previousSkill = skills.put(435101, skill);
+        var previousQuest = quests.put(1000911, talk);
+        try {
+            var parent = new GameMainQuest(player, 10009);
+            var quest = new GameQuest(parent, talk);
+            parent.getChildQuests().put(1000911, quest);
+            player.getQuestManager().getMainQuests().put(10009, parent);
+            quest.setState(QUEST_STATE_UNFINISHED);
+            data.onLoad();
+            var sucrose = new Avatar(data);
+            sucrose.setOwner(player);
+            player.getAvatars().getAvatars().put(10000043, sucrose);
+            var condition = talk.getFinishCond().getFirst();
+            var dialogue = new ContentCompleteTalk();
+
+            assertFalse(dialogue.execute(quest, condition, "", 1000909));
+            WitchHomework.onQuestFinished(player, 1000910);
+            assertFalse(sucrose.getProudSkillList().contains(435101));
+            assertFalse(WitchHomework.isHexerei(sucrose));
+
+            assertTrue(talk.isFinishParent());
+            assertTrue(dialogue.execute(quest, condition, "", 1000911));
+            quest.setState(QUEST_STATE_FINISHED);
+            WitchHomework.onQuestFinished(player, 1000911);
+            assertTrue(sucrose.getProudSkillList().contains(435101));
+            assertTrue(WitchHomework.isHexerei(sucrose));
+            assertEquals(1, packets.stream().filter(PacketProudSkillChangeNotify.class::isInstance).count());
+        } finally {
+            if (previousDepot == null) depots.remove(4301);
+            else depots.put(4301, previousDepot);
+            if (previousSkill == null) skills.remove(435101);
+            else skills.put(435101, previousSkill);
+            if (previousQuest == null) quests.remove(1000911);
+            else quests.put(1000911, previousQuest);
         }
     }
 

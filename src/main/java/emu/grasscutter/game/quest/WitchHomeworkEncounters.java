@@ -1,6 +1,7 @@
 package emu.grasscutter.game.quest;
 
 import static emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_LUA_NOTIFY;
+import static emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_FINISHED;
 import static emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_UNFINISHED;
 
 import emu.grasscutter.data.GameData;
@@ -20,6 +21,7 @@ import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass.SceneGadgetInfo;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.constants.ScriptGadgetState;
+import emu.grasscutter.scripts.data.SceneMonster;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
 import emu.grasscutter.utils.FileUtils;
 import java.nio.file.Files;
@@ -29,13 +31,15 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** Local replacements for the missing combat and chest callbacks. */
+/** Local replacements for missing quest scene callbacks. */
 public final class WitchHomeworkEncounters {
     private static final int CHEST_GADGET_ID = 70211101;
     private static final int HILICHURL = 21010201;
     private static final int ANEMO_SLIME = 20010301;
     private static final int ELECTRO_SLIME = 20010501;
     private static final int EYE_OF_THE_STORM = 20020101;
+    private static final int SUCROSE_WINDRISE_FIGHT = 1000903;
+    private static final int OVERGROWN_WHOPPERFLOWER = 26010105;
 
     record Objective(int questId, int sceneId, Position position, int radius,
             List<Integer> nativeGroups, List<Round> rounds) {}
@@ -45,6 +49,12 @@ public final class WitchHomeworkEncounters {
             return enemies.isEmpty();
         }
     }
+
+    // The Springvale group is unavailable. Reaching its guide point completes the travel step.
+    private static final Objective SPRINGVALE_ARRIVAL =
+            new Objective(1000905, 3, new Position(1964.885f, 211.574f, -904.084f), 6,
+                    List.of(133002178),
+                    List.of(new Round("Q1000905", List.of())));
 
     static final List<Objective> OBJECTIVES = List.of(
             new Objective(1001004, 3, new Position(2384.473f, 204.613f, -1142.478f), 25,
@@ -57,9 +67,13 @@ public final class WitchHomeworkEncounters {
             new Objective(7615907, 20354, new Position(49.194f, 5.831f, -4.851f), 40,
                     List.of(220354001),
                     List.of(new Round("Q7615906", List.of()))),
-            new Objective(1000903, 3, new Position(1957.817f, 195.023f, -1265.416f), 35,
+            new Objective(SUCROSE_WINDRISE_FIGHT, 3, new Position(1957.817f, 195.023f, -1265.416f), 35,
                     List.of(133001186),
-                    List.of(new Round("Q1000903", List.of(EYE_OF_THE_STORM)))));
+                    List.of(new Round("Q1000903", List.of(EYE_OF_THE_STORM)))),
+            SPRINGVALE_ARRIVAL,
+            new Objective(1000910, 3, new Position(1084.830f, 285.861f, -439.052f), 30,
+                    List.of(133002177),
+                    List.of(new Round("Q1000910", List.of(OVERGROWN_WHOPPERFLOWER)))));
 
     private final Player player;
     private final Set<String> dispatchedSignals = new HashSet<>();
@@ -94,6 +108,10 @@ public final class WitchHomeworkEncounters {
             }
             var active = player.getQuestManager().getQuestById(objective.questId());
             if (!isActive(active)) continue;
+            if (objective == SPRINGVALE_ARRIVAL) {
+                var fight = active.getMainQuest().getChildQuestById(SUCROSE_WINDRISE_FIGHT);
+                if (fight == null || fight.getState() != QUEST_STATE_FINISHED) continue;
+            }
             if (quest != active || scene != currentScene || startedAt != active.getStartTime()) {
                 reset();
                 if (!matchesObjectives(active.getQuestData(), objective)
@@ -132,6 +150,11 @@ public final class WitchHomeworkEncounters {
             if (hasProgress(next)) {
                 remainingRounds.remove();
                 continue;
+            }
+            if (objective == SPRINGVALE_ARRIVAL) {
+                round = remainingRounds.remove();
+                dispatch(round);
+                return;
             }
             if (next.isChest()) {
                 if (!GameData.getGadgetDataMap().containsKey(CHEST_GADGET_ID)) return;
@@ -219,6 +242,12 @@ public final class WitchHomeworkEncounters {
     private final class QuestMonster extends EntityMonster {
         QuestMonster(Scene scene, MonsterData data, Position position) {
             super(scene, data, position, new Position(), Math.clamp(player.getWorldLevel() * 8 + 12, 12, 90));
+            if (data.getId() == OVERGROWN_WHOPPERFLOWER) {
+                var names = new SceneMonster();
+                names.title_id = 10544;
+                names.special_name_id = 10455;
+                setMetaMonster(names);
+            }
         }
 
         @Override
