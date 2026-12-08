@@ -47,7 +47,7 @@ Java 21 compilation, strict generated-protocol compilation, JAR packaging, and t
 
 ### Remaining work
 
-This does not implement the whole missing-feature list. In particular, the two multiplayer/home result replies, home-scene initialization reply, world revival reply, entity-update payload, train/ice/TPS payloads, full Stygian Onslaught gameplay, and the separate quest-condition repairs remain incomplete. Identified requests whose reply identity is unresolved remain disabled. Custom lock defaults are not invented for other sets; absent recommendation statistics return typed empty results.
+This does not implement the whole missing-feature list. In particular, the two multiplayer/home result replies, home-scene initialization reply, world revival reply, entity-update payload, train/ice/TPS payloads, full Stygian Onslaught gameplay, and the separate quest-condition repairs remain incomplete. Identified requests whose reply identity is unresolved remain disabled. Custom lock defaults are limited to verified sets. Artifact recommendation replies use the bundled guide profiles where available and the installed 7.2 profiles for the rest of the roster. The reported shares describe the available guide options. Characters without a profile receive an empty typed reply.
 
 ## Disabled CmdId bindings (55)
 
