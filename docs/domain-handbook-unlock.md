@@ -5,7 +5,7 @@ AstaPS uses separate rules for the Adventurer Handbook, world-map discovery, and
 - `DungeonEntryExcelConfigData.isShowInAdvHandbook` controls **listing** only. An absent flag means false.
 - `DungeonEntryExcelConfigData.isDefaultOpen` describes the native entry's initial availability. It is not proof that the player discovered the point, and it does not grant teleport unlocks.
 - `Player.unlockedScenePoints` records world-map discovery and can only change through normal unlock operations, quests, or explicit admin actions.
-- `GetDailyDungeonEntryInfoRsp` reports `isQuickOpen` for discovered, available points and for Handbook Trounce Domains eligible for Quick Challenge. Solo players at Adventure Rank 40 or higher can challenge an eligible difficulty remotely before discovering its entrance. Dungeon `isPassed` reflects recorded dungeon completion.
+- `GetDailyDungeonEntryInfoRsp` reports `isQuickOpen` for discovered, available points. The 7.2 client displays Quick Challenge on an eligible locked Trounce row when the map-pin flag at tag 13 is clear. Solo players at Adventure Rank 40 or higher can challenge an eligible difficulty remotely before discovering its entrance. Dungeon `isPassed` reflects recorded dungeon completion.
 - `DomainHandbookHelper` may synchronize known state to the client but never adds handbook entries to `unlockedScenePoints`.
 
 Reward selection is server-owned in `rewards/transpoints.lcss`. A client activation request establishes eligibility for an independent pending reward (`pendingTransPointRewards`); `rewardedDungeonEntries` tracks successfully settled domain activations. Reward failures do not withdraw an already-unlocked point. See `docs/trans-point-rewards.md`.

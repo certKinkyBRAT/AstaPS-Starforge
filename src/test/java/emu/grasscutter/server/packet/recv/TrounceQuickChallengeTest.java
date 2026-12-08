@@ -157,9 +157,9 @@ final class TrounceQuickChallengeTest {
 
     private static boolean quickAvailable(TestPlayers.TestPlayer player, int sceneId)
             throws Exception {
-        return GetDailyDungeonEntryInfoRsp.parseFrom(
+        var row = GetDailyDungeonEntryInfoRsp.parseFrom(
                         new PacketGetDailyDungeonEntryInfoRsp(player, sceneId).getData())
-                .getDailyDungeonInfoList(0)
-                .getIsQuickOpen();
+                .getDailyDungeonInfoList(0);
+        return row.getFHAEFOBOCPA() && !row.getFKGGIKIPKOB() && !row.getIsQuickOpen();
     }
 }

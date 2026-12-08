@@ -114,8 +114,8 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
                                 .contains(data.getDungeonEntryId())
                         && !player.isScenePointForceLocked(
                                 data.getSceneId(), data.getDungeonEntryId());
-        boolean quickOpen = unlocked
-                || TrounceQuickChallenge.eligibleDungeon(player, data, pointData) != null;
+        boolean quickChallenge = !unlocked
+                && TrounceQuickChallenge.eligibleDungeon(player, data, pointData) != null;
         boolean passed =
                 player.getPlayerProgress() != null
                         && player.getPlayerProgress().getCompletedDungeons() != null
@@ -123,8 +123,10 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
 
         return DailyDungeonEntryInfo.newBuilder()
                 .setFHAEFOBOCPA(true)
-                .setFKGGIKIPKOB(true)
-                .setIsQuickOpen(quickOpen)
+                // The 7.2 client shows the Quick Challenge action for an eligible locked row
+                // when the map-pin flag and the discovered state are both clear.
+                .setFKGGIKIPKOB(!quickChallenge)
+                .setIsQuickOpen(unlocked)
                 .setRecommendDungeonId(recommend)
                 .setRecommendDungeonEntryInfo(
                         DungeonEntryInfo.newBuilder().setDungeonId(recommend).setIsPassed(passed))
