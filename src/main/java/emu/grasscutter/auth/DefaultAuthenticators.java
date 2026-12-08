@@ -59,9 +59,13 @@ public final class DefaultAuthenticators {
     }
 
     /** {@link Account#verifyPassword}, but a password BCrypt refuses counts as wrong, not a 500. */
-    private static boolean verifyPassword(Account account, String password) {
+    static boolean verifyExistingPassword(Account account, String password) {
         try {
-            return account.verifyPassword(password);
+            return password != null
+                    && !password.isEmpty()
+                    && account.getPassword() != null
+                    && !account.getPassword().isEmpty()
+                    && account.verifyPassword(password);
         } catch (IllegalArgumentException e) {
             return false;
         }
@@ -101,12 +105,12 @@ public final class DefaultAuthenticators {
                 return response;
             }
 
-            if (useIntegrationPassword
-                    && (requestData.password == null || requestData.password.isEmpty())) {
+            String rawPassword = plainPassword(requestData, useIntegrationPassword);
+            if (rawPassword == null || rawPassword.isEmpty()) {
                 response.retcode = -201;
-                response.message = "The password half of account&&password is empty.";
+                response.message = translate("messages.dispatch.account.password_error");
                 Grasscutter.getLogger()
-                        .info("[Dispatch] Client {} sent an empty password half.", address);
+                        .info("[Dispatch] Client {} sent an unusable password.", address);
                 return response;
             }
 
@@ -120,14 +124,14 @@ public final class DefaultAuthenticators {
             // login - unavoidable when the credential comes from one free-text box, and the reason
             // the password is checked below for names that already exist.
             if (account == null && ACCOUNT.autoCreate) {
-                // This account has been created AUTOMATICALLY. There will be no permissions added.
-                account =
-                        useIntegrationPassword
-                                // The password came in with the name, so store it now, hashed. The
-                                // other path has none to store and locks one in on first sign-in.
-                                ? DatabaseHelper.createAccountWithHashedPassword(
-                                        requestData.account, requestData.password, null)
-                                : DatabaseHelper.createAccountWithUid(requestData.account, 0);
+                try {
+                    account = DatabaseHelper.createAccountWithHashedPassword(
+                            requestData.account, rawPassword, null);
+                } catch (IllegalArgumentException e) {
+                    response.retcode = -201;
+                    response.message = translate("messages.dispatch.account.password_error");
+                    return response;
+                }
 
                 // Check if the account was created successfully.
                 if (account == null) {
@@ -150,41 +154,7 @@ public final class DefaultAuthenticators {
                                             account.getId()));
                 }
             } else if (account != null) {
-                String rawPassword = plainPassword(requestData, useIntegrationPassword);
-                if (rawPassword == null) {
-                    // The client encrypted the password with a key this server does not hold, so
-                    // it can be neither stored nor checked. Hashing the ciphertext threw (BCrypt
-                    // takes at most 72 bytes) and reached the client as an HTTP 500; the login is
-                    // let through instead, as the private repo does.
-                    successfulLogin = true;
-                    Grasscutter.getLogger()
-                            .info(
-                                    "[Dispatch] Client "
-                                            + address
-                                            + " sent a password this server cannot decrypt; account "
-                                            + account.getId()
-                                            + " logs in without a password check.");
-                } else {
-                    // Lock the entered password as the account password on first login
-                    // (covers both newly auto-created accounts and old accounts with an empty
-                    // password).
-                    if ((account.getPassword() == null || account.getPassword().isEmpty())
-                            && !rawPassword.isEmpty()) {
-                        try {
-                            account.setPassword(
-                                    BCrypt.withDefaults()
-                                            .hashToString(10, rawPassword.toCharArray()));
-                            account.save();
-                        } catch (IllegalArgumentException tooLong) {
-                            // Longer than BCrypt takes: leave the account without a password.
-                        }
-                    }
-                }
-                // Verify the password for accounts that have one set.
-                if (successfulLogin
-                        || account.getPassword() == null
-                        || account.getPassword().isEmpty()
-                        || verifyPassword(account, rawPassword)) {
+                if (verifyExistingPassword(account, rawPassword)) {
                     successfulLogin = true;
                 } else {
                     responseMessage = translate("messages.dispatch.account.password_error");
