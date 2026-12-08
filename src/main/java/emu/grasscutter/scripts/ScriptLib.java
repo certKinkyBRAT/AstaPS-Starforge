@@ -9,6 +9,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
 import emu.grasscutter.game.dungeons.challenge.factory.ChallengeFactory;
@@ -416,6 +417,11 @@ public class ScriptLib {
 
     public int AddSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call AddSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
+            JoururiWorkshop.updatePhaseTag(scene, sceneTagId, true);
+            return 0;
+        }
         getSceneScriptManager()
                 .getScene()
                 .getHost()
@@ -628,6 +634,10 @@ public class ScriptLib {
 
     public boolean CheckSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call CheckSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
+            return JoururiWorkshop.isPhaseTagActive(scene, sceneTagId);
+        }
         return getSceneScriptManager()
                 .getScene()
                 .getHost()
@@ -818,6 +828,11 @@ public class ScriptLib {
 
     public int DelSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call DelSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
+            JoururiWorkshop.updatePhaseTag(scene, sceneTagId, false);
+            return 0;
+        }
         getSceneScriptManager()
                 .getScene()
                 .getHost()

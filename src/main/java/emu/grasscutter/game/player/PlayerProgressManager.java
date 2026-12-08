@@ -6,7 +6,9 @@ import static emu.grasscutter.scripts.constants.EventType.EVENT_UNLOCK_TRANS_POI
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.excels.OpenStateData;
+import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.scripts.data.ScriptArgs;
@@ -1496,6 +1498,11 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
             player.save();
         }
         player.sendPacket(new PacketPlayerWorldSceneInfoListNotify(player));
+    }
+
+    public Set<Integer> sceneTagsForClient(int sceneId) {
+        return JoururiWorkshop.withPhaseTag(
+                player, sceneId, NicoleHomework.sceneTags(player, sceneId));
     }
 
     public void delSceneTag(int sceneId, int sceneTagId) {
