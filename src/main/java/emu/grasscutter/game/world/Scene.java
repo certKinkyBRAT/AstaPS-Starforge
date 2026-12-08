@@ -782,7 +782,8 @@ public class Scene {
 
         var world = this.getWorld();
         if (target instanceof EntityMonster monster
-                && this.getSceneType() != SceneType.SCENE_DUNGEON) {
+                && this.getSceneType() != SceneType.SCENE_DUNGEON
+                && !monster.isQuestEncounter()) {
             boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster);
             if (!handled) {
                 if (monster.getMetaMonster() != null) {

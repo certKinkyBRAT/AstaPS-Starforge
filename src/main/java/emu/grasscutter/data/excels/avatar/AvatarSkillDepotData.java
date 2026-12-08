@@ -37,7 +37,7 @@ public class AvatarSkillDepotData extends GameResource {
     @SerializedName(
             value = "specialProudSkillOpens",
             alternate = {"DAEIJGCFNLL", "NMKACHALCPO", "EIBOFEEGGID"})
-    private List<SpecialProudSkillOpens> specialProudSkillOpens;
+    private List<SpecialProudSkillOpens> specialProudSkillOpens = List.of();
 
     private String talentStarName;
     private String skillDepotAbilityGroup;
@@ -47,7 +47,6 @@ public class AvatarSkillDepotData extends GameResource {
     private ElementType elementType;
     private IntList abilities;
     private int talentCostItemId;
-    @Getter private IntList questProudSkillGroupIds;
 
     public void setAbilities(AbilityEmbryoEntry info) {
         this.abilities = new IntArrayList(info.getAbilities().length);
@@ -86,14 +85,9 @@ public class AvatarSkillDepotData extends GameResource {
             this.inherentProudSkillOpens = List.of();
         }
 
-        this.questProudSkillGroupIds =
-                (this.specialProudSkillOpens == null)
-                        ? IntLists.EMPTY_LIST
-                        : new IntArrayList(
-                                this.specialProudSkillOpens.stream()
-                                        .mapToInt(SpecialProudSkillOpens::getProudSkillGroupId)
-                                        .filter(id -> id > 0)
-                                        .toArray());
+        if (this.specialProudSkillOpens == null) {
+            this.specialProudSkillOpens = List.of();
+        }
 
         // Get constellation item from GameData
         Optional.ofNullable(this.talents)
@@ -134,5 +128,8 @@ public class AvatarSkillDepotData extends GameResource {
     @Getter
     public static class SpecialProudSkillOpens {
         private int proudSkillGroupId;
+
+        @SerializedName(value = "requiredQuestIds", alternate = "LOFMEPDPLBL")
+        private int[] requiredQuestIds = {};
     }
 }

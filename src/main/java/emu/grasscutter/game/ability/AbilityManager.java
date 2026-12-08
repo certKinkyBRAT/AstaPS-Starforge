@@ -1686,8 +1686,13 @@ public final class AbilityManager extends BasePlayerManager {
             key = GameData.getAbilityHashes().get(entry.getKey().getHash());
         }
 
-        if (key == null) return;
-        if (key.startsWith("SGV_")) return;
+        // The resource declares the corrosion meter as a global, not an ability special.
+        // Its hash can therefore be absent from the specials lookup above.
+        if (key == null && entry.getKey().hasHash()
+                && entry.getKey().getHash() == WildHuntCorrosion.METER_HASH) {
+            key = WildHuntCorrosion.METER;
+        }
+        if (key == null || key.startsWith("SGV_")) return;
 
         float value = entry.getFloatValue();
         if (Float.isNaN(value)) return;
@@ -1755,6 +1760,10 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        if (WildHuntCorrosion.METER.equals(key) && entity instanceof EntityMonster monster) {
+            WildHuntCorrosion.finishIfDepleted(monster, value);
+            return;
+        }
         KnuckleDuckleCombat.onGlobalValue(entity, key, previous, value);
 
         try {

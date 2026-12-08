@@ -93,6 +93,7 @@ public class GameQuest {
         this.getOwner().getQuestManager().activateStepGivings(this);
         this.getOwner().getQuestManager().checkQuestAlreadyFulfilled(this);
         MondstadtStoryQuestSupport.enableDungeonEntry(this);
+        WitchHomework.enableDungeonEntrance(this);
         AmberFlightExamSupport.ensure(this);
         RazorWolfQuestSupport.ensure(this);
         if (this.mainQuestId == 1012 && this.subQuestId == 101210)
@@ -351,6 +352,7 @@ public class GameQuest {
                         this.getOwner().getInventory().addItem(item, ActionReason.QuestItem));
 
         this.save();
+        WitchHomework.onQuestFinished(this.getOwner(), this.subQuestId);
         Grasscutter.getLogger().debug("Quest {} was completed.", subQuestId);
     }
 

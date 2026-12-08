@@ -23,6 +23,7 @@ import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.data.excels.monster.MonsterDescribeData;
 import emu.grasscutter.data.excels.monster.MonsterSpecialNameData;
 import emu.grasscutter.data.excels.monster.MonsterTitleData;
+import emu.grasscutter.data.excels.quest.HexenzirkelTopicData;
 import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.data.excels.quest.QuestGlobalVarData;
 import emu.grasscutter.data.excels.reliquary.ReliquaryAffixData;
@@ -447,6 +448,10 @@ public final class GameData {
     @Getter private static final Map<String, Integer> openConfigToProudSkillGroup = new HashMap<>();
 
     public record AbilityTalentVar(String openConfigName, String varName, int paramIndex) {}
+
+    @Getter
+    private static final Int2ObjectMap<HexenzirkelTopicData> hexenzirkelTopicDataMap =
+            new Int2ObjectOpenHashMap<>();
 
     @Getter
     private static final Int2ObjectMap<QuestData> questDataMap = new Int2ObjectOpenHashMap<>();

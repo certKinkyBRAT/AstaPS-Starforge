@@ -25,6 +25,7 @@ import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.tps.TpsWeaponSystem;
 import emu.grasscutter.net.proto.AvatarFetterInfoOuterClass.AvatarFetterInfo;
 import emu.grasscutter.net.proto.AvatarInfoOuterClass.AvatarInfo;
@@ -294,20 +295,6 @@ public class Avatar {
         this.skillDepot
                 .getSkillsAndEnergySkill()
                 .forEach(skillId -> this.skillLevelMap.putIfAbsent(skillId, 1));
-        // Add proud skills
-        this.proudSkillList.clear();
-        skillDepot.getInherentProudSkillOpens().stream()
-                .filter(openData -> openData.getProudSkillGroupId() > 0)
-                .filter(openData -> openData.getNeedAvatarPromoteLevel() <= this.getPromoteLevel())
-                .mapToInt(openData -> (openData.getProudSkillGroupId() * 100) + 1)
-                .filter(proudSkillId -> GameData.getProudSkillDataMap().containsKey(proudSkillId))
-                .forEach(proudSkillId -> this.proudSkillList.add(proudSkillId));
-        skillDepot
-                .getQuestProudSkillGroupIds()
-                .intStream()
-                .map(groupId -> (groupId * 100) + 1)
-                .filter(proudSkillId -> GameData.getProudSkillDataMap().containsKey(proudSkillId))
-                .forEach(proudSkillId -> this.proudSkillList.add(proudSkillId));
         this.recalcStats();
 
         if (notify) {
@@ -450,6 +437,27 @@ public class Avatar {
 
     // Returns a copy of the skill bonus levels for the current skillDepot, capped to avoid invalid
     // levels.
+    public Set<Integer> getSpecialProudSkillsForClient() {
+        var depot = getSkillDepot();
+        if (depot == null) return Set.of();
+        var skills = new HashSet<Integer>();
+        for (var entry : depot.getSpecialProudSkillOpens()) {
+            int skillId = entry.getProudSkillGroupId() * 100 + 1;
+            if (entry.getProudSkillGroupId() > 0 && getProudSkillList().contains(skillId)) {
+                skills.add(skillId);
+            }
+        }
+        return skills;
+    }
+
+    public Set<Integer> getInherentProudSkillsForClient() {
+        var special = getSpecialProudSkillsForClient();
+        if (special.isEmpty()) return getProudSkillList();
+        var skills = new HashSet<>(getProudSkillList());
+        skills.removeAll(special);
+        return skills;
+    }
+
     public Map<Integer, Integer> getProudSkillBonusMap() {
         var map = new Int2IntArrayMap();
         this.skillDepot
@@ -903,8 +911,11 @@ public class Avatar {
                     }
                 }
             }
-            for (int groupId : skillDepot.getQuestProudSkillGroupIds()) {
-                int proudSkillId = (groupId * 100) + 1;
+            for (var special : skillDepot.getSpecialProudSkillOpens()) {
+                if (special.getProudSkillGroupId() <= 0 || !WitchHomework.hasUnlocked(this, special)) {
+                    continue;
+                }
+                int proudSkillId = (special.getProudSkillGroupId() * 100) + 1;
                 if (GameData.getProudSkillDataMap().containsKey(proudSkillId)) {
                     this.getProudSkillList().add(proudSkillId);
                 }
@@ -1480,7 +1491,8 @@ public class Avatar {
                         .setSkillDepotId(this.getSkillDepotId())
                         .setCoreProudSkillLevel(this.getCoreProudSkillLevel())
                         .putAllSkillLevelMap(this.getSkillLevelMap())
-                        .addAllInherentProudSkillList(this.getProudSkillList())
+                        .addAllInherentProudSkillList(this.getInherentProudSkillsForClient())
+                        .addAllSpecialProudSkillList(this.getSpecialProudSkillsForClient())
                         .putAllProudSkillExtraLevelMap(this.getProudSkillBonusMap())
                         .setAvatarType(this.getAvatarType())
                         .setBornTime(this.getBornTime())
@@ -1544,7 +1556,8 @@ public class Avatar {
                         .putAllFightPropMap(this.getFightProperties())
                         .setSkillDepotId(this.getSkillDepotId())
                         .setCoreProudSkillLevel(this.getCoreProudSkillLevel())
-                        .addAllInherentProudSkillList(this.getProudSkillList())
+                        .addAllInherentProudSkillList(this.getInherentProudSkillsForClient())
+                        .addAllSpecialProudSkillList(this.getSpecialProudSkillsForClient())
                         .putAllSkillLevelMap(this.getSkillLevelMap())
                         .putAllProudSkillExtraLevelMap(this.getProudSkillBonusMap())
                         .setFetterInfo(avatarFetter)

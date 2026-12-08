@@ -35,6 +35,7 @@ import emu.grasscutter.game.managers.stamina.StaminaManager;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.quest.ForcedQuests;
 import emu.grasscutter.game.quest.QuestManager;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.game.shop.ShopLimit;
 import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
@@ -1899,6 +1900,12 @@ public class Player implements PlayerHook, FieldFetch {
                 battlePassLoad,
                 dailyTasksLoad);
 
+        // Inventory and quest data load in parallel. Reapply homework talents once both are ready.
+        for (var avatar : this.getAvatars()) {
+            if (WitchHomework.isHexereiCandidate(avatar)) {
+                avatar.recalcStats();
+            }
+        }
         this.getPlayerProgress().setPlayer(this);
     }
 

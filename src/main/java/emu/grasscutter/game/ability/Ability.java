@@ -154,7 +154,7 @@ public class Ability {
         }
     }
 
-    private void applyOpenConfigSpecials(ProudSkillData proudSkill) {
+    public void applyOpenConfigSpecials(ProudSkillData proudSkill) {
         if (proudSkill == null || proudSkill.getOpenConfig() == null) return;
         var entry = GameData.getOpenConfigEntries().get(proudSkill.getOpenConfig());
         if (entry == null || entry.getAbilityVarSetters() == null) return;

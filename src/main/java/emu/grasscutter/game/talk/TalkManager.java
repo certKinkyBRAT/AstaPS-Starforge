@@ -9,6 +9,7 @@ import emu.grasscutter.data.excels.TalkConfigData;
 import emu.grasscutter.game.entity.EntityNPC;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.*;
+import emu.grasscutter.game.quest.DurinHomework;
 import emu.grasscutter.server.event.player.PlayerNpcTalkEvent;
 import lombok.NonNull;
 
@@ -36,7 +37,7 @@ public final class TalkManager extends BasePlayerManager {
             // Quest actors can be client-local. If a server entity exists, validate the NPC/model
             // identity rather than the scene-local placement config id.
             var entity = player.getScene().getEntityById(npcEntityId);
-            if (!isTalkNpc(talkData, entity)) return;
+            if (!isTalkNpc(talkData, entity) && !DurinHomework.matchesChainedIntro(player, talkId, entity)) return;
 
             // Execute the talk action on associated handlers.
             talkData.getFinishExec()

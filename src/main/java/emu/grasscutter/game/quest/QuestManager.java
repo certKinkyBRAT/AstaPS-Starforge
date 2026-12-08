@@ -35,6 +35,7 @@ public final class QuestManager extends BasePlayerManager {
     private long lastTimeVarCheck = -1;
     private long lastGameTimeWindowHour = Long.MIN_VALUE;
     private transient long nextRangeCheckTime;
+    private final WitchHomeworkEncounters homeworkEncounters;
     private int lastReadySceneId;
 
     // One thread, not four: quest events mutate shared quest state and racing them corrupted it.
@@ -58,6 +59,7 @@ public final class QuestManager extends BasePlayerManager {
         super(player);
 
         this.player = player;
+        this.homeworkEncounters = new WitchHomeworkEncounters(player);
         this.mainQuests = new Int2ObjectOpenHashMap<>();
         this.loggedQuests = new ArrayList<>();
         this.acceptProgressLists = new Int2ObjectOpenHashMap<>();
@@ -422,6 +424,7 @@ public final class QuestManager extends BasePlayerManager {
             if (isQuestingActive()) {
                 quest.getChildQuests().values().forEach(GameQuest::resumeSceneTriggers);
                 quest.getChildQuests().values().forEach(this::activateStepGivings);
+                quest.getChildQuests().values().forEach(WitchHomework::enableDungeonEntrance);
             }
         }
 
@@ -431,6 +434,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> AdventureRankAscension.offerQuest(this));
             eventExecutor.submit(() -> LiyueDainsleifEntrySupport.resumeOnLogin(this));
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
+            eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -448,6 +452,7 @@ public final class QuestManager extends BasePlayerManager {
         var scene = this.getPlayer().getScene();
         if (scene != null && now >= nextRangeCheckTime) {
             nextRangeCheckTime = now + 1000;
+            this.homeworkEncounters.tick();
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }

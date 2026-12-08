@@ -1,6 +1,7 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SceneTransToPointReqOuterClass.SceneTransToPointReq;
 import emu.grasscutter.server.event.player.PlayerTeleportEvent.TeleportType;
@@ -33,11 +34,12 @@ public class HandlerSceneTransToPointReq extends PacketHandler {
                         && dungeonManager.isWayPointActive(req.getPointId());
         boolean unlocked =
                 player.getUnlockedScenePoints(req.getSceneId()).contains(req.getPointId());
+        boolean questPoint = NicoleHomework.hasTemporaryChessPoint(player, req.getSceneId(), pointId);
         if (destination != null
                 && player.getWorld() != null
-                && !player.isScenePointHidden(req.getSceneId(), req.getPointId())
-                && !player.isScenePointForceLocked(req.getSceneId(), req.getPointId())
-                && (dungeonPoint || unlocked)) {
+                && (questPoint || (!player.isScenePointHidden(req.getSceneId(), req.getPointId())
+                        && !player.isScenePointForceLocked(req.getSceneId(), req.getPointId())
+                        && (dungeonPoint || unlocked)))) {
             var pos = destination.clone();
             var home = player.getCurHomeWorld();
             boolean moved =

@@ -7,6 +7,7 @@ import emu.grasscutter.data.excels.ProudSkillData;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.quest.WitchHomework;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -104,11 +105,7 @@ public final class PredicateEvaluator {
     }
 
     private static boolean hasHexenzirkelTag(GameEntity target) {
-        if (!(target instanceof EntityAvatar ea)) return false;
-        Avatar avatar = ea.getAvatar();
-        if (avatar == null || avatar.getAvatarData() == null) return false;
-        var tags = avatar.getAvatarData().getTags();
-        return tags != null && tags.contains("AVATAR_TAG_HEXENZIRKEL");
+        return target instanceof EntityAvatar ea && WitchHomework.isHexerei(ea.getAvatar());
     }
 
     private static boolean byUnlockTalentParam(Map<String, Object> pred, GameEntity target) {
@@ -184,7 +181,10 @@ public final class PredicateEvaluator {
             var team = ability.getPlayerOwner().getTeamManager().getEntity();
             if (team != null) valueEntity = team;
         }
-        float current = valueEntity.getGlobalAbilityValues().getOrDefault(k, 0f);
+        float current =
+                WitchHomework.HEXEREI_LEVEL.equals(k) && ability != null && ability.getPlayerOwner() != null
+                        ? ability.getPlayerOwner().getTeamManager().getHexereiLevel()
+                        : valueEntity.getGlobalAbilityValues().getOrDefault(k, 0f);
         // Also accept avatar-local copies for AddCount / temp keys.
         if (current == 0f && valueEntity != target) {
             current = target.getGlobalAbilityValues().getOrDefault(k, 0f);

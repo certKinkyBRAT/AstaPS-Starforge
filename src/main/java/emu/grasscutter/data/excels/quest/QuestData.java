@@ -5,6 +5,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
+import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
 import javax.annotation.*;
@@ -69,6 +70,16 @@ public class QuestData extends GameResource {
         if (this.failCondComb == null) this.failCondComb = LogicType.LOGIC_NONE;
 
         if (this.gainItems == null) this.gainItems = Collections.emptyList();
+
+        var predecessor = WitchHomework.predecessor(this.subId);
+        if (predecessor > 0 && this.acceptCond.size() == 1) {
+            var gate = this.acceptCond.getFirst();
+            int finished = QuestState.QUEST_STATE_FINISHED.getValue();
+            if (gate.getType() == QuestCond.QUEST_COND_STATE_EQUAL
+                    && Arrays.equals(gate.getParam(), new int[] {0, finished})) {
+                gate.setParam(new int[] {predecessor, finished});
+            }
+        }
 
         this.addToCache();
     }
@@ -219,6 +230,8 @@ public class QuestData extends GameResource {
     }
 
     private void addToCache() {
+        // This discarded Nicole test step follows the actual quest ending in the export.
+        if (this.subId == 7615904) return;
         if (this.acceptCond == null) {
             Grasscutter.getLogger().warn("missing AcceptConditions for quest {}", getSubId());
             return;
