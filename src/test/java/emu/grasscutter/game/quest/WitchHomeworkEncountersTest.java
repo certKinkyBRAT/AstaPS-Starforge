@@ -313,6 +313,32 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void monaAbyssalFightSpawnsAtTheMarkedArenaAndRequiresAllThreeDefeats() throws Exception {
+        try (var fixture = new Fixture(12)) {
+            assertEquals(1000405, fixture.objective.questId());
+            assertEquals(20300, fixture.scene.getId());
+            fixture.player.getPosition().addZ(30);
+            fixture.encounters.tick();
+            assertTrue(fixture.scene.getEntities().isEmpty());
+
+            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            var enemies = new ArrayList<>(fixture.scene.getEntities().values());
+            assertEquals(List.of(22120201, 22120201, 22120401),
+                    enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+            fixture.scene.killEntity(enemies.getFirst());
+            fixture.scene.killEntity(enemies.get(1));
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            fixture.scene.killEntity(enemies.getLast());
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000405"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+        }
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();

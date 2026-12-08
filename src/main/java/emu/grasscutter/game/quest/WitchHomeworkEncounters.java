@@ -4,6 +4,7 @@ import static emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_LUA_NO
 import static emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_FINISHED;
 import static emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_UNFINISHED;
 
+import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.data.excels.quest.QuestData;
@@ -42,6 +43,7 @@ public final class WitchHomeworkEncounters {
     private static final int INVESTIGATE_OPTION = 1000;
     private static final Set<Integer> FISCHL_CLUES = Set.of(1000303, 1000304, 1000305, 1000307);
     private static final int FISCHL_NOD_KRAI_FIGHT = 1000310;
+    private static final int MONA_ABYSSAL_FIGHT = 1000405;
     private static final int HILICHURL = 21010201;
     private static final int ANEMO_SLIME = 20010301;
     private static final int ELECTRO_SLIME = 20010501;
@@ -50,6 +52,7 @@ public final class WitchHomeworkEncounters {
     private static final int SUCROSE_DRAGONSPINE_FIGHT = 1000910;
     private static final int OVERGROWN_WHOPPERFLOWER = 26010105;
     private static final int ANEMO_MIMESIS = 22120401;
+    private static final int TENEBROUS_MIMIFLORA = 22120201;
     private static final int ELECTRO_RIFTHOUND_WHELP = 22040201;
     private static final int LARGE_HYDRO_SLIME = 20011101;
     private static final int WILDERNESS_EXILE_FEMALE = 22130005;
@@ -103,7 +106,10 @@ public final class WitchHomeworkEncounters {
             new Objective(1000307, 3, new Position(1743.876f, 274.695f, 463.978f), 18,
                     List.of(133102304), List.of(new Round("Q100307", List.of()))),
             new Objective(FISCHL_NOD_KRAI_FIGHT, 20299, new Position(1604.090f, 204.580f, 9690.480f), 30,
-                    List.of(), List.of(new Round("Q1000310", List.of(WILDERNESS_EXILE_FEMALE, WILDERNESS_EXILE_MALE)))));
+                    List.of(), List.of(new Round("Q1000310", List.of(WILDERNESS_EXILE_FEMALE, WILDERNESS_EXILE_MALE)))),
+            new Objective(MONA_ABYSSAL_FIGHT, 20300, new Position(451.250f, 53.007f, 6033.828f), 20,
+                    List.of(), List.of(new Round("Q1000405",
+                            List.of(ANEMO_MIMESIS, TENEBROUS_MIMIFLORA, TENEBROUS_MIMIFLORA)))));
 
     private final Player player;
     private final VentiHomework venti;
@@ -183,8 +189,10 @@ public final class WitchHomeworkEncounters {
     }
 
     private static boolean hasNativeEncounter(Objective objective) {
-        if (objective.questId() == FISCHL_NOD_KRAI_FIGHT) {
-            return Files.isRegularFile(FileUtils.getResourcePath("Scripts/Scene/20299/scene20299_block20299.lua"));
+        if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT) {
+            int sceneId = objective.sceneId();
+            return Files.isRegularFile(FileUtils.getResourcePath(
+                    "Scripts/Scene/%d/scene%d_block%d.lua".formatted(sceneId, sceneId, sceneId)));
         }
         return objective.nativeGroups().stream().anyMatch(group -> Files.isRegularFile(
                 FileUtils.getResourcePath("Scripts/Scene/%d/scene%d_group%d.lua"
@@ -234,6 +242,10 @@ public final class WitchHomeworkEncounters {
             round = remainingRounds.remove();
             spawned.forEach(scene::addEntity);
             if (clue != null) player.sendPacket(new PacketWorktopOptionNotify(clue));
+            if (objective.questId() == MONA_ABYSSAL_FIGHT) {
+                Grasscutter.getLogger().info("Spawned {} Abyssal monsters for Mona's homework uid={}",
+                        spawned.size(), player.getUid());
+            }
             return;
         }
         if (!replayQueued) {
