@@ -491,6 +491,81 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void varkaTrainingResumesAtTheGroundAndRequiresBothDummyRounds() throws Exception {
+        var gadgets = GameData.getGadgetDataMap();
+        var standard = gadgets.put(70300111, JsonUtils.decode("{id:70300111,type:Gadget,jsonName:SceneObj_Event_QQTotem}", GadgetData.class));
+        var special = gadgets.put(70300113, JsonUtils.decode("{id:70300113,type:Gadget,jsonName:SceneObj_Event_QQTotem}", GadgetData.class));
+        try (var fixture = new Fixture(0)) {
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            fixture.player.getQuestManager().getMainQuests().remove(10010);
+            var parent = new GameMainQuest(fixture.player, 70074) {
+                @Override
+                public void tryFinishSubQuests(QuestContent type, String key, int... params) {
+                    if (type == QuestContent.QUEST_CONTENT_FINISH_PLOT) {
+                        getChildQuestById(params[0]).setState(QUEST_STATE_FINISHED);
+                        fixture.finishedPlots.add(params[0]);
+                    } else if (type == QUEST_CONTENT_LUA_NOTIFY) {
+                        getChildQuestById(Integer.parseInt(key.substring(1))).setState(QUEST_STATE_FINISHED);
+                        fixture.completed.add(key);
+                    }
+                }
+            };
+            fixture.player.getQuestManager().getMainQuests().put(70074, parent);
+            var intro = addVarkaStep(parent, 7007412);
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(4));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_UNFINISHED, intro.getState());
+
+            fixture.player.getPosition().set(new Position(2264.657f, 236.351f, -733.673f));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(8));
+            awaitQuestEvents();
+            assertEquals(List.of(7007412), fixture.finishedPlots);
+
+            addVarkaStep(parent, 7007411);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(9));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(12));
+            awaitQuestEvents();
+            assertEquals(List.of(7007412, 7007411), fixture.finishedPlots);
+
+            addVarkaStep(parent, 7007403);
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            var targets = new ArrayList<>(fixture.scene.getEntities().values());
+            assertEquals(5, targets.size());
+            for (var dummy : targets.subList(0, 4)) fixture.scene.killEntity(dummy);
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            fixture.scene.killEntity(targets.getLast());
+            awaitQuestEvents();
+            assertEquals(List.of("Q7007403"), fixture.completed);
+
+            addVarkaStep(parent, 7007410);
+            fixture.encounters.tick();
+            var specialDummy = assertInstanceOf(EntityGadget.class,
+                    fixture.scene.getEntities().values().iterator().next());
+            assertEquals(70300113, specialDummy.getGadgetId());
+            assertTrue(specialDummy.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) > 80);
+            fixture.scene.killEntity(specialDummy);
+            awaitQuestEvents();
+            assertEquals(List.of("Q7007403", "Q7007410"), fixture.completed);
+        } finally {
+            Fixture.restore(gadgets, 70300111, standard);
+            Fixture.restore(gadgets, 70300113, special);
+        }
+    }
+
+    private static GameQuest addVarkaStep(GameMainQuest parent, int id) {
+        var data = JsonUtils.decode("{subId:%d,mainId:70074,finishCond:[],failCond:[]}".formatted(id),
+                QuestData.class);
+        var step = new GameQuest(parent, data);
+        step.setState(QUEST_STATE_UNFINISHED);
+        parent.getChildQuests().put(id, step);
+        return step;
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();

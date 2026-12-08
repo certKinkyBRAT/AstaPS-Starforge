@@ -136,6 +136,7 @@ public final class WitchHomeworkEncounters {
     private final VentiHomework venti;
     private final DurinHomework durin;
     private final RazorHomework razor;
+    private final VarkaHomework varka;
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -151,6 +152,7 @@ public final class WitchHomeworkEncounters {
         this.venti = new VentiHomework(player);
         this.durin = new DurinHomework(player);
         this.razor = new RazorHomework(player);
+        this.varka = new VarkaHomework(player);
     }
 
     void tick() {
@@ -167,6 +169,7 @@ public final class WitchHomeworkEncounters {
             venti.reset();
             durin.reset();
             razor.reset();
+            varka.reset();
             reset();
             return;
         }
@@ -178,6 +181,7 @@ public final class WitchHomeworkEncounters {
         }
         durin.tick(currentScene);
         razor.tick(currentScene, nowNanos);
+        varka.tick(currentScene, nowNanos);
 
         for (var objective : OBJECTIVES) {
             if (currentScene.getId() != objective.sceneId()
