@@ -454,66 +454,29 @@ public final class DomainDungeonHelper {
         return !player.isScenePointForceLocked(scene.getId(), n);
     }
 
-    public static void handleQuickOpen(Player player, int n) {
-        boolean bl;
-        DungeonManager dungeonManager;
-        if (player == null || n <= 0) {
-            return;
+    public static boolean handleQuickOpen(Player player, int entryConfigId) {
+        if (player == null || entryConfigId <= 0) return false;
+        var entry = GameData.getDungeonEntryDataMap().get(entryConfigId);
+        if (entry == null) return false;
+        var point = GameData.getScenePointEntryById(entry.getSceneId(), entry.getDungeonEntryId());
+        if (point == null || point.getPointData() == null) return false;
+        var pointData = point.getPointData();
+        if (TrounceQuickChallenge.isListedTrounceEntry(entry)) {
+            return TrounceQuickChallenge.enter(player, entry, pointData);
         }
-        DungeonEntryData dungeonEntryData =
-                (DungeonEntryData) GameData.getDungeonEntryDataMap().get(n);
-        if (dungeonEntryData == null) {
-            Grasscutter.getLogger().debug("Unknown dungeon entry config id {}", (Object) n);
-            return;
+
+        int[] dungeons = pointData.getDungeonIds();
+        if (dungeons == null || dungeons.length == 0) return false;
+        int dungeonId = dungeons[0];
+        if (!canEnterDungeonFromOpenWorld(player, entry.getDungeonEntryId(), dungeonId)) {
+            return false;
         }
-        ScenePointEntry scenePointEntry =
-                GameData.getScenePointEntryById(
-                        (int) dungeonEntryData.getSceneId(),
-                        (int) dungeonEntryData.getDungeonEntryId());
-        if (scenePointEntry == null || scenePointEntry.getPointData() == null) {
-            Grasscutter.getLogger()
-                    .debug(
-                            "Missing scene point {}:{} for entry config {}",
-                            new Object[] {
-                                dungeonEntryData.getSceneId(),
-                                dungeonEntryData.getDungeonEntryId(),
-                                n
-                            });
-            return;
+        var current = player.getScene().getDungeonManager();
+        var system = player.getServer().getDungeonSystem();
+        if (current != null && current.getDungeonData().getId() == dungeonId) {
+            return system.restartDungeon(player);
         }
-        int[] nArray = scenePointEntry.getPointData().getDungeonIds();
-        if (nArray == null || nArray.length == 0) {
-            return;
-        }
-        int n2 = dungeonEntryData.getDungeonEntryId();
-        int n3 = nArray[0];
-        DungeonData dungeonData = (DungeonData) GameData.getDungeonDataMap().get(n3);
-        if (dungeonData == null) {
-            return;
-        }
-        if (!DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, n2, n3)) {
-            return;
-        }
-        Grasscutter.getLogger()
-                .info(
-                        "Dungeon quick-open uid={} entryConfig={} point={} dungeon={}",
-                        new Object[] {player.getUid(), n, n2, n3});
-        Scene scene = player.getScene();
-        DungeonManager dungeonManager2 =
-                dungeonManager = scene != null ? scene.getDungeonManager() : null;
-        if (dungeonManager != null
-                && dungeonManager.getDungeonData() != null
-                && dungeonManager.getDungeonData().getId() == n3) {
-            bl = player.getServer().getDungeonSystem().restartDungeon(player);
-        } else {
-            bl = player.getServer().getDungeonSystem().enterDungeon(player, n2, n3, true);
-        }
-        if (!bl) {
-            Grasscutter.getLogger()
-                    .debug(
-                            "Quick open failed for entry {} (point {} dungeon {})",
-                            new Object[] {n, n2, n3});
-        }
+        return system.enterDungeon(player, entry.getDungeonEntryId(), dungeonId, true);
     }
 
     public static boolean tryHandleUnregisteredPacket(

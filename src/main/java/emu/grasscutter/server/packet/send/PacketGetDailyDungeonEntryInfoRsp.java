@@ -5,6 +5,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
+import emu.grasscutter.game.dungeons.TrounceQuickChallenge;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.DailyDungeonEntryInfoOuterClass.DailyDungeonEntryInfo;
@@ -108,13 +109,13 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
             }
         }
 
-        // Do not advertise an unexplored entrance as quick-open or an uncleared
-        // dungeon as completed just to make the handbook page populate.
         boolean unlocked =
                 player.getUnlockedScenePoints(data.getSceneId())
                                 .contains(data.getDungeonEntryId())
                         && !player.isScenePointForceLocked(
                                 data.getSceneId(), data.getDungeonEntryId());
+        boolean quickOpen = unlocked
+                || TrounceQuickChallenge.eligibleDungeon(player, data, pointData) != null;
         boolean passed =
                 player.getPlayerProgress() != null
                         && player.getPlayerProgress().getCompletedDungeons() != null
@@ -123,7 +124,7 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
         return DailyDungeonEntryInfo.newBuilder()
                 .setFHAEFOBOCPA(true)
                 .setFKGGIKIPKOB(true)
-                .setIsQuickOpen(unlocked)
+                .setIsQuickOpen(quickOpen)
                 .setRecommendDungeonId(recommend)
                 .setRecommendDungeonEntryInfo(
                         DungeonEntryInfo.newBuilder().setDungeonId(recommend).setIsPassed(passed))
