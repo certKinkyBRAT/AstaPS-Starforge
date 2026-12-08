@@ -15,9 +15,11 @@ import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.Position;
+import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InterOpTypeOuterClass.InterOpType;
@@ -140,9 +142,19 @@ class WitchHomeworkEncountersTest {
             assertEquals(26010105, target.getEntityTypeId());
             assertEquals(10544, target.getMetaMonster().title_id);
             assertEquals(10455, target.getMetaMonster().special_name_id);
-            fixture.scene.getEntities().remove(target.getId());
-            target.onDeath(0);
+            target.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000);
+            target.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 31);
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
+            assertTrue(fixture.completed.isEmpty());
+            target.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 29);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(6));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(10));
+            assertTrue(fixture.completed.isEmpty());
+
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(11));
             awaitQuestEvents();
+            assertNull(fixture.scene.getEntityById(target.getId()));
             assertEquals(List.of("Q1000910"), fixture.completed);
             assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
         }
@@ -189,7 +201,7 @@ class WitchHomeworkEncountersTest {
         };
         final WitchHomeworkEncounters encounters = new WitchHomeworkEncounters(player);
         final WitchHomeworkEncounters.Objective objective;
-        final TestWorld.TestScene scene;
+        final Scene scene;
         final List<String> completed = new ArrayList<>();
         final GameQuest quest;
         final QuestData previousQuest;
@@ -202,7 +214,7 @@ class WitchHomeworkEncountersTest {
             GAME_OPTIONS.questing.enabled = true;
             objective = WitchHomeworkEncounters.OBJECTIVES.get(index);
             var world = TestWorld.create(player);
-            scene = new TestWorld.TestScene(world, objective.sceneId(), SceneType.SCENE_WORLD) {
+            scene = new Scene(world, TestWorld.sceneData(objective.sceneId(), SceneType.SCENE_WORLD)) {
                 @Override
                 public synchronized void addEntity(GameEntity entity) {
                     getEntities().put(entity.getId(), entity);

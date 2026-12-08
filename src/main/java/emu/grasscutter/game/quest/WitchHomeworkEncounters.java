@@ -13,6 +13,7 @@ import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.entity.gadget.CreditsOwnInteraction;
 import emu.grasscutter.game.entity.gadget.GadgetContent;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
@@ -30,6 +31,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 /** Local replacements for missing quest scene callbacks. */
 public final class WitchHomeworkEncounters {
@@ -39,7 +41,10 @@ public final class WitchHomeworkEncounters {
     private static final int ELECTRO_SLIME = 20010501;
     private static final int EYE_OF_THE_STORM = 20020101;
     private static final int SUCROSE_WINDRISE_FIGHT = 1000903;
+    private static final int SUCROSE_DRAGONSPINE_FIGHT = 1000910;
     private static final int OVERGROWN_WHOPPERFLOWER = 26010105;
+    private static final float WHOPPERFLOWER_DEFEAT_HP_RATIO = 0.03f;
+    private static final long WHOPPERFLOWER_DEATH_DELAY = TimeUnit.SECONDS.toNanos(5);
 
     record Objective(int questId, int sceneId, Position position, int radius,
             List<Integer> nativeGroups, List<Round> rounds) {}
@@ -71,7 +76,7 @@ public final class WitchHomeworkEncounters {
                     List.of(133001186),
                     List.of(new Round("Q1000903", List.of(EYE_OF_THE_STORM)))),
             SPRINGVALE_ARRIVAL,
-            new Objective(1000910, 3, new Position(1084.830f, 285.861f, -439.052f), 30,
+            new Objective(SUCROSE_DRAGONSPINE_FIGHT, 3, new Position(1084.830f, 285.861f, -439.052f), 30,
                     List.of(133002177),
                     List.of(new Round("Q1000910", List.of(OVERGROWN_WHOPPERFLOWER)))));
 
@@ -90,7 +95,11 @@ public final class WitchHomeworkEncounters {
         this.player = player;
     }
 
-    synchronized void tick() {
+    void tick() {
+        tick(System.nanoTime());
+    }
+
+    synchronized void tick(long nowNanos) {
         var currentScene = player.getScene();
         if (!QuestManager.isQuestingActive()
                 || currentScene == null
@@ -124,7 +133,13 @@ public final class WitchHomeworkEncounters {
                 scene = currentScene;
                 remainingRounds.addAll(objective.rounds());
             }
-            if (round == null) advance(objective);
+            if (round == null) {
+                advance(objective);
+            } else if (objective.questId() == SUCROSE_DRAGONSPINE_FIGHT
+                    && !spawned.isEmpty()
+                    && spawned.getFirst() instanceof QuestMonster whopperflower) {
+                whopperflower.finishScriptedDeath(nowNanos);
+            }
             return;
         }
         reset();
@@ -240,6 +255,8 @@ public final class WitchHomeworkEncounters {
     }
 
     private final class QuestMonster extends EntityMonster {
+        private long defeatSince = Long.MIN_VALUE;
+
         QuestMonster(Scene scene, MonsterData data, Position position) {
             super(scene, data, position, new Position(), Math.clamp(player.getWorldLevel() * 8 + 12, 12, 90));
             if (data.getId() == OVERGROWN_WHOPPERFLOWER) {
@@ -253,6 +270,23 @@ public final class WitchHomeworkEncounters {
         @Override
         public boolean isQuestEncounter() {
             return true;
+        }
+
+        // The native animation hides the boss at 3% HP, then runs a filtered KillSelf after 5 s.
+        // Settle that death on the server if the client action leaves the boss in the scene.
+        void finishScriptedDeath(long nowNanos) {
+            if (!isAlive() || getScene().getEntityById(getId()) != this) return;
+            float hp = getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
+            float maxHp = getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+            if (!(hp > 0 && Float.isFinite(maxHp) && hp <= maxHp * WHOPPERFLOWER_DEFEAT_HP_RATIO)) {
+                defeatSince = Long.MIN_VALUE;
+                return;
+            }
+            if (defeatSince == Long.MIN_VALUE) {
+                defeatSince = nowNanos;
+            } else if (nowNanos - defeatSince >= WHOPPERFLOWER_DEATH_DELAY) {
+                getScene().killEntity(this);
+            }
         }
 
         @Override
