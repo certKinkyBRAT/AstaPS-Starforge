@@ -24,7 +24,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 final class ArtifactRecommendations {
-    private static final String FALLBACK_RESOURCE = "/ArtifactRecommendationProfiles.json";
+    private static final String PROFILE_RESOURCE = "/ArtifactRecommendationProfiles.json";
 
     private ArtifactRecommendations() {}
 
@@ -33,7 +33,16 @@ final class ArtifactRecommendations {
 
         private static Map<Key, Profile> load() {
             var profiles = new HashMap<Key, Profile>();
-            try (var input = ArtifactRecommendations.class.getResourceAsStream(FALLBACK_RESOURCE)) {
+            try {
+                for (var row : ReliquaryConfig.rows("AvatarRecommendDataExcelConfigData")) {
+                    var profile = JsonUtils.decode(row, Profile.class);
+                    profiles.put(profile.key(), profile);
+                }
+            } catch (RuntimeException e) {
+                Grasscutter.getLogger().warn("Unable to load resource-pack artifact recommendations", e);
+            }
+            // Bundled profiles can replace an older recommendation in the installed resources.
+            try (var input = ArtifactRecommendations.class.getResourceAsStream(PROFILE_RESOURCE)) {
                 if (input != null) {
                     var reader = new InputStreamReader(input, StandardCharsets.UTF_8);
                     for (var profile : JsonUtils.loadToList(reader, Profile.class)) {
@@ -42,14 +51,6 @@ final class ArtifactRecommendations {
                 }
             } catch (IOException | RuntimeException e) {
                 Grasscutter.getLogger().warn("Unable to load bundled artifact recommendations", e);
-            }
-            try {
-                for (var row : ReliquaryConfig.rows("AvatarRecommendDataExcelConfigData")) {
-                    var profile = JsonUtils.decode(row, Profile.class);
-                    profiles.put(profile.key(), profile);
-                }
-            } catch (RuntimeException e) {
-                Grasscutter.getLogger().warn("Unable to load resource-pack artifact recommendations", e);
             }
             return Map.copyOf(profiles);
         }
