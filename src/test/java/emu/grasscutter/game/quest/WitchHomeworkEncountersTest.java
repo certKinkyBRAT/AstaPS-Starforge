@@ -425,6 +425,72 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void razorRifthoundFightsCreditOnlyTheirOwnClearedEncounter() throws Exception {
+        var enemiesByStep = List.of(
+                List.of(22050201), List.of(22050201),
+                List.of(22040101, 22040201, 22040201, 22040201, 22050201));
+        var signals = List.of("Q1000802", "Q1000808", "Q1000805");
+        for (int step = 0; step < signals.size(); step++) {
+            try (var fixture = new Fixture(16 + step)) {
+                assertEquals(20301, fixture.scene.getId());
+                fixture.encounters.tick();
+                fixture.encounters.tick();
+                var enemies = new ArrayList<>(fixture.scene.getEntities().values());
+                assertEquals(enemiesByStep.get(step),
+                        enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+                for (var enemy : enemies.subList(0, enemies.size() - 1)) fixture.scene.killEntity(enemy);
+                awaitQuestEvents();
+                assertTrue(fixture.completed.isEmpty());
+                fixture.scene.killEntity(enemies.getLast());
+                awaitQuestEvents();
+                assertEquals(List.of(signals.get(step)), fixture.completed);
+                assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+            }
+        }
+    }
+
+    @Test
+    void razorRouteContinuesOnlyAtTheMarkerAndRestoresTheFinalDialogueActor() throws Exception {
+        var npcs = GameData.getNpcDataMap();
+        var previous = npcs.put(1011, JsonUtils.decode("{id:1011}", NpcData.class));
+        try (var fixture = new Fixture(16)) {
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            var route = fixture.addPlot(1000807, 10008);
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(4));
+            awaitQuestEvents();
+            assertTrue(fixture.finishedPlots.isEmpty());
+            fixture.player.getPosition().set(new Position(2109.359f, 253.681f, -401.219f));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(8));
+            awaitQuestEvents();
+            assertEquals(List.of(1000807), fixture.finishedPlots);
+            assertEquals(QUEST_STATE_FINISHED, route.getState());
+
+            var parent = fixture.quest.getMainQuest();
+            var data = JsonUtils.decode(
+                    """
+                    {subId:1000806,mainId:10008,finishParent:true,
+                     finishCond:[{type:QUEST_CONTENT_COMPLETE_TALK,param:[1000806,0]}],failCond:[]}
+                    """,
+                    QuestData.class);
+            var talk = new GameQuest(parent, data);
+            parent.getChildQuests().put(1000806, talk);
+            talk.setState(QUEST_STATE_UNFINISHED);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(9));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(10));
+            assertEquals(1, fixture.scene.getEntities().size());
+            var razor = fixture.scene.getEntities().values().iterator().next();
+            assertInstanceOf(EntityNPC.class, razor);
+            assertEquals(1011, razor.getEntityTypeId());
+            assertEquals(1000806, razor.getConfigId());
+            assertEquals(QUEST_STATE_UNFINISHED, talk.getState());
+        } finally {
+            Fixture.restore(npcs, 1011, previous);
+        }
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();
@@ -504,7 +570,8 @@ class WitchHomeworkEncountersTest {
                     if (type == QUEST_CONTENT_LUA_NOTIFY) {
                         completed.add(key);
                         getChildQuestById(id).setState(QUEST_STATE_FINISHED);
-                    } else if (type == QuestContent.QUEST_CONTENT_FINISH_PLOT && id == 1000706) {
+                    } else if (type == QuestContent.QUEST_CONTENT_FINISH_PLOT
+                            && (id == 1000706 || id == 1000802)) {
                         var plot = getChildQuestById(params[0]);
                         if (plot != null && plot.getState() == QUEST_STATE_UNFINISHED) {
                             finishedPlots.add(params[0]);
@@ -526,11 +593,15 @@ class WitchHomeworkEncountersTest {
         }
 
         GameQuest addVentiPlot(int id) {
+            return addPlot(id, 10007);
+        }
+
+        GameQuest addPlot(int id, int mainId) {
             var data = JsonUtils.decode(
                     """
-                    {subId:%d,mainId:10007,
+                    {subId:%d,mainId:%d,
                      finishCond:[{type:QUEST_CONTENT_FINISH_PLOT,param:[%d,0],param_str:''}],failCond:[]}
-                    """.formatted(id, id),
+                    """.formatted(id, mainId, id),
                     QuestData.class);
             var plot = new GameQuest(quest.getMainQuest(), data);
             plot.setState(QUEST_STATE_UNFINISHED);

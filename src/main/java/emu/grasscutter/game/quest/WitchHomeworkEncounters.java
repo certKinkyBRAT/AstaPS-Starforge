@@ -54,6 +54,8 @@ public final class WitchHomeworkEncounters {
     private static final int ANEMO_MIMESIS = 22120401;
     private static final int TENEBROUS_MIMIFLORA = 22120201;
     private static final int ELECTRO_RIFTHOUND_WHELP = 22040201;
+    private static final int GEO_RIFTHOUND_WHELP = 22040101;
+    private static final int ELECTRO_RIFTHOUND = 22050201;
     private static final int LARGE_HYDRO_SLIME = 20011101;
     private static final int WILDERNESS_EXILE_FEMALE = 22130005;
     private static final int WILDERNESS_EXILE_MALE = 22130110;
@@ -121,11 +123,19 @@ public final class WitchHomeworkEncounters {
             new Objective(1000604, DurinHomework.SCENE_ID, DURIN_ARENA, 38, List.of(),
                     List.of(new Round("Q1000604", List.of(HYDRO_HILICHURL_ROGUE)))),
             new Objective(1000605, DurinHomework.SCENE_ID, DURIN_ARENA, 38, List.of(),
-                    List.of(new Round("Q1000605", List.of(WATER_SPOUTING_PHANTASM, WATER_SPOUTING_PHANTASM)))));
+                    List.of(new Round("Q1000605", List.of(WATER_SPOUTING_PHANTASM, WATER_SPOUTING_PHANTASM)))),
+            new Objective(1000802, RazorHomework.SCENE_ID, new Position(2164.588f, 237.021f, -421.249f), 35,
+                    List.of(), List.of(new Round("Q1000802", List.of(ELECTRO_RIFTHOUND)))),
+            new Objective(1000808, RazorHomework.SCENE_ID, new Position(2106.889f, 254.216f, -403.485f), 30,
+                    List.of(), List.of(new Round("Q1000808", List.of(ELECTRO_RIFTHOUND)))),
+            new Objective(1000805, RazorHomework.SCENE_ID, new Position(1992.764f, 250.190f, -267.328f), 50,
+                    List.of(), List.of(new Round("Q1000805", List.of(ELECTRO_RIFTHOUND, ELECTRO_RIFTHOUND_WHELP,
+                            ELECTRO_RIFTHOUND_WHELP, ELECTRO_RIFTHOUND_WHELP, GEO_RIFTHOUND_WHELP)))));
 
     private final Player player;
     private final VentiHomework venti;
     private final DurinHomework durin;
+    private final RazorHomework razor;
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -140,6 +150,7 @@ public final class WitchHomeworkEncounters {
         this.player = player;
         this.venti = new VentiHomework(player);
         this.durin = new DurinHomework(player);
+        this.razor = new RazorHomework(player);
     }
 
     void tick() {
@@ -155,6 +166,7 @@ public final class WitchHomeworkEncounters {
                 || player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
             venti.reset();
             durin.reset();
+            razor.reset();
             reset();
             return;
         }
@@ -165,6 +177,7 @@ public final class WitchHomeworkEncounters {
             return;
         }
         durin.tick(currentScene);
+        razor.tick(currentScene, nowNanos);
 
         for (var objective : OBJECTIVES) {
             if (currentScene.getId() != objective.sceneId()
@@ -206,6 +219,7 @@ public final class WitchHomeworkEncounters {
 
     private static boolean hasNativeEncounter(Objective objective) {
         if (objective.sceneId() == DurinHomework.SCENE_ID) return DurinHomework.hasNativeBlock();
+        if (objective.sceneId() == RazorHomework.SCENE_ID) return RazorHomework.hasNativeBlock();
         if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT) {
             int sceneId = objective.sceneId();
             return Files.isRegularFile(FileUtils.getResourcePath(
@@ -266,6 +280,10 @@ public final class WitchHomeworkEncounters {
             if (objective.sceneId() == DurinHomework.SCENE_ID) {
                 Grasscutter.getLogger().info("Spawned {} monsters for Durin's homework wave {} uid={}",
                         spawned.size(), objective.questId() - 1000602, player.getUid());
+            }
+            if (objective.sceneId() == RazorHomework.SCENE_ID) {
+                Grasscutter.getLogger().info("Spawned {} monsters for Razor's homework step {} uid={}",
+                        spawned.size(), objective.questId(), player.getUid());
             }
             return;
         }

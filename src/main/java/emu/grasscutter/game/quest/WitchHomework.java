@@ -40,6 +40,9 @@ public final class WitchHomework {
                     1000316, new DungeonEntrance(1766, 1277, 20299),
                     1000404, new DungeonEntrance(1798, 1278, 20300),
                     1000607, new DungeonEntrance(1797, 1280, 20302),
+                    1000812, new DungeonEntrance(1809, 1279, 20301),
+                    1000810, new DungeonEntrance(1809, 1279, 20301),
+                    1000811, new DungeonEntrance(1809, 1279, 20301),
                     7009204, new DungeonEntrance(2049, 1324, 20355),
                     7009608, new DungeonEntrance(2112, 1337, 20369),
                     7615905, new DungeonEntrance(1998, 1323, 20354));
