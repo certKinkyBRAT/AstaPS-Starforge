@@ -33,6 +33,20 @@ public final class DomainStatueDropService {
 
     private DomainStatueDropService() {}
 
+    public static boolean isWeeklyBoss(DungeonData data) {
+        return data != null
+                && data.getType() == DungeonType.DUNGEON_BOSS
+                && data.getSubType() == DungeonSubType.DUNGEON_SUB_BOSS;
+    }
+
+    public static WeeklyBossClaimState.Quote weeklyQuote(Player player, DungeonData data) {
+        return player.getWeeklyBossClaimState()
+                .quote(
+                        Instant.now(),
+                        WeeklyBossDropResolver.bossIdentity(data),
+                        WeeklyBossClaimState.ORIGINAL_RESIN_COST);
+    }
+
     public static boolean claim(Player player, DungeonManager dm, ClaimMode mode, int groupId) {
         return claim(player, dm, mode, groupId, mode == null ? 1 : mode.rollTimes);
     }
@@ -45,9 +59,7 @@ public final class DomainStatueDropService {
             return false;
         }
         DungeonData data = dm.getDungeonData();
-        if (data != null
-                && data.getType() == DungeonType.DUNGEON_BOSS
-                && data.getSubType() == DungeonSubType.DUNGEON_SUB_BOSS) {
+        if (isWeeklyBoss(data)) {
             WeeklyBossClaimState state = player.getWeeklyBossClaimState();
             synchronized (state) {
                 return claimLocked(player, dm, mode, groupId, rewardRollTimes, state);
@@ -101,11 +113,7 @@ public final class DomainStatueDropService {
         boolean hasConfiguredDrops =
                 GameData.getDungeonDropDataMap() != null
                         && GameData.getDungeonDropDataMap().containsKey(dungeonData.getId());
-        // Boss Dungeons have no statueDrop foreign key in the pinned 7.1 source.
-        // Their separate native ChestDrop (sourceType 35) is resolved below.
-        boolean weeklyBoss =
-                dungeonData.getType() == DungeonType.DUNGEON_BOSS
-                        && dungeonData.getSubType() == DungeonSubType.DUNGEON_SUB_BOSS;
+        boolean weeklyBoss = isWeeklyBoss(dungeonData);
         if (!hasPreview && dungeonData.getStatueDrop() <= 0 && !hasConfiguredDrops && !weeklyBoss) {
             Grasscutter.getLogger()
                     .warn("StatueDrop abort: no reward source dungeon={}", dungeonData.getId());
@@ -163,8 +171,12 @@ public final class DomainStatueDropService {
         List<GameItem> rewards;
         int convertedArtifactExp;
         try {
-            rewards = buildRewards(player, dm, dungeonData, preview, hasPreview, rollTimes);
-            if (weeklyBoss && rewards != null) {
+            rewards =
+                    weeklyBoss
+                            ? WeeklyBossDropResolver.roll(
+                                    player.getServer().getDropSystem(), dungeonData)
+                            : buildRewards(player, dm, dungeonData, preview, hasPreview, rollTimes);
+            if (weeklyBoss && rewards != null && !rewards.isEmpty()) {
                 rewards =
                         emu.grasscutter.game.drop.BossRewardPayout.convert(
                                 rewards, java.util.concurrent.ThreadLocalRandom.current());
@@ -473,12 +485,6 @@ public final class DomainStatueDropService {
             int rollTimes) {
         int dungeonId = dungeonData.getId();
         int nativeRoot = dungeonData.getStatueDrop();
-        if (dungeonData.getType() == DungeonType.DUNGEON_BOSS
-                && dungeonData.getSubType() == DungeonSubType.DUNGEON_SUB_BOSS
-                && nativeRoot <= 0) {
-            int weeklyRoot = resolveWeeklyBossRoot(player, dungeonData, preview);
-            return weeklyRoot > 0 ? rollStatueDropTable(player, weeklyRoot, rollTimes) : null;
-        }
         var proxy =
                 GameData.getDungeonDropDataMap() == null
                         ? null
@@ -597,51 +603,6 @@ public final class DomainStatueDropService {
                                 hasPreview);
                 return null;
         }
-    }
-
-    /**
-     * Match the sourceType-35 weekly-boss native root to the preview's exclusive weekly talent
-     * materials. A preview is never rolled as a source of rewards. Missing or ambiguous mappings
-     * leave the claim uncharged.
-     */
-    private static int resolveWeeklyBossRoot(
-            Player player, DungeonData dungeonData, RewardPreviewData preview) {
-        if (preview == null) return 0;
-        var roots =
-                player.getServer()
-                        .getDropSystem()
-                        .weeklyBossRewardRoots(dungeonData.getShowLevel());
-        var graph = GameData.getDropTableDataMap();
-        var candidateLeaves = new java.util.HashMap<Integer, java.util.Set<Integer>>();
-        for (int root : roots.values()) {
-            candidateLeaves.put(
-                    root,
-                    DomainDropSafety.nativeLeafIds(
-                            root,
-                            id -> {
-                                var table = graph.get(id);
-                                if (table == null) return null;
-                                if (table.getDropVec() == null) return List.of();
-                                return table.getDropVec().stream()
-                                        .filter(entry ->
-                                                entry != null
-                                                        && entry.getId() > 0
-                                                        && entry.getWeight() > 0)
-                                        .map(emu.grasscutter.data.common.DropItemData::getId)
-                                        .toList();
-                            }));
-        }
-        int root =
-                WeeklyBossDropResolver.matchRoot(
-                        roots, candidateLeaves, preview.getAdvertisedItemIds());
-        if (root <= 0) {
-            Grasscutter.getLogger()
-                    .warn(
-                            "StatueDrop: no uniquely verified weekly boss root dungeon={} level={}",
-                            dungeonData.getId(),
-                            dungeonData.getShowLevel());
-        }
-        return root;
     }
 
     private static List<GameItem> rollStatueDropTable(
