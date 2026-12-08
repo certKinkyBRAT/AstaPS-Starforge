@@ -44,6 +44,7 @@ public final class WitchHomeworkEncounters {
     private static final Set<Integer> FISCHL_CLUES = Set.of(1000303, 1000304, 1000305, 1000307);
     private static final int FISCHL_NOD_KRAI_FIGHT = 1000310;
     private static final int MONA_ABYSSAL_FIGHT = 1000405;
+    private static final int RUIN_GUARD = 24010101;
     private static final int HILICHURL = 21010201;
     private static final int ANEMO_SLIME = 20010301;
     private static final int ELECTRO_SLIME = 20010501;
@@ -130,13 +131,16 @@ public final class WitchHomeworkEncounters {
                     List.of(), List.of(new Round("Q1000808", List.of(ELECTRO_RIFTHOUND)))),
             new Objective(1000805, RazorHomework.SCENE_ID, new Position(1992.764f, 250.190f, -267.328f), 50,
                     List.of(), List.of(new Round("Q1000805", List.of(ELECTRO_RIFTHOUND, ELECTRO_RIFTHOUND_WHELP,
-                            ELECTRO_RIFTHOUND_WHELP, ELECTRO_RIFTHOUND_WHELP, GEO_RIFTHOUND_WHELP)))));
+                            ELECTRO_RIFTHOUND_WHELP, ELECTRO_RIFTHOUND_WHELP, GEO_RIFTHOUND_WHELP)))),
+            new Objective(LohenHomework.RUIN_GUARD_STEP, 3, LohenHomework.CANYON, 45,
+                    List.of(LohenHomework.RUIN_GUARD_GROUP), List.of(new Round("Q7009604", List.of(RUIN_GUARD)))));
 
     private final Player player;
     private final VentiHomework venti;
     private final DurinHomework durin;
     private final RazorHomework razor;
     private final VarkaHomework varka;
+    private final LohenHomework lohen;
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -153,6 +157,7 @@ public final class WitchHomeworkEncounters {
         this.durin = new DurinHomework(player);
         this.razor = new RazorHomework(player);
         this.varka = new VarkaHomework(player);
+        this.lohen = new LohenHomework(player);
     }
 
     void tick() {
@@ -170,6 +175,7 @@ public final class WitchHomeworkEncounters {
             durin.reset();
             razor.reset();
             varka.reset();
+            lohen.reset();
             reset();
             return;
         }
@@ -182,6 +188,7 @@ public final class WitchHomeworkEncounters {
         durin.tick(currentScene);
         razor.tick(currentScene, nowNanos);
         varka.tick(currentScene, nowNanos);
+        lohen.tick(currentScene, nowNanos);
 
         for (var objective : OBJECTIVES) {
             if (currentScene.getId() != objective.sceneId()
@@ -288,6 +295,9 @@ public final class WitchHomeworkEncounters {
             if (objective.sceneId() == RazorHomework.SCENE_ID) {
                 Grasscutter.getLogger().info("Spawned {} monsters for Razor's homework step {} uid={}",
                         spawned.size(), objective.questId(), player.getUid());
+            }
+            if (objective.questId() == LohenHomework.RUIN_GUARD_STEP) {
+                Grasscutter.getLogger().info("Spawned the Ruin Guard for Lohen's homework uid={}", player.getUid());
             }
             return;
         }

@@ -630,6 +630,84 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void lohenRuinGuardCreditsOnlyItsQuestAndRestoresTheLaterTalkActors() throws Exception {
+        var npcs = GameData.getNpcDataMap();
+        var ids = List.of(1312, 1313, 1320, 1322, 1326);
+        var previous = ids.stream().map(id -> npcs.put(id,
+                JsonUtils.decode("{id:%d}".formatted(id), NpcData.class))).toList();
+        try (var fixture = new Fixture(19)) {
+            assertEquals(7009604, fixture.objective.questId());
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            var retry = fixture.addPlot(7009609, 70096);
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(3));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_FINISHED, retry.getState());
+            assertTrue(fixture.scene.getEntities().isEmpty());
+            fixture.quest.setState(QUEST_STATE_UNFINISHED);
+            fixture.player.getPosition().addX(46);
+            fixture.encounters.tick();
+            assertTrue(fixture.scene.getEntities().isEmpty());
+            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            var guard = assertInstanceOf(EntityMonster.class,
+                    fixture.scene.getEntities().values().iterator().next());
+            assertEquals(24010101, guard.getEntityTypeId());
+            assertEquals(1, fixture.scene.getEntities().size());
+            assertTrue(fixture.completed.isEmpty());
+            fixture.scene.killEntity(guard);
+            awaitQuestEvents();
+            assertEquals(List.of("Q7009604"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+
+            var parent = fixture.quest.getMainQuest();
+            var canyon = addLohenDialogue(parent, 7009607, 7009604);
+            fixture.encounters.tick();
+            assertEquals(List.of(1312, 1313, 1326), fixture.scene.getEntities().values().stream()
+                    .map(GameEntity::getEntityTypeId).sorted().toList());
+            assertEquals(QUEST_STATE_UNFINISHED, canyon.getState());
+            canyon.setState(QUEST_STATE_FINISHED);
+
+            var mountain = addLohenDialogue(parent, 7009605, 7009605);
+            var storyScene = new Scene(fixture.world, TestWorld.sceneData(20369, SceneType.SCENE_WORLD)) {
+                @Override
+                public synchronized void addEntity(GameEntity entity) {
+                    getEntities().put(entity.getId(), entity);
+                }
+            };
+            fixture.player.setScene(storyScene);
+            fixture.player.getPosition().set(new Position(1138.801f, 506.244f, -832.067f));
+            fixture.encounters.tick();
+            assertEquals(List.of(1320, 1326), storyScene.getEntities().values().stream()
+                    .map(GameEntity::getEntityTypeId).sorted().toList());
+            assertEquals(QUEST_STATE_UNFINISHED, mountain.getState());
+            mountain.setState(QUEST_STATE_FINISHED);
+
+            var lair = addLohenDialogue(parent, 7009606, 7009606);
+            fixture.player.setScene(fixture.scene);
+            fixture.player.getPosition().set(new Position(2522.423f, 225.434f, 85.843f));
+            fixture.encounters.tick();
+            assertEquals(List.of(1322, 1326), fixture.scene.getEntities().values().stream()
+                    .map(GameEntity::getEntityTypeId).sorted().toList());
+            assertEquals(QUEST_STATE_UNFINISHED, lair.getState());
+        } finally {
+            for (int i = 0; i < ids.size(); i++) Fixture.restore(npcs, ids.get(i), previous.get(i));
+        }
+    }
+
+    private static GameQuest addLohenDialogue(GameMainQuest parent, int id, int talk) {
+        var data = JsonUtils.decode("""
+                {subId:%d,mainId:70096,
+                 finishCond:[{type:QUEST_CONTENT_COMPLETE_TALK,param:[%d,0]}],failCond:[]}
+                """.formatted(id, talk), QuestData.class);
+        var step = new GameQuest(parent, data);
+        step.setState(QUEST_STATE_UNFINISHED);
+        parent.getChildQuests().put(id, step);
+        return step;
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();
@@ -710,7 +788,7 @@ class WitchHomeworkEncountersTest {
                         completed.add(key);
                         getChildQuestById(id).setState(QUEST_STATE_FINISHED);
                     } else if (type == QuestContent.QUEST_CONTENT_FINISH_PLOT
-                            && (id == 1000706 || id == 1000802)) {
+                            && (id == 1000706 || id == 1000802 || id == 7009604)) {
                         var plot = getChildQuestById(params[0]);
                         if (plot != null && plot.getState() == QUEST_STATE_UNFINISHED) {
                             finishedPlots.add(params[0]);
