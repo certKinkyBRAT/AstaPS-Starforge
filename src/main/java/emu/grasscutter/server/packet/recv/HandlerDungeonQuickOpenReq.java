@@ -1,7 +1,9 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
+import emu.grasscutter.game.dungeons.TrounceQuickChallenge;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.Opcodes;
 import emu.grasscutter.net.packet.PacketHandler;
@@ -19,6 +21,9 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
         int entryConfigId = _DungeonQuickOpenReq.parseFrom(payload).getDungeonEntryConfigId();
         var player = session.getPlayer();
         boolean accepted = DomainDungeonHelper.handleQuickOpen(player, entryConfigId);
+        var entry = GameData.getDungeonEntryDataMap().get(entryConfigId);
+        session.setTrounceQuickChallengeEntryId(
+                accepted && TrounceQuickChallenge.isListedTrounceEntry(entry) ? entryConfigId : 0);
         if (accepted) {
             // The client rebuilds the Handbook list when it returns from the picker.
             session.requestDomainHandbookRefresh();

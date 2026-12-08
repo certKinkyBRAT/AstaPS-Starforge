@@ -34,16 +34,28 @@ public final class TrounceQuickChallenge {
                 || !canStart(player)
                 || !eligibleTier(player, GameData.getDungeonDataMap().get(dungeonId))) return false;
         for (var entry : GameData.getDungeonEntryDataMap().values()) {
-            if (!isListedTrounceEntry(entry) || entry.getDungeonEntryId() != pointId) continue;
-            var point = GameData.getScenePointEntryById(entry.getSceneId(), pointId);
-            if (point != null
-                    && isEntrance(point.getPointData())
-                    && Arrays.stream(point.getPointData().getDungeonIds())
-                            .anyMatch(id -> id == dungeonId)) {
+            if (entry.getDungeonEntryId() == pointId && containsTier(entry, dungeonId)) {
                 return true;
             }
         }
         return false;
+    }
+
+    public static boolean canStartSelectedTier(Player player, int entryConfigId, int dungeonId) {
+        return entryConfigId > 0
+                && canStart(player)
+                && eligibleTier(player, GameData.getDungeonDataMap().get(dungeonId))
+                && containsTier(GameData.getDungeonEntryDataMap().get(entryConfigId), dungeonId);
+    }
+
+    private static boolean containsTier(DungeonEntryData entry, int dungeonId) {
+        if (!isListedTrounceEntry(entry)) return false;
+        var point =
+                GameData.getScenePointEntryById(entry.getSceneId(), entry.getDungeonEntryId());
+        return point != null
+                && isEntrance(point.getPointData())
+                && Arrays.stream(point.getPointData().getDungeonIds())
+                        .anyMatch(id -> id == dungeonId);
     }
 
     private static boolean canStart(Player player) {

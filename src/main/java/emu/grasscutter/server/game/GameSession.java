@@ -27,6 +27,7 @@ public class GameSession implements GameSessionManager.KcpChannel {
     // Session-scoped GM playback completions must not drive gameplay state machines.
     private final ManualCutsceneTracker manualCutscenes = new ManualCutsceneTracker();
     private final AtomicBoolean domainHandbookRefreshPending = new AtomicBoolean();
+    @Getter @Setter private int trounceQuickChallengeEntryId;
 
     public void requestDomainHandbookRefresh() {
         domainHandbookRefreshPending.set(true);
