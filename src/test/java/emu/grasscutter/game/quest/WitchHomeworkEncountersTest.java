@@ -161,6 +161,92 @@ class WitchHomeworkEncountersTest {
     }
 
     @Test
+    void ventiWindRouteSpawnsOnceAndTheSundialReturnsThePlayerToTheIsland() throws Exception {
+        var gadgets = GameData.getGadgetDataMap();
+        var updraft = gadgets.put(40200001, JsonUtils.decode("{id:40200001,type:AirflowField}", GadgetData.class));
+        var ring = gadgets.put(70690001, JsonUtils.decode("{id:70690001,type:SpeedupField}", GadgetData.class));
+        try (var fixture = new Fixture(6)) {
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            var route = fixture.addVentiPlot(1000702);
+            fixture.player.getPosition().set(new Position(2181.662f, 259.460f, -1735.252f));
+            fixture.encounters.tick(0);
+            int windGadgets = fixture.scene.getEntities().size();
+            assertTrue(windGadgets > 30);
+            assertEquals(1, fixture.scene.getEntities().values().stream()
+                    .filter(entity -> entity.getEntityTypeId() == 40200001).count());
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(1));
+            assertEquals(windGadgets, fixture.scene.getEntities().size());
+            assertTrue(fixture.world.transfers.isEmpty());
+
+            fixture.world.transferResult = true;
+            fixture.world.transferEffect = (player, teleport) -> player.getPosition().set(teleport.getTeleportTo());
+            fixture.player.getPosition().set(new Position(2180.980f, 258.766f, -1738.471f));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(2));
+            assertEquals(1, fixture.world.transfers.size());
+            assertEquals(emu.grasscutter.server.event.player.PlayerTeleportEvent.TeleportType.SCRIPT,
+                    fixture.world.transfers.getFirst().getTeleportType());
+            assertTrue(fixture.player.getPosition().computeDistance(fixture.objective.position()) < 1);
+            assertEquals(QUEST_STATE_UNFINISHED, route.getState());
+
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(3));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(6));
+            awaitQuestEvents();
+            assertEquals(List.of(1000702), fixture.finishedPlots);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(7));
+            assertTrue(fixture.scene.getEntities().isEmpty());
+        } finally {
+            Fixture.restore(gadgets, 40200001, updraft);
+            Fixture.restore(gadgets, 70690001, ring);
+        }
+    }
+
+    @Test
+    void ventiIslandPlotsWaitForArrivalAndTheAmbushRequiresAllFiveEnemies() throws Exception {
+        try (var fixture = new Fixture(6)) {
+            assertEquals(1000706, fixture.objective.questId());
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            var leadIn = fixture.addVentiPlot(1000709);
+            fixture.player.getPosition().addX(60);
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(4));
+            awaitQuestEvents();
+            assertTrue(fixture.finishedPlots.isEmpty());
+
+            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(8));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_FINISHED, leadIn.getState());
+            var intro = fixture.addVentiPlot(1000712);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(9));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(12));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_FINISHED, intro.getState());
+            assertEquals(List.of(1000709, 1000712), fixture.finishedPlots);
+
+            fixture.quest.setState(QUEST_STATE_UNFINISHED);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(13));
+            var enemies = new ArrayList<>(fixture.scene.getEntities().values());
+            assertEquals(List.of(20011101, 20011101, 22040201, 22040201, 22120401),
+                    enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+            for (var enemy : enemies.subList(0, 4)) fixture.scene.killEntity(enemy);
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            fixture.scene.killEntity(enemies.getLast());
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000706"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+
+            var ending = fixture.addVentiPlot(1000711);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(14));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(17));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_FINISHED, ending.getState());
+            assertEquals(List.of(1000709, 1000712, 1000711), fixture.finishedPlots);
+        }
+    }
+
+    @Test
     void nicoleChestCreditsOnlyTheNearbyOwnerFinishingTheInteraction() throws Exception {
         try (var fixture = new Fixture(2)) {
             fixture.encounters.tick();
@@ -201,8 +287,10 @@ class WitchHomeworkEncountersTest {
         };
         final WitchHomeworkEncounters encounters = new WitchHomeworkEncounters(player);
         final WitchHomeworkEncounters.Objective objective;
+        final TestWorld world;
         final Scene scene;
         final List<String> completed = new ArrayList<>();
+        final List<Integer> finishedPlots = new ArrayList<>();
         final GameQuest quest;
         final QuestData previousQuest;
         final GadgetData previousGadget;
@@ -213,7 +301,7 @@ class WitchHomeworkEncountersTest {
             SERVER.game.enableScriptInBigWorld = true;
             GAME_OPTIONS.questing.enabled = true;
             objective = WitchHomeworkEncounters.OBJECTIVES.get(index);
-            var world = TestWorld.create(player);
+            world = TestWorld.create(player);
             scene = new Scene(world, TestWorld.sceneData(objective.sceneId(), SceneType.SCENE_WORLD)) {
                 @Override
                 public synchronized void addEntity(GameEntity entity) {
@@ -238,6 +326,12 @@ class WitchHomeworkEncountersTest {
                     if (type == QUEST_CONTENT_LUA_NOTIFY) {
                         completed.add(key);
                         getChildQuestById(id).setState(QUEST_STATE_FINISHED);
+                    } else if (type == QuestContent.QUEST_CONTENT_FINISH_PLOT && id == 1000706) {
+                        var plot = getChildQuestById(params[0]);
+                        if (plot != null && plot.getState() == QUEST_STATE_UNFINISHED) {
+                            finishedPlots.add(params[0]);
+                            plot.setState(QUEST_STATE_FINISHED);
+                        }
                     }
                 }
             };
@@ -251,6 +345,19 @@ class WitchHomeworkEncountersTest {
             quest.setState(QUEST_STATE_UNFINISHED);
             parent.getChildQuests().put(id, quest);
             player.getQuestManager().getMainQuests().put(parentId, parent);
+        }
+
+        GameQuest addVentiPlot(int id) {
+            var data = JsonUtils.decode(
+                    """
+                    {subId:%d,mainId:10007,
+                     finishCond:[{type:QUEST_CONTENT_FINISH_PLOT,param:[%d,0],param_str:''}],failCond:[]}
+                    """.formatted(id, id),
+                    QuestData.class);
+            var plot = new GameQuest(quest.getMainQuest(), data);
+            plot.setState(QUEST_STATE_UNFINISHED);
+            quest.getMainQuest().getChildQuests().put(id, plot);
+            return plot;
         }
 
         @Override

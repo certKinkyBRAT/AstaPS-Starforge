@@ -43,6 +43,9 @@ public final class WitchHomeworkEncounters {
     private static final int SUCROSE_WINDRISE_FIGHT = 1000903;
     private static final int SUCROSE_DRAGONSPINE_FIGHT = 1000910;
     private static final int OVERGROWN_WHOPPERFLOWER = 26010105;
+    private static final int ANEMO_MIMESIS = 22120401;
+    private static final int ELECTRO_RIFTHOUND_WHELP = 22040201;
+    private static final int LARGE_HYDRO_SLIME = 20011101;
     private static final float WHOPPERFLOWER_DEFEAT_HP_RATIO = 0.03f;
     private static final long WHOPPERFLOWER_DEATH_DELAY = TimeUnit.SECONDS.toNanos(5);
 
@@ -78,9 +81,14 @@ public final class WitchHomeworkEncounters {
             SPRINGVALE_ARRIVAL,
             new Objective(SUCROSE_DRAGONSPINE_FIGHT, 3, new Position(1084.830f, 285.861f, -439.052f), 30,
                     List.of(133002177),
-                    List.of(new Round("Q1000910", List.of(OVERGROWN_WHOPPERFLOWER)))));
+                    List.of(new Round("Q1000910", List.of(OVERGROWN_WHOPPERFLOWER)))),
+            new Objective(VentiHomework.AMBUSH, 3, new Position(2630.297f, 200.207f, -2356.108f), 45,
+                    List.of(VentiHomework.AMBUSH_GROUP),
+                    List.of(new Round("Q1000706", List.of(ANEMO_MIMESIS, ELECTRO_RIFTHOUND_WHELP,
+                            ELECTRO_RIFTHOUND_WHELP, LARGE_HYDRO_SLIME, LARGE_HYDRO_SLIME)))));
 
     private final Player player;
+    private final VentiHomework venti;
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -93,6 +101,7 @@ public final class WitchHomeworkEncounters {
 
     WitchHomeworkEncounters(Player player) {
         this.player = player;
+        this.venti = new VentiHomework(player);
     }
 
     void tick() {
@@ -106,6 +115,13 @@ public final class WitchHomeworkEncounters {
                 || currentScene.getWorld().getHost() != player
                 || currentScene.getWorld().isMultiplayer()
                 || player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
+            venti.reset();
+            reset();
+            return;
+        }
+
+        venti.tick(currentScene, nowNanos);
+        if (player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
             reset();
             return;
         }
