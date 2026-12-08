@@ -35,6 +35,7 @@ public final class WitchHomeworkEncounters {
     private static final int HILICHURL = 21010201;
     private static final int ANEMO_SLIME = 20010301;
     private static final int ELECTRO_SLIME = 20010501;
+    private static final int EYE_OF_THE_STORM = 20020101;
 
     record Objective(int questId, int sceneId, Position position, int radius,
             List<Integer> nativeGroups, List<Round> rounds) {}
@@ -55,7 +56,10 @@ public final class WitchHomeworkEncounters {
                     List.of(new Round("Q1001007", List.of(HILICHURL, HILICHURL, ANEMO_SLIME)))),
             new Objective(7615907, 20354, new Position(49.194f, 5.831f, -4.851f), 40,
                     List.of(220354001),
-                    List.of(new Round("Q7615906", List.of()))));
+                    List.of(new Round("Q7615906", List.of()))),
+            new Objective(1000903, 3, new Position(1957.817f, 195.023f, -1265.416f), 35,
+                    List.of(133001186),
+                    List.of(new Round("Q1000903", List.of(EYE_OF_THE_STORM)))));
 
     private final Player player;
     private final Set<String> dispatchedSignals = new HashSet<>();

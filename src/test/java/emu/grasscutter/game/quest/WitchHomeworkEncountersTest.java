@@ -17,6 +17,7 @@ import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.quest.enums.QuestContent;
+import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InterOpTypeOuterClass.InterOpType;
@@ -52,6 +53,44 @@ class WitchHomeworkEncountersTest {
                 assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
                 assertTrue(fixture.scene.getEntities().isEmpty());
             }
+        }
+    }
+
+    @Test
+    void sucroseWindriseOnlyCreditsTheEyeSpawnedForTheActiveQuest() throws Exception {
+        try (var fixture = new Fixture(3)) {
+            int eyeOfTheStorm = 20020101;
+            assertEquals(1000903, fixture.objective.questId());
+            assertEquals(List.of(133001186), fixture.objective.nativeGroups());
+            fixture.quest.setState(QUEST_STATE_UNSTARTED);
+            fixture.encounters.tick();
+            assertTrue(fixture.scene.getEntities().isEmpty());
+
+            fixture.quest.setState(QUEST_STATE_UNFINISHED);
+            fixture.player.getPosition().addX(55);
+            fixture.encounters.tick();
+            assertTrue(fixture.scene.getEntities().isEmpty());
+            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.encounters.tick();
+            fixture.encounters.tick();
+            assertEquals(1, fixture.scene.getEntities().size());
+            var target = (EntityMonster) fixture.scene.getEntities().values().iterator().next();
+            assertTrue(target.isQuestEncounter());
+            assertEquals(eyeOfTheStorm, target.getEntityTypeId());
+
+            var regularEye = new EntityMonster(fixture.scene, GameData.getMonsterDataMap().get(eyeOfTheStorm),
+                    new Position(1959.685f, 195.303f, -1276.604f), new Position(), 15);
+            regularEye.onDeath(0);
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            assertEquals(QUEST_STATE_UNFINISHED, fixture.quest.getState());
+
+            fixture.scene.getEntities().remove(target.getId());
+            target.onDeath(0);
+            target.onDeath(0);
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000903"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
         }
     }
 
@@ -119,7 +158,8 @@ class WitchHomeworkEncountersTest {
             player.setSceneLoadState(Player.SceneLoadState.LOADED);
             player.getPosition().set(objective.position());
             objective.rounds().stream().flatMap(wave -> wave.enemies().stream()).distinct().forEach(id -> {
-                var data = JsonUtils.decode("{id:%d,hpBase:50}".formatted(id), MonsterData.class);
+                var data = JsonUtils.decode("{id:%d,hpBase:50,type:MONSTER_ORDINARY}".formatted(id),
+                        MonsterData.class);
                 previousMonsters.put(id, GameData.getMonsterDataMap().put(id, data));
             });
             previousGadget = GameData.getGadgetDataMap().put(70211101,
