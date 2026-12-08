@@ -556,6 +556,70 @@ class WitchHomeworkEncountersTest {
         }
     }
 
+    @Test
+    void varkaPigeonApproachRequiresTheClearingAndRestoresTheRemainingTalkActors() throws Exception {
+        var monsters = GameData.getMonsterDataMap();
+        var oldPigeon = monsters.put(28030307,
+                JsonUtils.decode("{id:28030307,type:MONSTER_ORDINARY,hpBase:50}", MonsterData.class));
+        var npcs = GameData.getNpcDataMap();
+        var oldVarka = npcs.put(1310, JsonUtils.decode("{id:1310}", NpcData.class));
+        var oldElla = npcs.put(1565, JsonUtils.decode("{id:1565}", NpcData.class));
+        try (var fixture = new Fixture(0)) {
+            fixture.player.getQuestManager().getMainQuests().remove(10010);
+            var parent = new GameMainQuest(fixture.player, 70074) {
+                @Override
+                public void tryFinishSubQuests(QuestContent type, String key, int... params) {
+                    if (type == QUEST_CONTENT_LUA_NOTIFY && key.equals("Q7007407")) {
+                        getChildQuestById(7007407).setState(QUEST_STATE_FINISHED);
+                        fixture.completed.add(key);
+                    }
+                }
+            };
+            fixture.player.getQuestManager().getMainQuests().put(70074, parent);
+            var approach = addVarkaStep(parent, 7007407);
+            fixture.player.getPosition().set(new Position(1925, 220.867f, -1100.694f));
+            fixture.encounters.tick(0);
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
+            awaitQuestEvents();
+            assertEquals(QUEST_STATE_UNFINISHED, approach.getState());
+            assertEquals(3, fixture.scene.getEntities().size());
+
+            fixture.player.getPosition().set(new Position(1910.726f, 220.867f, -1100.694f));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(6));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(7));
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(8));
+            awaitQuestEvents();
+            assertEquals(List.of("Q7007407"), fixture.completed);
+            assertEquals(1, fixture.player.getPlayerProgress().getCurrentProgress("Q7007407"));
+
+            var windriseTalk = addVarkaStep(parent, 7007408);
+            fixture.player.getPosition().set(new Position(1933.467f, 220.590f, -1097.357f));
+            fixture.encounters.tick();
+            assertEquals(List.of(1310), fixture.scene.getEntities().values().stream()
+                    .map(GameEntity::getEntityTypeId).toList());
+            assertEquals(QUEST_STATE_UNFINISHED, windriseTalk.getState());
+            windriseTalk.setState(QUEST_STATE_FINISHED);
+
+            var gorgeTalk = addVarkaStep(parent, 7007409);
+            fixture.player.getPosition().set(new Position(1597.282f, 245.475f, -1592.992f));
+            fixture.encounters.tick();
+            assertEquals(List.of(1310, 1565), fixture.scene.getEntities().values().stream()
+                    .map(GameEntity::getEntityTypeId).sorted().toList());
+            assertEquals(QUEST_STATE_UNFINISHED, gorgeTalk.getState());
+        } finally {
+            Fixture.restore(monsters, 28030307, oldPigeon);
+            Fixture.restore(npcs, 1310, oldVarka);
+            Fixture.restore(npcs, 1565, oldElla);
+        }
+
+        var crouch = emu.grasscutter.net.proto.MotionStateOuterClass.MotionState.MotionState_MOTION_CROUCH_MOVE;
+        var run = emu.grasscutter.net.proto.MotionStateOuterClass.MotionState.MotionState_MOTION_RUN;
+        assertTrue(VarkaHomework.isQuietMotion(crouch));
+        assertFalse(VarkaHomework.isQuietMotion(run));
+    }
+
     private static GameQuest addVarkaStep(GameMainQuest parent, int id) {
         var data = JsonUtils.decode("{subId:%d,mainId:70074,finishCond:[],failCond:[]}".formatted(id),
                 QuestData.class);
