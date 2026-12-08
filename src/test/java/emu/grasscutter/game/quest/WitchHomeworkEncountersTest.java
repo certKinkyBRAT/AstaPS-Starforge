@@ -14,6 +14,7 @@ import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
@@ -23,6 +24,7 @@ import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InterOpTypeOuterClass.InterOpType;
+import emu.grasscutter.net.proto.SelectWorktopOptionReqOuterClass.SelectWorktopOptionReq;
 import emu.grasscutter.utils.JsonUtils;
 import java.util.ArrayList;
 import java.util.List;
@@ -249,6 +251,64 @@ class WitchHomeworkEncountersTest {
             awaitQuestEvents();
             assertEquals(QUEST_STATE_FINISHED, ending.getState());
             assertEquals(List.of(1000709, 1000712, 1000711), fixture.finishedPlots);
+        }
+    }
+
+    @Test
+    void fischlCluesCreditOnlyTheirExactNearbyInvestigation() throws Exception {
+        var gadgets = GameData.getGadgetDataMap();
+        var oldClue = gadgets.put(70360003, JsonUtils.decode("{id:70360003,type:Worktop}", GadgetData.class));
+        var signals = List.of("Q1000303", "Q100304", "Q100305", "Q100307");
+        try {
+            for (int i = 0; i < signals.size(); i++) {
+                try (var fixture = new Fixture(7 + i)) {
+                    fixture.encounters.tick();
+                    assertEquals(1, fixture.scene.getEntities().size());
+                    var clue = (EntityGadget) fixture.scene.getEntities().values().iterator().next();
+                    assertEquals(fixture.objective.questId(), clue.getConfigId());
+                    var worktop = assertInstanceOf(GadgetWorktop.class, clue.getContent());
+                    assertEquals(java.util.Set.of(1000), worktop.getWorktopOptions());
+                    var selection = SelectWorktopOptionReq.newBuilder()
+                            .setGadgetEntityId(clue.getId()).setOptionId(1000).build();
+
+                    fixture.player.getPosition().addX(7);
+                    fixture.scene.selectWorktopOptionWith(selection);
+                    fixture.player.getPosition().set(fixture.objective.position());
+                    fixture.scene.selectWorktopOptionWith(selection.toBuilder().setOptionId(999).build());
+                    awaitQuestEvents();
+                    assertTrue(fixture.completed.isEmpty());
+                    assertSame(clue, fixture.scene.getEntityById(clue.getId()));
+
+                    fixture.scene.selectWorktopOptionWith(selection);
+                    fixture.scene.selectWorktopOptionWith(selection);
+                    awaitQuestEvents();
+                    var signal = signals.get(i);
+                    assertEquals(List.of(signal), fixture.completed);
+                    assertEquals(1, fixture.player.getPlayerProgress().getCurrentProgress(signal));
+                    assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
+                    assertNull(fixture.scene.getEntityById(clue.getId()));
+                }
+            }
+        } finally {
+            Fixture.restore(gadgets, 70360003, oldClue);
+        }
+    }
+
+    @Test
+    void fischlNodKraiEncounterRequiresBothExiles() throws Exception {
+        try (var fixture = new Fixture(11)) {
+            assertEquals(1000310, fixture.objective.questId());
+            assertEquals(20299, fixture.scene.getId());
+            fixture.encounters.tick();
+            var enemies = new ArrayList<>(fixture.scene.getEntities().values());
+            assertEquals(List.of(22130005, 22130110), enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+            fixture.scene.killEntity(enemies.getFirst());
+            awaitQuestEvents();
+            assertTrue(fixture.completed.isEmpty());
+            fixture.scene.killEntity(enemies.getLast());
+            awaitQuestEvents();
+            assertEquals(List.of("Q1000310"), fixture.completed);
+            assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
         }
     }
 

@@ -12,6 +12,7 @@ import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.entity.gadget.CreditsOwnInteraction;
 import emu.grasscutter.game.entity.gadget.GadgetContent;
+import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.world.Position;
@@ -24,6 +25,7 @@ import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.constants.ScriptGadgetState;
 import emu.grasscutter.scripts.data.SceneMonster;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
+import emu.grasscutter.server.packet.send.PacketWorktopOptionNotify;
 import emu.grasscutter.utils.FileUtils;
 import java.nio.file.Files;
 import java.util.ArrayDeque;
@@ -36,6 +38,10 @@ import java.util.concurrent.TimeUnit;
 /** Local replacements for missing quest scene callbacks. */
 public final class WitchHomeworkEncounters {
     private static final int CHEST_GADGET_ID = 70211101;
+    private static final int CLUE_GADGET_ID = 70360003;
+    private static final int INVESTIGATE_OPTION = 1000;
+    private static final Set<Integer> FISCHL_CLUES = Set.of(1000303, 1000304, 1000305, 1000307);
+    private static final int FISCHL_NOD_KRAI_FIGHT = 1000310;
     private static final int HILICHURL = 21010201;
     private static final int ANEMO_SLIME = 20010301;
     private static final int ELECTRO_SLIME = 20010501;
@@ -46,6 +52,8 @@ public final class WitchHomeworkEncounters {
     private static final int ANEMO_MIMESIS = 22120401;
     private static final int ELECTRO_RIFTHOUND_WHELP = 22040201;
     private static final int LARGE_HYDRO_SLIME = 20011101;
+    private static final int WILDERNESS_EXILE_FEMALE = 22130005;
+    private static final int WILDERNESS_EXILE_MALE = 22130110;
     private static final float WHOPPERFLOWER_DEFEAT_HP_RATIO = 0.03f;
     private static final long WHOPPERFLOWER_DEATH_DELAY = TimeUnit.SECONDS.toNanos(5);
 
@@ -85,7 +93,17 @@ public final class WitchHomeworkEncounters {
             new Objective(VentiHomework.AMBUSH, 3, new Position(2630.297f, 200.207f, -2356.108f), 45,
                     List.of(VentiHomework.AMBUSH_GROUP),
                     List.of(new Round("Q1000706", List.of(ANEMO_MIMESIS, ELECTRO_RIFTHOUND_WHELP,
-                            ELECTRO_RIFTHOUND_WHELP, LARGE_HYDRO_SLIME, LARGE_HYDRO_SLIME)))));
+                            ELECTRO_RIFTHOUND_WHELP, LARGE_HYDRO_SLIME, LARGE_HYDRO_SLIME)))),
+            new Objective(1000303, 3, new Position(1734.930f, 276.538f, 473.086f), 18,
+                    List.of(133102309, 133102310), List.of(new Round("Q1000303", List.of()))),
+            new Objective(1000304, 3, new Position(1743.594f, 275.186f, 477.531f), 18,
+                    List.of(133102309, 133102310), List.of(new Round("Q100304", List.of()))),
+            new Objective(1000305, 3, new Position(1739.781f, 275.688f, 465.709f), 18,
+                    List.of(133102309, 133102310), List.of(new Round("Q100305", List.of()))),
+            new Objective(1000307, 3, new Position(1743.876f, 274.695f, 463.978f), 18,
+                    List.of(133102304), List.of(new Round("Q100307", List.of()))),
+            new Objective(FISCHL_NOD_KRAI_FIGHT, 20299, new Position(1604.090f, 204.580f, 9690.480f), 30,
+                    List.of(), List.of(new Round("Q1000310", List.of(WILDERNESS_EXILE_FEMALE, WILDERNESS_EXILE_MALE)))));
 
     private final Player player;
     private final VentiHomework venti;
@@ -140,9 +158,7 @@ public final class WitchHomeworkEncounters {
             if (quest != active || scene != currentScene || startedAt != active.getStartTime()) {
                 reset();
                 if (!matchesObjectives(active.getQuestData(), objective)
-                        || objective.nativeGroups().stream().anyMatch(group -> Files.isRegularFile(
-                                FileUtils.getResourcePath("Scripts/Scene/%d/scene%d_group%d.lua"
-                                        .formatted(objective.sceneId(), objective.sceneId(), group))))) return;
+                        || hasNativeEncounter(objective)) return;
                 quest = active;
                 encounter = objective;
                 startedAt = active.getStartTime();
@@ -166,6 +182,15 @@ public final class WitchHomeworkEncounters {
                 && !quest.getMainQuest().isFinished();
     }
 
+    private static boolean hasNativeEncounter(Objective objective) {
+        if (objective.questId() == FISCHL_NOD_KRAI_FIGHT) {
+            return Files.isRegularFile(FileUtils.getResourcePath("Scripts/Scene/20299/scene20299_block20299.lua"));
+        }
+        return objective.nativeGroups().stream().anyMatch(group -> Files.isRegularFile(
+                FileUtils.getResourcePath("Scripts/Scene/%d/scene%d_group%d.lua"
+                        .formatted(objective.sceneId(), objective.sceneId(), group))));
+    }
+
     static boolean matchesObjectives(QuestData data, Objective objective) {
         return data.getSubId() == objective.questId()
                 && data.getFinishCond().size() == objective.rounds().size()
@@ -187,7 +212,12 @@ public final class WitchHomeworkEncounters {
                 dispatch(round);
                 return;
             }
-            if (next.isChest()) {
+            EntityGadget clue = null;
+            if (FISCHL_CLUES.contains(objective.questId())) {
+                if (!GameData.getGadgetDataMap().containsKey(CLUE_GADGET_ID)) return;
+                clue = createClue(objective);
+                spawned.add(clue);
+            } else if (next.isChest()) {
                 if (!GameData.getGadgetDataMap().containsKey(CHEST_GADGET_ID)) return;
                 var chest = new EntityGadget(scene, CHEST_GADGET_ID, objective.position());
                 chest.replaceContent(new QuestChest(chest));
@@ -203,6 +233,7 @@ public final class WitchHomeworkEncounters {
             }
             round = remainingRounds.remove();
             spawned.forEach(scene::addEntity);
+            if (clue != null) player.sendPacket(new PacketWorktopOptionNotify(clue));
             return;
         }
         if (!replayQueued) {
@@ -213,6 +244,28 @@ public final class WitchHomeworkEncounters {
 
     private boolean hasProgress(Round action) {
         return player.getPlayerProgress().getCurrentProgress(action.signal()) >= 1;
+    }
+
+    private EntityGadget createClue(Objective objective) {
+        var clue = new EntityGadget(scene, CLUE_GADGET_ID, new Position(objective.position()));
+        clue.setConfigId(objective.questId());
+        clue.setInteractEnabled(true);
+        var worktop = new GadgetWorktop(clue);
+        worktop.addWorktopOptions(new int[] {INVESTIGATE_OPTION});
+        worktop.setOnSelectWorktopOptionEvent((context, option) -> investigateClue(clue, context, option));
+        clue.replaceContent(worktop);
+        return clue;
+    }
+
+    private synchronized boolean investigateClue(EntityGadget clue, GadgetWorktop worktop, int option) {
+        if (option != INVESTIGATE_OPTION || !worktop.getWorktopOptions().contains(option)
+                || player.getScene() != scene || scene == null || scene.getWorld().isMultiplayer()
+                || scene.getWorld().getHost() != player || !isActive(quest)
+                || player.getPosition().computeDistance(clue.getPosition()) > 6
+                || !spawned.contains(clue)) return false;
+        worktop.removeWorktopOption(option);
+        dispatch(round);
+        return true;
     }
 
     private void dispatch(Round completed) {
