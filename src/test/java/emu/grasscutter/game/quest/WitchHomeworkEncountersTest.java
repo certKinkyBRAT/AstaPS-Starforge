@@ -212,20 +212,26 @@ class WitchHomeworkEncountersTest {
             awaitQuestEvents();
             assertTrue(fixture.finishedPlots.isEmpty());
 
-            fixture.player.getPosition().set(fixture.objective.position());
+            fixture.world.transferResult = true;
+            fixture.world.transferEffect = (player, teleport) -> player.getPosition().set(teleport.getTeleportTo());
+            fixture.player.getPosition().set(new Position(2179.310f, 259.047f, -1732.920f));
             fixture.encounters.tick(TimeUnit.SECONDS.toNanos(5));
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(8));
+            assertEquals(1, fixture.world.transfers.size());
+            assertTrue(fixture.player.getPosition().computeDistance(fixture.objective.position()) < 1);
+
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(6));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(9));
             awaitQuestEvents();
             assertEquals(QUEST_STATE_FINISHED, leadIn.getState());
             var intro = fixture.addVentiPlot(1000712);
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(9));
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(12));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(10));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(13));
             awaitQuestEvents();
             assertEquals(QUEST_STATE_FINISHED, intro.getState());
             assertEquals(List.of(1000709, 1000712), fixture.finishedPlots);
 
             fixture.quest.setState(QUEST_STATE_UNFINISHED);
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(13));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(14));
             var enemies = new ArrayList<>(fixture.scene.getEntities().values());
             assertEquals(List.of(20011101, 20011101, 22040201, 22040201, 22120401),
                     enemies.stream().map(GameEntity::getEntityTypeId).sorted().toList());
@@ -238,8 +244,8 @@ class WitchHomeworkEncountersTest {
             assertEquals(QUEST_STATE_FINISHED, fixture.quest.getState());
 
             var ending = fixture.addVentiPlot(1000711);
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(14));
-            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(17));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(15));
+            fixture.encounters.tick(TimeUnit.SECONDS.toNanos(18));
             awaitQuestEvents();
             assertEquals(QUEST_STATE_FINISHED, ending.getState());
             assertEquals(List.of(1000709, 1000712, 1000711), fixture.finishedPlots);

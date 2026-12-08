@@ -32,6 +32,8 @@ final class VentiHomework {
     static final int AMBUSH_GROUP = 133006011;
     private static final int UPDRAFT = 40200001;
     private static final int WIND_RING = 70690001;
+    private static final float WIND_SHORTCUT_RADIUS = 1.7f;
+    private static final float SUNDIAL_RETURN_RADIUS = 8f;
     private static final long PLOT_GRACE_NANOS = TimeUnit.SECONDS.toNanos(3);
     private static final Set<Integer> ISLAND_STEPS =
             Set.of(1000703, 1000710, 1000708, 1000705, 1000709, 1000712, AMBUSH, 1000711, 1000707);
@@ -77,8 +79,9 @@ final class VentiHomework {
             clearWind();
         }
 
+        float sundialRadius = followWind ? WIND_SHORTCUT_RADIUS : SUNDIAL_RETURN_RADIUS;
         if ((followWind ? missingWind : missingAmbush)
-                && player.getPosition().computeDistance(SUNDIAL) <= 1.7f) {
+                && player.getPosition().computeDistance(SUNDIAL) <= sundialRadius) {
             scene.getWorld().transferPlayerToScene(player, TeleportProperties.builder()
                     .sceneId(SCENE)
                     .enterReason(EnterReason.Lua)
