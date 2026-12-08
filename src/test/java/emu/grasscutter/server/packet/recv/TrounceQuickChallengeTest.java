@@ -16,6 +16,8 @@ import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.DungeonEntryInfoReqOuterClass.DungeonEntryInfoReq;
+import emu.grasscutter.net.proto.DungeonEntryInfoRspOuterClass.DungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.DungeonQuickOpenRsp._DungeonQuickOpenRsp;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoRspOuterClass.GetDailyDungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
@@ -128,13 +130,15 @@ final class TrounceQuickChallengeTest {
             assertEquals(configId, response.getDungeonEntryConfigId());
             assertEquals(
                     42, PacketHead.parseFrom(replies.getLast().getHeader()).getClientSequenceId());
-            assertEquals(recommended, world.transfers.getLast().getDungeonId());
-            assertEquals(sceneId, player.getPrevSceneForDungeon());
-            assertEquals(15, player.getPrevPosForDungeon().getX());
-            assertEquals(0, arena.getPrevScenePoint());
-            assertFalse(player.getUnlockedScenePoints(sceneId).contains(pointId));
+            assertTrue(world.transfers.isEmpty(), "opening the picker must not enter the arena");
 
-            player.setScene(origin);
+            new HandlerDungeonEntryInfoReq().handle(session, header, DungeonEntryInfoReq.newBuilder()
+                    .setSceneId(sceneId).setPointId(pointId).build().toByteArray());
+            var menu = DungeonEntryInfoRsp.parseFrom(player.sent.getLast().getData())
+                    .getDungeonEntryPointList(0);
+            assertEquals(3, menu.getDungeonEntryListCount());
+            assertEquals(recommended, menu.getRecommendDungeonId());
+
             new HandlerPlayerEnterDungeonReq()
                     .handle(
                             session,
@@ -145,6 +149,8 @@ final class TrounceQuickChallengeTest {
                                     .build()
                                     .toByteArray());
             assertEquals(easier, world.transfers.getLast().getDungeonId());
+            assertEquals(sceneId, player.getPrevSceneForDungeon());
+            assertEquals(15, player.getPrevPosForDungeon().getX());
             assertEquals(0, arena.getPrevScenePoint());
             assertFalse(player.getUnlockedScenePoints(sceneId).contains(pointId));
         } finally {

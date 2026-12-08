@@ -8,7 +8,6 @@ import emu.grasscutter.game.dungeons.enums.DungunEntryType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.SceneType;
 import java.util.Arrays;
-import java.util.Comparator;
 
 /** Handbook entry into a weekly boss arena without unlocking its map point. */
 public final class TrounceQuickChallenge {
@@ -22,17 +21,14 @@ public final class TrounceQuickChallenge {
                 && entry.getType() == DungunEntryType.DUNGEON_ENTRY_TYPE_TRIAL;
     }
 
-    public static DungeonData eligibleDungeon(
-            Player player, DungeonEntryData entry, PointData point) {
-        if (!isListedTrounceEntry(entry) || !canStart(player) || !isEntrance(point)) return null;
-        return Arrays.stream(point.getDungeonIds())
-                .mapToObj(GameData.getDungeonDataMap()::get)
-                .filter(dungeon -> eligibleTier(player, dungeon))
-                .max(Comparator.comparingInt(DungeonData::getShowLevel))
-                .orElse(null);
+    public static boolean canOpen(Player player, DungeonEntryData entry, PointData point) {
+        return isListedTrounceEntry(entry) && canStart(player) && isEntrance(point)
+                && Arrays.stream(point.getDungeonIds())
+                        .mapToObj(GameData.getDungeonDataMap()::get)
+                        .anyMatch(dungeon -> eligibleTier(player, dungeon));
     }
 
-    /** Also accepts clients that submit the selected difficulty through PlayerEnterDungeonReq. */
+    /** Validates the tier chosen in the client's domain selection screen. */
     public static boolean canEnterSelectedTier(Player player, int pointId, int dungeonId) {
         if (pointId <= 0
                 || !canStart(player)
@@ -70,10 +66,4 @@ public final class TrounceQuickChallenge {
                 && dungeon.getLimitLevel() <= player.getLevel();
     }
 
-    static boolean enter(Player player, DungeonEntryData entry, PointData point) {
-        var dungeon = eligibleDungeon(player, entry, point);
-        if (dungeon == null) return false;
-        // A remote challenge has no arrival door. Quit returns to the recorded origin.
-        return player.getServer().getDungeonSystem().enterDungeon(player, 0, dungeon.getId(), true);
-    }
 }

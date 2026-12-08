@@ -23,6 +23,7 @@ public class HandlerPlayerEnterDungeonReq extends PacketHandler {
                 !atEntrance
                         && TrounceQuickChallenge.canEnterSelectedTier(
                                 player, req.getPointId(), req.getDungeonId());
+        // A remote run has no arrival door. Quit returns to the recorded origin.
         var success =
                 (atEntrance || quickChallenge)
                         && session.getServer()

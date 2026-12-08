@@ -23,8 +23,8 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         int entryConfigId = readEntryConfigId(payload);
         var player = session.getPlayer();
-        boolean entered = DomainDungeonHelper.handleQuickOpen(player, entryConfigId);
-        var code = entered ? Retcode.RET_SUCC : Retcode.RET_DUNGEON_ENTER_FAIL;
+        boolean accepted = DomainDungeonHelper.handleQuickOpen(player, entryConfigId);
+        var code = accepted ? Retcode.RET_SUCC : Retcode.RET_DUNGEON_ENTER_FAIL;
         var response = new BasePacket(PacketOpcodes.DungeonQuickOpenRsp);
         response.setData(
                 _DungeonQuickOpenRsp.newBuilder()
@@ -36,10 +36,10 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
         if (player != null) {
             Grasscutter.getLogger()
                     .info(
-                            "Dungeon quick challenge uid={} entryConfig={} entered={}",
+                            "Dungeon quick challenge uid={} entryConfig={} accepted={}",
                             player.getUid(),
                             entryConfigId,
-                            entered);
+                            accepted);
         }
     }
 

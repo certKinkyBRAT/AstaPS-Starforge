@@ -462,7 +462,8 @@ public final class DomainDungeonHelper {
         if (point == null || point.getPointData() == null) return false;
         var pointData = point.getPointData();
         if (TrounceQuickChallenge.isListedTrounceEntry(entry)) {
-            return TrounceQuickChallenge.enter(player, entry, pointData);
+            // The reply opens the client difficulty picker. PlayerEnterDungeonReq starts the run.
+            return TrounceQuickChallenge.canOpen(player, entry, pointData);
         }
 
         int[] dungeons = pointData.getDungeonIds();

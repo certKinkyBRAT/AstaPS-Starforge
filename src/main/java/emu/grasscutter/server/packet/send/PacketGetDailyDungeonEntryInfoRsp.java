@@ -115,7 +115,7 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
                         && !player.isScenePointForceLocked(
                                 data.getSceneId(), data.getDungeonEntryId());
         boolean quickChallenge = !unlocked
-                && TrounceQuickChallenge.eligibleDungeon(player, data, pointData) != null;
+                && TrounceQuickChallenge.canOpen(player, data, pointData);
         boolean passed =
                 player.getPlayerProgress() != null
                         && player.getPlayerProgress().getCompletedDungeons() != null
