@@ -2,18 +2,17 @@ package emu.grasscutter.server.packet.send;
 
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.MapLayerInfo;
 import emu.grasscutter.net.proto.PlayerWorldSceneInfoListNotifyOuterClass.PlayerWorldSceneInfoListNotify;
 import emu.grasscutter.net.proto.PlayerWorldSceneInfoOuterClass.PlayerWorldSceneInfo;
-import java.util.Map;
 
 public class PacketPlayerWorldSceneInfoListNotify extends BasePacket {
 
     public PacketPlayerWorldSceneInfoListNotify(Player player) {
         super(PacketOpcodes.PlayerWorldSceneInfoListNotify); // Rename opcode later
 
-        var sceneTags = player.getSceneTags();
 
         PlayerWorldSceneInfoListNotify.Builder proto =
                 PlayerWorldSceneInfoListNotify.newBuilder()
@@ -35,14 +34,7 @@ public class PacketPlayerWorldSceneInfoListNotify extends BasePacket {
             /** Add scene-specific data */
 
             // Scenetags
-            if (sceneTags.keySet().contains(scene)) {
-                worldInfoBuilder.addAllSceneTagIdList(
-                        sceneTags.entrySet().stream()
-                                .filter(e -> e.getKey().equals(scene))
-                                .map(Map.Entry::getValue)
-                                .toList()
-                                .get(0));
-            }
+            worldInfoBuilder.addAllSceneTagIdList(NicoleHomework.sceneTags(player, scene));
 
             // Map layer information (Big world)
             if (scene == 3) {

@@ -437,6 +437,27 @@ public class Avatar {
 
     // Returns a copy of the skill bonus levels for the current skillDepot, capped to avoid invalid
     // levels.
+    public Set<Integer> getSpecialProudSkillsForClient() {
+        var depot = getSkillDepot();
+        if (depot == null) return Set.of();
+        var skills = new HashSet<Integer>();
+        for (var entry : depot.getSpecialProudSkillOpens()) {
+            int skillId = entry.getProudSkillGroupId() * 100 + 1;
+            if (entry.getProudSkillGroupId() > 0 && getProudSkillList().contains(skillId)) {
+                skills.add(skillId);
+            }
+        }
+        return skills;
+    }
+
+    public Set<Integer> getInherentProudSkillsForClient() {
+        var special = getSpecialProudSkillsForClient();
+        if (special.isEmpty()) return getProudSkillList();
+        var skills = new HashSet<>(getProudSkillList());
+        skills.removeAll(special);
+        return skills;
+    }
+
     public Map<Integer, Integer> getProudSkillBonusMap() {
         var map = new Int2IntArrayMap();
         this.skillDepot
@@ -1470,7 +1491,8 @@ public class Avatar {
                         .setSkillDepotId(this.getSkillDepotId())
                         .setCoreProudSkillLevel(this.getCoreProudSkillLevel())
                         .putAllSkillLevelMap(this.getSkillLevelMap())
-                        .addAllInherentProudSkillList(this.getProudSkillList())
+                        .addAllInherentProudSkillList(this.getInherentProudSkillsForClient())
+                        .addAllSpecialProudSkillList(this.getSpecialProudSkillsForClient())
                         .putAllProudSkillExtraLevelMap(this.getProudSkillBonusMap())
                         .setAvatarType(this.getAvatarType())
                         .setBornTime(this.getBornTime())
@@ -1534,7 +1556,8 @@ public class Avatar {
                         .putAllFightPropMap(this.getFightProperties())
                         .setSkillDepotId(this.getSkillDepotId())
                         .setCoreProudSkillLevel(this.getCoreProudSkillLevel())
-                        .addAllInherentProudSkillList(this.getProudSkillList())
+                        .addAllInherentProudSkillList(this.getInherentProudSkillsForClient())
+                        .addAllSpecialProudSkillList(this.getSpecialProudSkillsForClient())
                         .putAllSkillLevelMap(this.getSkillLevelMap())
                         .putAllProudSkillExtraLevelMap(this.getProudSkillBonusMap())
                         .setFetterInfo(avatarFetter)

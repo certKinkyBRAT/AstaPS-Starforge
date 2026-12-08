@@ -10,6 +10,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.quest.enums.QuestCond;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.quest.enums.QuestState;
+import emu.grasscutter.server.packet.send.PacketAvatarSkillDepotChangeNotify;
 import emu.grasscutter.server.packet.send.PacketProudSkillChangeNotify;
 import emu.grasscutter.server.packet.send.PacketScenePointUnlockNotify;
 import java.util.Arrays;
@@ -218,6 +219,7 @@ public final class WitchHomework {
                 }
             }
             player.sendPacket(new PacketProudSkillChangeNotify(avatar));
+            player.sendPacket(new PacketAvatarSkillDepotChangeNotify(avatar));
             changed = true;
         }
         if (changed) player.getTeamManager().sendHexereiState();

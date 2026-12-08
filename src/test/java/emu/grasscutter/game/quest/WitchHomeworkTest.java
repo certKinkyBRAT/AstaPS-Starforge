@@ -21,6 +21,8 @@ import emu.grasscutter.game.quest.content.ContentCompleteTalk;
 import emu.grasscutter.game.quest.enums.QuestCond;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.AvatarSkillDepotChangeNotifyOuterClass.AvatarSkillDepotChangeNotify;
+import emu.grasscutter.server.packet.send.PacketAvatarSkillDepotChangeNotify;
 import emu.grasscutter.server.packet.send.PacketProudSkillChangeNotify;
 import emu.grasscutter.utils.JsonUtils;
 import java.util.ArrayList;
@@ -159,7 +161,7 @@ class WitchHomeworkTest {
     }
 
     @Test
-    void sucroseFinalDialogueUnlocksAndSendsTheProudSkill() {
+    void sucroseFinalDialogueUnlocksAndSendsTheProudSkill() throws Exception {
         var packets = new ArrayList<BasePacket>();
         var player = new Player() {
             private final TeamManager team = new TeamManager(this);
@@ -219,6 +221,7 @@ class WitchHomeworkTest {
             WitchHomework.onQuestFinished(player, 1000910);
             assertFalse(sucrose.getProudSkillList().contains(435101));
             assertFalse(WitchHomework.isHexerei(sucrose));
+            assertTrue(sucrose.toProto().getSpecialProudSkillListList().isEmpty());
 
             assertTrue(talk.isFinishParent());
             assertTrue(dialogue.execute(quest, condition, "", 1000911));
@@ -227,6 +230,14 @@ class WitchHomeworkTest {
             assertTrue(sucrose.getProudSkillList().contains(435101));
             assertTrue(WitchHomework.isHexerei(sucrose));
             assertEquals(1, packets.stream().filter(PacketProudSkillChangeNotify.class::isInstance).count());
+            var update = packets.stream().filter(PacketAvatarSkillDepotChangeNotify.class::isInstance)
+                    .findFirst().orElseThrow();
+            assertEquals(List.of(435101),
+                    AvatarSkillDepotChangeNotify.parseFrom(update.getData()).getSpecialProudSkillListList());
+            sucrose.recalcStats();
+            var loginInfo = sucrose.toProto();
+            assertEquals(List.of(435101), loginInfo.getSpecialProudSkillListList());
+            assertFalse(loginInfo.getInherentProudSkillListList().contains(435101));
         } finally {
             if (previousDepot == null) depots.remove(4301);
             else depots.put(4301, previousDepot);
@@ -234,6 +245,43 @@ class WitchHomeworkTest {
             else skills.put(435101, previousSkill);
             if (previousQuest == null) quests.remove(1000911);
             else quests.put(1000911, previousQuest);
+        }
+    }
+
+    @Test
+    void nicoleTemporarilyExposesTheChessPointAndPreservesAnExistingIslandTag() {
+        var player = new Player();
+        var quests = GameData.getQuestDataMap();
+        var first = quest(player, 76159, 7615901);
+        var parent = first.getMainQuest();
+        var nextData = JsonUtils.decode("{subId:7615902,mainId:76159,finishCond:[],failCond:[]}", QuestData.class);
+        var second = new GameQuest(parent, nextData);
+        parent.getChildQuests().put(7615902, second);
+        var oldFirst = quests.put(7615901, first.getQuestData());
+        var oldSecond = quests.put(7615902, nextData);
+        try {
+            first.setState(QUEST_STATE_UNFINISHED);
+            assertTrue(NicoleHomework.hasTemporaryChessPoint(player, 3, 1576));
+            assertFalse(NicoleHomework.hasTemporaryChessPoint(player, 3, 1577));
+            assertFalse(NicoleHomework.hasTemporaryChessPoint(player, 20354, 1576));
+            assertEquals(java.util.Set.of(190), NicoleHomework.sceneTags(player, 3));
+            assertFalse(player.getSceneTags().containsKey(3));
+            assertFalse(player.getUnlockedScenePoints(3).contains(1576));
+
+            first.setState(QUEST_STATE_FINISHED);
+            second.setState(QUEST_STATE_UNFINISHED);
+            assertFalse(NicoleHomework.hasTemporaryChessPoint(player, 3, 1576));
+            assertTrue(NicoleHomework.sceneTags(player, 3).contains(190));
+            second.setState(QUEST_STATE_FINISHED);
+            assertFalse(NicoleHomework.sceneTags(player, 3).contains(190));
+
+            player.getSceneTags().put(3, java.util.Set.of(190));
+            assertTrue(NicoleHomework.sceneTags(player, 3).contains(190));
+        } finally {
+            if (oldFirst == null) quests.remove(7615901);
+            else quests.put(7615901, oldFirst);
+            if (oldSecond == null) quests.remove(7615902);
+            else quests.put(7615902, oldSecond);
         }
     }
 

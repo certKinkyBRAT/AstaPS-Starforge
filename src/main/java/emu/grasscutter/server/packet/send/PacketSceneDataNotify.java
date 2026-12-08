@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.send;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.world.WorldRegions;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SceneDataNotifyOuterClass.SceneDataNotify;
 
@@ -19,7 +20,7 @@ public class PacketSceneDataNotify extends BasePacket {
                         .setSceneId(sceneId)
                         .setLimitedRegionInfo(WorldRegions.unrestricted())
                         .addAllSceneTagIdList(
-                                owner.getSceneTags().getOrDefault(sceneId, java.util.Set.of()))
+                                NicoleHomework.sceneTags(owner, sceneId))
                         .build());
     }
 }

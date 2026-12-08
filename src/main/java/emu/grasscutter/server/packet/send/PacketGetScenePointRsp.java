@@ -3,6 +3,7 @@ package emu.grasscutter.server.packet.send;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.GetScenePointRspOuterClass.GetScenePointRsp;
 import java.util.LinkedHashSet;
@@ -48,8 +49,9 @@ public class PacketGetScenePointRsp extends BasePacket {
         int lockedCount = 0;
         for (int pointId : pointIds) {
             boolean locked =
-                    player.isScenePointForceLocked(sceneId, pointId)
-                            || !unlockedSet.contains(pointId);
+                    !NicoleHomework.hasTemporaryChessPoint(player, sceneId, pointId)
+                            && (player.isScenePointForceLocked(sceneId, pointId)
+                                    || !unlockedSet.contains(pointId));
 
             // A locked point is simply left out of the unlocked list, which the client draws as a
             // locked waypoint. Putting it on hide_point_list as well took it off the map entirely.
@@ -63,13 +65,18 @@ public class PacketGetScenePointRsp extends BasePacket {
         }
 
         p.addAllLockedPointList(
-                player.getForceLockedScenePoints(sceneId).stream().sorted().toList());
+                player.getForceLockedScenePoints(sceneId).stream()
+                        .filter(pointId -> !NicoleHomework.hasTemporaryChessPoint(player, sceneId, pointId))
+                        .sorted()
+                        .toList());
         synchronized (player) {
             var visibility = new java.util.TreeMap<>(player.getScenePointVisibility(sceneId));
             // Activation and visibility are separate client states, including model-hidden
             // waypoints. Repair old snapshots without replacing quest hide/unhide flags.
             for (int pointId : pointIds) {
-                if (ScenePointVisibility.shouldRevealOnUnlock(player, sceneId, pointId)) {
+                if (NicoleHomework.hasTemporaryChessPoint(player, sceneId, pointId)) {
+                    visibility.put(pointId, true);
+                } else if (ScenePointVisibility.shouldRevealOnUnlock(player, sceneId, pointId)) {
                     visibility.putIfAbsent(pointId, true);
                 }
             }

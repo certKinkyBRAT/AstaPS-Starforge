@@ -7,6 +7,7 @@ import emu.grasscutter.game.player.Player.SceneLoadState;
 import emu.grasscutter.game.props.EnterReason;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.data.TeleportProperties;
+import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.EnterTypeOuterClass.EnterType;
 import emu.grasscutter.net.proto.PlayerEnterSceneNotifyOuterClass.PlayerEnterSceneNotify;
@@ -184,7 +185,7 @@ public class PacketPlayerEnterSceneNotify extends BasePacket {
         var world = owner.getWorld();
         var host = world != null ? world.getHost() : null;
         var tagOwner = host != null ? host : owner;
-        var tags = tagOwner.getSceneTags().getOrDefault(clientSceneId, java.util.Set.of());
+        var tags = NicoleHomework.sceneTags(tagOwner, clientSceneId);
         proto.addAllSceneTagIdList(tags);
     }
 }
