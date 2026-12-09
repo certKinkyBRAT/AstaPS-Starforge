@@ -11,6 +11,7 @@ import emu.grasscutter.game.ability.HymnOfTheMaelstrom;
 import emu.grasscutter.game.ability.LaumaC1HealHelper;
 import emu.grasscutter.game.ability.LohenExtraArtSkillLevelHelper;
 import emu.grasscutter.game.ability.PredicateEvaluator;
+import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.GameEntity;
 import java.util.List;
@@ -43,6 +44,7 @@ public final class ActionApplyModifier extends AbilityActionHandler {
             AbilityModifierAction action,
             ByteString abilityData,
             GameEntity target) {
+        if (JoururiWorkshop.isPhaseTwoShield(target, action.modifierName)) return true;
         if (action.predicates != null && !action.predicates.isEmpty()) {
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> preds =

@@ -10,6 +10,7 @@ import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.game.ability.actions.*;
 import emu.grasscutter.game.ability.mixins.*;
 import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
@@ -1301,6 +1302,11 @@ public final class AbilityManager extends BasePlayerManager {
                 return;
             }
             var modifierLocalId = modChange.getModifierLocalId();
+            if (JoururiWorkshop.isPhaseTwoShield(
+                    entity, instancedAbilityData.modifierNameAt(modifierLocalId))) {
+                JoururiWorkshop.removeClientShield(entity, invoke, modChange);
+                return;
+            }
             var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
             if (modifierData == null) {
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
