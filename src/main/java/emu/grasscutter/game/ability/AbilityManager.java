@@ -11,6 +11,7 @@ import emu.grasscutter.game.ability.actions.*;
 import emu.grasscutter.game.ability.mixins.*;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.dungeons.JoururiWorkshop;
+import emu.grasscutter.game.dungeons.NeoAkashaTerminal;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
@@ -1697,6 +1698,9 @@ public final class AbilityManager extends BasePlayerManager {
         if (key == null && entry.getKey().hasHash()
                 && entry.getKey().getHash() == WildHuntCorrosion.METER_HASH) {
             key = WildHuntCorrosion.METER;
+        }
+        if (key == null && NeoAkashaTerminal.isChargeKey(entry.getKey())) {
+            key = NeoAkashaTerminal.CHARGE_KEY;
         }
         if (key == null || key.startsWith("SGV_")) return;
 

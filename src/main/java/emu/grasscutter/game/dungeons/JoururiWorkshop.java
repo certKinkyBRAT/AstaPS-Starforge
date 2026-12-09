@@ -23,6 +23,10 @@ public final class JoururiWorkshop {
 
     private JoururiWorkshop() {}
 
+    public static boolean isArena(Scene scene) {
+        return scene != null && scene.getId() == SCENE_ID;
+    }
+
     public static Set<Integer> withPhaseTag(Player owner, int sceneId, Set<Integer> tags) {
         if (sceneId != SCENE_ID) return tags;
 
