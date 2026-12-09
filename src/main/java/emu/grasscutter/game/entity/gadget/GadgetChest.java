@@ -271,12 +271,12 @@ public class GadgetChest extends GadgetContent {
                 || !dungeon.isFinishedSuccessfully()
                 || !canClaimBossFlower(player)
                 || !quote.allowed()) {
-            var reason =
-                    quote.refusal() == WeeklyBossClaimState.Refusal.ALREADY_CLAIMED
-                            ? Retcode.RET_BOSS_CHEST_WEEK_NUM_LIMIT
-                            : Retcode.RET_BOSS_CHEST_NO_QUALIFICATION;
             player.sendPacket(
-                    new PacketGadgetInteractRsp(getGadget(), type, op, reason.getNumber()));
+                    new PacketGadgetInteractRsp(
+                            getGadget(),
+                            type,
+                            op,
+                            Retcode.RET_BOSS_CHEST_NO_QUALIFICATION.getNumber()));
             return;
         }
         if (op == InterOpTypeOuterClass.InterOpType.InterOpType_INTER_OP_START) {

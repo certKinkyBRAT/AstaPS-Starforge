@@ -13,7 +13,7 @@ import java.util.Set;
 public final class WeeklyBossClaimState {
     // 7.1 ConstValueExcelConfigData: CONST_VALUE_WEEKLY_BOSS_RESIN_DISCOUNT_PARAM = [3, 0.5]。
     public static final int DISCOUNT_LIMIT = 3;
-    // 7.1 周本 boss_chest.resin 为 60；原版按首领每周限领一次。
+    // Base Resin cost for a Trounce reward.
     public static final int ORIGINAL_RESIN_COST = 60;
     // 与 ShopSystem 的每周刷新采用同一服务器时区和 4 点切换。
     public static final ZoneId SERVER_ZONE = ZoneId.of("Asia/Shanghai");
@@ -25,7 +25,6 @@ public final class WeeklyBossClaimState {
 
     public enum Refusal {
         NONE,
-        ALREADY_CLAIMED,
         INVALID_BOSS,
         INVALID_COST
     }
@@ -52,7 +51,6 @@ public final class WeeklyBossClaimState {
     public static Quote decide(
             int discountedClaims,
             int totalClaims,
-            boolean claimedBoss,
             int bossId,
             int originalCost) {
         if (bossId <= 0) return new Quote(0, originalCost, 0, Refusal.INVALID_BOSS);
@@ -63,7 +61,6 @@ public final class WeeklyBossClaimState {
             return new Quote(0, originalCost, 0, Refusal.INVALID_COST);
         }
         int remaining = Math.max(0, DISCOUNT_LIMIT - discountedClaims);
-        if (claimedBoss) return new Quote(0, originalCost, remaining, Refusal.ALREADY_CLAIMED);
         return new Quote(
                 remaining > 0 ? originalCost / 2 : originalCost,
                 originalCost,
@@ -73,12 +70,7 @@ public final class WeeklyBossClaimState {
 
     public synchronized Quote quote(Instant now, int bossId, int originalCost) {
         resetIfNeeded(now);
-        return decide(
-                discountedClaims,
-                totalClaims,
-                claimedBosses.contains(bossId),
-                bossId,
-                originalCost);
+        return decide(discountedClaims, totalClaims, bossId, originalCost);
     }
 
     public synchronized void recordPaidClaim(Instant now, int bossId, Quote quote) {
