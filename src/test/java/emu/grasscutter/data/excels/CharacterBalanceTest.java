@@ -66,12 +66,30 @@ class CharacterBalanceTest {
     void yoimiyaSkillTalentExposesTunedValueToBothParameterReaders() {
         var skill = gson.fromJson(
                 """
-                {"proudSkillGroupId":4932,"paramList":[0.38,10,18,1.38],"addProps":[]}
+                {"proudSkillId":493213,"proudSkillGroupId":4932,
+                 "paramList":[0.70597,10,18,1.70597],"addProps":[]}
                 """,
                 ProudSkillData.class);
         skill.onLoad();
         assertEquals(10f, skill.getParamList()[2]);
         assertEquals(10f, skill.getParamListMap().getFloat("3"));
+        assertEquals(3.00597f, skill.getParamList()[3], 0.00001f);
+        assertEquals(2.00597f, skill.getParamListMap().getFloat("1"), 0.00001f);
+    }
+
+    @Test
+    void yoimiyaBurstMultiplierOnlyChangesAurousBlazeExplosion() {
+        var skill = gson.fromJson(
+                """
+                {"proudSkillId":493913,"proudSkillGroupId":4939,
+                 "paramList":[2.703,2.5925,2,10],"addProps":[]}
+                """,
+                ProudSkillData.class);
+        skill.onLoad();
+        assertEquals(2.703f, skill.getParamList()[0]);
+        assertEquals(12.9625f, skill.getParamListMap().getFloat("2"), 0.00001f);
+        assertEquals(2f, skill.getParamList()[2]);
+        assertEquals(10f, skill.getParamList()[3]);
     }
 
     private AvatarSkillData skill(int id, int resourceCost) {

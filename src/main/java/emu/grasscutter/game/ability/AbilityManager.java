@@ -2055,10 +2055,6 @@ public final class AbilityManager extends BasePlayerManager {
         } else {
             abilities.add(newAbility);
         }
-        if (abilities.get(targetIndex) == newAbility) {
-            syncYoimiyaConstellations(newAbility, targetIndex + 1);
-        }
-
         if (abilityName != null && entity instanceof EntityClientGadget clientGadget) {
             var talentVars = GameData.getAbilityTalentVarMap().get(abilityName);
             if (talentVars != null && !talentVars.isEmpty()) {
@@ -2133,6 +2129,9 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                 }
             }
+        }
+        if (abilities.get(targetIndex) == newAbility) {
+            syncYoimiyaConstellations(newAbility, targetIndex + 1);
         }
     }
 

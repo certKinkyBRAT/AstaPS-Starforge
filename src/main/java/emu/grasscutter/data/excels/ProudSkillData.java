@@ -10,6 +10,7 @@ import lombok.Getter;
 @ResourceType(name = "ProudSkillExcelConfigData.json")
 public class ProudSkillData extends GameResource {
     private static final int YOIMIYA_SKILL_GROUP_ID = 4932;
+    private static final int YOIMIYA_BURST_GROUP_ID = 4939;
     private static final int SKILL_COOLDOWN_PARAM_INDEX = 2;
     private int proudSkillId;
     @Getter private int proudSkillGroupId;
@@ -61,6 +62,13 @@ public class ProudSkillData extends GameResource {
         if (proudSkillGroupId == YOIMIYA_SKILL_GROUP_ID
                 && paramList.length > SKILL_COOLDOWN_PARAM_INDEX) {
             paramList[SKILL_COOLDOWN_PARAM_INDEX] = 10f;
+            // The first slot drives the arrow. The fourth includes its baseline 100%.
+            float arrowBonus = (proudSkillId % 100) * 0.10f;
+            paramList[0] += arrowBonus;
+            if (paramList.length > 3) paramList[3] += arrowBonus;
+        }
+        if (proudSkillGroupId == YOIMIYA_BURST_GROUP_ID && paramList.length > 1) {
+            paramList[1] *= 5f;
         }
         for (int i = 0; i < paramList.length; i++) {
             this.paramListMap.put(Integer.toString(i + 1), paramList[i]);
