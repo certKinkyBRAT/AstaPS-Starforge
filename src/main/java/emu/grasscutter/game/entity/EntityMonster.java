@@ -322,6 +322,9 @@ public class EntityMonster extends GameEntity {
     @Override
     public void runLuaCallbacks(EntityDamageEvent event) {
         super.runLuaCallbacks(event);
+        if (event.getDamage() > 0 && isLimbo() && getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) == 1f) {
+            emu.grasscutter.game.dungeons.TrounceDefeat.check(this);
+        }
         getScene()
                 .getScriptManager()
                 .callEvent(
