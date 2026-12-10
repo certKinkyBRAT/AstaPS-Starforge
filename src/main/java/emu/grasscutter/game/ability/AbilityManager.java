@@ -1773,6 +1773,14 @@ public final class AbilityManager extends BasePlayerManager {
         if (entry.getKey().hasHash() && entry.getKey().getHash() == ShogunTransformation.STAGE_HASH) {
             key = ShogunTransformation.STAGE;
         }
+        if (key == null && entry.getKey().hasHash() && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.dungeons.DoctorCastWall.isBoss(boss)) {
+            int hash = entry.getKey().getHash();
+            if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.KILL_HASH)
+                key = emu.grasscutter.game.dungeons.DoctorCastWall.KILL_WALL;
+            if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.STAGE_HASH)
+                key = emu.grasscutter.game.dungeons.DoctorCastWall.CAST_STAGE;
+        }
         if (key == null || key.startsWith("SGV_")) return;
 
         float value = entry.getFloatValue();

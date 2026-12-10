@@ -246,6 +246,11 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // whoever is summoning it.
         // The Dahaka field uses the impact position sent by the host. A modifier replay
         // has no position and would add a second crater at the boss.
+        // A modifier replay lacks the host's wall position. Its extra collider would
+        // be placed at the caster, where it can push the party back on every crossing.
+        if (entity.getScene().getId() == 20342
+                && emu.grasscutter.game.dungeons.DoctorCastWall.isWallPiece(action.gadgetID)
+                && !createGadget.hasPos()) return true;
         if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
         // The underground animation supplies both positions: arena center for the
         // floor pattern and the moving tail attachment for its target. Modifier

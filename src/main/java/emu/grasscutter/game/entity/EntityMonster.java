@@ -397,6 +397,7 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
         emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
 
@@ -489,6 +490,7 @@ public class EntityMonster extends GameEntity {
 
     @Override
     public void onDeath(int killerId) {
+        emu.grasscutter.game.dungeons.DoctorCastWall.clear(this);
         super.onDeath(killerId); // Invoke super class's onDeath() method.
         if (isQuestEncounter()) return;
         var scene = this.getScene();

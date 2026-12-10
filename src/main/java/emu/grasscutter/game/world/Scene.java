@@ -370,7 +370,10 @@ public class Scene {
         getEntities().put(entity.getId(), entity);
         if (blossomManager != null) blossomManager.onSceneEntityCreated(entity);
         entity.onCreate();
-        if (entity instanceof EntityBaseGadget gadget) AzhdahaCombatStartHelper.onFireAreaCreated(gadget);
+        if (entity instanceof EntityBaseGadget gadget) {
+            AzhdahaCombatStartHelper.onFireAreaCreated(gadget);
+            emu.grasscutter.game.dungeons.DoctorCastWall.onCreate(gadget);
+        }
     }
 
     public synchronized void addEntity(GameEntity entity) {
