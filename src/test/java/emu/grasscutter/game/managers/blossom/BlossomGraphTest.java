@@ -30,6 +30,16 @@ class BlossomGraphTest {
     }
 
     @Test
+    void natlanLeavesTheToyacAndBasinLoopEvenWhenEasybreezeHeadIsOccupied() {
+        var graph = new CityGraph(6, List.of(
+                camp(22001, 6, 4022, 22002), camp(22002, 6, 4022, 33001),
+                camp(33001, 6, 4033, 33004), camp(33004, 6, 4033, 22001, 38001),
+                camp(38001, 6, 4038, 38002), camp(38002, 6, 4038)), Set.of(1, 3));
+        var next = graph.findNextCamps(graph.nodes.get(33004));
+        assertEquals(List.of(38001, 38002, 22001, 22002, 33001),
+                next.stream().map(node -> node.campId).toList());
+    }
+    @Test
     void snezhnayaVisitsAllFourRoutesWithAnySingleCampOccupied() {
         var starts = List.of(808001001, 808002001, 808003001, 808006001);
         var rows = new java.util.ArrayList<BlossomCampData>();

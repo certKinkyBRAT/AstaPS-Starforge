@@ -18,6 +18,10 @@ final class BlossomGraph {
     }
 
     static final class CityGraph {
+        // A circuit through the twelve 7.2 Natlan sections using only authored exits.
+        private static final List<Integer> NATLAN_SECTIONS = List.of(
+                4020, 4021, 4034, 4031, 4032, 4022, 4033, 4038, 4039, 4028, 4037, 4027);
+
         final int cityId;
         private final boolean rotateSections;
         final Map<Integer, CampNode> nodes = new HashMap<>();
@@ -26,7 +30,7 @@ final class BlossomGraph {
         CityGraph(
                 int cityId, Collection<BlossomCampData> authored, Collection<Integer> nativeTypes) {
             this.cityId = cityId;
-            rotateSections = cityId == 7 || cityId == 8;
+            rotateSections = cityId == 6 || cityId == 7 || cityId == 8;
             var sections = new HashMap<Integer, CampNode>();
 
             for (var data : authored) {
@@ -56,6 +60,17 @@ final class BlossomGraph {
                     node.next.sort(Comparator
                             .comparing((CampNode next) -> next.campId <= node.campId)
                             .thenComparingInt(next -> next.campId));
+                }
+            }
+            if (cityId == 6) {
+                for (var data : authored) {
+                    if (data.getCityId() != cityId) continue;
+                    int index = NATLAN_SECTIONS.indexOf(data.getSectionId());
+                    if (index < 0) continue;
+                    int nextSection = NATLAN_SECTIONS.get((index + 1) % NATLAN_SECTIONS.size());
+                    var preferred = sections.get(nextSection);
+                    var exits = nodes.get(data.getId()).next;
+                    if (exits.remove(preferred)) exits.addFirst(preferred);
                 }
             }
             initialCamps = List.copyOf(sections.values());
