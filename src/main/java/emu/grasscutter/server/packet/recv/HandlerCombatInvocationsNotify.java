@@ -213,6 +213,18 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
 
                         MotionInfo motionInfo = moveInfo.getMotionInfo();
                         MotionState motionState = motionInfo.getState();
+                        if (entity instanceof EntityAvatar avatar
+                                && avatar == session.getPlayer().getTeamManager().getCurrentAvatarEntity()
+                                && moveInfo.getSceneTime() > avatar.getLastMoveSceneTimeMs()) {
+                            var scene = avatar.getScene();
+                            int id = scene.getId();
+                            if ((id == 20106 || id == 20108 || id == 20109 || id == 20110)
+                                    && scene.getPlayerCount() == 1 && scene.getHost() == session.getPlayer()
+                                    && scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
+                                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                                boss.onFirstCameraMotion(motionState);
+                            }
+                        }
 
                         EntityMoveEvent event =
                                 new EntityMoveEvent(

@@ -1,5 +1,6 @@
 package emu.grasscutter.game.dungeons;
 
+import static emu.grasscutter.net.proto.MotionStateOuterClass.MotionState.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -37,7 +38,17 @@ class AzhdahaIntroTest {
         monster.endInfusion(79);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.beginInfusionCamera(1, 83);
-        if (sceneId == 20109) {
+        monster.onFirstCameraMotion(MotionState_MOTION_RUN);
+        monster.onActiveAvatarSkill();
+        assertEquals(0f, monster.limitInfusionDamage(65f, 100f, 10f));
+        monster.onFirstCameraMotion(MotionState_MOTION_STANDBY);
+        monster.onFirstCameraMotion(MotionState_MOTION_FORCE_SET_POS);
+        assertEquals(0f, monster.limitInfusionDamage(65f, 100f, 10f));
+        if (sceneId == 20108) {
+            monster.onFirstCameraMotion(MotionState_MOTION_DANGER_DASH);
+        } else if (sceneId == 20110) {
+            monster.onActiveAvatarSkill();
+        } else if (sceneId == 20109) {
             // Elemental foot effect arrived; both modifier removals are late.
             monster.onFirstSwitchExit();
         } else if (sceneId == 20106) {
@@ -62,6 +73,8 @@ class AzhdahaIntroTest {
         assertEquals(0f, monster.limitInfusionDamage(35f, 100f, 10f));
         monster.beginInfusion(2, 97);
         monster.beginInfusionCamera(2, 98);
+        monster.onFirstCameraMotion(MotionState_MOTION_STANDBY);
+        monster.onFirstCameraMotion(MotionState_MOTION_RUN);
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
         monster.onActiveAvatarSkill();
         monster.endInfusion(97);

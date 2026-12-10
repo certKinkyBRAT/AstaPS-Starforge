@@ -66,6 +66,7 @@ public class EntityMonster extends GameEntity {
     private int completedInfusions;
     private int infusionModifier = -1;
     private int infusionCameraModifier = -1;
+    private boolean firstCameraSawIdle;
     private boolean firstSwitchRequested;
     private boolean finalSwitchRequested;
 
@@ -92,8 +93,22 @@ public class EntityMonster extends GameEntity {
         }
     }
 
+    public synchronized void onFirstCameraMotion(emu.grasscutter.net.proto.MotionStateOuterClass.MotionState motion) {
+        if (completedInfusions != 0 || infusionCameraModifier < 0) return;
+        switch (motion) {
+            case MotionState_MOTION_STANDBY, MotionState_MOTION_DANGER_STANDBY -> firstCameraSawIdle = true;
+            case MotionState_MOTION_WALK, MotionState_MOTION_RUN, MotionState_MOTION_DASH,
+                    MotionState_MOTION_DANGER_WALK, MotionState_MOTION_DANGER_RUN,
+                    MotionState_MOTION_DANGER_DASH, MotionState_MOTION_JUMP -> {
+                if (firstCameraSawIdle) finishInfusion();
+            }
+            default -> { }
+        }
+    }
+
     public synchronized void onActiveAvatarSkill() {
-        if (completedInfusions == 0 && infusionCameraModifier < 0 && infusionModifier >= 0) {
+        if (completedInfusions == 0 && ((infusionCameraModifier < 0 && infusionModifier >= 0)
+                || (infusionCameraModifier >= 0 && firstCameraSawIdle))) {
             finishInfusion();
         }
     }
@@ -128,6 +143,7 @@ public class EntityMonster extends GameEntity {
     }
 
     private void finishInfusion() {
+        firstCameraSawIdle = false;
         completedInfusions++;
         infusionCameraModifier = -1;
         infusionModifier = -1;
