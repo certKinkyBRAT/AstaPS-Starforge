@@ -204,6 +204,14 @@ public final class RegionalCampChests {
     public static void restoreRecordedKills(Scene scene, SceneGroupInstance instance) {
         var group = instance.getLuaGroup();
         if (group.campChestGuards.isEmpty() || instance.isCampChestsUnlocked()) return;
+        // Reconcile expired partial clears before counting any still-cooling guards.
+        boolean changed = false;
+        for (int config : group.campChestGuards) {
+            if (instance.isDefeatedChestGuard(config)
+                    && !OpenWorldSpawnHelper.isEntityRespawnBlocked(scene, group.id, config))
+                changed |= instance.reviveChestGuard(config);
+        }
+        if (changed) instance.save();
         for (int config : group.campChestGuards) {
             if (!instance.isDefeatedChestGuard(config)
                     && scene.getEntityByConfigId(config, group.id) == null

@@ -69,7 +69,7 @@ public final class OpenWorldSpawnHelper {
     public static final int GATHER_REFRESH_DAILY = 999900;
     public static final int GATHER_REFRESH_SPECIALTY = 999921;
     public static final int GATHER_REFRESH_CRYSTAL = 999932;
-    public static final int MONSTER_RESPAWN_SECONDS = 60 * 60;
+    public static final int MONSTER_RESPAWN_SECONDS = 10 * 60;
     private static final int SPECIALTY_RESPAWN_SECONDS = 6 * 60 * 60;
     private static final Map<Scene, Map<Long, Document>> SCENE_COOLDOWNS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -651,6 +651,7 @@ public final class OpenWorldSpawnHelper {
             } else {
                 var monster = group.monsters == null ? null : group.monsters.get(configId);
                 if (monster == null || !suite.sceneMonsters.contains(monster)) continue;
+                if (instance.reviveChestGuard(configId)) instance.save();
                 var entity = scripts.createMonster(groupId, group.block_id, monster);
                 if (entity == null) continue;
                 scene.addEntity(entity);

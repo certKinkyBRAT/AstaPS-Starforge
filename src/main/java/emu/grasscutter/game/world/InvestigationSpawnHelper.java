@@ -13,7 +13,6 @@ import emu.grasscutter.scripts.SceneScriptManager;
 import emu.grasscutter.scripts.data.SceneBlock;
 import emu.grasscutter.scripts.data.SceneGroup;
 import emu.grasscutter.scripts.data.SceneMonster;
-import emu.grasscutter.server.packet.send.PacketInvestigationMonsterUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
 import java.io.BufferedReader;
 import java.nio.charset.StandardCharsets;
@@ -29,7 +28,7 @@ import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Force-load Common/Elite investigation groups near players. Elite (e.g. ToothTrap hunter) respawns
- * 1h after kill; persists across restarts.
+ * 10 minutes after kill; persists across restarts.
  */
 public final class InvestigationSpawnHelper {
     private static final double NEAR_DIST = 140.0;
@@ -156,9 +155,9 @@ public final class InvestigationSpawnHelper {
         }
         Grasscutter.getLogger()
                 .info(
-                        "InvestigationSpawnHelper group {} killed; elite respawn in {}h",
+                        "InvestigationSpawnHelper group {} killed; elite respawn in {} minutes",
                         groupId,
-                        RESPAWN_MS / 3600000L);
+                        RESPAWN_MS / 60000L);
     }
 
     public static void markKilled(EntityMonster monster) {
@@ -175,23 +174,11 @@ public final class InvestigationSpawnHelper {
                                         && other != monster
                                         && other.getGroupId() == groupId
                                         && other.isAlive());
-        if (groupStillAlive) return;
-
-        markKilled(groupId);
-        for (var data : GameData.getInvestigationMonsterDataMap().values()) {
-            if ("Boss".equals(data.getMonsterCategory())
-                    || data.getGroupIdList() == null
-                    || !data.getGroupIdList().contains(groupId)) continue;
-            for (Player player : scene.getPlayers()) {
-                var target = InvestigationTrackHelper.buildInvestigationMonster(player, data);
-                if (target != null) {
-                    player.sendPacket(new PacketInvestigationMonsterUpdateNotify(target));
-                }
-            }
-        }
+        if (!groupStillAlive) markKilled(groupId);
+        HandbookNavigation.onDeath(monster);
     }
 
-    /** Nearest elite/common spawn for an investigation that is not on 1h cooldown. */
+    /** Nearest elite/common spawn for an investigation that is not on 10 minutes cooldown. */
     public static SpawnEntry findNearestAvailable(int investigationId, Position from) {
         ensureIndex();
         if (index == null || index.isEmpty()) return null;
@@ -222,7 +209,7 @@ public final class InvestigationSpawnHelper {
     }
 
     /**
-     * Earliest unix-seconds when any group of this investigation leaves 1h lock; 0 if none locked.
+     * Earliest unix-seconds when any group of this investigation leaves 10 minutes lock; 0 if none locked.
      */
     public static int getEarliestRespawnUnix(int investigationId) {
         ensureIndex();
@@ -246,7 +233,7 @@ public final class InvestigationSpawnHelper {
         return (int) (earliest / 1000L);
     }
 
-    /** True when every indexed group for this investigation is still on the 1h kill lock. */
+    /** True when every indexed group for this investigation is still on the 10 minutes kill lock. */
     public static boolean areAllGroupsOnCooldown(int investigationId) {
         ensureIndex();
         ensureKillStoreLoaded();
@@ -274,7 +261,7 @@ public final class InvestigationSpawnHelper {
         return groupToInvestigationId.get(groupId);
     }
 
-    /** True while this investigation group is within the 1h post-kill lock. */
+    /** True while this investigation group is within the 10 minutes post-kill lock. */
     public static long getGroupReadyUnix(int groupId) {
         if (!isGroupOnKillCooldown(groupId)) return 0;
         Long killedAt = groupKilledAtMs.get(groupId);
@@ -339,12 +326,12 @@ public final class InvestigationSpawnHelper {
                     for (JsonElement me : monsters) mids.add(me.getAsInt());
                     for (JsonElement ge : groups) {
                         int gid = ge.getAsInt();
-                        if (!seenGroups.add(gid)) continue;
+                        if (seenGroups.contains(gid)) continue;
                         Path gp = sceneDir.resolve("scene3_group" + gid + ".lua");
                         if (!Files.isRegularFile(gp)) continue;
                         ParsedMonster pm = parseFirstMonster(gp, mids);
-                        if (pm == null) pm = parseFirstMonster(gp, null);
                         if (pm == null) continue;
+                        seenGroups.add(gid);
                         int blockId = (gid / 1000) % 10000;
                         list.add(
                                 new SpawnEntry(
@@ -424,9 +411,8 @@ public final class InvestigationSpawnHelper {
                         continue;
                     }
 
-                    if (onKillCooldown(e, now)) {
-                        continue;
-                    }
+                    // createMonster checks the host's cooldown for each config. The last kill in
+                    // a mixed camp must not extend the first enemy's individual respawn timer.
 
                     Long okAt = lastSpawnOkMs.get(e.groupId);
                     if (okAt != null && now - okAt < ANTI_FLICKER_MS) {

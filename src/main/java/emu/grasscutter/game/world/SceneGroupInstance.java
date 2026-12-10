@@ -91,6 +91,14 @@ public final class SceneGroupInstance {
         return !campChestsUnlocked && defeatedChestGuards != null && defeatedChestGuards.contains(config);
     }
 
+    synchronized boolean reviveChestGuard(int config) {
+        if (!isDefeatedChestGuard(config)) return false;
+        var remaining = new HashSet<>(defeatedChestGuards);
+        remaining.remove(config);
+        defeatedChestGuards = remaining.isEmpty() ? null : remaining;
+        return true;
+    }
+
     synchronized boolean defeatChestGuard(int config) {
         if (campChestsUnlocked || !luaGroup.campChestGuards.contains(config)) return false;
         if (isDefeatedChestGuard(config)) return false;

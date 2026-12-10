@@ -101,7 +101,7 @@ class OpenWorldRefreshLookupTest {
     }
 
     @Test
-    void oldOverworldMonsterRecordUsesOneHourAndBossKeepsItsOwnPolicy() throws Exception {
+    void oldOverworldMonsterRecordUsesTenMinutesAndBossKeepsItsOwnPolicy() throws Exception {
         int monsterId = 9990011;
         var monster = new MonsterData();
         var type = MonsterData.class.getDeclaredField("type");
@@ -111,7 +111,7 @@ class OpenWorldRefreshLookupTest {
             var oldRecord = new Document("refreshId", 1000);
             type.set(monster, MonsterType.MONSTER_ORDINARY);
             assertEquals(
-                    3600,
+                    600,
                     OpenWorldSpawnHelper.respawnIntervalSeconds(scene, 7, oldRecord, 0, monsterId));
             type.set(monster, MonsterType.MONSTER_BOSS);
             assertEquals(
