@@ -11,7 +11,11 @@ import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 
 final class RecoveredBlossomCamps {
-    private record Anchor(double x, double y, double z) {
+    private record Anchor(double x, double y, double z, int areaId) {
+        Anchor(double x, double y, double z) {
+            this(x, y, z, 0);
+        }
+
         LuaTable positionToLua() {
             var pos = new LuaTable();
             pos.set("x", LuaValue.valueOf(x));
@@ -26,6 +30,7 @@ final class RecoveredBlossomCamps {
             var anchor = new LuaTable();
             anchor.set("pos", positionToLua());
             anchor.set("rot", rot);
+            if (areaId != 0) anchor.set("area_id", areaId);
             return anchor;
         }
     }

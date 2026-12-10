@@ -30,7 +30,7 @@ final class BlossomGraph {
         CityGraph(
                 int cityId, Collection<BlossomCampData> authored, Collection<Integer> nativeTypes) {
             this.cityId = cityId;
-            rotateSections = cityId == 6 || cityId == 7 || cityId == 8;
+            rotateSections = cityId == 4 || cityId == 6 || cityId == 7 || cityId == 8;
             var sections = new HashMap<Integer, CampNode>();
 
             for (var data : authored) {
@@ -53,7 +53,7 @@ final class BlossomGraph {
                     if (successor != null) node.next.add(successor);
                 }
             }
-            // Nod-Krai and Snezhnaya section ends can lead back to earlier camps. Prefer the next
+            // Sumeru, Nod-Krai and Snezhnaya section ends can lead back to earlier camps. Prefer the next
             // authored route in camp order, wrapping after the last section.
             if (rotateSections) {
                 for (var node : nodes.values()) {

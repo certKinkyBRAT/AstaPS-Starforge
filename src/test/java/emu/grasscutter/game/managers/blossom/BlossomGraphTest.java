@@ -30,6 +30,16 @@ class BlossomGraphTest {
     }
 
     @Test
+    void sumeruLeavesTheForestAndSkipsAnOccupiedDesertEntrance() {
+        var graph = new CityGraph(4, List.of(
+                camp(404001001, 4, 4001, 404006005),
+                camp(404006005, 4, 4006, 404001001, 404007001),
+                camp(404007001, 4, 4007, 404007002),
+                camp(404007002, 4, 4007, 404001001)), Set.of(1, 3));
+        assertEquals(List.of(404007001, 404007002, 404001001),
+                graph.findNextCamps(graph.nodes.get(404006005)).stream().map(node -> node.campId).toList());
+    }
+    @Test
     void natlanLeavesTheToyacAndBasinLoopEvenWhenEasybreezeHeadIsOccupied() {
         var graph = new CityGraph(6, List.of(
                 camp(22001, 6, 4022, 22002), camp(22002, 6, 4022, 33001),

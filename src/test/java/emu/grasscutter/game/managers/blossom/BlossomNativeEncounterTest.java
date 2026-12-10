@@ -41,6 +41,18 @@ class BlossomNativeEncounterTest {
     }
 
     @Test
+    void restoredDesertEncounterHasBothAreaGatedWorktopsAndItsTwoSerpentWaves() throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(133313330).load(3);
+        var worktops = group.getSuiteByIndex(1).sceneGadgets;
+        assertEquals(List.of(70360056, 70360057), worktops.stream().map(g -> g.gadget_id).toList());
+        assertTrue(worktops.stream().allMatch(g -> g.area_id == 32));
+        assertEquals(List.of(28061501, 28061501, 28061501),
+                group.getSuiteByIndex(2).sceneMonsters.stream().map(m -> m.monster_id).toList());
+        assertEquals(List.of(26100501, 28061501),
+                group.getSuiteByIndex(3).sceneMonsters.stream().map(m -> m.monster_id).toList());
+    }
+    @Test
     void nativeLuaCompletionMakesRewardClaimable() {
         var activity = encounter();
         assertEquals(1, activity.scheduleState());
