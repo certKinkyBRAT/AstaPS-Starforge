@@ -65,6 +65,7 @@ public class EntityMonster extends GameEntity {
 
     private int completedInfusions;
     private int infusionModifier = -1;
+    private int infusionCameraModifier = -1;
     private boolean finalSwitchRequested;
 
     public synchronized void checkFinalInfusionThreshold(float hp, float maxHp) {
@@ -79,14 +80,34 @@ public class EntityMonster extends GameEntity {
         if (number == completedInfusions + 1) infusionModifier = modifierId;
     }
 
-    public synchronized void endInfusion(int modifierId) {
-        if (infusionModifier >= 0 && infusionModifier == modifierId) {
-            completedInfusions++;
-            emu.grasscutter.Grasscutter.getLogger().info(
-                    "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
-            infusionModifier = -1;
-            if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
+    public synchronized void beginInfusionCamera(int number, int modifierId) {
+        if (number == completedInfusions + 1) infusionCameraModifier = modifierId;
+    }
+
+    public synchronized void onActiveAvatarSkill() {
+        // A new solo on-field skill is direct evidence that control has returned. At the
+        // final floor the host may never report either Switch02 modifier to the server.
+        if (infusionCameraModifier >= 0 || infusionModifier >= 0
+                || (finalSwitchRequested && completedInfusions == 1
+                    && getFightProperty(FightProperty.FIGHT_PROP_CUR_HP)
+                        <= getFightProperty(FightProperty.FIGHT_PROP_MAX_HP) * 0.35f + 1f)) {
+            finishInfusion();
         }
+    }
+
+    public synchronized void endInfusion(int modifierId) {
+        if (modifierId >= 0 && (modifierId == infusionModifier || modifierId == infusionCameraModifier)) {
+            finishInfusion();
+        }
+    }
+
+    private void finishInfusion() {
+        completedInfusions++;
+        infusionCameraModifier = -1;
+        infusionModifier = -1;
+        emu.grasscutter.Grasscutter.getLogger().info(
+                "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
+        if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
     }
 
     public synchronized boolean hasFinalInfusion() {
@@ -94,7 +115,7 @@ public class EntityMonster extends GameEntity {
     }
 
     public synchronized float limitInfusionDamage(float hp, float maxHp, float damage) {
-        if (infusionModifier >= 0) return 0f;
+        if (infusionModifier >= 0 || infusionCameraModifier >= 0) return 0f;
         if (completedInfusions >= 2) return damage;
         // StageControl triggers at 75/45% and sets its Limbo floors at 65/35%.
         float floor = Math.max(1f, maxHp * (completedInfusions == 0 ? 0.65f : 0.35f));

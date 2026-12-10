@@ -34,6 +34,9 @@ class AzhdahaIntroTest {
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.endInfusion(79);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
+        monster.beginInfusionCamera(1, 83);
+        monster.endInfusion(83);
+        assertEquals(10f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.endInfusion(82);
         assertEquals(37f, monster.limitInfusionDamage(72f, 100f, 1000f));
         assertFalse(monster.hasFinalInfusion());
@@ -45,6 +48,7 @@ class AzhdahaIntroTest {
         assertFalse(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_Roar_Fire"));
         monster.beginInfusion(2, 97);
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
+        monster.onActiveAvatarSkill();
         monster.endInfusion(97);
         assertTrue(monster.hasFinalInfusion());
         assertEquals(301, monster.getPoseId());

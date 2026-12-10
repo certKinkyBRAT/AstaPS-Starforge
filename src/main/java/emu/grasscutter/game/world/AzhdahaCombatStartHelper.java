@@ -45,6 +45,33 @@ public final class AzhdahaCombatStartHelper {
         return scene == 20106 || scene == 20108 || scene == 20109 || scene == 20110;
     }
 
+    public static boolean isInfusionLock(EntityMonster monster,
+            emu.grasscutter.data.binout.AbilityData ability, emu.grasscutter.data.binout.AbilityModifier modifier) {
+        if (ability == null || ability.abilityName == null || ability.modifiers == null || modifier == null
+                || modifier.state != emu.grasscutter.data.binout.AbilityModifier.State.LockHP
+                || !hasWeeklyIntro(monster)) return false;
+        return switch (ability.abilityName) {
+            case "Monster_Dahaka_Switch_Fire", "Monster_Dahaka_Switch_Water",
+                    "Monster_Dahaka_Switch_Ice", "Monster_Dahaka_Switch_Electric" ->
+                    ability.modifiers.get(ability.abilityName.substring("Monster_".length())) == modifier;
+            default -> false;
+        };
+    }
+
+    public static void onPlayerSkill(emu.grasscutter.game.player.Player player, int skillId) {
+        var scene = player.getScene();
+        if (scene == null) return;
+        int id = scene.getId();
+        if ((id != 20106 && id != 20108 && id != 20109 && id != 20110)
+                || scene.getPlayerCount() != 1 || player != scene.getHost()) return;
+        var depot = player.getTeamManager().getCurrentAvatarEntity().getAvatar().getSkillDepot();
+        if (depot == null || (skillId != depot.getEnergySkill()
+                && (depot.getSkills() == null || !depot.getSkills().contains(skillId)))) return;
+        if (scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss && hasWeeklyIntro(boss)) {
+            boss.onActiveAvatarSkill();
+        }
+    }
+
     private static void send(EntityMonster boss, AbilityInvokeArgument type, ByteString data) {
         boss.getScene().broadcastPacket(new PacketAbilityInvocationsNotify(AbilityInvokeEntry.newBuilder()
                 .setEntityId(boss.getId()).setArgumentType(type).setAbilityData(data)

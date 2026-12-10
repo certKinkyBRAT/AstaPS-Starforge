@@ -342,7 +342,9 @@ public abstract class GameEntity {
         if (!(this instanceof EntityMonster monster)
                 || !emu.grasscutter.game.world.WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
                         monster, modifierName)) {
-            onAddAbilityModifier(data);
+            if (!(this instanceof EntityMonster boss && ability != null
+                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.isInfusionLock(
+                            boss, ability.getData(), data))) onAddAbilityModifier(data);
         }
         if (modifierName != null) {
             emu.grasscutter.game.ability.AbilityMaxHpRatioHelper.onModifierAdded(
@@ -456,6 +458,9 @@ public abstract class GameEntity {
         return controller != null
                 && controller.getModifierData() != null
                 && controller.getModifierData().state == state
+                && !(this instanceof EntityMonster boss
+                        && emu.grasscutter.game.world.AzhdahaCombatStartHelper.isInfusionLock(
+                            boss, controller.getAbilityData(), controller.getModifierData()))
                 && (!(this instanceof EntityMonster monster)
                         || !emu.grasscutter.game.world.WorldBossSpawnHelper
                                 .isUnsupportedBossIntroModifier(

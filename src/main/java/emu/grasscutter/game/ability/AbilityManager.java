@@ -861,6 +861,7 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
 
+        emu.grasscutter.game.world.AzhdahaCombatStartHelper.onPlayerSkill(player, skillId);
         try {
             NyxSkillHook.handle(this, player, skillId, casterId);
         } catch (Throwable ignored) {
@@ -1321,6 +1322,10 @@ public final class AbilityManager extends BasePlayerManager {
             if (entity instanceof EntityMonster boss && this.player == scene.getHost()
                     && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
                 String name = instancedAbilityData.modifierNameAt(modifierLocalId);
+                if ("Monster_Dahaka_CameraState".equals(instancedAbilityData.abilityName)) {
+                    if ("Dahaka_Camera_Switch01".equals(name)) boss.beginInfusionCamera(1, head.getInstancedModifierId());
+                    if ("Dahaka_Camera_Switch02".equals(name)) boss.beginInfusionCamera(2, head.getInstancedModifierId());
+                }
                 if (("Monster_" + name).equals(instancedAbilityData.abilityName)) {
                     switch (name) {
                         case "Dahaka_Switch_Fire", "Dahaka_Switch_Water" ->
