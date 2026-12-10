@@ -81,23 +81,36 @@ public class EntityMonster extends GameEntity {
     }
 
     public synchronized void beginInfusionCamera(int number, int modifierId) {
-        if (number == completedInfusions + 1) infusionCameraModifier = modifierId;
+        if (number == completedInfusions + 1 || (number == 2 && completedInfusions == 2)) {
+            // A camera notification can arrive after the elemental modifier has already exited.
+            infusionCameraModifier = modifierId;
+        }
     }
 
     public synchronized void onActiveAvatarSkill() {
-        // A new solo on-field skill is direct evidence that control has returned. At the
-        // final floor the host may never report either Switch02 modifier to the server.
-        if (infusionCameraModifier >= 0 || infusionModifier >= 0
-                || (finalSwitchRequested && completedInfusions == 1
-                    && getFightProperty(FightProperty.FIGHT_PROP_CUR_HP)
-                        <= getFightProperty(FightProperty.FIGHT_PROP_MAX_HP) * 0.35f + 1f)) {
+        if (completedInfusions == 0 && infusionCameraModifier < 0 && infusionModifier >= 0) {
+            finishInfusion();
+        }
+    }
+
+    public synchronized void onFinalCombatSkill(int skillId) {
+        // Only the native ElementSpring and ElementBurst skills require the final combat pose.
+        // They provide an exit signal if the client omitted the entire Switch02 modifier pair.
+        if (completedInfusions == 1 && finalSwitchRequested && infusionCameraModifier < 0
+                && infusionModifier < 0
+                && (skillId == 1201 || skillId == 1211 || skillId == 1401 || skillId == 1411)) {
             finishInfusion();
         }
     }
 
     public synchronized void endInfusion(int modifierId) {
-        if (modifierId >= 0 && (modifierId == infusionModifier || modifierId == infusionCameraModifier)) {
-            finishInfusion();
+        if (modifierId < 0) return;
+        if (modifierId == infusionCameraModifier) {
+            infusionCameraModifier = -1;
+            if (completedInfusions < 2) finishInfusion();
+        } else if (modifierId == infusionModifier) {
+            infusionModifier = -1;
+            if (infusionCameraModifier < 0) finishInfusion();
         }
     }
 
@@ -115,7 +128,8 @@ public class EntityMonster extends GameEntity {
     }
 
     public synchronized float limitInfusionDamage(float hp, float maxHp, float damage) {
-        if (infusionModifier >= 0 || infusionCameraModifier >= 0) return 0f;
+        if (infusionModifier >= 0 || infusionCameraModifier >= 0
+                || (completedInfusions == 1 && finalSwitchRequested)) return 0f;
         if (completedInfusions >= 2) return damage;
         // StageControl triggers at 75/45% and sets its Limbo floors at 65/35%.
         float floor = Math.max(1f, maxHp * (completedInfusions == 0 ? 0.65f : 0.35f));
