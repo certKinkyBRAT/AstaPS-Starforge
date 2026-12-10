@@ -1184,6 +1184,30 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
         var parentNameForGuard = modChange.getParentAbilityName();
+        int sceneId = scene.getId();
+        if ((sceneId == 20106 || sceneId == 20108 || sceneId == 20109 || sceneId == 20110)
+                && this.player == scene.getHost()
+                && scene.getEntityById(invoke.getEntityId()) instanceof EntityAvatar avatar
+                && scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+            // Switch02 removes Protect from the party on exit, separately from the boss's
+            // modifier removals. These avatar-side additions can have no instanced ability ID.
+            int id = head.getInstancedModifierId();
+            if (isRemove) {
+                boss.removeFinalAvatarProtection(avatar.getId(), id);
+            } else if (modChange.getAction() == ModifierAction.ModifierAction_ADDED) {
+                String parent = sceneId == 20109 || sceneId == 20110
+                        ? "Monster_Dahaka_Switch_Ice" : "Monster_Dahaka_Switch_Electric";
+                if (parent.equals(parentNameForGuard.getStr()) || (parentNameForGuard.hasHash()
+                        && parentNameForGuard.getHash() == emu.grasscutter.utils.Utils.abilityHash(parent))) {
+                    var data = GameData.getAbilityData(parent);
+                    if (data != null && "Dahaka_Switch_Avatar_Protect".equals(
+                            data.modifierNameAt(modChange.getModifierLocalId()))) {
+                        boss.trackFinalAvatarProtection(avatar.getId(), id);
+                    }
+                }
+            }
+        }
         boolean hasParentName =
                 !parentNameForGuard.getStr().isEmpty() || parentNameForGuard.hasHash();
         boolean monsterWithParentName =

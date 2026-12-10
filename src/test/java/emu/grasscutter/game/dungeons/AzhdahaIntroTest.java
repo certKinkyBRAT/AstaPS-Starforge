@@ -38,14 +38,14 @@ class AzhdahaIntroTest {
         monster.endInfusion(79);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.beginInfusionCamera(1, 83);
-        monster.onFirstCameraMotion(MotionState_MOTION_RUN);
+        monster.onInfusionCameraMotion(MotionState_MOTION_RUN);
         monster.onActiveAvatarSkill();
         assertEquals(0f, monster.limitInfusionDamage(65f, 100f, 10f));
-        monster.onFirstCameraMotion(MotionState_MOTION_STANDBY);
-        monster.onFirstCameraMotion(MotionState_MOTION_FORCE_SET_POS);
+        monster.onInfusionCameraMotion(MotionState_MOTION_STANDBY);
+        monster.onInfusionCameraMotion(MotionState_MOTION_FORCE_SET_POS);
         assertEquals(0f, monster.limitInfusionDamage(65f, 100f, 10f));
         if (sceneId == 20108) {
-            monster.onFirstCameraMotion(MotionState_MOTION_DANGER_DASH);
+            monster.onInfusionCameraMotion(MotionState_MOTION_DANGER_DASH);
         } else if (sceneId == 20110) {
             monster.onActiveAvatarSkill();
         } else if (sceneId == 20109) {
@@ -73,8 +73,7 @@ class AzhdahaIntroTest {
         assertEquals(0f, monster.limitInfusionDamage(35f, 100f, 10f));
         monster.beginInfusion(2, 97);
         monster.beginInfusionCamera(2, 98);
-        monster.onFirstCameraMotion(MotionState_MOTION_STANDBY);
-        monster.onFirstCameraMotion(MotionState_MOTION_RUN);
+        monster.onInfusionCameraMotion(MotionState_MOTION_RUN);
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
         monster.onActiveAvatarSkill();
         monster.endInfusion(97);
@@ -82,10 +81,17 @@ class AzhdahaIntroTest {
         monster.onActiveAvatarSkill();
         assertFalse(monster.hasFinalInfusion());
         assertEquals(0f, monster.limitInfusionDamage(35f, 100f, 10f));
-        monster.endInfusion(98);
+        monster.trackFinalAvatarProtection(100, 17);
+        monster.removeFinalAvatarProtection(101, 17);
+        assertFalse(monster.hasFinalInfusion());
+        if (sceneId == 20109) monster.removeFinalAvatarProtection(100, 17);
+        else if (sceneId == 20110) {
+            monster.onInfusionCameraMotion(MotionState_MOTION_STANDBY);
+            monster.onInfusionCameraMotion(MotionState_MOTION_RUN);
+        } else monster.endInfusion(98);
         assertTrue(monster.hasFinalInfusion());
         monster.beginInfusionCamera(2, 101);
-        assertEquals(0f, monster.limitInfusionDamage(35f, 100f, 10f));
+        assertEquals(10f, monster.limitInfusionDamage(35f, 100f, 10f));
         monster.endInfusion(101);
         assertEquals(10f, monster.limitInfusionDamage(35f, 100f, 10f));
         assertEquals(301, monster.getPoseId());

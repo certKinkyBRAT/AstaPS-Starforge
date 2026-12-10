@@ -222,7 +222,7 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                                     && scene.getPlayerCount() == 1 && scene.getHost() == session.getPlayer()
                                     && scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
                                     && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
-                                boss.onFirstCameraMotion(motionState);
+                                boss.onInfusionCameraMotion(motionState);
                             }
                         }
 

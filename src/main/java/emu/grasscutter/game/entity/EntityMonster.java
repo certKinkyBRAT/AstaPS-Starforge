@@ -66,7 +66,23 @@ public class EntityMonster extends GameEntity {
     private int completedInfusions;
     private int infusionModifier = -1;
     private int infusionCameraModifier = -1;
-    private boolean firstCameraSawIdle;
+    private boolean cameraSawIdle;
+    private boolean finalExitConfirmed;
+    private final Map<Integer, Integer> finalAvatarProtection = new HashMap<>();
+
+    public synchronized void trackFinalAvatarProtection(int avatarId, int modifierId) {
+        if (completedInfusions == 1 && !finalExitConfirmed) finalAvatarProtection.put(avatarId, modifierId);
+    }
+
+    public synchronized void removeFinalAvatarProtection(int avatarId, int modifierId) {
+        if (finalAvatarProtection.remove(avatarId, modifierId)) confirmCameraExit();
+    }
+
+    private void confirmCameraExit() {
+        if (completedInfusions == 1 || completedInfusions == 2) finalExitConfirmed = true;
+        if (completedInfusions < 2) finishInfusion();
+        else infusionCameraModifier = -1;
+    }
     private boolean firstSwitchRequested;
     private boolean finalSwitchRequested;
 
@@ -87,28 +103,29 @@ public class EntityMonster extends GameEntity {
     }
 
     public synchronized void beginInfusionCamera(int number, int modifierId) {
-        if (number == completedInfusions + 1 || (number == 2 && completedInfusions == 2)) {
+        if (number == completedInfusions + 1 || (number == 2 && completedInfusions == 2 && !finalExitConfirmed)) {
             // A camera notification can arrive after the elemental modifier has already exited.
             infusionCameraModifier = modifierId;
         }
     }
 
-    public synchronized void onFirstCameraMotion(emu.grasscutter.net.proto.MotionStateOuterClass.MotionState motion) {
-        if (completedInfusions != 0 || infusionCameraModifier < 0) return;
+    public synchronized void onInfusionCameraMotion(emu.grasscutter.net.proto.MotionStateOuterClass.MotionState motion) {
+        if (infusionCameraModifier < 0) return;
         switch (motion) {
-            case MotionState_MOTION_STANDBY, MotionState_MOTION_DANGER_STANDBY -> firstCameraSawIdle = true;
+            case MotionState_MOTION_STANDBY, MotionState_MOTION_DANGER_STANDBY -> cameraSawIdle = true;
             case MotionState_MOTION_WALK, MotionState_MOTION_RUN, MotionState_MOTION_DASH,
                     MotionState_MOTION_DANGER_WALK, MotionState_MOTION_DANGER_RUN,
                     MotionState_MOTION_DANGER_DASH, MotionState_MOTION_JUMP -> {
-                if (firstCameraSawIdle) finishInfusion();
+                if (cameraSawIdle) confirmCameraExit();
             }
             default -> { }
         }
     }
 
     public synchronized void onActiveAvatarSkill() {
-        if (completedInfusions == 0 && ((infusionCameraModifier < 0 && infusionModifier >= 0)
-                || (infusionCameraModifier >= 0 && firstCameraSawIdle))) {
+        if (infusionCameraModifier >= 0 && cameraSawIdle) {
+            confirmCameraExit();
+        } else if (completedInfusions == 0 && infusionCameraModifier < 0 && infusionModifier >= 0) {
             finishInfusion();
         }
     }
@@ -135,7 +152,7 @@ public class EntityMonster extends GameEntity {
         if (modifierId < 0) return;
         if (modifierId == infusionCameraModifier) {
             infusionCameraModifier = -1;
-            if (completedInfusions < 2) finishInfusion();
+            confirmCameraExit();
         } else if (modifierId == infusionModifier) {
             infusionModifier = -1;
             if (infusionCameraModifier < 0) finishInfusion();
@@ -143,7 +160,7 @@ public class EntityMonster extends GameEntity {
     }
 
     private void finishInfusion() {
-        firstCameraSawIdle = false;
+        cameraSawIdle = false;
         completedInfusions++;
         infusionCameraModifier = -1;
         infusionModifier = -1;
