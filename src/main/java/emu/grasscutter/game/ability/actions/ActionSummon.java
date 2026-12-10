@@ -66,6 +66,7 @@ public class ActionSummon extends AbilityActionHandler {
             entity.setSummonedTag(action.summonTag);
             entity.setOwnerEntityId(target.getId());
             scene.addEntity(entity);
+            scheduleFalseMoonGate(ownerEntity, ability, action);
             if (stampingDevice)
                 scene.broadcastPacket(new PacketMonsterSummonTagNotify(ownerEntity));
             else
@@ -86,6 +87,32 @@ public class ActionSummon extends AbilityActionHandler {
         } else {
             return false;
         }
+    }
+
+    private static void scheduleFalseMoonGate(
+            EntityMonster doctor, Ability ability, AbilityModifierAction summon) {
+        var scene = doctor.getScene();
+        if (scene.getId() != 20335 || doctor.getGroupId() != 220335001
+                || doctor.getConfigId() != 1001 || ability == null
+                || !"Monster_Dotorre_Moon_Summon".equals(ability.getData().abilityName)) return;
+        var modifiers = ability.getData().modifiers;
+        var spaceAttack = modifiers.get("Monster_Dotorre_Moon_Summon_ShadowSpaceAttack1");
+        var createGate = modifiers.get("Monster_Dotorre_Moon_CreateGate_Yes");
+        if (spaceAttack == null || createGate == null) return;
+        // This cast has three summons. The first schedules a backup for the missing gate callback.
+        var firstSummon = java.util.Arrays.stream(spaceAttack.onAdded)
+                .filter(action -> action.type == AbilityModifierAction.Type.Summon)
+                .findFirst().orElse(null);
+        if (firstSummon != summon) return;
+        var gateCall = java.util.Arrays.stream(createGate.onAdded)
+                .filter(action -> action.type == AbilityModifierAction.Type.ServerLuaCall)
+                .findFirst().orElse(null);
+        if (gateCall == null) return;
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            if (doctor.isAlive() && scene.getEntityById(doctor.getId()) == doctor) {
+                new ActionServerLuaCall().execute(ability, gateCall, ByteString.EMPTY, doctor);
+            }
+        }, 4);
     }
 
     /**

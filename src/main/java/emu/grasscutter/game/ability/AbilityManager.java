@@ -1478,6 +1478,21 @@ public final class AbilityManager extends BasePlayerManager {
                 });
             }
 
+            // The host reports the gate modifier, while the server owns its realm entities.
+            if (entity.getScene() != null && entity.getScene().getId() == 20335
+                    && entity.getConfigId() == 1001 && entity.getGroupId() == 220335001
+                    && entity.getScene().getHost() == this.player
+                    && "Monster_Dotorre_Moon_Summon".equals(instancedAbilityData.abilityName)
+                    && "Monster_Dotorre_Moon_CreateGate_Yes".equals(
+                            instancedAbilityData.modifierNameAt(modifierLocalId))
+                    && modifierData.onAdded != null) {
+                for (var action : modifierData.onAdded) {
+                    if (action != null && action.type == AbilityModifierAction.Type.ServerLuaCall) {
+                        executeActionNow(instancedAbility, action, invoke.getAbilityData(), entity);
+                    }
+                }
+            }
+
             // Lauma C1: HealHP usually arrives only as MODIFIER_CHANGE, never through
             // ApplyModifier.
             try {
