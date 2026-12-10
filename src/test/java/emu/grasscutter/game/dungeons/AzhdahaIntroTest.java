@@ -19,6 +19,24 @@ import org.junit.jupiter.params.provider.CsvSource;
 
 @ExtendWith(ServerResourceFixture.class)
 class AzhdahaIntroTest {
+    @org.junit.jupiter.api.Test
+    void aFireFieldConsumesItsLavaMarkerAndExpiresAtThirtySeconds() {
+        var player = new TestWorld.TestPlayer();
+        var scene = new TestWorld.TestScene(TestWorld.create(player), 20109, SceneType.SCENE_DUNGEON);
+        var marker = new emu.grasscutter.game.entity.EntityGadget(scene, 42904015, new Position());
+        var distant = new emu.grasscutter.game.entity.EntityGadget(scene, 42904015, new Position(10, 0, 10));
+        var field = new emu.grasscutter.game.entity.EntityGadget(scene, 42904016, new Position());
+        scene.addEntity(marker);
+        scene.addEntity(distant);
+        scene.addEntity(field);
+        assertFalse(scene.getEntities().containsKey(marker.getId()));
+        assertTrue(scene.getEntities().containsKey(distant.getId()));
+        for (int tick = 0; tick < 29; tick++) scene.getScheduler().runTasks();
+        assertTrue(scene.getEntities().containsKey(field.getId()));
+        scene.getScheduler().runTasks();
+        assertFalse(scene.getEntities().containsKey(field.getId()));
+    }
+
     @ParameterizedTest
     @CsvSource({"20106,29040101", "20108,29040102", "20109,29040103", "20110,29040104"})
     void freshWeeklyBossWaitsForHisFirstAlert(int sceneId, int monsterId) {
