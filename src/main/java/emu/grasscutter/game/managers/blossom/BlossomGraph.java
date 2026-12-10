@@ -19,12 +19,14 @@ final class BlossomGraph {
 
     static final class CityGraph {
         final int cityId;
+        private final boolean rotateSections;
         final Map<Integer, CampNode> nodes = new HashMap<>();
         final List<CampNode> initialCamps;
 
         CityGraph(
                 int cityId, Collection<BlossomCampData> authored, Collection<Integer> nativeTypes) {
             this.cityId = cityId;
+            rotateSections = cityId == 7 || cityId == 8;
             var sections = new HashMap<Integer, CampNode>();
 
             for (var data : authored) {
@@ -47,9 +49,9 @@ final class BlossomGraph {
                     if (successor != null) node.next.add(successor);
                 }
             }
-            // Nod-Krai section ends can lead back to earlier islands. Prefer the next
+            // Nod-Krai and Snezhnaya section ends can lead back to earlier camps. Prefer the next
             // authored route in camp order, wrapping after the last section.
-            if (cityId == 7) {
+            if (rotateSections) {
                 for (var node : nodes.values()) {
                     node.next.sort(Comparator
                             .comparing((CampNode next) -> next.campId <= node.campId)
@@ -69,7 +71,7 @@ final class BlossomGraph {
                 var node = queue.removeFirst();
                 if (!visited.add(node)) continue;
                 candidates.add(node);
-                if (cityId == 7) {
+                if (rotateSections) {
                     // Continue down this route if its first worktop is occupied.
                     for (var next : node.next.reversed()) queue.addFirst(next);
                 } else {

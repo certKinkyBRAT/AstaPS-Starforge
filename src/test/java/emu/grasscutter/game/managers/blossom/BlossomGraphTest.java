@@ -30,6 +30,29 @@ class BlossomGraphTest {
     }
 
     @Test
+    void snezhnayaVisitsAllFourRoutesWithAnySingleCampOccupied() {
+        var starts = List.of(808001001, 808002001, 808003001, 808006001);
+        var rows = new java.util.ArrayList<BlossomCampData>();
+        for (int head : starts) {
+            rows.add(camp(head, 8, head, head + 1));
+            rows.add(camp(head + 1, 8, head, head + 2));
+            rows.add(camp(head + 2, 8, head, starts.stream().filter(id -> id != head).mapToInt(i -> i).toArray()));
+        }
+        var graph = new CityGraph(8, rows, Set.of(1, 3));
+        for (var parked : graph.nodes.values()) {
+            for (var start : graph.nodes.values()) {
+                if (start == parked) continue;
+                var current = start;
+                var visited = new java.util.HashSet<Integer>();
+                while (visited.add(current.campId)) {
+                    current = graph.findNextCamps(current).stream().filter(n -> n != parked).findFirst().orElseThrow();
+                }
+                assertEquals(11, visited.size());
+                assertSame(start, current);
+            }
+        }
+    }
+    @Test
     void nodKraiVisitsEveryAvailableCampWithEitherFlowerParked() {
         var rows = new java.util.ArrayList<BlossomCampData>();
         int[] lengths = {4, 4, 4, 3, 4};
