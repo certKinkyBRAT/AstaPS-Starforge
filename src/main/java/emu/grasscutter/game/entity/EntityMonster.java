@@ -65,6 +65,15 @@ public class EntityMonster extends GameEntity {
 
     private int completedInfusions;
     private int infusionModifier = -1;
+    private boolean finalSwitchRequested;
+
+    public synchronized void checkFinalInfusionThreshold(float hp, float maxHp) {
+        if (completedInfusions == 1 && infusionModifier < 0 && !finalSwitchRequested
+                && maxHp > 0 && hp <= maxHp * 0.45f) {
+            finalSwitchRequested = true;
+            AzhdahaCombatStartHelper.enterFinalSwitch(this);
+        }
+    }
 
     public synchronized void beginInfusion(int number, int modifierId) {
         if (number == completedInfusions + 1) infusionModifier = modifierId;
@@ -76,6 +85,7 @@ public class EntityMonster extends GameEntity {
             emu.grasscutter.Grasscutter.getLogger().info(
                     "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
             infusionModifier = -1;
+            if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
         }
     }
 

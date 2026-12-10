@@ -766,7 +766,11 @@ public abstract class GameEntity {
 
         float effectiveDamage = 0;
         float curHp = getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
-        if (limbo) {
+        boolean weeklyAzhdaha = this instanceof EntityMonster monster
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(monster);
+        // Weekly Azhdaha has explicit per-infusion HP floors below. A late removal of the
+        // generic Stage2 Limbo modifier must not hold him at 35% after Switch02 exits.
+        if (limbo && !weeklyAzhdaha) {
             float maxHp = getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
             float curRatio = curHp / maxHp;
             if (curRatio > limboHpThreshold) {
@@ -801,12 +805,15 @@ public abstract class GameEntity {
         }
 
         if (!Float.isFinite(effectiveDamage)) return;
-        if (effectiveDamage > 0 && this instanceof EntityMonster boss
-                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+        if (effectiveDamage > 0 && weeklyAzhdaha && this instanceof EntityMonster boss) {
             effectiveDamage = boss.limitInfusionDamage(curHp,
                     getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), effectiveDamage);
         }
         this.addFightProperty(FightProperty.FIGHT_PROP_CUR_HP, -effectiveDamage);
+        if (weeklyAzhdaha && this instanceof EntityMonster boss) {
+            boss.checkFinalInfusionThreshold(getFightProperty(FightProperty.FIGHT_PROP_CUR_HP),
+                    getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
+        }
         emu.grasscutter.game.world.BossTraceHelper.damage(
                 this,
                 event.getDamage(),

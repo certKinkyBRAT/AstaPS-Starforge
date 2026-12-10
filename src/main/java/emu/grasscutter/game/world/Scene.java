@@ -566,6 +566,9 @@ public class Scene {
         }
 
         GameEntity attacker = getEntityById(result.getAttackerId());
+        if (attackType == ElementType.Fire && target instanceof EntityAvatar
+                && attacker instanceof EntityMonster boss && AzhdahaCombatStartHelper.hasWeeklyIntro(boss)
+                && boss.hasFinalInfusion()) return;
         if (KnuckleDuckleCombat.onReportedHit(target, attacker)) return;
         // Dulin's Blood ice break: while the buff is held, hitting solid ice or an ice seal
         // shatters it
@@ -1637,6 +1640,10 @@ public class Scene {
 
         this.addEntityDirectly(gadget);
         owner.getTeamManager().getGadgets().add(gadget);
+        if (AzhdahaCombatStartHelper.blocksPyroHazard(this, gadget.getGadgetId())) {
+            onPlayerDestroyGadget(gadget.getId());
+            return;
+        }
 
         for (var player : this.getPlayers()) {
             if (player != owner) {

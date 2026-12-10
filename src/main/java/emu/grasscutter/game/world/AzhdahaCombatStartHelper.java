@@ -1,6 +1,18 @@
 package emu.grasscutter.game.world;
 
+import com.google.protobuf.ByteString;
+import com.google.protobuf.UnknownFieldSet;
+import emu.grasscutter.game.entity.EntityBaseGadget;
+import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
+import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
+import emu.grasscutter.net.proto.AnimatorParameterValueInfoOuterClass.AnimatorParameterValueInfo;
+import emu.grasscutter.net.proto.AnimatorParameterValueInfoPairOuterClass.AnimatorParameterValueInfoPair;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
+import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
 import emu.grasscutter.game.entity.GameEntity;
 
 public final class AzhdahaCombatStartHelper {
@@ -33,6 +45,60 @@ public final class AzhdahaCombatStartHelper {
         return scene == 20106 || scene == 20108 || scene == 20109 || scene == 20110;
     }
 
+    private static void send(EntityMonster boss, AbilityInvokeArgument type, ByteString data) {
+        boss.getScene().broadcastPacket(new PacketAbilityInvocationsNotify(AbilityInvokeEntry.newBuilder()
+                .setEntityId(boss.getId()).setArgumentType(type).setAbilityData(data)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL).build()));
+    }
+
+    private static void global(EntityMonster boss, String key, float value) {
+        boss.getGlobalAbilityValues().put(key, value);
+        send(boss, AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE,
+                AbilityScalarValueEntry.newBuilder().setKey(AbilityString.newBuilder().setStr(key))
+                        .setFloatValue(value).build().toByteString());
+    }
+
+    public static void enterFinalSwitch(EntityMonster boss) {
+        global(boss, "_STAGE_", 4f);
+        // The 7.2 host reports pose changes as an integer parameter inside payload field 4.
+        // Switch02 and its return-to-center variant both require pose 251.
+        setCombatPose(boss, 251);
+    }
+
+    private static void setCombatPose(EntityMonster boss, int pose) {
+        boss.setPoseId(pose);
+        var pair = AnimatorParameterValueInfoPair.newBuilder().setNameId(-1738486318)
+                .setAnimatorPara(AnimatorParameterValueInfo.newBuilder().setIntVal(pose)).build();
+        var payload = UnknownFieldSet.newBuilder().addField(4, UnknownFieldSet.Field.newBuilder()
+                .addLengthDelimited(pair.toByteString()).build()).build();
+        send(boss, AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_SET_POSE_PARAMETER,
+                payload.toByteString());
+    }
+
+    public static void finishFinalSwitch(EntityMonster boss) {
+        global(boss, "_STAGE_", 5f);
+        setCombatPose(boss, 301);
+        if (boss.getScene().getId() == 20106 || boss.getScene().getId() == 20109) {
+            global(boss, "_DAHAKA_FIRE_", 0f);
+            for (var entity : new java.util.ArrayList<>(boss.getScene().getEntities().values())) {
+                if (entity instanceof EntityBaseGadget gadget && isPyroHazard(gadget.getGadgetId())) {
+                    if (entity instanceof EntityClientGadget) boss.getScene().onPlayerDestroyGadget(entity.getId());
+                    else boss.getScene().removeEntity(entity);
+                }
+            }
+        }
+    }
+
+    public static boolean isPyroHazard(int id) {
+        return id == 42904010 || id == 42904012 || id == 42904013 || id == 42904015 || id == 42904016;
+    }
+
+    public static boolean blocksPyroHazard(Scene scene, int id) {
+        if (!isPyroHazard(id) || (scene.getId() != 20106 && scene.getId() != 20109)) return false;
+        return scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
+                && hasWeeklyIntro(boss) && boss.hasFinalInfusion();
+    }
+
     public static boolean blocksElementalAttack(GameEntity entity, String ability) {
         if (!(entity instanceof EntityMonster boss) || ability == null || !hasWeeklyIntro(boss)) return false;
         boolean cryoVariant = boss.getScene().getId() == 20109 || boss.getScene().getId() == 20110;
@@ -41,6 +107,8 @@ public final class AzhdahaCombatStartHelper {
                     !boss.hasFinalInfusion() || !cryoVariant;
             case "Monster_Dahaka_ElementSpring_Electric", "Monster_Dahaka_ElementBurst_Electric" ->
                     !boss.hasFinalInfusion() || cryoVariant;
+            case "Monster_Dahaka_CreateFireArea", "Monster_Dahaka_Roar_Fire",
+                    "Dahaka_Meteor_Pos_CreateLava" -> boss.hasFinalInfusion();
             default -> false;
         };
     }

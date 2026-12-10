@@ -37,10 +37,19 @@ class AzhdahaIntroTest {
         monster.endInfusion(82);
         assertEquals(37f, monster.limitInfusionDamage(72f, 100f, 1000f));
         assertFalse(monster.hasFinalInfusion());
+        monster.checkFinalInfusionThreshold(46f, 100f);
+        assertFalse(monster.getPoseId() == 251);
+        monster.checkFinalInfusionThreshold(35f, 100f);
+        assertEquals(251, monster.getPoseId());
+        assertEquals(4f, monster.getGlobalAbilityValues().get("_STAGE_").floatValue());
+        assertFalse(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_Roar_Fire"));
         monster.beginInfusion(2, 97);
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
         monster.endInfusion(97);
         assertTrue(monster.hasFinalInfusion());
+        assertEquals(301, monster.getPoseId());
+        assertTrue(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_Roar_Fire"));
+        assertEquals(5f, monster.getGlobalAbilityValues().get("_STAGE_").floatValue());
         assertEquals(sceneId == 20106 || sceneId == 20108,
                 AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_ElementBurst_Ice"));
         assertEquals(1000f, monster.limitInfusionDamage(40f, 100f, 1000f));
