@@ -1411,7 +1411,8 @@ public class ScriptLib {
         }
         // Scene triggers need the client's finish acknowledgement to resume after the movie.
         var scene = scriptManager.getScene();
-        boolean waitForOthers = scene.getId() != 20214 || scene.getPlayers().size() > 1;
+        boolean soloSkippable = scene.getId() == 20214 || (scene.getId() == 20342 && cutsceneId == 213);
+        boolean waitForOthers = !soloSkippable || scene.getPlayers().size() > 1;
         scene.broadcastPacket(new PacketCutsceneBeginNotify(cutsceneId, waitForOthers));
 
         return 0;
