@@ -32,7 +32,12 @@ import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
+import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
+import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.WeeklyCombatTargetOuterClass.WeeklyCombatTarget;
+import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
 import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
 import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
@@ -89,6 +94,16 @@ public class EntityMonster extends GameEntity {
                 || (id == lastFalseMoonTarget && sceneSeconds < nextFalseMoonTargetCheck)) return;
         lastFalseMoonTarget = id;
         nextFalseMoonTargetCheck = sceneSeconds + 5;
+        // Target selection also requires a battle marker on the candidate avatar.
+        var key = "_DOTORRE_MOON_BATTLE_TARGET";
+        var marker = AbilityScalarValueEntry.newBuilder()
+                .setKey(AbilityString.newBuilder().setStr(key))
+                .setFloatValue(1f).build();
+        host.sendPacket(new PacketAbilityInvocationsNotify(AbilityInvokeEntry.newBuilder()
+                .setEntityId(id)
+                .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                .setAbilityData(marker.toByteString()).build()));
         var data = WeeklyCombatTarget.newBuilder().setAttackerId(getId())
                 .setTargetId(id).setTargetIndex(9999).build();
         host.sendPacket(new PacketCombatInvocationsNotify(CombatInvokeEntry.newBuilder()
