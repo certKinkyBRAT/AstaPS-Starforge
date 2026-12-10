@@ -47,10 +47,19 @@ final class BlossomGraph {
                     if (successor != null) node.next.add(successor);
                 }
             }
+            // Nod-Krai section ends can lead back to earlier islands. Prefer the next
+            // authored route in camp order, wrapping after the last section.
+            if (cityId == 7) {
+                for (var node : nodes.values()) {
+                    node.next.sort(Comparator
+                            .comparing((CampNode next) -> next.campId <= node.campId)
+                            .thenComparingInt(next -> next.campId));
+                }
+            }
             initialCamps = List.copyOf(sections.values());
         }
 
-        /** Collect reachable successors in breadth-first order, excluding the cleared camp. */
+        /** Collect reachable successors in rotation order, excluding the cleared camp. */
         List<CampNode> findNextCamps(CampNode cleared) {
             var queue = new ArrayDeque<>(cleared.next);
             var visited = new HashSet<CampNode>();
@@ -60,7 +69,12 @@ final class BlossomGraph {
                 var node = queue.removeFirst();
                 if (!visited.add(node)) continue;
                 candidates.add(node);
-                queue.addAll(node.next);
+                if (cityId == 7) {
+                    // Continue down this route if its first worktop is occupied.
+                    for (var next : node.next.reversed()) queue.addFirst(next);
+                } else {
+                    queue.addAll(node.next);
+                }
             }
             return candidates;
         }

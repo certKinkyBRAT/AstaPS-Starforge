@@ -30,6 +30,28 @@ class BlossomGraphTest {
     }
 
     @Test
+    void nodKraiVisitsEveryAvailableCampWithEitherFlowerParked() {
+        var rows = new java.util.ArrayList<BlossomCampData>();
+        int[] lengths = {4, 4, 4, 3, 4};
+        int[][] exits = {{20, 30}, {10, 30}, {10, 20, 40}, {50}, {10, 20, 30, 40}};
+        for (int section = 0; section < lengths.length; section++) {
+            int start = (section + 1) * 10;
+            for (int i = 0; i < lengths[section]; i++) {
+                int id = start + i;
+                rows.add(camp(id, 7, section, i + 1 == lengths[section] ? exits[section] : new int[]{id + 1}));
+            }
+        }
+        var graph = new CityGraph(7, rows, Set.of(1, 3));
+        for (var parked : graph.nodes.values()) {
+            var current = graph.nodes.values().stream().filter(n -> n != parked).findFirst().orElseThrow();
+            var seen = new java.util.HashSet<Integer>();
+            while (seen.add(current.campId)) {
+                current = graph.findNextCamps(current).stream().filter(n -> n != parked).findFirst().orElseThrow();
+            }
+            assertEquals(18, seen.size(), "Parked camp " + parked.campId);
+        }
+    }
+    @Test
     void successorTraversalHandlesBranchesAndCyclesOnce() {
         var graph =
                 new CityGraph(
