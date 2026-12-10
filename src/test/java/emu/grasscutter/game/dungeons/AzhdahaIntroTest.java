@@ -54,6 +54,14 @@ class AzhdahaIntroTest {
     }
 
     @ParameterizedTest
+    @CsvSource({"20106,11,131083,42904025","20108,11,262155,42904042",
+            "20108,2,32771,42904033","20110,11,131083,0","20108,67,131083,0",
+            "20108,11,32771,0"})
+    void routesOnlyNativeElementalAttackActions(int scene, int slot, int localId, int gadget) {
+        assertEquals(gadget, AzhdahaCombatStartHelper.hostAttackGadget(scene, slot, localId));
+    }
+
+    @ParameterizedTest
     @CsvSource({"20106,29040101", "20108,29040102", "20109,29040103", "20110,29040104"})
     void freshWeeklyBossWaitsForHisFirstAlert(int sceneId, int monsterId) {
         var player = new TestWorld.TestPlayer();

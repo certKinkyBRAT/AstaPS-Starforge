@@ -247,12 +247,18 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // The Dahaka field uses the impact position sent by the host. A modifier replay
         // has no position and would add a second crater at the boss.
         if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
+        // The underground animation supplies both positions: arena center for the
+        // floor pattern and the moving tail attachment for its target. Modifier
+        // replays carry neither and can run while the visible boss is above ground.
+        if ((action.gadgetID == 42904025 || action.gadgetID == 42904042)
+                && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)
+                && !createGadget.hasPos()) return true;
         var pos =
                 createGadget.hasPos()
                         ? new Position(createGadget.getPos())
                         : entity.getPosition().clone();
-        pos = emu.grasscutter.game.world.AzhdahaCombatStartHelper.electroWaveOrigin(
-                entity, action.gadgetID, action.born, pos);
+
         var rot =
                 createGadget.hasRot()
                         ? new Position(createGadget.getRot())

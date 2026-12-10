@@ -141,40 +141,39 @@ public final class AzhdahaCombatStartHelper {
         }
     }
 
-    public static boolean handleHydroRoar(Player player, AbilityInvokeEntry entry) {
-        // The host sends the second Hydro affix ability's first modifier action on Roar_AS.
-        // Modifier IDs are reused on removal, so the generic lookup can resolve a stale owner.
-        var head = entry.getHead();
-        if (entry.getArgumentType() != AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_ACTION_CREATE_GADGET
-                || head.getInstancedAbilityId() != 2 || head.getLocalId() != 32771) return false;
+    // Local IDs in the host's 7.2 CreateGadget messages. Each first-element affix
+    // contributes eight abilities, so ElementBurst_Electric occupies slot 11 in both rotations.
+    public static int hostAttackGadget(int scene, int slot, int localId) {
+        if ((scene == 20108 || scene == 20110) && slot == 2 && localId == 32771) return 42904033;
+        if ((scene == 20106 || scene == 20108) && slot == 11) {
+            if (localId == 131083) return 42904025;
+            if (localId == 262155) return 42904042;
+        }
+        return 0;
+    }
+
+    public static boolean handleAttackGadget(Player player, AbilityInvokeEntry entry) {
+        if (entry.getArgumentType() != AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_ACTION_CREATE_GADGET)
+            return false;
         var scene = player.getScene();
-        if (scene == null || (scene.getId() != 20108 && scene.getId() != 20110)
-                || player != scene.getHost()
-                || !(scene.getEntityById(entry.getEntityId()) instanceof EntityMonster boss)
+        if (scene == null || player != scene.getHost()) return false;
+        var head = entry.getHead();
+        int gadget = hostAttackGadget(scene.getId(), head.getInstancedAbilityId(), head.getLocalId());
+        if (gadget == 0 || !(scene.getEntityById(entry.getEntityId()) instanceof EntityMonster boss)
                 || !hasWeeklyIntro(boss)) return false;
-        var data = GameData.getAbilityData("Monster_Dahaka_Roar_Water");
+        boolean hydro = gadget == 42904033;
+        var data = GameData.getAbilityData(hydro ? "Monster_Dahaka_Roar_Water" : "Monster_Dahaka_ElementBurst_Electric");
         if (data == null || data.modifiers == null) return false;
-        var modifier = data.modifiers.get("Dahaka_Roar_CreateWaterBall");
+        var modifier = data.modifiers.get(hydro ? "Dahaka_Roar_CreateWaterBall" : "Dahaka_ElementBurst_Attack");
         if (modifier == null || modifier.onAdded == null) return false;
         for (var action : modifier.onAdded) {
-            if (action.gadgetID == 42904033) {
+            if (action.gadgetID == gadget) {
                 player.getAbilityManager().executeAction(new Ability(data, boss, player),
                         action, entry.getAbilityData(), boss);
                 return true;
             }
         }
         return false;
-    }
-
-    public static Position electroWaveOrigin(GameEntity owner, int gadgetId,
-            java.util.Map<String, Object> born, Position fallback) {
-        if (gadgetId != 42904025 || !(owner instanceof EntityMonster boss) || !hasWeeklyIntro(boss)
-                || born == null || !(born.get("NONIAFMFFBP") instanceof java.util.Map<?, ?> point))
-            return fallback;
-        if (point.get("x") instanceof Number x && point.get("y") instanceof Number y
-                && point.get("z") instanceof Number z)
-            return new Position(x.floatValue(), y.floatValue(), z.floatValue());
-        return fallback;
     }
 
     // Fire fields, Hydro ball anchors, and Electro wave sections coexist at individual positions.

@@ -19,7 +19,7 @@ public class HandlerAbilityInvocationsNotify extends PacketHandler {
         Player player = session.getPlayer();
         for (AbilityInvokeEntry original : notif.getInvokesList()) {
             var entry = NeoAkashaTerminal.boostCharge(player, original);
-            if (!emu.grasscutter.game.world.AzhdahaCombatStartHelper.handleHydroRoar(player, entry)) {
+            if (!emu.grasscutter.game.world.AzhdahaCombatStartHelper.handleAttackGadget(player, entry)) {
                 player.getAbilityManager().onAbilityInvoke(entry);
             }
             player.getAbilityInvokeHandler().addEntry(entry.getForwardType(), entry);
