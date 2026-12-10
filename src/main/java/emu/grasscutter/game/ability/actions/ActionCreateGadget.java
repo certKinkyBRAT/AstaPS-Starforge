@@ -244,6 +244,9 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // invocation. Reached from a modifier being added it carries something else entirely, and
         // taking its absent pos would strand the summon at the world origin - so fall back to
         // whoever is summoning it.
+        // The Dahaka field uses the impact position sent by the host. A modifier replay
+        // has no position and would add a second crater at the boss.
+        if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
         var pos =
                 createGadget.hasPos()
                         ? new Position(createGadget.getPos())

@@ -138,21 +138,32 @@ public final class AzhdahaCombatStartHelper {
         }
     }
 
-    // Each Hydro ball anchor and each section of the Electro ground wave has its own position.
+    // Fire fields, Hydro ball anchors, and Electro wave sections coexist at individual positions.
     public static boolean isParallelAttackGadget(int id) {
-        return id == 42904033 || id == 42904025 || (id >= 42904037 && id <= 42904042);
+        return id == 42904016 || id == 42904033 || id == 42904025 || (id >= 42904037 && id <= 42904042);
     }
 
     public static void onFireAreaCreated(EntityBaseGadget gadget) {
         if (gadget.getGadgetId() != 42904016) return;
         var scene = gadget.getScene();
         if (scene.getId() != 20106 && scene.getId() != 20109) return;
+        // Dahaka_Lava_Explode places the field at its own ground position and consumes the marker.
+        for (var entity : scene.getEntities().values()) {
+            if (entity instanceof EntityBaseGadget marker && marker.getGadgetId() == 42904015
+                    && marker.getPosition().computeDistance(gadget.getPosition()) < 0.5) {
+                removeHazard(scene, marker);
+            }
+        }
         // Dahaka_FireArea expires after 30 seconds. A server copy may miss its onRemoved KillSelf.
         scene.getScheduler().scheduleDelayedTask(() -> {
             if (scene.getEntityById(gadget.getId()) != gadget) return;
-            if (gadget instanceof EntityClientGadget) scene.onPlayerDestroyGadget(gadget.getId());
-            else scene.removeEntity(gadget);
+            removeHazard(scene, gadget);
         }, 30);
+    }
+
+    private static void removeHazard(Scene scene, EntityBaseGadget gadget) {
+        if (gadget instanceof EntityClientGadget) scene.onPlayerDestroyGadget(gadget.getId());
+        else scene.removeEntity(gadget);
     }
 
     public static boolean isPyroHazard(int id) {
