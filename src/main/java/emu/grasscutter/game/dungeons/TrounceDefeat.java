@@ -7,17 +7,21 @@ import emu.grasscutter.game.props.FightProperty;
 public final class TrounceDefeat {
     private TrounceDefeat() {}
 
-    public static void check(EntityMonster monster) {
+    public static boolean checkDoctor(EntityMonster monster) {
         var scene = monster.getScene();
-        if (scene.getId() != 20342 || monster.getConfigId() != 1002
-                || monster.getEntityTypeId() != 29150102) return;
-
-        scene.getScheduler().scheduleDelayedTask(() -> {
-            if (scene.getEntityById(monster.getId()) == monster && monster.isLimbo()
-                    && monster.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) == 1f) {
-                scene.killEntity(monster);
-            }
-        }, 1);
+        if (scene.getId() != 20342 || monster.getGroupId() != 220342001) return false;
+        float hp = monster.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
+        float max = monster.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        if (!Float.isFinite(max) || max <= 0f || hp < 0f) return false;
+        boolean first = monster.getConfigId() == 1001 && monster.getEntityTypeId() == 29150101;
+        boolean finalForm = monster.getConfigId() == 1002 && monster.getEntityTypeId() == 29150102;
+        // Weekly StageConfig signals DrDataStage01 at 1%. Erosion uses ordinary death;
+        // an active Limbo can leave a sliver at the server's minimum HP ratio.
+        if (!(first && hp <= max * 0.01f)
+                && !(finalForm && hp <= Math.max(1f, max * 1e-6f))) return false;
+        if (scene.getEntityById(monster.getId()) != monster) return false;
+        scene.killEntity(monster);
+        return true;
     }
 
     public static void checkChessPair(EntityMonster objective) {

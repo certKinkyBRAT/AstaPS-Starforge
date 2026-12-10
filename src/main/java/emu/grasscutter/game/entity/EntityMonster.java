@@ -397,6 +397,7 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
         emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
 
         try {
@@ -459,9 +460,6 @@ public class EntityMonster extends GameEntity {
     @Override
     public void runLuaCallbacks(EntityDamageEvent event) {
         super.runLuaCallbacks(event);
-        if (event.getDamage() > 0 && isLimbo() && getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) == 1f) {
-            emu.grasscutter.game.dungeons.TrounceDefeat.check(this);
-        }
         getScene()
                 .getScriptManager()
                 .callEvent(
