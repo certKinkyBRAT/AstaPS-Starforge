@@ -32,6 +32,8 @@ import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
+import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
+import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import java.util.*;
@@ -56,6 +58,26 @@ public class EntityMonster extends GameEntity {
     @Getter @Setter private int ownerEntityId;
     private AzhdahaCombatStartHelper.Seal openingSeal;
     private boolean shogunInShieldPhase;
+    private boolean falseMoonAlertSent;
+
+    private boolean isFalseMoonDoctor() {
+        return getGroupId() == 220335001 && getConfigId() == 1001;
+    }
+
+    private void startFalseMoonCombat() {
+        if (falseMoonAlertSent || !isFalseMoonDoctor() || !isAlive()) return;
+        var host = getScene().getHost();
+        if (host == null || host.getScene() != getScene()
+                || host.getSceneLoadState() != Player.SceneLoadState.LOADED) return;
+        falseMoonAlertSent = true;
+        var scene = getScene();
+        // The client observes Stop_AI changes only after the actor has initialized.
+        var key = "SGV_Monster_Dotorre_Stop_AI";
+        scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(this, key, 1f));
+        scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(this, key, 0f));
+        scene.broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+        emu.grasscutter.Grasscutter.getLogger().info("Activated False Moon Doctor {}", getId());
+    }
 
     public synchronized boolean enterShogunStun(float stage) {
         boolean refill = shogunInShieldPhase && stage == 3f;
@@ -397,6 +419,7 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        startFalseMoonCombat();
         emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
         emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
@@ -731,7 +754,7 @@ public class EntityMonster extends GameEntity {
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
-                || (getGroupId() == 220335001 && getConfigId() == 1001)
+                || isFalseMoonDoctor()
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
