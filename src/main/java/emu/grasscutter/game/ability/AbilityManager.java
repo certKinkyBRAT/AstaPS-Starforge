@@ -11,6 +11,7 @@ import emu.grasscutter.game.ability.actions.*;
 import emu.grasscutter.game.ability.mixins.*;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.dungeons.JoururiWorkshop;
+import emu.grasscutter.game.dungeons.TrounceOpeningModifier;
 import emu.grasscutter.game.dungeons.NeoAkashaTerminal;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
@@ -1305,7 +1306,12 @@ public final class AbilityManager extends BasePlayerManager {
             var modifierLocalId = modChange.getModifierLocalId();
             if (JoururiWorkshop.isPhaseTwoShield(
                     entity, instancedAbilityData.modifierNameAt(modifierLocalId))) {
-                JoururiWorkshop.removeClientShield(entity, invoke, modChange);
+                TrounceOpeningModifier.removeClientModifier(entity, invoke, modChange, 1);
+                return;
+            }
+            if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.isOpeningSeal(
+                    entity, instancedAbilityData.abilityName, instancedAbilityData.modifierNameAt(modifierLocalId))) {
+                TrounceOpeningModifier.removeClientModifier(entity, invoke, modChange, 20);
                 return;
             }
             var modifierData = instancedAbilityData.modifierAt(modifierLocalId);

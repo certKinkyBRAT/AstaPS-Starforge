@@ -17,7 +17,7 @@ import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.DungeonSystem;
-import emu.grasscutter.game.dungeons.JoururiWorkshop;
+import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.props.FightProperty;
@@ -289,24 +289,25 @@ final class WorldQuestFixesTest {
         assertEquals(1, scene.kills);
     }
 
-    @Test
-    void freshJoururiRunAlwaysAdvertisesThePhaseOnePlatform() throws Exception {
-        var arena = new TestScene(world, 20154, SceneType.SCENE_DUNGEON);
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"20154,1179,1180", "20214,1434,1435", "20342,1958,1959"})
+    void freshTrounceRunAdvertisesTheFirstArena(int sceneId, int firstTag, int secondTag) throws Exception {
+        var arena = new TestScene(world, sceneId, SceneType.SCENE_DUNGEON);
         player.setScene(arena);
-        player.setSceneId(20154);
-        player.getSceneTags().put(20154, Set.of(1180, 12345));
+        player.setSceneId(sceneId);
+        player.getSceneTags().put(sceneId, Set.of(secondTag, 12345));
         var first = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
-        assertEquals(Set.of(1179, 12345), Set.copyOf(first.getSceneTagIdListList()));
+        assertEquals(Set.of(firstTag, 12345), Set.copyOf(first.getSceneTagIdListList()));
 
-        JoururiWorkshop.updatePhaseTag(arena, 1179, false);
-        JoururiWorkshop.updatePhaseTag(arena, 1180, true);
+        TrouncePhaseTags.updatePhaseTag(arena, firstTag, false);
+        TrouncePhaseTags.updatePhaseTag(arena, secondTag, true);
         var second = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
-        assertEquals(Set.of(1180, 12345), Set.copyOf(second.getSceneTagIdListList()));
+        assertEquals(Set.of(secondTag, 12345), Set.copyOf(second.getSceneTagIdListList()));
 
-        player.setScene(new TestScene(world, 20154, SceneType.SCENE_DUNGEON));
+        player.setScene(new TestScene(world, sceneId, SceneType.SCENE_DUNGEON));
         var retry = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
-        assertEquals(Set.of(1179, 12345), Set.copyOf(retry.getSceneTagIdListList()));
-        assertEquals(Set.of(1180, 12345), player.getSceneTags().get(20154));
+        assertEquals(Set.of(firstTag, 12345), Set.copyOf(retry.getSceneTagIdListList()));
+        assertEquals(Set.of(secondTag, 12345), player.getSceneTags().get(sceneId));
     }
 
     @Test

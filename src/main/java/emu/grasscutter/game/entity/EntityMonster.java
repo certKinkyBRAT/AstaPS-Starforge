@@ -172,15 +172,6 @@ public class EntityMonster extends GameEntity {
         if (this.configEntityMonster != null && this.configEntityMonster.getAbilities() != null) {
             for (var configAbilityData : this.configEntityMonster.getAbilities()) {
                 String abilityName = configAbilityData.abilityName;
-                try {
-                    if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.isAzhdahaScene(
-                                    this.getScene().getId())
-                            && emu.grasscutter.game.world.AzhdahaCombatStartHelper
-                                    .shouldSkipAbility(abilityName)) {
-                        continue;
-                    }
-                } catch (Throwable ignored) {
-                }
                 this.addConfigAbility(abilityName);
             }
         }
@@ -275,10 +266,7 @@ public class EntityMonster extends GameEntity {
             emu.grasscutter.game.world.SignoraCombatStartHelper.onMonsterTick(this);
         } catch (Throwable ignored) {
         }
-        try {
-            emu.grasscutter.game.world.AzhdahaCombatStartHelper.onMonsterTick(this);
-        } catch (Throwable ignored) {
-        }
+
         try {
             emu.grasscutter.game.world.EffigyCombatHelper.onMonsterTick(this);
         } catch (Throwable ignored) {
