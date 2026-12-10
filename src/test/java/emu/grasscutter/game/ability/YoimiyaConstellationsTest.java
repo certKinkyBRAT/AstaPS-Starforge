@@ -41,8 +41,8 @@ class YoimiyaConstellationsTest {
                 values("Avatar_Yoimiya_Talent_KillAndAdd", unlocked));
         assertEquals(Map.of("FireUp", 0.5f, "Dura", 10f),
                 values("Avatar_Yoimiya_Talent_FireUpWhenCritic", unlocked));
-        assertEquals(Map.of("Chance", 2f), values("Avatar_Yoimiya_Talent_ExtraBullet", unlocked));
-        assertEquals(Map.of("TalentArrowRatio", 2f),
+        assertEquals(Map.of("Chance", 1f), values("Avatar_Yoimiya_Talent_ExtraBullet", unlocked));
+        assertEquals(Map.of("TalentArrowRatio", 4f),
                 values("Bullet_Yoimiya_NormalAttack_Handler", unlocked));
         assertTrue(values("Avatar_Yoimiya_ElementalBurst_SetTag", IntSet.of()).isEmpty());
         assertTrue(values("Avatar_Yoimiya_Talent_ExtraBullet", IntSet.of(495)).isEmpty());

@@ -18,8 +18,10 @@ final class YoimiyaConstellations {
     private static final int BURST_SKILL_ID = 10495;
     private static final int BURST_SKILL_GROUP = 4939;
     private static final int BURST_DURATION_INDEX = 3;
-    private static final int SKILL_ID = 10492;
+    static final int SKILL_ID = 10492;
     private static final int SKILL_GROUP = 4932;
+    private static final int NORMAL_ATTACK_ID = 10491;
+    private static final int NORMAL_ATTACK_GROUP = 4931;
 
     private YoimiyaConstellations() {}
 
@@ -37,7 +39,13 @@ final class YoimiyaConstellations {
         if ("Bullet_Yoimiya_NormalAttack_Handler".equals(abilityName)) {
             float[] params = effectiveSkillParams(avatar, SKILL_ID, SKILL_GROUP);
             var values = new HashMap<>(overrides(abilityName, unlocked, 0f));
-            if (params != null && params.length > 0) values.put("ElementalArtRaito", params[0]);
+            if (params != null && params.length > 0) values.put("ElementalArtRaito", 1f + params[0]);
+            float[] normal = effectiveSkillParams(avatar, NORMAL_ATTACK_ID, NORMAL_ATTACK_GROUP);
+            if (normal != null && normal.length >= 5) {
+                values.put("NormalAttack_02", normal[1]);
+                values.put("NormalAttack_03", normal[2]);
+                values.put("NormalAttack_05", normal[4]);
+            }
             return values;
         }
         return overrides(abilityName, unlocked, 0f);
@@ -66,9 +74,9 @@ final class YoimiyaConstellations {
             case "Avatar_Yoimiya_Talent_FireUpWhenCritic" ->
                     unlocked.contains(492) ? Map.of("FireUp", 0.5f, "Dura", 10f) : Map.of();
             case "Avatar_Yoimiya_Talent_ExtraBullet" ->
-                    unlocked.contains(496) ? Map.of("Chance", 2f) : Map.of();
+                    unlocked.contains(496) ? Map.of("Chance", 1f) : Map.of();
             case "Bullet_Yoimiya_NormalAttack_Handler" ->
-                    unlocked.contains(496) ? Map.of("TalentArrowRatio", 2f) : Map.of();
+                    unlocked.contains(496) ? Map.of("TalentArrowRatio", 4f) : Map.of();
             default -> Map.of();
         };
     }

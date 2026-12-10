@@ -891,6 +891,15 @@ public final class AbilityManager extends BasePlayerManager {
         var event = new PlayerUseSkillEvent(player, skillData, currentAvatar.getAvatar());
         if (!event.call()) return;
 
+        if (skillId == YoimiyaConstellations.SKILL_ID
+                && currentAvatar.getAvatar().getAvatarId() == YoimiyaConstellations.AVATAR_ID) {
+            player.sendPacket(new emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify(
+                    currentAvatar.getAvatar().getGuid(),
+                    skillId,
+                    Math.round(skillData.getCdTime() * 1000),
+                    skillData.getMaxChargeNum()));
+        }
+
         if (skillData.getCostElemVal() <= 0) {
             return;
         }

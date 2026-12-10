@@ -6,6 +6,17 @@ import emu.grasscutter.net.proto.AvatarSkillInfoOuterClass.AvatarSkillInfo;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 
 public class PacketAvatarSkillInfoNotify extends BasePacket {
+    public PacketAvatarSkillInfoNotify(long avatarGuid, int skillId, int cooldownMillis, int charges) {
+        super(PacketOpcodes.AvatarSkillInfoNotify);
+        this.setData(AvatarSkillInfoNotify.newBuilder()
+                .setGuid(avatarGuid)
+                .putSkillMap(skillId, AvatarSkillInfo.newBuilder()
+                        .setMaxChargeCount(charges)
+                        .addFullCdTimeList(cooldownMillis)
+                        .build())
+                .build());
+    }
+
     public PacketAvatarSkillInfoNotify(long avatarGuid, Int2IntMap skillExtraChargeMap) {
         super(PacketOpcodes.AvatarSkillInfoNotify);
 

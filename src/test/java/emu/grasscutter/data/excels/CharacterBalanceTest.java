@@ -73,8 +73,23 @@ class CharacterBalanceTest {
         skill.onLoad();
         assertEquals(10f, skill.getParamList()[2]);
         assertEquals(10f, skill.getParamListMap().getFloat("3"));
-        assertEquals(3.00597f, skill.getParamList()[3], 0.00001f);
-        assertEquals(2.00597f, skill.getParamListMap().getFloat("1"), 0.00001f);
+        assertEquals(6.90597f, skill.getParamList()[3], 0.00001f);
+        assertEquals(5.90597f, skill.getParamListMap().getFloat("1"), 0.00001f);
+        var skillData = gson.fromJson("{\"id\":10492,\"cdTime\":18}", AvatarSkillData.class);
+        assertEquals(10f, skillData.getCdTime());
+    }
+
+    @Test
+    void yoimiyaNormalAttackBuffOnlyChangesHitsTwoThreeAndFive() {
+        var skill = gson.fromJson(
+                """
+                {"proudSkillId":493110,"proudSkillGroupId":4931,
+                 "paramList":[0.6,1.2,1.5,0.8,1.8,2],"addProps":[]}
+                """,
+                ProudSkillData.class);
+        skill.onLoad();
+        org.junit.jupiter.api.Assertions.assertArrayEquals(
+                new float[] {0.6f, 3.7f, 4f, 0.8f, 4.3f, 2f}, skill.getParamList(), 0.00001f);
     }
 
     @Test
