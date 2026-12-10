@@ -91,6 +91,12 @@ public final class AzhdahaCombatStartHelper {
     }
 
     public static void finishFirstSwitch(EntityMonster boss) {
+        int scene = boss.getScene().getId();
+        boolean hydro = scene == 20108 || scene == 20110;
+        global(boss, hydro ? "_DAHAKA_WATER_" : "_DAHAKA_FIRE_", 1f);
+        global(boss, hydro ? "_SHADERTYPE_WATER_" : "_SHADERTYPE_FIRE_", 1f);
+        global(boss, "_DAHAKA_ELEMENTTYPE_TAG_LOWER_", hydro ? 3f : 2f);
+        global(boss, "_ENVIROMENTTYPE_", hydro ? 2f : 1f);
         global(boss, "_STAGE_", 3f);
         setCombatPose(boss, 201);
     }
@@ -113,6 +119,12 @@ public final class AzhdahaCombatStartHelper {
     }
 
     public static void finishFinalSwitch(EntityMonster boss) {
+        int scene = boss.getScene().getId();
+        boolean electro = scene == 20106 || scene == 20108;
+        global(boss, electro ? "_DAHAKA_ELECTRIC_" : "_DAHAKA_ICE_", 1f);
+        global(boss, electro ? "_SHADERTYPE_ELECTRIC_" : "_SHADERTYPE_ICE_", 1f);
+        global(boss, "_DAHAKA_ELEMENTTYPE_TAG_UPPER_", electro ? 3f : 2f);
+        global(boss, "_ENVIROMENTTYPE_", electro ? 4f : 3f);
         global(boss, "_STAGE_", 5f);
         setCombatPose(boss, 301);
         if (boss.getScene().getId() == 20106 || boss.getScene().getId() == 20109) {
@@ -124,6 +136,23 @@ public final class AzhdahaCombatStartHelper {
                 }
             }
         }
+    }
+
+    // Each Hydro ball anchor and each section of the Electro ground wave has its own position.
+    public static boolean isParallelAttackGadget(int id) {
+        return id == 42904033 || id == 42904025 || (id >= 42904037 && id <= 42904042);
+    }
+
+    public static void onFireAreaCreated(EntityBaseGadget gadget) {
+        if (gadget.getGadgetId() != 42904016) return;
+        var scene = gadget.getScene();
+        if (scene.getId() != 20106 && scene.getId() != 20109) return;
+        // Dahaka_FireArea expires after 30 seconds. A server copy may miss its onRemoved KillSelf.
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            if (scene.getEntityById(gadget.getId()) != gadget) return;
+            if (gadget instanceof EntityClientGadget) scene.onPlayerDestroyGadget(gadget.getId());
+            else scene.removeEntity(gadget);
+        }, 30);
     }
 
     public static boolean isPyroHazard(int id) {

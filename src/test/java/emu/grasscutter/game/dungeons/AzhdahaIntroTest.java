@@ -57,6 +57,8 @@ class AzhdahaIntroTest {
             monster.endInfusion(83);
         }
         assertEquals(201, monster.getPoseId());
+        boolean hydro = sceneId == 20108 || sceneId == 20110;
+        assertEquals(hydro ? 3f : 2f, monster.getGlobalAbilityValues().get("_DAHAKA_ELEMENTTYPE_TAG_LOWER_").floatValue());
         monster.endInfusion(83);
         assertEquals(10f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.endInfusion(82);
@@ -95,6 +97,8 @@ class AzhdahaIntroTest {
         monster.endInfusion(101);
         assertEquals(10f, monster.limitInfusionDamage(35f, 100f, 10f));
         assertEquals(301, monster.getPoseId());
+        boolean electro = sceneId == 20106 || sceneId == 20108;
+        assertEquals(electro ? 3f : 2f, monster.getGlobalAbilityValues().get("_DAHAKA_ELEMENTTYPE_TAG_UPPER_").floatValue());
         assertTrue(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_Roar_Fire"));
         assertEquals(5f, monster.getGlobalAbilityValues().get("_STAGE_").floatValue());
         assertEquals(sceneId == 20106 || sceneId == 20108,

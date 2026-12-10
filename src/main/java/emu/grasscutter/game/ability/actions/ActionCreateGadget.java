@@ -281,7 +281,8 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // EXCEPT Effigy rebirth prisms: CreateRebornPart1/2/3 all use gadget 42004010, so this
         // cleanup would delete prism #1 when spawning #2/#3 and leave an empty arena.
         if (!emu.grasscutter.game.world.EffigyCombatHelper.isEffigyRebornPrismGadget(
-                action.gadgetID)) {
+                action.gadgetID)
+                && !emu.grasscutter.game.world.AzhdahaCombatStartHelper.isParallelAttackGadget(action.gadgetID)) {
             entity.getScene().getEntities().values().stream()
                     .filter(e ->
                             e instanceof EntityGadget g
