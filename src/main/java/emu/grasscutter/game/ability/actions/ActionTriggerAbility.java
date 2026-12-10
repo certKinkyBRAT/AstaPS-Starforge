@@ -36,6 +36,9 @@ public final class ActionTriggerAbility extends AbilityActionHandler {
             return false;
         }
 
+        if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksElementalAttack(
+                target, action.abilityName)) return true;
+
         var world = player.getWorld();
         if (world == null || world.getHost() == null) return false;
         AbilityManager manager = world.getHost().getAbilityManager();

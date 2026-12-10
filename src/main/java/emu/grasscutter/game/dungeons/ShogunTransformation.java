@@ -23,6 +23,7 @@ public final class ShogunTransformation {
         if (!isWeeklyBoss(entity) || source != entity.getScene().getHost()) return;
         var monster = (EntityMonster) entity;
         if (!monster.enterShogunStun(stage)) return;
+        Grasscutter.getLogger().info("Weekly Shogun {} entered stun, restoring party energy", entity.getId());
         for (var player : monster.getScene().getPlayers()) {
             for (var avatar : player.getTeamManager().getActiveTeam()) {
                 if (avatar.isAlive()) avatar.addAbilityEnergy(100f);

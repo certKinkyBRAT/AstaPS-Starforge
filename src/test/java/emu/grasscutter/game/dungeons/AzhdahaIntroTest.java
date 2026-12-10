@@ -8,6 +8,7 @@ import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.world.AzhdahaCombatStartHelper;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.utils.JsonUtils;
@@ -27,6 +28,7 @@ class AzhdahaIntroTest {
         var monster = new EntityMonster(scene, data, new Position(), new Position(), 1);
         monster.setConfigId(1001);
 
+        assertTrue(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_ElementSpring_Ice"));
         assertEquals(35f, monster.limitInfusionDamage(100f, 100f, 1000f));
         monster.beginInfusion(1, 82);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
@@ -39,6 +41,8 @@ class AzhdahaIntroTest {
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
         monster.endInfusion(97);
         assertTrue(monster.hasFinalInfusion());
+        assertEquals(sceneId == 20106 || sceneId == 20108,
+                AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_ElementBurst_Ice"));
         assertEquals(1000f, monster.limitInfusionDamage(40f, 100f, 1000f));
 
         assertFalse(monster.toProto().getEntityAuthorityInfo().getAiInfo().getIsEnteredCombat());

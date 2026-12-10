@@ -33,6 +33,18 @@ public final class AzhdahaCombatStartHelper {
         return scene == 20106 || scene == 20108 || scene == 20109 || scene == 20110;
     }
 
+    public static boolean blocksElementalAttack(GameEntity entity, String ability) {
+        if (!(entity instanceof EntityMonster boss) || ability == null || !hasWeeklyIntro(boss)) return false;
+        boolean cryoVariant = boss.getScene().getId() == 20109 || boss.getScene().getId() == 20110;
+        return switch (ability) {
+            case "Monster_Dahaka_ElementSpring_Ice", "Monster_Dahaka_ElementBurst_Ice" ->
+                    !boss.hasFinalInfusion() || !cryoVariant;
+            case "Monster_Dahaka_ElementSpring_Electric", "Monster_Dahaka_ElementBurst_Electric" ->
+                    !boss.hasFinalInfusion() || cryoVariant;
+            default -> false;
+        };
+    }
+
     public static boolean isOpeningSeal(GameEntity entity, String ability, String modifier) {
         return entity instanceof EntityMonster monster && hasWeeklyIntro(monster)
                 && "Monster_Dahaka_SealedEffect".equals(ability)

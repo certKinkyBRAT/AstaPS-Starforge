@@ -73,6 +73,8 @@ public class EntityMonster extends GameEntity {
     public synchronized void endInfusion(int modifierId) {
         if (infusionModifier >= 0 && infusionModifier == modifierId) {
             completedInfusions++;
+            emu.grasscutter.Grasscutter.getLogger().info(
+                    "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
             infusionModifier = -1;
         }
     }
