@@ -600,9 +600,11 @@ public class EntityMonster extends GameEntity {
     public SceneEntityInfo toProto() {
         var data = this.getMonsterData();
 
-        // Azhdaha plays Debut on the first alert. Restore combat state only after that alert.
+        // These encounters initialize the debut or transformation controls on the first alert.
+        boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+                || ShogunTransformation.isWeeklyBoss(this);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
-                !AzhdahaCombatStartHelper.hasWeeklyIntro(this) || !playerOnBattle.isEmpty());
+                !needsFirstAlert || !playerOnBattle.isEmpty());
         if (ownerEntityId != 0) {
             aiInfo.setServantInfo(ServantInfo.newBuilder().setMasterEntityId(ownerEntityId));
         }

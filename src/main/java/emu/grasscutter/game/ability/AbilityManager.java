@@ -1786,6 +1786,9 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        if (NeoAkashaTerminal.CHARGE_KEY.equals(key)) {
+            ShogunTransformation.onChargeChanged(this.player, entity, previous, value);
+        }
         if (WildHuntCorrosion.METER.equals(key) && entity instanceof EntityMonster monster) {
             WildHuntCorrosion.finishIfDepleted(monster, value);
             return;
