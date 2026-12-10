@@ -5,6 +5,7 @@ import emu.grasscutter.game.ability.actions.ActionSetAnimatorBool;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.AbilitySyncStateInfoOuterClass.AbilitySyncStateInfo;
@@ -26,7 +27,13 @@ public final class ShogunTransformation {
         Grasscutter.getLogger().info("Weekly Shogun {} entered stun, restoring party energy", entity.getId());
         for (var player : monster.getScene().getPlayers()) {
             for (var avatar : player.getTeamManager().getActiveTeam()) {
-                if (avatar.isAlive()) avatar.addAbilityEnergy(100f);
+                if (!avatar.isAlive()) continue;
+                var energy = avatar.GetEnergyProp(avatar.getAvatar());
+                if (energy == FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY) {
+                    avatar.addSpecialEnergy(avatar.getFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY));
+                } else if (energy != null) {
+                    avatar.addAbilityEnergy(100f);
+                }
             }
         }
     }
