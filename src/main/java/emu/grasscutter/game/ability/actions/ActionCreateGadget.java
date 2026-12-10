@@ -251,6 +251,8 @@ public class ActionCreateGadget extends AbilityActionHandler {
                 createGadget.hasPos()
                         ? new Position(createGadget.getPos())
                         : entity.getPosition().clone();
+        pos = emu.grasscutter.game.world.AzhdahaCombatStartHelper.electroWaveOrigin(
+                entity, action.gadgetID, action.born, pos);
         var rot =
                 createGadget.hasRot()
                         ? new Position(createGadget.getRot())

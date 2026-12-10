@@ -1,6 +1,9 @@
 package emu.grasscutter.game.world;
 
 import com.google.protobuf.ByteString;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.ability.Ability;
+import emu.grasscutter.game.player.Player;
 import com.google.protobuf.UnknownFieldSet;
 import emu.grasscutter.game.entity.EntityBaseGadget;
 import emu.grasscutter.game.entity.EntityClientGadget;
@@ -136,6 +139,42 @@ public final class AzhdahaCombatStartHelper {
                 }
             }
         }
+    }
+
+    public static boolean handleHydroRoar(Player player, AbilityInvokeEntry entry) {
+        // The host sends the second Hydro affix ability's first modifier action on Roar_AS.
+        // Modifier IDs are reused on removal, so the generic lookup can resolve a stale owner.
+        var head = entry.getHead();
+        if (entry.getArgumentType() != AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_ACTION_CREATE_GADGET
+                || head.getInstancedAbilityId() != 2 || head.getLocalId() != 32771) return false;
+        var scene = player.getScene();
+        if (scene == null || (scene.getId() != 20108 && scene.getId() != 20110)
+                || player != scene.getHost()
+                || !(scene.getEntityById(entry.getEntityId()) instanceof EntityMonster boss)
+                || !hasWeeklyIntro(boss)) return false;
+        var data = GameData.getAbilityData("Monster_Dahaka_Roar_Water");
+        if (data == null || data.modifiers == null) return false;
+        var modifier = data.modifiers.get("Dahaka_Roar_CreateWaterBall");
+        if (modifier == null || modifier.onAdded == null) return false;
+        for (var action : modifier.onAdded) {
+            if (action.gadgetID == 42904033) {
+                player.getAbilityManager().executeAction(new Ability(data, boss, player),
+                        action, entry.getAbilityData(), boss);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public static Position electroWaveOrigin(GameEntity owner, int gadgetId,
+            java.util.Map<String, Object> born, Position fallback) {
+        if (gadgetId != 42904025 || !(owner instanceof EntityMonster boss) || !hasWeeklyIntro(boss)
+                || born == null || !(born.get("NONIAFMFFBP") instanceof java.util.Map<?, ?> point))
+            return fallback;
+        if (point.get("x") instanceof Number x && point.get("y") instanceof Number y
+                && point.get("z") instanceof Number z)
+            return new Position(x.floatValue(), y.floatValue(), z.floatValue());
+        return fallback;
     }
 
     // Fire fields, Hydro ball anchors, and Electro wave sections coexist at individual positions.
