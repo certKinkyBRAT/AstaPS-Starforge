@@ -27,11 +27,15 @@ public final class AzhdahaCombatStartHelper {
     }
     private AzhdahaCombatStartHelper() {}
 
+    public static boolean hasWeeklyIntro(EntityMonster monster) {
+        if (monster.getEntityTypeId() / 100 != 290401 || monster.getConfigId() != 1001) return false;
+        int scene = monster.getScene().getId();
+        return scene == 20106 || scene == 20108 || scene == 20109 || scene == 20110;
+    }
+
     public static boolean isOpeningSeal(GameEntity entity, String ability, String modifier) {
-        if (!(entity instanceof EntityMonster monster) || monster.getEntityTypeId() / 100 != 290401
-                || !"Monster_Dahaka_SealedEffect".equals(ability)) return false;
-        int scene = entity.getScene().getId();
-        return (scene == 20106 || scene == 20108 || scene == 20109 || scene == 20110)
+        return entity instanceof EntityMonster monster && hasWeeklyIntro(monster)
+                && "Monster_Dahaka_SealedEffect".equals(ability)
                 && ("Dahaka_Debut".equals(modifier) || "Dahaka_Debut_Effect".equals(modifier));
     }
 }

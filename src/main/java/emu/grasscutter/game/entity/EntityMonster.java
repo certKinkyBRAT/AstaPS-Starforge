@@ -9,6 +9,7 @@ import emu.grasscutter.data.excels.EnvAnimalGatherConfigData;
 import emu.grasscutter.data.excels.monster.*;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.ShogunTransformation;
+import emu.grasscutter.game.world.AzhdahaCombatStartHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
@@ -53,10 +54,10 @@ public class EntityMonster extends GameEntity {
     @Getter private Map<Integer, EntityMonster> summonTagMap;
     @Getter @Setter private int summonedTag;
     @Getter @Setter private int ownerEntityId;
-    private emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal openingSeal;
+    private AzhdahaCombatStartHelper.Seal openingSeal;
 
-    public synchronized emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal openingSeal() {
-        if (openingSeal == null) openingSeal = new emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal();
+    public synchronized AzhdahaCombatStartHelper.Seal openingSeal() {
+        if (openingSeal == null) openingSeal = new AzhdahaCombatStartHelper.Seal();
         return openingSeal;
     }
 
@@ -309,10 +310,6 @@ public class EntityMonster extends GameEntity {
         } catch (Throwable ignored) {
         }
 
-        // A hit from the party also releases a stale debut if the client skipped its exit event.
-        if (amount > 0 && openingSeal != null && getScene().getEntityById(killerId) instanceof EntityAvatar) {
-            openingSeal.release();
-        }
         // Apply damage.
         super.damage(amount, killerId, attackType);
 
@@ -603,7 +600,9 @@ public class EntityMonster extends GameEntity {
     public SceneEntityInfo toProto() {
         var data = this.getMonsterData();
 
-        var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(true);
+        // Azhdaha plays Debut on the first alert. Restore combat state only after that alert.
+        var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
+                !AzhdahaCombatStartHelper.hasWeeklyIntro(this) || !playerOnBattle.isEmpty());
         if (ownerEntityId != 0) {
             aiInfo.setServantInfo(ServantInfo.newBuilder().setMasterEntityId(ownerEntityId));
         }
