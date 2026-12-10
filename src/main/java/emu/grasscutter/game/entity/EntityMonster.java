@@ -8,6 +8,7 @@ import emu.grasscutter.data.common.PropGrowCurve;
 import emu.grasscutter.data.excels.EnvAnimalGatherConfigData;
 import emu.grasscutter.data.excels.monster.*;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
+import emu.grasscutter.game.dungeons.ShogunTransformation;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
@@ -607,9 +608,11 @@ public class EntityMonster extends GameEntity {
             aiInfo.setServantInfo(ServantInfo.newBuilder().setMasterEntityId(ownerEntityId));
         }
 
+        var abilityInfo = AbilitySyncStateInfo.newBuilder();
+        ShogunTransformation.addSpawnState(this, abilityInfo);
         var authority =
                 EntityAuthorityInfo.newBuilder()
-                        .setAbilityInfo(AbilitySyncStateInfo.newBuilder())
+                        .setAbilityInfo(abilityInfo)
                         .setRendererChangedInfo(EntityRendererChangedInfo.newBuilder())
                         .setAiInfo(aiInfo)
                         .setBornPos(this.getBornPos().toProto())

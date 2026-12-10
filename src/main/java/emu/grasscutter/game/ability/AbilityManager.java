@@ -13,6 +13,7 @@ import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.dungeons.TrounceOpeningModifier;
 import emu.grasscutter.game.dungeons.NeoAkashaTerminal;
+import emu.grasscutter.game.dungeons.ShogunTransformation;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
@@ -1466,6 +1467,8 @@ public final class AbilityManager extends BasePlayerManager {
                 Grasscutter.getLogger().warn("Unable to resolve modifier name: {}", t.toString());
             }
 
+            ShogunTransformation.onModifierAdded(
+                    this.player, entity, instancedAbilityData.abilityName, resolvedModName);
             KnuckleDuckleCombat.onModifierAdded(entity, resolvedModName);
             KnuckleDuckleCombat.onBossImpactModifier(
                     entity, resolvedModName, modChange.getApplyEntityId());
