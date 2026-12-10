@@ -1400,6 +1400,37 @@ public class ScriptLib {
         return TransPlayerToPos(var1);
     }
 
+    public int ReturnFromMoonwitherRealm() {
+        var scene = getSceneScriptManager().getScene();
+        var group = currentGroup.getIfExists();
+        if (scene.getId() != 20335 || group == null || group.id != 220335001) return 1;
+
+        for (var player : List.copyOf(scene.getPlayers())) {
+            if (!isInsideMoonwitherRealm(player, scene)) continue;
+            var team = player.getTeamManager().getEntity();
+            if (team != null) {
+                // The exit portal uses this team value to restore the main-arena visuals and move the avatar.
+                player.sendPacket(new PacketServerGlobalValueChangeNotify(team, "_TRASPORT_TYPE", 2f));
+            }
+            scene.getScheduler().scheduleDelayedTask(() -> {
+                if (!isInsideMoonwitherRealm(player, scene)) return;
+                player.getWorld().transferPlayerToScene(player, TeleportProperties.builder()
+                        .sceneId(scene.getId())
+                        .teleportType(TeleportType.SCRIPT)
+                        .enterReason(Lua)
+                        .enterType(EnterTypeOuterClass.EnterType.EnterType_ENTER_GOTO)
+                        .teleportTo(new Position(800.1f, 1200.1f, 817.5f))
+                        .teleportRot(new Position(0, 180, 0))
+                        .build());
+            }, 2);
+        }
+        return 0;
+    }
+
+    private static boolean isInsideMoonwitherRealm(Player player, Scene scene) {
+        return player.getScene() == scene && player.getPosition().getX() < -450;
+    }
+
     public int PlayCutScene(int cutsceneId, int var2) {
         logger.debug("[LUA] Call PlayCutScene with {} {}", cutsceneId, var2);
         var scriptManager = getSceneScriptManager();
