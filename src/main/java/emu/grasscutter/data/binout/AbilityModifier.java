@@ -506,6 +506,7 @@ public class AbilityModifier implements Serializable {
                 param3 = DynamicFloat.ZERO;
 
         public String funcName;
+        public String sourceName;
         public LuaCallType luaCallType;
 
         @SerializedName("CallParamList")

@@ -113,13 +113,20 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
 
             // Invoke the function with the parameters.
             var context = ScriptLoader.getScriptLibLua();
-            switch (action.paramNum) {
-                case 1 -> luaFunction.invoke(new LuaValue[] {context, lParam1});
-                case 2 -> luaFunction.invoke(new LuaValue[] {context, lParam1, lParam2});
-                case 3 -> luaFunction.invoke(new LuaValue[] {context, lParam1, lParam2, lParam3});
-                default -> luaFunction.call(context);
+            var params = switch (action.paramNum) {
+                case 1 -> new LuaValue[] {lParam1};
+                case 2 -> new LuaValue[] {lParam1, lParam2};
+                case 3 -> new LuaValue[] {lParam1, lParam2, lParam3};
+                default -> new LuaValue[0];
+            };
+            // Native group functions declare context before the numeric arguments.
+            // Older scripts and Java vararg callbacks can accept just the values.
+            if (params.length == 0 || luaFunction instanceof org.luaj.vm2.LuaClosure closure
+                    && closure.p.numparams > params.length) {
+                luaFunction.invoke(LuaValue.varargsOf(context, LuaValue.varargsOf(params)));
+            } else {
+                luaFunction.invoke(params);
             }
-
             return true;
         } catch (Exception exception) {
             Grasscutter.getLogger().warn("Unable to invoke {}.", functionName, exception);
