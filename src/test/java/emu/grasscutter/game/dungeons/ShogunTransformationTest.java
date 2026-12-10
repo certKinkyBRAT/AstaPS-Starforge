@@ -60,6 +60,11 @@ class ShogunTransformationTest {
         monster.setGroupId(220125001);
         monster.setConfigId(1001);
 
+        assertEquals(false, monster.enterShogunStun(3f));
+        assertEquals(false, monster.enterShogunStun(2f));
+        assertEquals(true, monster.enterShogunStun(3f));
+        assertEquals(false, monster.enterShogunStun(3f));
+
         ShogunTransformation.onChargeChanged(player, monster, 850f, 899f);
         ShogunTransformation.onChargeChanged(new TestWorld.TestPlayer(), monster, 899f, 900f);
         assertEquals(0, packets.size());

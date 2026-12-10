@@ -1318,6 +1318,18 @@ public final class AbilityManager extends BasePlayerManager {
                         () -> TrounceOpeningModifier.removeClientModifier(boss, invoke, modChange, 1));
                 return;
             }
+            if (entity instanceof EntityMonster boss && this.player == scene.getHost()
+                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                String name = instancedAbilityData.modifierNameAt(modifierLocalId);
+                if (("Monster_" + name).equals(instancedAbilityData.abilityName)) {
+                    switch (name) {
+                        case "Dahaka_Switch_Fire", "Dahaka_Switch_Water" ->
+                                boss.beginInfusion(1, head.getInstancedModifierId());
+                        case "Dahaka_Switch_Ice", "Dahaka_Switch_Electric" ->
+                                boss.beginInfusion(2, head.getInstancedModifierId());
+                    }
+                }
+            }
             var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
             if (modifierData == null) {
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
@@ -1531,6 +1543,10 @@ public final class AbilityManager extends BasePlayerManager {
                 }
             }
         } else if (modChange.getAction() == ModifierAction.ModifierAction_REMOVED) {
+            if (entity instanceof EntityMonster boss && this.player == scene.getHost()
+                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                boss.endInfusion(head.getInstancedModifierId());
+            }
             if (entity instanceof EntityMonster boss && boss.getEntityTypeId() / 100 == 290401
                     && boss.openingSeal().isDebut(head.getInstancedModifierId())) {
                 boss.openingSeal().release();
@@ -1718,6 +1734,9 @@ public final class AbilityManager extends BasePlayerManager {
         if (key == null && NeoAkashaTerminal.isChargeKey(entry.getKey())) {
             key = NeoAkashaTerminal.CHARGE_KEY;
         }
+        if (entry.getKey().hasHash() && entry.getKey().getHash() == ShogunTransformation.STAGE_HASH) {
+            key = ShogunTransformation.STAGE;
+        }
         if (key == null || key.startsWith("SGV_")) return;
 
         float value = entry.getFloatValue();
@@ -1786,6 +1805,9 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        if (ShogunTransformation.STAGE.equals(key)) {
+            ShogunTransformation.onStageChanged(this.player, entity, value);
+        }
         if (NeoAkashaTerminal.CHARGE_KEY.equals(key)) {
             ShogunTransformation.onChargeChanged(this.player, entity, previous, value);
         }

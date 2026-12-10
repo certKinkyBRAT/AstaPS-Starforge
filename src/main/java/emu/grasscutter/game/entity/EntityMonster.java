@@ -55,6 +55,39 @@ public class EntityMonster extends GameEntity {
     @Getter @Setter private int summonedTag;
     @Getter @Setter private int ownerEntityId;
     private AzhdahaCombatStartHelper.Seal openingSeal;
+    private boolean shogunInShieldPhase;
+
+    public synchronized boolean enterShogunStun(float stage) {
+        boolean refill = shogunInShieldPhase && stage == 3f;
+        shogunInShieldPhase = stage == 2f;
+        return refill;
+    }
+
+    private int completedInfusions;
+    private int infusionModifier = -1;
+
+    public synchronized void beginInfusion(int number, int modifierId) {
+        if (number == completedInfusions + 1) infusionModifier = modifierId;
+    }
+
+    public synchronized void endInfusion(int modifierId) {
+        if (infusionModifier >= 0 && infusionModifier == modifierId) {
+            completedInfusions++;
+            infusionModifier = -1;
+        }
+    }
+
+    public synchronized boolean hasFinalInfusion() {
+        return completedInfusions == 2;
+    }
+
+    public synchronized float limitInfusionDamage(float hp, float maxHp, float damage) {
+        if (infusionModifier >= 0) return 0f;
+        if (completedInfusions >= 2) return damage;
+        // StageControl triggers at 75/45% and sets its Limbo floors at 65/35%.
+        float floor = Math.max(1f, maxHp * (completedInfusions == 0 ? 0.65f : 0.35f));
+        return Math.min(damage, Math.max(0f, hp - floor));
+    }
 
     public synchronized AzhdahaCombatStartHelper.Seal openingSeal() {
         if (openingSeal == null) openingSeal = new AzhdahaCombatStartHelper.Seal();

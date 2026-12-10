@@ -1,5 +1,6 @@
 package emu.grasscutter.game.dungeons;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -25,6 +26,20 @@ class AzhdahaIntroTest {
         var data = JsonUtils.decode("{id:" + monsterId + ",hpBase:100,affix:[]}", MonsterData.class);
         var monster = new EntityMonster(scene, data, new Position(), new Position(), 1);
         monster.setConfigId(1001);
+
+        assertEquals(35f, monster.limitInfusionDamage(100f, 100f, 1000f));
+        monster.beginInfusion(1, 82);
+        assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
+        monster.endInfusion(79);
+        assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
+        monster.endInfusion(82);
+        assertEquals(37f, monster.limitInfusionDamage(72f, 100f, 1000f));
+        assertFalse(monster.hasFinalInfusion());
+        monster.beginInfusion(2, 97);
+        assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
+        monster.endInfusion(97);
+        assertTrue(monster.hasFinalInfusion());
+        assertEquals(1000f, monster.limitInfusionDamage(40f, 100f, 1000f));
 
         assertFalse(monster.toProto().getEntityAuthorityInfo().getAiInfo().getIsEnteredCombat());
         monster.getPlayerOnBattle().add(player);

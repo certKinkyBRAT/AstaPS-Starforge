@@ -122,6 +122,13 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         ? resolveTarget(ability, target, action.target)
                         : ability.getOwner();
         if (entity == null) return false;
+        if (entity instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)
+                && !boss.hasFinalInfusion()
+                && ("Monster_Dahaka_ElementSpring_Ice".equals(ability.getData().abilityName)
+                        || "Monster_Dahaka_ElementBurst_Ice".equals(ability.getData().abilityName))) {
+            return true;
+        }
 
         // Kachina's client owns Turbo Twirly, including riding, energy and expiry.
         // A second server top can linger or interrupt riding.

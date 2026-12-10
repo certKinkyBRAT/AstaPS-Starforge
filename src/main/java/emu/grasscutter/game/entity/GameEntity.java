@@ -801,6 +801,11 @@ public abstract class GameEntity {
         }
 
         if (!Float.isFinite(effectiveDamage)) return;
+        if (effectiveDamage > 0 && this instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+            effectiveDamage = boss.limitInfusionDamage(curHp,
+                    getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), effectiveDamage);
+        }
         this.addFightProperty(FightProperty.FIGHT_PROP_CUR_HP, -effectiveDamage);
         emu.grasscutter.game.world.BossTraceHelper.damage(
                 this,

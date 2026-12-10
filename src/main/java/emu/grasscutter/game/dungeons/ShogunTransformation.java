@@ -16,6 +16,20 @@ public final class ShogunTransformation {
     private static final String TRANSFORM = "SGV_MONSTER_SHOUGUN_MITAKENARUKAMI_TRANSFORM";
     private static final String WEEKLY_ABILITY = "Monster_Shougun_Mitakenarukami_ToStage3_WeaklyDungeon";
     private static final String CHARGE_FULL = "UNIQUE_Monster_Shougun_Mitakenarukami_ChargeBarFull";
+    public static final String STAGE = "_MONSTER_SHOUGUN_MITAKENARUKAMI_STAGE_";
+    public static final int STAGE_HASH = Utils.abilityHash(STAGE);
+
+    public static void onStageChanged(Player source, GameEntity entity, float stage) {
+        if (!isWeeklyBoss(entity) || source != entity.getScene().getHost()) return;
+        var monster = (EntityMonster) entity;
+        if (!monster.enterShogunStun(stage)) return;
+        for (var player : monster.getScene().getPlayers()) {
+            for (var avatar : player.getTeamManager().getActiveTeam()) {
+                if (avatar.isAlive()) avatar.addAbilityEnergy(100f);
+            }
+        }
+    }
+
     private static final float MAX_CHARGE = 900f;
 
     private ShogunTransformation() {}
