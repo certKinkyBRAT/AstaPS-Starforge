@@ -758,6 +758,20 @@ public class EntityMonster extends GameEntity {
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
+        // The weekly Doctor syncs his cooldowns even when the host has no attack target.
+        // Seed the arena host only on spawn. The client handles later target changes.
+        EntityAvatar falseMoonTarget = null;
+        if (isFalseMoonDoctor()) {
+            var host = getScene().getHost();
+            if (host != null && host.getScene() == getScene()) {
+                falseMoonTarget = host.getTeamManager().getCurrentAvatarEntity();
+                if (falseMoonTarget != null && falseMoonTarget.isAlive()) {
+                    aiInfo.setIsEnteredCombat(true).putAiThreatMap(falseMoonTarget.getId(), 1);
+                } else {
+                    falseMoonTarget = null;
+                }
+            }
+        }
         if (ownerEntityId != 0) {
             aiInfo.setServantInfo(ServantInfo.newBuilder().setMasterEntityId(ownerEntityId));
         }
@@ -805,6 +819,9 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        if (falseMoonTarget != null) {
+            monsterInfo.setAttackTargetId(falseMoonTarget.getId()).setInitPoseId(getPoseId());
+        }
         summonTagMap.forEach((k, v) -> monsterInfo.putSummonTagMap(k, v == null ? 0 : 1));
 
         var names = MonsterNameResolver.resolve(data, this.metaMonster);
