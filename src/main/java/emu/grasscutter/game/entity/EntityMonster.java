@@ -66,6 +66,7 @@ public class EntityMonster extends GameEntity {
     @Getter private Map<Integer, EntityMonster> summonTagMap;
     @Getter @Setter private int summonedTag;
     @Getter @Setter private int ownerEntityId;
+    @Setter private int summonAttackTargetId;
     private AzhdahaCombatStartHelper.Seal openingSeal;
     private boolean shogunInShieldPhase;
     private boolean falseMoonAlertSent;
@@ -892,6 +893,10 @@ public class EntityMonster extends GameEntity {
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
         if (falseMoonTarget != null) {
             monsterInfo.setAttackTargetId(falseMoonTarget.getId()).setInitPoseId(getPoseId());
+        }
+        if (summonAttackTargetId != 0 && getScene().getEntityById(summonAttackTargetId) instanceof EntityAvatar target
+                && target.isAlive()) {
+            monsterInfo.setAttackTargetId(summonAttackTargetId);
         }
         summonTagMap.forEach((k, v) -> monsterInfo.putSummonTagMap(k, v == null ? 0 : 1));
 
