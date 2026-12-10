@@ -66,9 +66,14 @@ public class EntityMonster extends GameEntity {
     private int completedInfusions;
     private int infusionModifier = -1;
     private int infusionCameraModifier = -1;
+    private boolean firstSwitchRequested;
     private boolean finalSwitchRequested;
 
-    public synchronized void checkFinalInfusionThreshold(float hp, float maxHp) {
+    public synchronized void checkInfusionThreshold(float hp, float maxHp) {
+        if (completedInfusions == 0 && !firstSwitchRequested && maxHp > 0 && hp <= maxHp * 0.75f) {
+            firstSwitchRequested = true;
+            if (infusionModifier < 0 && infusionCameraModifier < 0) AzhdahaCombatStartHelper.enterFirstSwitch(this);
+        }
         if (completedInfusions == 1 && infusionModifier < 0 && !finalSwitchRequested
                 && maxHp > 0 && hp <= maxHp * 0.45f) {
             finalSwitchRequested = true;
@@ -93,7 +98,15 @@ public class EntityMonster extends GameEntity {
         }
     }
 
-    public synchronized void onFinalCombatSkill(int skillId) {
+    public synchronized void onFirstSwitchExit() {
+        if (completedInfusions == 0) finishInfusion();
+    }
+
+    public synchronized void onBossCombatSkill(int skillId) {
+        // The first infused Roar variants can run only in post-Switch01 pose 201.
+        if (completedInfusions == 0 && firstSwitchRequested && (skillId == 1601 || skillId == 1611)) {
+            finishInfusion();
+        }
         // Only the native ElementSpring and ElementBurst skills require the final combat pose.
         // They provide an exit signal if the client omitted the entire Switch02 modifier pair.
         if (completedInfusions == 1 && finalSwitchRequested && infusionCameraModifier < 0
@@ -120,7 +133,8 @@ public class EntityMonster extends GameEntity {
         infusionModifier = -1;
         emu.grasscutter.Grasscutter.getLogger().info(
                 "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
-        if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
+        if (completedInfusions == 1) AzhdahaCombatStartHelper.finishFirstSwitch(this);
+        else if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
     }
 
     public synchronized boolean hasFinalInfusion() {

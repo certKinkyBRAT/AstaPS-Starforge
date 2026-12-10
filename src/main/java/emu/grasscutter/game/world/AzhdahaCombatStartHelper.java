@@ -85,6 +85,16 @@ public final class AzhdahaCombatStartHelper {
                         .setFloatValue(value).build().toByteString());
     }
 
+    public static void enterFirstSwitch(EntityMonster boss) {
+        global(boss, "_STAGE_", 2f);
+        setCombatPose(boss, 151);
+    }
+
+    public static void finishFirstSwitch(EntityMonster boss) {
+        global(boss, "_STAGE_", 3f);
+        setCombatPose(boss, 201);
+    }
+
     public static void enterFinalSwitch(EntityMonster boss) {
         global(boss, "_STAGE_", 4f);
         // The 7.2 host reports pose changes as an integer parameter inside payload field 4.

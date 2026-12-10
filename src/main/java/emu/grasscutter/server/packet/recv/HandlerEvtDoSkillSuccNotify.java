@@ -20,7 +20,7 @@ public class HandlerEvtDoSkillSuccNotify extends PacketHandler {
         if (scene != null && player == scene.getHost()
                 && scene.getEntityById(casterId) instanceof emu.grasscutter.game.entity.EntityMonster boss
                 && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
-            boss.onFinalCombatSkill(skillId);
+            boss.onBossCombatSkill(skillId);
         }
 
         player.getAbilityManager().onSkillStart(session.getPlayer(), skillId, casterId);

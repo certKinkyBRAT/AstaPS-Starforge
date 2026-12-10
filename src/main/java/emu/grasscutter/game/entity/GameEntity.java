@@ -816,7 +816,7 @@ public abstract class GameEntity {
         }
         this.addFightProperty(FightProperty.FIGHT_PROP_CUR_HP, -effectiveDamage);
         if (weeklyAzhdaha && this instanceof EntityMonster boss) {
-            boss.checkFinalInfusionThreshold(getFightProperty(FightProperty.FIGHT_PROP_CUR_HP),
+            boss.checkInfusionThreshold(getFightProperty(FightProperty.FIGHT_PROP_CUR_HP),
                     getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
         }
         emu.grasscutter.game.world.BossTraceHelper.damage(

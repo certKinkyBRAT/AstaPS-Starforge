@@ -1322,6 +1322,13 @@ public final class AbilityManager extends BasePlayerManager {
             if (entity instanceof EntityMonster boss && this.player == scene.getHost()
                     && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
                 String name = instancedAbilityData.modifierNameAt(modifierLocalId);
+                // Switch01's onRemoved applies the elemental foot effect after the shot.
+                if (("Monster_Dahaka_Switch_Fire".equals(instancedAbilityData.abilityName)
+                                && "Dahaka_FootEffect_Fire".equals(name))
+                        || ("Monster_Dahaka_Switch_Water".equals(instancedAbilityData.abilityName)
+                                && "Dahaka_FootEffect_Water".equals(name))) {
+                    boss.onFirstSwitchExit();
+                }
                 if ("Monster_Dahaka_CameraState".equals(instancedAbilityData.abilityName)) {
                     if ("Dahaka_Camera_Switch01".equals(name)) boss.beginInfusionCamera(1, head.getInstancedModifierId());
                     if ("Dahaka_Camera_Switch02".equals(name)) boss.beginInfusionCamera(2, head.getInstancedModifierId());

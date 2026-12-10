@@ -30,19 +30,30 @@ class AzhdahaIntroTest {
 
         assertTrue(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_ElementSpring_Ice"));
         assertEquals(35f, monster.limitInfusionDamage(100f, 100f, 1000f));
+        monster.checkInfusionThreshold(65f, 100f);
+        assertEquals(151, monster.getPoseId());
         monster.beginInfusion(1, 82);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.endInfusion(79);
         assertEquals(0f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.beginInfusionCamera(1, 83);
+        if (sceneId == 20109) {
+            // Elemental foot effect arrived; both modifier removals are late.
+            monster.onFirstSwitchExit();
+        } else if (sceneId == 20106) {
+            monster.onBossCombatSkill(1601);
+        } else {
+            monster.endInfusion(83);
+        }
+        assertEquals(201, monster.getPoseId());
         monster.endInfusion(83);
         assertEquals(10f, monster.limitInfusionDamage(72f, 100f, 10f));
         monster.endInfusion(82);
         assertEquals(37f, monster.limitInfusionDamage(72f, 100f, 1000f));
         assertFalse(monster.hasFinalInfusion());
-        monster.checkFinalInfusionThreshold(46f, 100f);
+        monster.checkInfusionThreshold(46f, 100f);
         assertFalse(monster.getPoseId() == 251);
-        monster.checkFinalInfusionThreshold(35f, 100f);
+        monster.checkInfusionThreshold(35f, 100f);
         assertEquals(251, monster.getPoseId());
         assertEquals(4f, monster.getGlobalAbilityValues().get("_STAGE_").floatValue());
         assertFalse(AzhdahaCombatStartHelper.blocksElementalAttack(monster, "Monster_Dahaka_Roar_Fire"));
@@ -54,7 +65,7 @@ class AzhdahaIntroTest {
         assertEquals(0f, monster.limitInfusionDamage(40f, 100f, 10f));
         monster.onActiveAvatarSkill();
         monster.endInfusion(97);
-        monster.onFinalCombatSkill(1201);
+        monster.onBossCombatSkill(1201);
         monster.onActiveAvatarSkill();
         assertFalse(monster.hasFinalInfusion());
         assertEquals(0f, monster.limitInfusionDamage(35f, 100f, 10f));
