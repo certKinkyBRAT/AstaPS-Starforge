@@ -730,7 +730,8 @@ public class EntityMonster extends GameEntity {
 
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
-                || ShogunTransformation.isWeeklyBoss(this);
+                || ShogunTransformation.isWeeklyBoss(this)
+                || (getGroupId() == 220335001 && getConfigId() == 1001);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
         if (ownerEntityId != 0) {
