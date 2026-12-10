@@ -397,6 +397,7 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
 
         try {
             emu.grasscutter.game.world.SignoraCombatStartHelper.onMonsterTick(this);
