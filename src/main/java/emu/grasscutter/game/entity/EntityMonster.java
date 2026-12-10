@@ -32,6 +32,11 @@ import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
+import emu.grasscutter.net.proto.WeeklyCombatTargetOuterClass.WeeklyCombatTarget;
+import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
+import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
+import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
@@ -59,6 +64,38 @@ public class EntityMonster extends GameEntity {
     private AzhdahaCombatStartHelper.Seal openingSeal;
     private boolean shogunInShieldPhase;
     private boolean falseMoonAlertSent;
+    private volatile int reportedFalseMoonTarget;
+    private int lastFalseMoonTarget;
+    private int nextFalseMoonTargetCheck;
+
+    public void reportFalseMoonTarget(int targetId) {
+        reportedFalseMoonTarget = targetId;
+    }
+
+    private void refreshFalseMoonTarget(int sceneSeconds) {
+        if (!falseMoonAlertSent || getScene().getPlayerCount() != 1) return;
+        var host = getScene().getHost();
+        if (host == null || host.getScene() != getScene()) return;
+        var avatar = host.getTeamManager().getCurrentAvatarEntity();
+        // The flower field is a separate arena; let the shades fight there.
+        if (avatar == null || !avatar.isAlive()
+                || avatar.getPosition().computeDistance(getPosition()) > 60) {
+            reportedFalseMoonTarget = 0;
+            lastFalseMoonTarget = 0;
+            return;
+        }
+        int id = avatar.getId();
+        if (id == reportedFalseMoonTarget
+                || (id == lastFalseMoonTarget && sceneSeconds < nextFalseMoonTargetCheck)) return;
+        lastFalseMoonTarget = id;
+        nextFalseMoonTargetCheck = sceneSeconds + 5;
+        var data = WeeklyCombatTarget.newBuilder().setAttackerId(getId())
+                .setTargetId(id).setTargetIndex(9999).build();
+        host.sendPacket(new PacketCombatInvocationsNotify(CombatInvokeEntry.newBuilder()
+                .setArgumentType(CombatTypeArgument.CombatTypeArgument_COMBAT_SET_ATTACK_TARGET)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                .setCombatData(data.toByteString()).build()));
+    }
 
     private boolean isFalseMoonDoctor() {
         return getGroupId() == 220335001 && getConfigId() == 1001;
@@ -420,6 +457,7 @@ public class EntityMonster extends GameEntity {
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
         startFalseMoonCombat();
+        if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
         emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
         emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
