@@ -69,6 +69,22 @@ public class EntityMonster extends GameEntity {
     private AzhdahaCombatStartHelper.Seal openingSeal;
     private boolean shogunInShieldPhase;
     private boolean falseMoonAlertSent;
+    private boolean moonwitherShadeAlertSent;
+
+    private boolean isMoonwitherShade() {
+        return getGroupId() == 220335001 && getEntityTypeId() == 29130302;
+    }
+
+    private void alertMoonwitherShade() {
+        if (!isMoonwitherShade() || moonwitherShadeAlertSent) return;
+        var scene = getScene();
+        var inRealm = scene.getPlayers().stream().anyMatch(player ->
+                player.getSceneLoadState() == Player.SceneLoadState.LOADED
+                        && player.getPosition().computeDistance(getPosition()) <= 40);
+        if (!inRealm) return;
+        moonwitherShadeAlertSent = true;
+        scene.broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+    }
     private volatile int reportedFalseMoonTarget;
     private int lastFalseMoonTarget;
     private int nextFalseMoonTargetCheck;
@@ -472,6 +488,7 @@ public class EntityMonster extends GameEntity {
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
         startFalseMoonCombat();
+        alertMoonwitherShade();
         if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
         emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
@@ -808,6 +825,7 @@ public class EntityMonster extends GameEntity {
         boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
+                || isMoonwitherShade()
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
