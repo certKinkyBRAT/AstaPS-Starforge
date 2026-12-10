@@ -52,6 +52,13 @@ public class EntityMonster extends GameEntity {
     @Getter private Map<Integer, EntityMonster> summonTagMap;
     @Getter @Setter private int summonedTag;
     @Getter @Setter private int ownerEntityId;
+    private emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal openingSeal;
+
+    public synchronized emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal openingSeal() {
+        if (openingSeal == null) openingSeal = new emu.grasscutter.game.world.AzhdahaCombatStartHelper.Seal();
+        return openingSeal;
+    }
+
     @Getter @Setter private int poseId;
     @Getter @Setter private int aiId = -1;
 
@@ -301,6 +308,10 @@ public class EntityMonster extends GameEntity {
         } catch (Throwable ignored) {
         }
 
+        // A hit from the party also releases a stale debut if the client skipped its exit event.
+        if (amount > 0 && openingSeal != null && getScene().getEntityById(killerId) instanceof EntityAvatar) {
+            openingSeal.release();
+        }
         // Apply damage.
         super.damage(amount, killerId, attackType);
 

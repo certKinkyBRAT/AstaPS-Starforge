@@ -1311,7 +1311,10 @@ public final class AbilityManager extends BasePlayerManager {
             }
             if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.isOpeningSeal(
                     entity, instancedAbilityData.abilityName, instancedAbilityData.modifierNameAt(modifierLocalId))) {
-                TrounceOpeningModifier.removeClientModifier(entity, invoke, modChange, 20);
+                var boss = (EntityMonster) entity;
+                boss.openingSeal().attach(head.getInstancedModifierId(),
+                        "Dahaka_Debut".equals(instancedAbilityData.modifierNameAt(modifierLocalId)),
+                        () -> TrounceOpeningModifier.removeClientModifier(boss, invoke, modChange, 1));
                 return;
             }
             var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
@@ -1525,6 +1528,10 @@ public final class AbilityManager extends BasePlayerManager {
                 }
             }
         } else if (modChange.getAction() == ModifierAction.ModifierAction_REMOVED) {
+            if (entity instanceof EntityMonster boss && boss.getEntityTypeId() / 100 == 290401
+                    && boss.openingSeal().isDebut(head.getInstancedModifierId())) {
+                boss.openingSeal().release();
+            }
             AbilityModifierController removed =
                     entity.getInstancedModifiers().remove(head.getInstancedModifierId());
             if (removed != null && entity instanceof EntityMonster) {

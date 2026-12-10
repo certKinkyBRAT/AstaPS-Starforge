@@ -4,6 +4,27 @@ import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 
 public final class AzhdahaCombatStartHelper {
+    public static final class Seal {
+        private final java.util.Map<Integer, Runnable> removals = new java.util.HashMap<>();
+        private boolean broken;
+        private int debutId = -1;
+
+        public synchronized boolean isDebut(int id) {
+            return !broken && debutId == id;
+        }
+
+        public synchronized void attach(int id, boolean debut, Runnable remove) {
+            if (debut) debutId = id;
+            if (broken) remove.run();
+            else removals.put(id, remove);
+        }
+
+        public synchronized void release() {
+            broken = true;
+            removals.values().forEach(Runnable::run);
+            removals.clear();
+        }
+    }
     private AzhdahaCombatStartHelper() {}
 
     public static boolean isOpeningSeal(GameEntity entity, String ability, String modifier) {
