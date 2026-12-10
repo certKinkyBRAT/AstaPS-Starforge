@@ -82,7 +82,7 @@ public class Scene {
     private Set<SpawnDataEntry.GridBlockId> loadedGridBlocks;
     private int loadedBlossomRevision;
     @Getter @Setter private boolean dontDestroyWhenEmpty;
-    @Getter @Setter private volatile boolean joururiPhaseTwo;
+    @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;

@@ -112,11 +112,12 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
             var lParam3 = LuaValue.valueOf(action.param3.getInt(ability));
 
             // Invoke the function with the parameters.
+            var context = ScriptLoader.getScriptLibLua();
             switch (action.paramNum) {
-                case 1 -> luaFunction.invoke(new LuaValue[] {lParam1});
-                case 2 -> luaFunction.invoke(new LuaValue[] {lParam1, lParam2});
-                case 3 -> luaFunction.invoke(new LuaValue[] {lParam1, lParam2, lParam3});
-                default -> luaFunction.invoke(new LuaValue[] {ScriptLoader.getScriptLibLua()});
+                case 1 -> luaFunction.invoke(new LuaValue[] {context, lParam1});
+                case 2 -> luaFunction.invoke(new LuaValue[] {context, lParam1, lParam2});
+                case 3 -> luaFunction.invoke(new LuaValue[] {context, lParam1, lParam2, lParam3});
+                default -> luaFunction.call(context);
             }
 
             return true;

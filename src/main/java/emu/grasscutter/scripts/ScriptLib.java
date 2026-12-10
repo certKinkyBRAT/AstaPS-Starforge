@@ -9,7 +9,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
-import emu.grasscutter.game.dungeons.JoururiWorkshop;
+import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
 import emu.grasscutter.game.dungeons.challenge.factory.ChallengeFactory;
@@ -418,8 +418,8 @@ public class ScriptLib {
     public int AddSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call AddSceneTag with {}, {}", sceneId, sceneTagId);
         var scene = getSceneScriptManager().getScene();
-        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
-            JoururiWorkshop.updatePhaseTag(scene, sceneTagId, true);
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            TrouncePhaseTags.updatePhaseTag(scene, sceneTagId, true);
             return 0;
         }
         getSceneScriptManager()
@@ -635,8 +635,8 @@ public class ScriptLib {
     public boolean CheckSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call CheckSceneTag with {}, {}", sceneId, sceneTagId);
         var scene = getSceneScriptManager().getScene();
-        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
-            return JoururiWorkshop.isPhaseTagActive(scene, sceneTagId);
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            return TrouncePhaseTags.isPhaseTagActive(scene, sceneTagId);
         }
         return getSceneScriptManager()
                 .getScene()
@@ -829,8 +829,8 @@ public class ScriptLib {
     public int DelSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call DelSceneTag with {}, {}", sceneId, sceneTagId);
         var scene = getSceneScriptManager().getScene();
-        if (JoururiWorkshop.isPhaseTag(scene, sceneId, sceneTagId)) {
-            JoururiWorkshop.updatePhaseTag(scene, sceneTagId, false);
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            TrouncePhaseTags.updatePhaseTag(scene, sceneTagId, false);
             return 0;
         }
         getSceneScriptManager()
@@ -1410,7 +1410,9 @@ public class ScriptLib {
             return 0;
         }
         // Scene triggers need the client's finish acknowledgement to resume after the movie.
-        scriptManager.getScene().broadcastPacket(new PacketCutsceneBeginNotify(cutsceneId, true));
+        var scene = scriptManager.getScene();
+        boolean waitForOthers = scene.getId() != 20214 || scene.getPlayers().size() > 1;
+        scene.broadcastPacket(new PacketCutsceneBeginNotify(cutsceneId, waitForOthers));
 
         return 0;
     }

@@ -41,7 +41,7 @@ public final class NeoAkashaTerminal {
 
         float previous = gadget.getGlobalAbilityValues().getOrDefault(CHARGE_KEY, 0f);
         float reported = change.getFloatValue();
-        float adjusted = adjustedCharge(previous, reported, scene.isJoururiPhaseTwo());
+        float adjusted = adjustedCharge(previous, reported, scene.isTrouncePhaseTwo());
         if (adjusted == reported || !Float.isFinite(adjusted)) return invoke;
 
         var replacement =
