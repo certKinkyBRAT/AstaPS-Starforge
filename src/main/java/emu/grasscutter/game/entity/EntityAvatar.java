@@ -464,6 +464,18 @@ public class EntityAvatar extends GameEntity {
         if (this.getScene() != null) {
             entityInfo.setMotionInfo(this.getMotionInfo());
             this.injectIntMotionInfo(entityInfo);
+            int arena = getScene().getId();
+            if (arena == 20114 || arena == 20115) {
+                int group = arena == 20114 ? 220114001 : 220115001;
+                // The arena scripts define ColdMonster as 3 and HotMonster as 4.
+                var pyro = getScene().getEntityByConfigId(1004, group);
+                var cryo = getScene().getEntityByConfigId(1003, group);
+                int climate = pyro != null && pyro.isAlive() ? 4
+                        : cryo != null && cryo.isAlive() ? 3 : 0;
+                entityInfo.addEntityEnvironmentInfoList(
+                        emu.grasscutter.net.proto.EntityEnvironmentInfoOuterClass.EntityEnvironmentInfo
+                                .newBuilder().setClimateAreaId(1).setJsonClimateType(climate));
+            }
         }
 
         this.addAllFightPropsToEntityInfo(entityInfo);

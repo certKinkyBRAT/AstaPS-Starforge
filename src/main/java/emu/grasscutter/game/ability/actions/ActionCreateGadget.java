@@ -252,6 +252,12 @@ public class ActionCreateGadget extends AbilityActionHandler {
                 && emu.grasscutter.game.dungeons.DoctorCastWall.isWallPiece(action.gadgetID)
                 && !createGadget.hasPos()) return true;
         if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
+        // The client places Signora's temperature devices and moths. A modifier replay
+        // without a position would leave an extra gadget at the boss.
+        if (!createGadget.hasPos()
+                && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.world.SignoraCombatStartHelper.usesClientPlacement(
+                        boss, action.gadgetID)) return true;
         // The underground animation supplies both positions: arena center for the
         // floor pattern and the moving tail attachment for its target. Modifier
         // replays carry neither and can run while the visible boss is above ground.
@@ -313,6 +319,18 @@ public class ActionCreateGadget extends AbilityActionHandler {
         }
 
         entity.getScene().addEntity(entityCreated);
+        if (action.gadgetID == 42905101
+                && owner instanceof EntityMonster signora
+                && emu.grasscutter.game.world.SignoraCombatStartHelper.hasWeeklyIntro(signora)) {
+            // The visual's native modifier lasts ten seconds. Expire the server prompt with it.
+            var scene = entityCreated.getScene();
+            scene.getScheduler().scheduleDelayedTask(() -> {
+                if (scene.getEntityById(entityCreated.getId()) == entityCreated) {
+                    scene.removeEntity(entityCreated,
+                            emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
+                }
+            }, (int) Math.ceilDiv(10_000L, Math.max(1, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs)));
+        }
         emu.grasscutter.game.world.BossTraceHelper.gadgetCreated(
                 "created by server at " + entityCreated.getPosition(),
                 action.gadgetID,

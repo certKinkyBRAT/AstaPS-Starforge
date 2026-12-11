@@ -503,6 +503,18 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
 
+        if (invoke.getArgumentType() == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_ACTION_SERVER_MONSTER_LOG
+                && invoke.getHead().getLocalId() == 65538
+                && entity instanceof emu.grasscutter.game.entity.EntityGadget moth
+                && moth.getGadgetId() == 42905101
+                && moth.getOwner() instanceof emu.grasscutter.game.entity.EntityMonster signora
+                && emu.grasscutter.game.world.SignoraCombatStartHelper.hasWeeklyIntro(signora)
+                && signora.getId() == invoke.getHead().getTargetId()) {
+            // The native pickup already applied the Pyro bonus. Clear its interactable entity.
+            moth.getScene().removeEntity(moth, emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
+            return;
+        }
+
         if (invoke.getHead().getLocalId() != 0) {
             this.handleServerInvoke(invoke);
             return;

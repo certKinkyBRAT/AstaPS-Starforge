@@ -83,6 +83,8 @@ public class Scene {
     private int loadedBlossomRevision;
     @Getter @Setter private boolean dontDestroyWhenEmpty;
     @Getter @Setter private volatile boolean trouncePhaseTwo;
+    @Getter @Setter private volatile int signoraClimate = 3;
+    private int lastSignoraClimateUpdate;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -277,6 +279,9 @@ public class Scene {
     }
 
     public synchronized void removePlayer(Player player) {
+        if (SignoraCombatStartHelper.isWeeklyArena(this)) {
+            SignoraCombatStartHelper.syncClimate(player, 0);
+        }
 
         if (this.getChallenge() != null && this.getChallenge().inProgress()) {
             player.sendPacket(new PacketDungeonChallengeFinishNotify(this.getChallenge()));
@@ -466,7 +471,12 @@ public class Scene {
     }
 
     public void removeEntity(GameEntity entity) {
-        this.removeEntity(entity, VisionType.VisionType_VISION_DIE);
+        // A moth has already played its pickup or expiry effect locally.
+        var visionType =
+                SignoraCombatStartHelper.isCrimsonLotusMoth(entity)
+                        ? VisionType.VisionType_VISION_REMOVE
+                        : VisionType.VisionType_VISION_DIE;
+        this.removeEntity(entity, visionType);
     }
 
     public synchronized void removeEntity(GameEntity entity, VisionType visionType) {
@@ -744,6 +754,10 @@ public class Scene {
     }
 
     public void killEntity(GameEntity target, int attackerId) {
+        if (SignoraCombatStartHelper.isCrimsonLotusMoth(target)) {
+            this.removeEntity(target);
+            return;
+        }
         BossTraceHelper.removed(target, "killed by " + attackerId);
         GameEntity attacker = null;
 
@@ -906,7 +920,15 @@ public class Scene {
             challenge.onCheckTimeOut();
         }
 
-        var sceneTime = getSceneTimeSeconds();
+        int sceneMillis = this.getSceneTime();
+        if (SignoraCombatStartHelper.isWeeklyArena(this)) {
+            int elapsed = sceneMillis - this.lastSignoraClimateUpdate;
+            if (elapsed >= 200) {
+                this.lastSignoraClimateUpdate = sceneMillis;
+                SignoraCombatStartHelper.tickClimate(this, elapsed);
+            }
+        }
+        var sceneTime = sceneMillis / 1000;
 
         var entities = Map.copyOf(this.getEntities());
         entities.forEach((eid, e) -> {

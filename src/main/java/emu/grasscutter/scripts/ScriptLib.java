@@ -1350,11 +1350,29 @@ public class ScriptLib {
         return 0;
     }
 
-    public int ModifyClimatePolygonParamTable(int var1, LuaTable var2) {
-        logger.warn(
-                "[LUA] Call unimplemented ModifyClimatePolygonParamTable with {} {}",
-                var1,
-                printTable(var2));
+    public int ModifyClimatePolygonParamTable(int areaId, LuaTable params) {
+        var scene = getSceneScriptManager().getScene();
+        if (areaId == 1 && SignoraCombatStartHelper.isWeeklyArena(scene)) {
+            int climate = params.get("climate_type").optint(scene.getSignoraClimate());
+            if (climate != 0 && climate != 3 && climate != 4) return 1;
+            if (scene.getSignoraClimate() != climate) {
+                scene.setSignoraClimate(climate);
+                if (climate == 0) {
+                    var moths =
+                            scene.getEntities().values().stream()
+                                    .filter(SignoraCombatStartHelper::isCrimsonLotusMoth)
+                                    .toList();
+                    scene.removeEntities(
+                            moths,
+                            VisionType.VisionType_VISION_REMOVE);
+                }
+                scene.getPlayers().stream()
+                        .filter(p -> p.getSceneLoadState() == Player.SceneLoadState.LOADED)
+                        .forEach(p -> SignoraCombatStartHelper.syncClimate(p, climate));
+            }
+            return 0;
+        }
+        logger.warn("[LUA] Unimplemented climate polygon {} {}", areaId, printTable(params));
 
         return 0;
     }

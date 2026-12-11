@@ -1,6 +1,7 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.game.props.PlayerProperty;
+import emu.grasscutter.game.world.SignoraCombatStartHelper;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SetPlayerPropReqOuterClass.SetPlayerPropReq;
 import emu.grasscutter.server.game.GameSession;
@@ -16,6 +17,7 @@ public class HandlerSetPlayerPropReq extends PacketHandler {
 
         for (var p : req.getPropListList()) {
             var prop = PlayerProperty.getPropById(p.getType());
+            if (SignoraCombatStartHelper.ownsClimateProperty(player, prop)) continue;
             switch (prop) {
                 default -> player.setProperty(prop, (int) p.getVal(), true);
                 case PROP_IS_MP_MODE_AVAILABLE -> {
