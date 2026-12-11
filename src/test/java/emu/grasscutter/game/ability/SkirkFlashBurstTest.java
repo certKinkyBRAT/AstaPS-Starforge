@@ -10,6 +10,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.AvatarSkillInfoNotifyOuterClass.AvatarSkillInfoNotify;
 import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -84,7 +85,7 @@ class SkirkFlashBurstTest {
     }
 
     @Test
-    void flashEntryMakesBurstAvailableBelowRegularThreshold() {
+    void flashEntryPublishesAlternateChargeOnceWithoutChangingCooldown() throws Exception {
         var start = FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY;
         var flag = SkirkCunningHelper.TRANSFORM_FLAG;
         SkirkCunningBridge.syncBar(player, skirk, 45f);
@@ -96,9 +97,14 @@ class SkirkFlashBurstTest {
         assertEquals(45f, skirk.getFightProperty(ENERGY));
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 2f);
         SpecialEnergyBarHelper.ensureAndSync(skirk);
-        assertEquals(1, packets.stream()
-                .filter(packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify)
-                .count());
+        var updates = packets.stream()
+                .filter(packet -> packet.getOpcode() == PacketOpcodes.AvatarSkillInfoNotify)
+                .toList();
+        assertEquals(1, updates.size());
+        var info = AvatarSkillInfoNotify.parseFrom(updates.getFirst().getData());
+        var alternate = info.getSkillMapOrThrow(SkirkCunningHelper.BURST_SKILL_ALT_ID);
+        assertEquals(1, alternate.getMaxChargeCount());
+        assertEquals(0, alternate.getFullCdTimeListCount());
 
         skirk.getGlobalAbilityValues().put(flag, 0f);
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 0f);
@@ -106,9 +112,10 @@ class SkirkFlashBurstTest {
     }
 
     @Test
-    void regularBurstStillSpendsSubtlety() {
-        skirk.setFightProperty(ENERGY, 100f);
-        skirk.getGlobalAbilityValues().put("NyxValue", 100f);
+    void regularBurstSpendsSubtletyEvenAfterAnEThatDidNotStartFlash() {
+        SkirkCunningBridge.syncBar(player, skirk, 55f);
+        SkirkCunningHelper.onSkillStart(player, SkirkCunningHelper.ELEMENTAL_SKILL_ID, skirk);
+        assertEquals(100f, skirk.getFightProperty(ENERGY));
 
         SkirkCunningHelper.onSkillStart(player, SkirkCunningHelper.BURST_SKILL_ID, skirk);
 

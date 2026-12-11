@@ -42,11 +42,6 @@ public final class SkirkInvokeLog {
             } catch (Throwable throwable) {
                 // empty catch block
             }
-            if ((n2 == 98923 || n2 == 131691) && "AbilityInvokeArgument_NONE".equals(string)) {
-                Grasscutter.getLogger().info(
-                        "Skirk: client Burst marker localId={} ability={} entity={}",
-                        n2, n3, gameEntity.getId());
-            }
             boolean bl2 =
                     bl =
                             n2 == 0

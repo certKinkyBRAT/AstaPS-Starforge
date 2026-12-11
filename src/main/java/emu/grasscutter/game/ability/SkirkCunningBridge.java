@@ -11,10 +11,11 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
-import emu.grasscutter.server.packet.send.PacketCanUseSkillNotify;
+import emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
+import it.unimi.dsi.fastutil.ints.Int2IntArrayMap;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.HashMap;
@@ -43,7 +44,6 @@ public final class SkirkCunningBridge {
     private static final long DRAIN_ARM_DELAY_MS = 100L;
     private static final long BURST_PAUSE_MS = 5000L;
     private static final long BURST_ECHO_GUARD_MS = 1200L;
-    private static final long BURST_COMBO_WINDOW_MS = 3500L;
     private static final String BAR_GV_KEY = "_ABILITY_Avatar_SkirkNew_ElementalArt_Bar";
     private static final String TRANSFORM_FLAG_KEY =
             "_ABILITY_SkirkNew_ElementalArt_Transform_Flag";
@@ -63,7 +63,6 @@ public final class SkirkCunningBridge {
     private static final int TS_BURST_PAUSE_UNTIL = 6;
     private static final int TS_DRAIN_ARM_UNTIL = 7;
     private static final int TS_BURST_CAST = 8;
-    private static final int TS_LAST_TAP_E = 9;
     private static final int TS_DRAIN_FIRST_ACTIVE = 10;
     private static final int TS_NEXT_BURST_ALLOWED = 11;
     private static final ConcurrentHashMap<Integer, long[]> TIMESTAMPS = new ConcurrentHashMap();
@@ -149,7 +148,7 @@ public final class SkirkCunningBridge {
         if (n == SKIRK_E_HOVER) {
             SkirkCunningBridge.enterHoverMode(player, entityAvatar, l);
         } else {
-            SkirkCunningBridge.onTapSkillStart(player, entityAvatar, l);
+            SkirkCunningBridge.onTapSkillStart(entityAvatar);
         }
         float f = SkirkCunningBridge.effectiveCunning(entityAvatar);
         float f2 = SkirkCunningBridge.eSkillGain(entityAvatar);
@@ -192,9 +191,7 @@ public final class SkirkCunningBridge {
         Grasscutter.getLogger().debug("Skirk mode=HOVER (11146), drain disabled for hover session");
     }
 
-    private static void onTapSkillStart(Player player, EntityAvatar entityAvatar, long l) {
-        long[] lArray = SkirkCunningBridge.timestamps(entityAvatar);
-        lArray[9] = l;
+    private static void onTapSkillStart(EntityAvatar entityAvatar) {
         if (SkirkCunningBridge.wasRecentBurstCast(entityAvatar)) {
             Grasscutter.getLogger().debug("Skirk E tap (burst combo echo, no drain arm)");
             return;
@@ -229,21 +226,17 @@ public final class SkirkCunningBridge {
             return;
         }
         int mode = E_MODES.getOrDefault(avatar.getId(), MODE_NONE);
-        long lastTap = state[TS_LAST_TAP_E];
-        boolean tapCombo = mode != MODE_HOVER
-                && lastTap > 0L && now - lastTap < BURST_COMBO_WINDOW_MS;
         boolean drainScheduled = isDrainScheduled(avatar);
         boolean flashBurst = skillId == SkirkCunningHelper.BURST_SKILL_ALT_ID
                 || drainScheduled
-                || tapCombo
                 || mode != MODE_HOVER && SkirkCunningHelper.isInSevenPhaseFlash(avatar);
         state[TS_BURST_CAST] = now;
+        var skill = GameData.getAvatarSkillDataMap().get(
+                flashBurst ? SkirkCunningHelper.BURST_SKILL_ALT_ID : SKIRK_Q_BURST);
+        int cooldown = skill == null ? 15_000 : Math.round(skill.getCdTime() * 1000);
+        state[TS_NEXT_BURST_ALLOWED] = now + cooldown;
         if (flashBurst) {
             // Havoc: Extinction shares the Burst cooldown and preserves the Flash bar.
-            int alternate = SkirkCunningHelper.BURST_SKILL_ALT_ID;
-            var skill = GameData.getAvatarSkillDataMap().get(alternate);
-            int cooldown = skill == null ? 15_000 : Math.round(skill.getCdTime() * 1000);
-            state[TS_NEXT_BURST_ALLOWED] = now + cooldown;
             if (!drainScheduled) {
                 setBarGv(player, avatar, 2.0f);
                 E_MODES.put(avatar.getId(), MODE_SEVEN_FLASH);
@@ -646,8 +639,11 @@ public final class SkirkCunningBridge {
             publishBar(player, avatar, safeSpecial(avatar));
             if (value > 0.5f && player != null
                     && System.currentTimeMillis() >= timestamps(avatar)[TS_NEXT_BURST_ALLOWED]) {
-                // Re-enable input once when E replaces the Burst. Bar ticks must not unlock it.
-                player.sendPacket(new PacketCanUseSkillNotify(true));
+                // The alternate skill is installed by the Flash modifier. Send its charge count
+                // once on entry using the standard skill-info packet.
+                var charges = new Int2IntArrayMap();
+                charges.put(SkirkCunningHelper.BURST_SKILL_ALT_ID, 1);
+                player.sendPacket(new PacketAvatarSkillInfoNotify(avatar.getAvatar().getGuid(), charges));
             }
             Grasscutter.getLogger().info(
                     "Skirk: Seven-Phase Flash active={} entity={} subtlety={} burstThreshold={}",
