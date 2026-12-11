@@ -329,7 +329,7 @@ public class ActionCreateGadget extends AbilityActionHandler {
                     scene.removeEntity(entityCreated,
                             emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
                 }
-            }, 10);
+            }, (int) Math.ceilDiv(10_000L, Math.max(1, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs)));
         }
         emu.grasscutter.game.world.BossTraceHelper.gadgetCreated(
                 "created by server at " + entityCreated.getPosition(),

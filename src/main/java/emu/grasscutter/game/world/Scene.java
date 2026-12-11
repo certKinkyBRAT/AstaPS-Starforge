@@ -83,6 +83,7 @@ public class Scene {
     private int loadedBlossomRevision;
     @Getter @Setter private boolean dontDestroyWhenEmpty;
     @Getter @Setter private volatile boolean trouncePhaseTwo;
+    @Getter @Setter private volatile int signoraClimate = 3;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -277,6 +278,9 @@ public class Scene {
     }
 
     public synchronized void removePlayer(Player player) {
+        if (SignoraCombatStartHelper.isWeeklyArena(this)) {
+            SignoraCombatStartHelper.syncClimate(player, 0);
+        }
 
         if (this.getChallenge() != null && this.getChallenge().inProgress()) {
             player.sendPacket(new PacketDungeonChallengeFinishNotify(this.getChallenge()));

@@ -171,6 +171,10 @@ public class HandlerEnterSceneDoneReq extends PacketHandler {
         // Rsp
         session.send(new PacketEnterSceneDoneRsp(player));
         emu.grasscutter.game.beyond.BeyondHallSystem.onSceneEntryDone(player);
+        if (emu.grasscutter.game.world.SignoraCombatStartHelper.isWeeklyArena(player.getScene())) {
+            emu.grasscutter.game.world.SignoraCombatStartHelper.syncClimate(
+                    player, player.getScene().getSignoraClimate());
+        }
         if (player.getSceneId() == 3) {
             player.getScene().getBlossomManager().notifyIcon(player);
         }

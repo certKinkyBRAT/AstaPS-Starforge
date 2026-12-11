@@ -1,6 +1,7 @@
 package emu.grasscutter.game.world;
 
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.player.Player;
 
 /** Identifies the Cryo opening form in the two Narukami Island: Tenshukaku arenas. */
 public final class SignoraCombatStartHelper {
@@ -16,6 +17,24 @@ public final class SignoraCombatStartHelper {
         }
         return isWeeklyForm(monster, 1004, 29050104)
                 && gadgetId >= 42905217 && gadgetId <= 42905220;
+    }
+
+    public static boolean isWeeklyArena(Scene scene) {
+        return scene != null && (scene.getId() == 20114 || scene.getId() == 20115);
+    }
+
+    public static void syncClimate(Player player, int climate) {
+        var buffs = player.getBuffManager();
+        buffs.removeBuff(30);
+        buffs.removeBuff(31);
+        buffs.removeBuff(32);
+        if (climate == 3) {
+            buffs.addBuff(300005);
+            buffs.addBuff(300015);
+        } else if (climate == 4) {
+            buffs.addBuff(300011);
+            buffs.addBuff(300009);
+        }
     }
 
     private static boolean isWeeklyForm(EntityMonster monster, int configId, int monsterId) {
