@@ -11,6 +11,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketCanUseSkillNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
@@ -637,11 +638,17 @@ public final class SkirkCunningBridge {
             return;
         }
         synchronized (barLock(avatar.getId())) {
+            Player player = avatar.getPlayer();
             if (value <= 0.5f) {
                 deactivateDrain(avatar);
                 E_MODES.remove(avatar.getId());
             }
-            publishBar(avatar.getPlayer(), avatar, safeSpecial(avatar));
+            publishBar(player, avatar, safeSpecial(avatar));
+            if (value > 0.5f && player != null
+                    && System.currentTimeMillis() >= timestamps(avatar)[TS_NEXT_BURST_ALLOWED]) {
+                // Re-enable input once when E replaces the Burst. Bar ticks must not unlock it.
+                player.sendPacket(new PacketCanUseSkillNotify(true));
+            }
             Grasscutter.getLogger().info(
                     "Skirk: Seven-Phase Flash active={} entity={} subtlety={} burstThreshold={}",
                     value > 0.5f, avatar.getId(), safeSpecial(avatar),

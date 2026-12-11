@@ -94,8 +94,11 @@ class SkirkFlashBurstTest {
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 0f, 1f);
         assertEquals(0f, skirk.getFightProperty(start));
         assertEquals(45f, skirk.getFightProperty(ENERGY));
-        assertTrue(packets.stream().noneMatch(
-                packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify));
+        SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 2f);
+        SpecialEnergyBarHelper.ensureAndSync(skirk);
+        assertEquals(1, packets.stream()
+                .filter(packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify)
+                .count());
 
         skirk.getGlobalAbilityValues().put(flag, 0f);
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 0f);
