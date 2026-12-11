@@ -8,6 +8,7 @@ import emu.grasscutter.data.binout.AbilityModifier;
 import emu.grasscutter.data.common.DynamicFloat;
 import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.ability.MavuikaSpiritHelper;
+import emu.grasscutter.game.ability.SkirkCunningHelper;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
@@ -28,6 +29,10 @@ public final class ActionNyxSet extends AbilityActionHandler {
         GameEntity gameEntity3 = gameEntity2 = gameEntity != null ? gameEntity : ability.getOwner();
         if (gameEntity2 == null) {
             return false;
+        }
+        if (SkirkCunningHelper.isSkirk(gameEntity2)) {
+            // Her client already mirrors the published special-energy fight property into Nyx.
+            return true;
         }
         Object2FloatOpenHashMap<String> object2FloatOpenHashMap =
                 new Object2FloatOpenHashMap<String>();

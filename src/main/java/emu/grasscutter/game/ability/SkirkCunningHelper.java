@@ -77,7 +77,7 @@ public final class SkirkCunningHelper {
     private static final String NYX_KEY = "NyxValue";
     private static final String NYX_MAX = "NyxValueMax";
     private static final String NYX_MIN = "NyxValueMin";
-    private static final String TRANSFORM_FLAG = "_ABILITY_SkirkNew_ElementalArt_Transform_Flag";
+    public static final String TRANSFORM_FLAG = "_ABILITY_SkirkNew_ElementalArt_Transform_Flag";
     private static final String CUR_SPECIAL_GV = "_SKIRKNEW_CUR_SPECIAL_ENERGY";
     private static final String OVERFLOW_GV = "_SKIRKNEW_CUR_SPECIAL_ENERGY_OVERFLOW";
     private static final long DEBOUNCE_MS = 900L;
@@ -224,9 +224,9 @@ public final class SkirkCunningHelper {
                 || !SkirkCunningHelper.isSkirk((GameEntity) entityAvatar)) {
             return;
         }
-        if (n == 11145) {
-            SkirkCunningBridge.onBurstSkill(player, entityAvatar);
-        } else if (n == 11142 || n == 11147) {
+        if (n == BURST_SKILL_ID || n == BURST_SKILL_ALT_ID) {
+            SkirkCunningBridge.onBurstSkill(player, entityAvatar, n);
+        } else if (n == ELEMENTAL_SKILL_ID || n == ELEMENTAL_SKILL_ALT_ID) {
             SkirkCunningBridge.onESkillUiSync(player, entityAvatar, n);
         }
         SkirkCunningBridge.tickModeDrain(player, entityAvatar);
@@ -534,6 +534,18 @@ public final class SkirkCunningHelper {
                         reason,
                         player.getUid(),
                         skirk.getFightProperty(FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY));
+    }
+
+    public static void applyReportedEnergy(Player player, EntityAvatar avatar, Ability source, float delta) {
+        if (player == null) {
+            return;
+        }
+        if (delta < 0f) {
+            SkirkCunningBridge.applyDelta(player, avatar, delta);
+        } else if (isPickableEnergyAbility(source)) {
+            grantPickableAbsorb(player, avatar, "energy:" + source.getData().abilityName);
+        }
+        // The successful initial E is the sole source of the base and C2 grants.
     }
 
     /** Shared dedupe for GV latch and AddSpecialEnergy so one absorb cannot grant twice. */

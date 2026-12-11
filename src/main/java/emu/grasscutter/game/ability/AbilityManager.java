@@ -675,29 +675,9 @@ public final class AbilityManager extends BasePlayerManager {
         var target = this.player.getScene().getEntityById(head.getTargetId());
         if (target == null) target = entity;
         float specialEnergyAdd = abilityMetaSpecialEnergy.getValue();
-        if (NyxHelper.isSkirkEntity(target) && target instanceof EntityAvatar) {
-            // Client often sends 0: ability JSON has ratio=0.0 alongside
-            // value=Pickable_Energy_Revive,
-            // and Gson keeps only ratio. Recover from the Pickable_Handler ability when present.
-            if (Math.abs(specialEnergyAdd) < 0.01f) {
-                Ability ability = null;
-                if (head.getInstancedAbilityId() != 0
-                        && (head.getInstancedAbilityId() - 1)
-                                < entity.getInstancedAbilities().size()) {
-                    ability = entity.getInstancedAbilities().get(head.getInstancedAbilityId() - 1);
-                }
-                if (ability == null) {
-                    ability = SkirkCunningHelper.findPickableHandlerAbility(entity);
-                }
-                if (ability != null && SkirkCunningHelper.isPickableEnergyAbility(ability)) {
-                    SkirkCunningHelper.ensurePickableEnergyReviveSpecial(ability, target);
-                    float revive = SkirkCunningHelper.resolvePickableEnergyRevive(ability);
-                    if (revive >= 0.5f) {
-                        specialEnergyAdd = revive;
-                    }
-                }
-            }
-            NyxHelper.syncFromSpecialEnergyInvoke(this.player, target, specialEnergyAdd);
+        if (target instanceof EntityAvatar avatar && SkirkCunningHelper.isSkirk(avatar)) {
+            SkirkCunningHelper.applyReportedEnergy(
+                    this.player, avatar, resolveInvocationAbility(entity, invoke), specialEnergyAdd);
             return;
         }
         target.addSpecialEnergy(specialEnergyAdd);
@@ -1791,6 +1771,10 @@ public final class AbilityManager extends BasePlayerManager {
                 && entry.getKey().getHash() == WildHuntCorrosion.METER_HASH) {
             key = WildHuntCorrosion.METER;
         }
+        if (key == null && SkirkCunningHelper.isSkirk(entity) && entry.getKey().hasHash()
+                && entry.getKey().getHash() == Utils.abilityHash(SkirkCunningHelper.TRANSFORM_FLAG)) {
+            key = SkirkCunningHelper.TRANSFORM_FLAG;
+        }
         if (key == null && NeoAkashaTerminal.isChargeKey(entry.getKey())) {
             key = NeoAkashaTerminal.CHARGE_KEY;
         }
@@ -1805,6 +1789,7 @@ public final class AbilityManager extends BasePlayerManager {
             if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.STAGE_HASH)
                 key = emu.grasscutter.game.dungeons.DoctorCastWall.CAST_STAGE;
         }
+        if (NyxHelper.NYX_KEY.equals(key) && SkirkCunningHelper.isSkirk(entity)) return;
         if (key == null || key.startsWith("SGV_")) return;
 
         float value = entry.getFloatValue();
@@ -1873,6 +1858,7 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        SkirkCunningBridge.onGlobalValueChanged(entity, key, previous, value);
         if (ShogunTransformation.STAGE.equals(key)) {
             ShogunTransformation.onStageChanged(this.player, entity, value);
         }

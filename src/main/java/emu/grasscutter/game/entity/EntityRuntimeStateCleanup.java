@@ -9,7 +9,6 @@ import emu.grasscutter.game.ability.QiqiEHealHelper;
 import emu.grasscutter.game.ability.ShinobuC6Helper;
 import emu.grasscutter.game.ability.SkirkCunningBridge;
 import emu.grasscutter.game.ability.SkirkCunningHelper;
-import emu.grasscutter.game.ability.SkirkInvokeLog;
 import emu.grasscutter.game.ability.actions.ActionAvatarSkillStart;
 import emu.grasscutter.game.entity.gadget.GatherInteractHelper;
 
@@ -28,7 +27,6 @@ public final class EntityRuntimeStateCleanup {
         EscoffierHealUtil.clearEntityState(entityId);
         SkirkCunningBridge.clearEntityState(entityId);
         SkirkCunningHelper.clearEntityState(entityId);
-        SkirkInvokeLog.clearEntityState(entityId);
         ActionAvatarSkillStart.clearEntityState(entityId);
         EnvironmentalSealHelper.clearEntityState(entityId);
         HutaoC6Helper.clearEntityState(entityId);

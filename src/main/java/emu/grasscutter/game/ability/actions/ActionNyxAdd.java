@@ -45,8 +45,8 @@ public final class ActionNyxAdd extends AbilityActionHandler {
         }
         // An AddNyxValue with no value adds nothing; ratio's unset default is one.
         float f2 = f = abilityModifierAction.writtenValue().get(object2FloatOpenHashMap, 0.0f);
-        if (f > 0.5f && SkirkCunningHelper.isSkirk(gameEntity2)) {
-            SkirkCunningHelper.syncNyxFromSpecial(gameEntity2);
+        if (SkirkCunningHelper.isSkirk(gameEntity2)) {
+            // The special-energy property drives Skirk's Nyx display.
             return true;
         }
         float f3 = map.containsKey(NYX_KEY) ? ((Float) map.get(NYX_KEY)).floatValue() : 0.0f;

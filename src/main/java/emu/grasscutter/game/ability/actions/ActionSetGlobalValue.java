@@ -8,6 +8,7 @@ import emu.grasscutter.game.ability.ArlecchinoBoLSync;
 import emu.grasscutter.game.ability.ArlecchinoBurstBoL;
 import emu.grasscutter.game.ability.HymnOfTheMaelstrom;
 import emu.grasscutter.game.ability.MavuikaSpiritHelper;
+import emu.grasscutter.game.ability.SkirkCunningBridge;
 import emu.grasscutter.game.ability.XilonenC6HealHelper;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.player.Player;
@@ -76,7 +77,7 @@ public final class ActionSetGlobalValue extends AbilityActionHandler {
                 }
             }
         }
-        target.getGlobalAbilityValues().put(valueKey, computedValue);
+        Float previousValue = target.getGlobalAbilityValues().put(valueKey, computedValue);
         target.onAbilityValueUpdate();
         if ("_ABILITY_Xilonen_Constellation_6_IsShowTime".equals(valueKey)) {
             XilonenC6HealHelper.onGlobalFloat(
@@ -98,6 +99,8 @@ public final class ActionSetGlobalValue extends AbilityActionHandler {
                         new PacketServerGlobalValueChangeNotify(target, valueKey, computedValue));
             }
         }
+        SkirkCunningBridge.onGlobalValueChanged(
+                target, valueKey, previousValue == null ? 0f : previousValue, computedValue);
         return true;
     }
 }
