@@ -14,13 +14,19 @@ public class PacketGadgetInteractRsp extends BasePacket {
 
     public PacketGadgetInteractRsp(
             EntityBaseGadget gadget, InteractType interact, InterOpType opType) {
+        this(gadget, interact, opType, 0);
+    }
+
+    public PacketGadgetInteractRsp(
+            EntityBaseGadget gadget, InteractType interact, InterOpType opType, int retcode) {
         super(PacketOpcodes.GadgetInteractRsp);
 
         var proto =
                 GadgetInteractRsp.newBuilder()
                         .setGadgetEntityId(gadget.getId())
                         .setInteractType(interact)
-                        .setGadgetId(gadget.getGadgetId());
+                        .setGadgetId(gadget.getGadgetId())
+                        .setRetcode(retcode);
 
         if (opType != null) {
             proto.setOpType(opType);

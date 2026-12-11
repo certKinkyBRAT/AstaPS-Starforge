@@ -1,0 +1,9 @@
+syntax = "proto3";
+option java_package = "emu.grasscutter.net.proto";
+
+// COMBAT_SET_ATTACK_TARGET payload fields observed on the 7.2 host.
+message WeeklyCombatTarget {
+  uint32 target_index = 1;
+  uint32 target_id = 4;
+  uint32 attacker_id = 13;
+}

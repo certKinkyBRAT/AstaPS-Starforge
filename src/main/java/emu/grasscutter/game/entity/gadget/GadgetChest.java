@@ -4,6 +4,10 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.config.Configuration;
 import emu.grasscutter.database.RewardGrantJournal;
 import emu.grasscutter.game.drop.DropSystem;
+import emu.grasscutter.game.dungeons.DomainRewardStatueHelper;
+import emu.grasscutter.game.dungeons.DomainStatueClaimHelper.ClaimMode;
+import emu.grasscutter.game.dungeons.DomainStatueDropService;
+import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.entity.EntityBaseGadget;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.GameEntity;
@@ -13,20 +17,23 @@ import emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver;
 import emu.grasscutter.game.entity.gadget.chest.WorldChestLootHelper;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.player.WeeklyBossClaimState;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.props.WatcherTriggerType;
 import emu.grasscutter.game.world.NodKraiExploreSpawnHelper;
 import emu.grasscutter.game.world.WorldBossSpawnHelper;
-import emu.grasscutter.net.proto.BossChestInfoOuterClass;
 import emu.grasscutter.net.proto.BlossomChestInfoOuterClass;
+import emu.grasscutter.net.proto.BossChestInfoOuterClass;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass;
 import emu.grasscutter.net.proto.InterOpTypeOuterClass;
 import emu.grasscutter.net.proto.InteractTypeOuterClass;
 import emu.grasscutter.net.proto.ResinCostTypeOuterClass;
+import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass;
 import emu.grasscutter.net.proto.VisionTypeOuterClass;
+import emu.grasscutter.net.proto.WeeklyBossResinDiscountInfoOuterClass.WeeklyBossResinDiscountInfo;
 import emu.grasscutter.scripts.SceneScriptManager;
 import emu.grasscutter.scripts.constants.ScriptGadgetState;
 import emu.grasscutter.scripts.data.SceneBossChest;
@@ -100,9 +107,16 @@ public class GadgetChest extends GadgetContent {
             }
             return false;
         }
-        // World-boss flowers have exactly one claim route, independent of script mode.
-        // Weekly dungeon reward statues have their own native claim flow.
         SceneGadget bossMeta = resolveChestMeta();
+        var dungeon = getGadget().getScene().getDungeonManager();
+        if (bossMeta != null
+                && bossMeta.boss_chest != null
+                && dungeon != null
+                && DomainStatueDropService.isWeeklyBoss(dungeon.getDungeonData())) {
+            interactWithWeeklyBlossom(player, req, dungeon);
+            return false;
+        }
+        // World-boss flowers have exactly one claim route, independent of script mode.
         if (bossMeta != null
                 && bossMeta.boss_chest != null
                 && getGadget().getScene().getSceneType() != SceneType.SCENE_DUNGEON) {
@@ -244,6 +258,77 @@ public class GadgetChest extends GadgetContent {
             finishOpen(player, null);
         }
         return false;
+    }
+
+    private void interactWithWeeklyBlossom(
+            Player player,
+            GadgetInteractReqOuterClass.GadgetInteractReq req,
+            DungeonManager dungeon) {
+        var type = InteractTypeOuterClass.InteractType.InteractType_INTERACT_OPEN_CHEST;
+        var op = req.getOpType();
+        var quote = DomainStatueDropService.weeklyQuote(player, dungeon.getDungeonData());
+        if (player.getScene() != getGadget().getScene()
+                || !dungeon.isFinishedSuccessfully()
+                || !canClaimBossFlower(player)
+                || !quote.allowed()) {
+            player.sendPacket(
+                    new PacketGadgetInteractRsp(
+                            getGadget(),
+                            type,
+                            op,
+                            Retcode.RET_BOSS_CHEST_NO_QUALIFICATION.getNumber()));
+            return;
+        }
+        if (op == InterOpTypeOuterClass.InterOpType.InterOpType_INTER_OP_START) {
+            player.sendPacket(new PacketGadgetInteractRsp(getGadget(), type, op));
+            return;
+        }
+        if (op != InterOpTypeOuterClass.InterOpType.InterOpType_INTER_OP_FINISH) return;
+        var cost = req.getResinCostType();
+        if (cost != ResinCostTypeOuterClass.ResinCostType.ResinCostType_NONE
+                && cost != ResinCostTypeOuterClass.ResinCostType.ResinCostType_NORMAL) {
+            player.sendPacket(
+                    new PacketGadgetInteractRsp(
+                            getGadget(),
+                            type,
+                            op,
+                            Retcode.RET_INVALID_REPLACE_RESIN_COUNT.getNumber()));
+            return;
+        }
+        if (Configuration.GAME_OPTIONS.resinOptions.resinUsage
+                && DomainRewardStatueHelper.getCurrentResin(player) < quote.cost()) {
+            player.sendPacket(
+                    new PacketGadgetInteractRsp(
+                            getGadget(), type, op, Retcode.RET_RESIN_NOT_ENOUGH.getNumber()));
+            return;
+        }
+        boolean granted =
+                DomainStatueDropService.claim(
+                        player, dungeon, ClaimMode.NORMAL_1X, getGadget().getGroupId());
+        player.sendPacket(
+                new PacketGadgetInteractRsp(
+                        getGadget(), type, op, granted ? 0 : Retcode.RET_SVR_ERROR.getNumber()));
+        if (!granted) return;
+
+        claimedBossUids.add(player.getUid());
+        var scene = dungeon.getScene();
+        boolean remaining =
+                scene.getPlayers().stream()
+                        .anyMatch(candidate ->
+                                canClaimBossFlower(candidate)
+                                        && DomainStatueDropService.weeklyQuote(
+                                                        candidate, dungeon.getDungeonData())
+                                                .allowed());
+        if (!remaining) {
+            getGadget().updateState(CHEST_OPENED_STATE);
+            scheduleDespawn(getGadget());
+        } else {
+            scene.broadcastPacket(
+                    new PacketSceneEntityAppearNotify(
+                            getGadget(),
+                            VisionTypeOuterClass.VisionType.VisionType_VISION_REFRESH,
+                            0));
+        }
     }
 
     /** Ordinary chests open once, for the world host. */
@@ -580,13 +665,34 @@ public class GadgetChest extends GadgetContent {
                                 .addAllRemainUidList(remaining));
                 return;
             }
-            builder.setBossChest(
+            var info =
                     BossChestInfoOuterClass.BossChestInfo.newBuilder()
                             .setMonsterConfigId(bossChest.monster_config_id)
                             .setResin(bossChest.resin)
-                            .addAllQualifyUidList(uids)
-                            .addAllRemainUidList(remaining)
-                            .build());
+                            .addAllQualifyUidList(uids);
+            var dungeon = getGadget().getScene().getDungeonManager();
+            if (dungeon != null && DomainStatueDropService.isWeeklyBoss(dungeon.getDungeonData())) {
+                for (Player player : getGadget().getScene().getPlayers()) {
+                    if (!remaining.contains(player.getUid())) continue;
+                    var quote =
+                            DomainStatueDropService.weeklyQuote(player, dungeon.getDungeonData());
+                    if (!quote.allowed()) continue;
+                    info.addRemainUidList(player.getUid());
+                    info.putUidDiscountMap(
+                            player.getUid(),
+                            WeeklyBossResinDiscountInfo.newBuilder()
+                                    .setResinCost(quote.cost())
+                                    .setOriginalResinCost(quote.originalCost())
+                                    .setDiscountNumLimit(WeeklyBossClaimState.DISCOUNT_LIMIT)
+                                    .setDiscountNum(
+                                            WeeklyBossClaimState.DISCOUNT_LIMIT
+                                                    - quote.remainingDiscounts())
+                                    .build());
+                }
+            } else {
+                info.addAllRemainUidList(remaining);
+            }
+            builder.setBossChest(info);
         }
     }
 
@@ -597,10 +703,14 @@ public class GadgetChest extends GadgetContent {
             return existing;
         }
         var flower = getGadget().getPosition();
+        var dungeon = getGadget().getScene().getDungeonManager();
+        boolean weekly =
+                dungeon != null && DomainStatueDropService.isWeeklyBoss(dungeon.getDungeonData());
         List<Integer> present =
                 getGadget().getScene().getPlayers().stream()
                         .filter(p ->
-                                flower == null
+                                weekly
+                                        || flower == null
                                         || (p.getPosition() != null
                                                 && p.getPosition().computeDistance(flower)
                                                         <= BOSS_CLAIM_RANGE))

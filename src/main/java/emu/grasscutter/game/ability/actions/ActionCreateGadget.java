@@ -122,6 +122,11 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         ? resolveTarget(ability, target, action.target)
                         : ability.getOwner();
         if (entity == null) return false;
+        if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksPyroHazard(entity.getScene(), action.gadgetID)) return true;
+        if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksElementalAttack(
+                entity, ability.getData().abilityName)) {
+            return true;
+        }
 
         // Kachina's client owns Turbo Twirly, including riding, energy and expiry.
         // A second server top can linger or interrupt riding.
@@ -239,10 +244,26 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // invocation. Reached from a modifier being added it carries something else entirely, and
         // taking its absent pos would strand the summon at the world origin - so fall back to
         // whoever is summoning it.
+        // The Dahaka field uses the impact position sent by the host. A modifier replay
+        // has no position and would add a second crater at the boss.
+        // A modifier replay lacks the host's wall position. Its extra collider would
+        // be placed at the caster, where it can push the party back on every crossing.
+        if (entity.getScene().getId() == 20342
+                && emu.grasscutter.game.dungeons.DoctorCastWall.isWallPiece(action.gadgetID)
+                && !createGadget.hasPos()) return true;
+        if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
+        // The underground animation supplies both positions: arena center for the
+        // floor pattern and the moving tail attachment for its target. Modifier
+        // replays carry neither and can run while the visible boss is above ground.
+        if ((action.gadgetID == 42904025 || action.gadgetID == 42904042)
+                && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)
+                && !createGadget.hasPos()) return true;
         var pos =
                 createGadget.hasPos()
                         ? new Position(createGadget.getPos())
                         : entity.getPosition().clone();
+
         var rot =
                 createGadget.hasRot()
                         ? new Position(createGadget.getRot())
@@ -276,7 +297,8 @@ public class ActionCreateGadget extends AbilityActionHandler {
         // EXCEPT Effigy rebirth prisms: CreateRebornPart1/2/3 all use gadget 42004010, so this
         // cleanup would delete prism #1 when spawning #2/#3 and leave an empty arena.
         if (!emu.grasscutter.game.world.EffigyCombatHelper.isEffigyRebornPrismGadget(
-                action.gadgetID)) {
+                action.gadgetID)
+                && !emu.grasscutter.game.world.AzhdahaCombatStartHelper.isParallelAttackGadget(action.gadgetID)) {
             entity.getScene().getEntities().values().stream()
                     .filter(e ->
                             e instanceof EntityGadget g

@@ -2,7 +2,6 @@ package emu.grasscutter.server.packet.send;
 
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.MapLayerInfo;
 import emu.grasscutter.net.proto.PlayerWorldSceneInfoListNotifyOuterClass.PlayerWorldSceneInfoListNotify;
@@ -34,7 +33,7 @@ public class PacketPlayerWorldSceneInfoListNotify extends BasePacket {
             /** Add scene-specific data */
 
             // Scenetags
-            worldInfoBuilder.addAllSceneTagIdList(NicoleHomework.sceneTags(player, scene));
+            worldInfoBuilder.addAllSceneTagIdList(player.getProgressManager().sceneTagsForClient(scene));
 
             // Map layer information (Big world)
             if (scene == 3) {

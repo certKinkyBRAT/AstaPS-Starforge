@@ -5,6 +5,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.dungeon.DailyDungeonData;
 import emu.grasscutter.game.world.Position;
 import it.unimi.dsi.fastutil.ints.*;
+import java.time.Instant;
 import lombok.*;
 
 /** Aligned with remote LunaGC PointData (expose all weekday dungeon rotations). */
@@ -63,8 +64,21 @@ public final class PointData {
     @SerializedName(
             value = "dungeonIds",
             alternate = {"JHHFPGJNMIN"})
-    @Getter
     private int[] dungeonIds;
+
+    private int[] dungeonRosterList;
+
+    public int[] getDungeonIds() {
+        if (dungeonRosterList == null || dungeonRosterList.length == 0) return dungeonIds;
+        var active = new IntLinkedOpenHashSet();
+        if (dungeonIds != null) active.addAll(new IntArrayList(dungeonIds));
+        Instant now = Instant.now();
+        for (int rosterId : dungeonRosterList) {
+            var roster = GameData.getDungeonRosterDataMap().get(rosterId);
+            if (roster != null) active.addAll(new IntArrayList(roster.activeDungeons(now)));
+        }
+        return active.toIntArray();
+    }
 
     @SerializedName(
             value = "dungeonRandomList",
