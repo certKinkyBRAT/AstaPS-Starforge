@@ -1,6 +1,7 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
+import emu.grasscutter.game.dungeons.TrounceQuickChallenge;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.PlayerEnterDungeonReqOuterClass.PlayerEnterDungeonReq;
 import emu.grasscutter.server.game.GameSession;
@@ -14,14 +15,22 @@ public class HandlerPlayerEnterDungeonReq extends PacketHandler {
         // Auto template
         PlayerEnterDungeonReq req = PlayerEnterDungeonReq.parseFrom(payload);
 
-        var success =
+        var player = session.getPlayer();
+        boolean atEntrance =
                 DomainDungeonHelper.canEnterDungeonFromOpenWorld(
-                                session.getPlayer(), req.getPointId(), req.getDungeonId())
+                        player, req.getPointId(), req.getDungeonId());
+        boolean quickChallenge =
+                !atEntrance
+                        && TrounceQuickChallenge.canEnterSelectedTier(
+                                player, req.getPointId(), req.getDungeonId());
+        // A remote run has no arrival door. Quit returns to the recorded origin.
+        var success =
+                (atEntrance || quickChallenge)
                         && session.getServer()
                                 .getDungeonSystem()
                                 .enterDungeon(
-                                        session.getPlayer(),
-                                        req.getPointId(),
+                                        player,
+                                        atEntrance ? req.getPointId() : 0,
                                         req.getDungeonId(),
                                         true);
         session.getPlayer()
