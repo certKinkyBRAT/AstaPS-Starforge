@@ -30,6 +30,71 @@ class BlossomGraphTest {
     }
 
     @Test
+    void sumeruLeavesTheForestAndSkipsAnOccupiedDesertEntrance() {
+        var graph = new CityGraph(4, List.of(
+                camp(404001001, 4, 4001, 404006005),
+                camp(404006005, 4, 4006, 404001001, 404007001),
+                camp(404007001, 4, 4007, 404007002),
+                camp(404007002, 4, 4007, 404001001)), Set.of(1, 3));
+        assertEquals(List.of(404007001, 404007002, 404001001),
+                graph.findNextCamps(graph.nodes.get(404006005)).stream().map(node -> node.campId).toList());
+    }
+    @Test
+    void natlanLeavesTheToyacAndBasinLoopEvenWhenEasybreezeHeadIsOccupied() {
+        var graph = new CityGraph(6, List.of(
+                camp(22001, 6, 4022, 22002), camp(22002, 6, 4022, 33001),
+                camp(33001, 6, 4033, 33004), camp(33004, 6, 4033, 22001, 38001),
+                camp(38001, 6, 4038, 38002), camp(38002, 6, 4038)), Set.of(1, 3));
+        var next = graph.findNextCamps(graph.nodes.get(33004));
+        assertEquals(List.of(38001, 38002, 22001, 22002, 33001),
+                next.stream().map(node -> node.campId).toList());
+    }
+    @Test
+    void snezhnayaVisitsAllFourRoutesWithAnySingleCampOccupied() {
+        var starts = List.of(808001001, 808002001, 808003001, 808006001);
+        var rows = new java.util.ArrayList<BlossomCampData>();
+        for (int head : starts) {
+            rows.add(camp(head, 8, head, head + 1));
+            rows.add(camp(head + 1, 8, head, head + 2));
+            rows.add(camp(head + 2, 8, head, starts.stream().filter(id -> id != head).mapToInt(i -> i).toArray()));
+        }
+        var graph = new CityGraph(8, rows, Set.of(1, 3));
+        for (var parked : graph.nodes.values()) {
+            for (var start : graph.nodes.values()) {
+                if (start == parked) continue;
+                var current = start;
+                var visited = new java.util.HashSet<Integer>();
+                while (visited.add(current.campId)) {
+                    current = graph.findNextCamps(current).stream().filter(n -> n != parked).findFirst().orElseThrow();
+                }
+                assertEquals(11, visited.size());
+                assertSame(start, current);
+            }
+        }
+    }
+    @Test
+    void nodKraiVisitsEveryAvailableCampWithEitherFlowerParked() {
+        var rows = new java.util.ArrayList<BlossomCampData>();
+        int[] lengths = {4, 4, 4, 3, 4};
+        int[][] exits = {{20, 30}, {10, 30}, {10, 20, 40}, {50}, {10, 20, 30, 40}};
+        for (int section = 0; section < lengths.length; section++) {
+            int start = (section + 1) * 10;
+            for (int i = 0; i < lengths[section]; i++) {
+                int id = start + i;
+                rows.add(camp(id, 7, section, i + 1 == lengths[section] ? exits[section] : new int[]{id + 1}));
+            }
+        }
+        var graph = new CityGraph(7, rows, Set.of(1, 3));
+        for (var parked : graph.nodes.values()) {
+            var current = graph.nodes.values().stream().filter(n -> n != parked).findFirst().orElseThrow();
+            var seen = new java.util.HashSet<Integer>();
+            while (seen.add(current.campId)) {
+                current = graph.findNextCamps(current).stream().filter(n -> n != parked).findFirst().orElseThrow();
+            }
+            assertEquals(18, seen.size(), "Parked camp " + parked.campId);
+        }
+    }
+    @Test
     void successorTraversalHandlesBranchesAndCyclesOnce() {
         var graph =
                 new CityGraph(

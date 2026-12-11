@@ -1,5 +1,9 @@
 package emu.grasscutter.game.managers.blossom;
 
+import emu.grasscutter.utils.JsonUtils;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -7,7 +11,11 @@ import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 
 final class RecoveredBlossomCamps {
-    private record Anchor(double x, double y, double z) {
+    private record Anchor(double x, double y, double z, int areaId) {
+        Anchor(double x, double y, double z) {
+            this(x, y, z, 0);
+        }
+
         LuaTable positionToLua() {
             var pos = new LuaTable();
             pos.set("x", LuaValue.valueOf(x));
@@ -22,6 +30,7 @@ final class RecoveredBlossomCamps {
             var anchor = new LuaTable();
             anchor.set("pos", positionToLua());
             anchor.set("rot", rot);
+            if (areaId != 0) anchor.set("area_id", areaId);
             return anchor;
         }
     }
@@ -174,6 +183,22 @@ final class RecoveredBlossomCamps {
                     new int[] {34010, 34011, 34012, 34013},
                     new int[] {26310301, 26310301}, new int[] {26310101, 26310101}));
 
+    // The additional 7.2 routes pair numbered Ley Line Outcrop wiki maps and wave lists
+    // with BlossomGroups and LevelDesign monster config IDs. Anchors come from scene Lua,
+    // recorded outcrop coordinates, or map pins projected onto terrain. Easybreeze Central
+    // stop 2 uses an estimated shoreline elevation where the terrain mesh lacks coverage.
+    private static final Map<Integer, Camp> REGIONAL_CAMPS = loadRegionalCamps();
+
+    private static Map<Integer, Camp> loadRegionalCamps() {
+        try (var stream = RecoveredBlossomCamps.class.getResourceAsStream("regional-camps.json")) {
+            if (stream == null) throw new IllegalStateException("Missing regional blossom camps");
+            var reader = new InputStreamReader(stream, StandardCharsets.UTF_8);
+            return Map.copyOf(JsonUtils.loadToMap(reader, Integer.class, Camp.class));
+        } catch (IOException e) {
+            throw new IllegalStateException("Cannot load regional blossom camps", e);
+        }
+    }
+
     private RecoveredBlossomCamps() {}
 
     private static Map.Entry<Integer, Camp> imported(
@@ -192,7 +217,7 @@ final class RecoveredBlossomCamps {
     }
 
     static Camp get(int groupId) {
-        return CAMPS.get(groupId);
+        return CAMPS.getOrDefault(groupId, REGIONAL_CAMPS.get(groupId));
     }
 
     static boolean hasAnchor(int groupId) {

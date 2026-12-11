@@ -12,6 +12,7 @@ import emu.grasscutter.data.binout.config.*;
 import emu.grasscutter.data.binout.routes.*;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.custom.*;
+import emu.grasscutter.data.excels.BlossomCampData;
 import emu.grasscutter.data.excels.trial.TrialAvatarActivityDataData;
 import emu.grasscutter.data.server.*;
 import emu.grasscutter.game.world.SpecialtyMaterialTrackHelper;
@@ -154,6 +155,7 @@ public final class ResourceLoader {
         errors.forEach(pair ->
                 Grasscutter.getLogger()
                         .error("Error loading resource file: " + pair.left(), pair.right()));
+        BlossomCampData.addPortBelovodye(GameData.getBlossomCampDataMap());
         emu.grasscutter.game.icecreature.IceCreatureResources.loadMissingGadgets();
         long endTime = System.nanoTime();
         long ns = (endTime - startTime);

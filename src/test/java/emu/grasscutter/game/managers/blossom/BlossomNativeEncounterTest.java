@@ -41,6 +41,18 @@ class BlossomNativeEncounterTest {
     }
 
     @Test
+    void restoredDesertEncounterHasBothAreaGatedWorktopsAndItsTwoSerpentWaves() throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(133313330).load(3);
+        var worktops = group.getSuiteByIndex(1).sceneGadgets;
+        assertEquals(List.of(70360056, 70360057), worktops.stream().map(g -> g.gadget_id).toList());
+        assertTrue(worktops.stream().allMatch(g -> g.area_id == 32));
+        assertEquals(List.of(28061501, 28061501, 28061501),
+                group.getSuiteByIndex(2).sceneMonsters.stream().map(m -> m.monster_id).toList());
+        assertEquals(List.of(26100501, 28061501),
+                group.getSuiteByIndex(3).sceneMonsters.stream().map(m -> m.monster_id).toList());
+    }
+    @Test
     void nativeLuaCompletionMakesRewardClaimable() {
         var activity = encounter();
         assertEquals(1, activity.scheduleState());
@@ -74,8 +86,8 @@ class BlossomNativeEncounterTest {
         ScriptLoader.evalSource(
                 "imported camp fixture",
                 """
-                monsters = {}
-                for i = 1, 9 do monsters[i] = { config_id = i, monster_id = 25503201 } end
+                monsters = { { config_id = 343001, monster_id = 25503201,
+                               pos = {x = 4, y = 5, z = 6}, level = 42 } }
                 gadgets = { { config_id = 343007, gadget_id = 70360056,
                               pos = {x = 1, y = 2, z = 3}, rot = {x = 0, y = 0, z = 0} } }
                 """,
@@ -83,9 +95,14 @@ class BlossomNativeEncounterTest {
         ImportedBlossomEncounter.complete(3, 133520343, bindings);
         var serializer = ScriptLoader.getSerializer();
         var suites = serializer.toList(SceneSuite.class, bindings.get("suites"));
-        assertEquals(List.of(343007), suites.getFirst().gadgets);
+        assertEquals(List.of(343007, 343008), suites.getFirst().gadgets);
         assertTrue(suites.getFirst().monsters.isEmpty());
-        assertEquals(List.of(1, 2, 3, 4, 5, 6, 7, 8, 9), suites.get(1).monsters);
+        assertEquals(4, suites.get(1).monsters.size());
+        assertEquals(5, suites.get(2).monsters.size());
+        assertEquals(343001, suites.get(1).monsters.getFirst());
+        var monsters = serializer.toList(emu.grasscutter.scripts.data.SceneMonster.class, bindings.get("monsters"));
+        assertEquals(42, monsters.getFirst().level);
+        assertEquals(4, monsters.getFirst().pos.getX());
         var triggers = serializer.toList(SceneTrigger.class, bindings.get("triggers"));
         assertEquals(
                 List.of(
@@ -94,8 +111,8 @@ class BlossomNativeEncounterTest {
                         EventType.EVENT_BLOSSOM_PROGRESS_FINISH),
                 triggers.stream().map(SceneTrigger::getEvent).toList());
         var gadgets = serializer.toList(SceneGadget.class, bindings.get("gadgets"));
-        assertEquals(343009, gadgets.get(1).config_id);
-        assertTrue(gadgets.get(1).is_blossom_chest);
+        assertEquals(343009, gadgets.get(2).config_id);
+        assertTrue(gadgets.get(2).is_blossom_chest);
     }
 
     @Test
