@@ -85,6 +85,7 @@ public class Scene {
     @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter @Setter private volatile int signoraClimate = 3;
     private int lastSignoraClimateUpdate;
+    private volatile boolean erodedBossDefeated;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -372,6 +373,9 @@ public class Scene {
     }
 
     private void addEntityDirectly(GameEntity entity) {
+        if (getId() == 20236 && entity instanceof EntityMonster boss && boss.getEntityTypeId() == 29110101) {
+            erodedBossDefeated = false;
+        }
         getEntities().put(entity.getId(), entity);
         if (blossomManager != null) blossomManager.onSceneEntityCreated(entity);
         entity.onCreate();
@@ -382,6 +386,7 @@ public class Scene {
     }
 
     public synchronized void addEntity(GameEntity entity) {
+        if (entity instanceof EntityBaseGadget gadget && blocksErodedAttack(gadget.getGadgetId())) return;
         this.addEntityDirectly(entity);
         this.broadcastPacket(new PacketSceneEntityAppearNotify(entity));
     }
@@ -757,6 +762,9 @@ public class Scene {
         if (SignoraCombatStartHelper.isCrimsonLotusMoth(target)) {
             this.removeEntity(target);
             return;
+        }
+        if (getId() == 20236 && target instanceof EntityMonster boss && boss.getEntityTypeId() == 29110101) {
+            clearErodedAttacks();
         }
         BossTraceHelper.removed(target, "killed by " + attackerId);
         GameEntity attacker = null;
@@ -1661,7 +1669,32 @@ public class Scene {
         this.scriptManager.unregisterGroup(group);
     }
 
-    public void onPlayerCreateGadget(EntityClientGadget gadget) {
+    private static boolean isErodedAttack(int gadgetId) {
+        return gadgetId >= 42911001 && gadgetId <= 42911109;
+    }
+
+    public boolean blocksErodedAttack(int gadgetId) {
+        return erodedBossDefeated && isErodedAttack(gadgetId);
+    }
+
+    synchronized void clearErodedAttacks() {
+        erodedBossDefeated = true;
+        var hazards = getEntities().values().stream()
+                .filter(e -> e instanceof EntityBaseGadget g && isErodedAttack(g.getGadgetId()))
+                .toList();
+        for (var hazard : hazards) {
+            if (hazard instanceof EntityClientGadget client) {
+                client.getOwner().getTeamManager().getGadgets().remove(client);
+            }
+        }
+        removeEntities(hazards, VisionType.VisionType_VISION_REMOVE);
+    }
+
+    public synchronized void onPlayerCreateGadget(EntityClientGadget gadget) {
+        if (blocksErodedAttack(gadget.getGadgetId())) {
+            gadget.getOwner().sendPacket(new PacketSceneEntityDisappearNotify(gadget, VisionType.VisionType_VISION_REMOVE));
+            return;
+        }
         var owner = gadget.getOwner();
 
         this.addEntityDirectly(gadget);
