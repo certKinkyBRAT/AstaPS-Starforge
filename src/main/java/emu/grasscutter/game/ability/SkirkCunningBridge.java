@@ -4,12 +4,14 @@
 package emu.grasscutter.game.ability;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
@@ -23,7 +25,7 @@ import java.util.concurrent.TimeUnit;
 
 public final class SkirkCunningBridge {
     private static final int SKIRK_E_TAP = 11142;
-    private static final int SKIRK_E_HOVER = 11147;
+    private static final int SKIRK_E_HOVER = SkirkCunningHelper.ELEMENTAL_SKILL_ALT_ID;
     private static final int SKIRK_Q_BURST = 11145;
     private static final float MIN_E_GAIN = 35.0f;
     private static final float MAX_E_GAIN = 65.0f;
@@ -61,12 +63,11 @@ public final class SkirkCunningBridge {
     private static final int TS_BURST_CAST = 8;
     private static final int TS_LAST_TAP_E = 9;
     private static final int TS_DRAIN_FIRST_ACTIVE = 10;
+    private static final int TS_NEXT_BURST_ALLOWED = 11;
     private static final ConcurrentHashMap<Integer, long[]> TIMESTAMPS = new ConcurrentHashMap();
     private static final ConcurrentHashMap<Integer, Integer> E_CAST_SKILLS =
             new ConcurrentHashMap();
     private static final ConcurrentHashMap<Integer, Integer> E_MODES = new ConcurrentHashMap();
-    private static final ConcurrentHashMap<Integer, Float> TAP_PEAK_CUNNING =
-            new ConcurrentHashMap();
     private static final ConcurrentHashMap<Integer, ScheduledFuture<?>> DRAIN_TASKS =
             new ConcurrentHashMap();
     private static final ConcurrentHashMap<Integer, Integer> DRAIN_PLAYER_UID =
@@ -125,12 +126,12 @@ public final class SkirkCunningBridge {
         if (player == null || entityAvatar == null || !NyxHelper.isSkirkEntity(entityAvatar)) {
             return;
         }
-        if (n != 11142 && n != 11147) {
+        if (n != 11142 && n != SKIRK_E_HOVER) {
             return;
         }
-        if (n == 11147 && SkirkCunningBridge.shouldIgnore11147(entityAvatar)) {
+        if (n == SKIRK_E_HOVER && SkirkCunningHelper.isInSevenPhaseFlash(entityAvatar)) {
             Grasscutter.getLogger()
-                    .debug("Skirk ignore 11147 (seven-flash echo or duplicate hover)");
+                    .debug("Skirk ignore hold skill during Seven-Phase Flash");
             return;
         }
         SkirkCunningBridge.refreshHoverSession(entityAvatar);
@@ -143,7 +144,7 @@ public final class SkirkCunningBridge {
         lArray[1] = l;
         lArray[3] = l;
         SkirkCunningBridge.markBigGain(entityAvatar);
-        if (n == 11147) {
+        if (n == SKIRK_E_HOVER) {
             SkirkCunningBridge.enterHoverMode(player, entityAvatar, l);
         } else {
             SkirkCunningBridge.onTapSkillStart(player, entityAvatar, l);
@@ -154,9 +155,6 @@ public final class SkirkCunningBridge {
         SkirkCunningBridge.syncBar(player, entityAvatar, f3);
         SkirkCunningBridge.alignNyxGv(entityAvatar, f3);
         int n2 = E_MODES.getOrDefault(entityAvatar.getId(), 0);
-        if (n == 11142 && !SkirkCunningBridge.wasRecentBurstCast(entityAvatar)) {
-            TAP_PEAK_CUNNING.put(entityAvatar.getId(), Float.valueOf(f3));
-        }
         Grasscutter.getLogger()
                 .debug(
                         "Skirk E gain now="
@@ -189,7 +187,7 @@ public final class SkirkCunningBridge {
         E_MODES.put(entityAvatar.getId(), 1);
         SkirkCunningBridge.deactivateDrain(entityAvatar);
         SkirkCunningBridge.setBarGv(player, entityAvatar, 1.0f);
-        Grasscutter.getLogger().debug("Skirk mode=HOVER (11147), drain disabled for hover session");
+        Grasscutter.getLogger().debug("Skirk mode=HOVER (11146), drain disabled for hover session");
     }
 
     private static void onTapSkillStart(Player player, EntityAvatar entityAvatar, long l) {
@@ -208,100 +206,66 @@ public final class SkirkCunningBridge {
         Grasscutter.getLogger().debug("Skirk tap E: cunning gained, drain waits for Q combo");
     }
 
-    private static boolean shouldIgnore11147(EntityAvatar entityAvatar) {
-        if (SkirkCunningBridge.isBurstPause(entityAvatar)) {
-            return true;
-        }
-        int n = E_MODES.getOrDefault(entityAvatar.getId(), 0);
-        if (n == 1) {
-            return true;
-        }
-        if (n == 2) {
-            return true;
-        }
-        if (SkirkCunningBridge.isDrainActive(entityAvatar)
-                || SkirkCunningBridge.isDrainScheduled(entityAvatar)) {
-            return true;
-        }
-        long[] lArray = TIMESTAMPS.get(entityAvatar.getId());
-        if (lArray != null && lArray[9] > 0L) {
-            return System.currentTimeMillis() - lArray[9] > 1500L;
-        }
-        return false;
+    public static void onBurstSkill(Player player, EntityAvatar avatar) {
+        onBurstSkill(player, avatar, SKIRK_Q_BURST);
     }
 
-    public static void onBurstSkill(Player player, EntityAvatar entityAvatar) {
-        boolean bl;
-        if (player == null || entityAvatar == null || !NyxHelper.isSkirkEntity(entityAvatar)) {
+    public static void onBurstSkill(Player player, EntityAvatar avatar, int skillId) {
+        if (player == null || avatar == null || !NyxHelper.isSkirkEntity(avatar)) {
             return;
         }
-        long l = System.currentTimeMillis();
-        long[] lArray = SkirkCunningBridge.timestamps(entityAvatar);
-        if (lArray[8] > 0L && l - lArray[8] < 1200L) {
-            Grasscutter.getLogger().debug("Skirk burst debounce skip");
+        synchronized (barLock(avatar.getId())) {
+            applyBurst(player, avatar, skillId);
+        }
+    }
+
+    private static void applyBurst(Player player, EntityAvatar avatar, int skillId) {
+        long now = System.currentTimeMillis();
+        long[] state = timestamps(avatar);
+        if (now < state[TS_NEXT_BURST_ALLOWED]
+                || now - state[TS_BURST_CAST] < BURST_ECHO_GUARD_MS) {
             return;
         }
-        int n = E_MODES.getOrDefault(entityAvatar.getId(), 0);
-        boolean bl2 = n == 1;
-        boolean bl3 = bl = !bl2 && lArray[9] > 0L && l - lArray[9] < 3500L;
-        Float f = TAP_PEAK_CUNNING.get(entityAvatar.getId());
-        lArray[8] = l;
-        float f2 =
-                Math.max(
-                        SkirkCunningBridge.safeSpecial(entityAvatar),
-                        SkirkCunningBridge.safeNyx(entityAvatar));
-        if (f != null && f.floatValue() > f2) {
-            f2 = f.floatValue();
+        int mode = E_MODES.getOrDefault(avatar.getId(), MODE_NONE);
+        long lastTap = state[TS_LAST_TAP_E];
+        boolean tapCombo = mode != MODE_HOVER
+                && lastTap > 0L && now - lastTap < BURST_COMBO_WINDOW_MS;
+        boolean drainScheduled = isDrainScheduled(avatar);
+        boolean flashBurst = skillId == SkirkCunningHelper.BURST_SKILL_ALT_ID
+                || drainScheduled
+                || tapCombo
+                || mode != MODE_HOVER && SkirkCunningHelper.isInSevenPhaseFlash(avatar);
+        state[TS_BURST_CAST] = now;
+        if (flashBurst) {
+            // Havoc: Extinction shares the Burst cooldown and preserves the Flash bar.
+            int alternate = SkirkCunningHelper.BURST_SKILL_ALT_ID;
+            var skill = GameData.getAvatarSkillDataMap().get(alternate);
+            int cooldown = skill == null ? 15_000 : Math.round(skill.getCdTime() * 1000);
+            state[TS_NEXT_BURST_ALLOWED] = now + cooldown;
+            if (!drainScheduled) {
+                setBarGv(player, avatar, 2.0f);
+                E_MODES.put(avatar.getId(), MODE_SEVEN_FLASH);
+                activateSevenFlashDrain(avatar, now);
+                state[TS_DRAIN_FIRST_ACTIVE] = 0L;
+                state[TS_LAST_DRAIN] = now - DRAIN_INTERVAL_MS;
+                state[TS_BURST_PAUSE_UNTIL] = 0L;
+                ensureDrainTicker(player, avatar);
+            }
+            long guid = avatar.getAvatar().getGuid();
+            player.sendPacket(new PacketAvatarSkillInfoNotify(guid, cooldown, 1, SKIRK_Q_BURST, alternate));
+            return;
         }
-        if (bl3) {
-            if (f2 < 50.0f) {
-                f2 = Math.max(f2, 50.0f);
+
+        deactivateDrain(avatar);
+        state[TS_BURST_PAUSE_UNTIL] = now + BURST_PAUSE_MS;
+        if (mode == MODE_HOVER) {
+            float cunning = effectiveCunning(avatar);
+            if (cunning > 0.01f) {
+                syncBar(player, avatar, cunning);
             }
-            SkirkCunningBridge.setBarGv(player, entityAvatar, 2.0f);
-            f2 = NyxHelper.clampNyx(entityAvatar, f2 - 50.0f);
-            Grasscutter.getLogger().debug("Skirk E\u2192Q burst cost -50 -> " + f2);
-            SkirkCunningBridge.syncBar(player, entityAvatar, f2);
-            SkirkCunningBridge.alignNyxGv(entityAvatar, f2);
-            E_MODES.put(entityAvatar.getId(), 2);
-            SkirkCunningBridge.activateSevenFlashDrain(entityAvatar, l);
-            lArray[10] = 0L;
-            lArray[4] = l - 200L;
-            lArray[6] = 0L;
-            SkirkCunningBridge.ensureDrainTicker(player, entityAvatar);
-            Grasscutter.getLogger().debug("Skirk E\u2192Q combo: seven-flash drain started on Q");
-        } else if (bl2) {
-            SkirkCunningBridge.deactivateDrain(entityAvatar);
-            SkirkCunningBridge.stopDrainTicker(entityAvatar.getId());
-            lArray[6] = l + 5000L;
-            if (f2 > 0.01f) {
-                SkirkCunningBridge.syncBar(player, entityAvatar, f2);
-                SkirkCunningBridge.alignNyxGv(entityAvatar, f2);
-            }
-            Grasscutter.getLogger().debug("Skirk hover Q (Exhaust): keep cunning=" + f2);
         } else {
-            SkirkCunningBridge.deactivateDrain(entityAvatar);
-            SkirkCunningBridge.stopDrainTicker(entityAvatar.getId());
-            lArray[6] = l + 5000L;
-            float f3 = f2;
-            f2 = 0.0f;
-            SkirkCunningBridge.syncBar(player, entityAvatar, 0.0f);
-            SkirkCunningBridge.alignNyxGv(entityAvatar, 0.0f);
-            Grasscutter.getLogger()
-                    .debug("Skirk solo Q (Extinguish): consume all cunning " + f3 + " -> 0");
+            syncBar(player, avatar, 0.0f);
         }
-        if (!bl3) {
-            TAP_PEAK_CUNNING.remove(entityAvatar.getId());
-        }
-        Grasscutter.getLogger()
-                .debug(
-                        "Skirk burst skill=11145 cunning="
-                                + f2
-                                + " combo="
-                                + bl
-                                + " hover="
-                                + bl2
-                                + " comboDrain="
-                                + bl3);
     }
 
     public static void onClientBurstAttempt(Player player, GameEntity gameEntity) {
@@ -485,7 +449,6 @@ public final class SkirkCunningBridge {
             if (f3 <= 0.01f) {
                 SkirkCunningBridge.deactivateDrain(entityAvatar);
                 E_MODES.put(entityAvatar.getId(), 0);
-                TAP_PEAK_CUNNING.remove(entityAvatar.getId());
                 SkirkCunningBridge.stopDrainTicker(entityAvatar.getId());
             }
             Grasscutter.getLogger()
@@ -723,7 +686,7 @@ public final class SkirkCunningBridge {
                 return false;
             }
             Integer n2 = E_CAST_SKILLS.get(entityAvatar.getId());
-            if (n == 11147 && n2 != null && n2 == 11147 && l2 < 200L) {
+            if (n == SKIRK_E_HOVER && n2 != null && n2 == SKIRK_E_HOVER && l2 < 200L) {
                 return false;
             }
         }
@@ -876,7 +839,6 @@ public final class SkirkCunningBridge {
     private static void clearSession(int n) {
         TIMESTAMPS.remove(n);
         E_CAST_SKILLS.remove(n);
-        TAP_PEAK_CUNNING.remove(n);
         E_MODES.remove(n);
         BAR_LOCKS.remove(n);
         SkirkCunningBridge.stopDrainTicker(n);
@@ -898,7 +860,7 @@ public final class SkirkCunningBridge {
     }
 
     private static long[] timestamps(EntityAvatar entityAvatar) {
-        return TIMESTAMPS.computeIfAbsent(entityAvatar.getId(), n -> new long[11]);
+        return TIMESTAMPS.computeIfAbsent(entityAvatar.getId(), n -> new long[12]);
     }
 
     private static float safeNyx(EntityAvatar entityAvatar) {

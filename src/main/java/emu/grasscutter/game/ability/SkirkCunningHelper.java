@@ -224,9 +224,9 @@ public final class SkirkCunningHelper {
                 || !SkirkCunningHelper.isSkirk((GameEntity) entityAvatar)) {
             return;
         }
-        if (n == 11145) {
-            SkirkCunningBridge.onBurstSkill(player, entityAvatar);
-        } else if (n == 11142 || n == 11147) {
+        if (n == BURST_SKILL_ID || n == BURST_SKILL_ALT_ID) {
+            SkirkCunningBridge.onBurstSkill(player, entityAvatar, n);
+        } else if (n == ELEMENTAL_SKILL_ID || n == ELEMENTAL_SKILL_ALT_ID) {
             SkirkCunningBridge.onESkillUiSync(player, entityAvatar, n);
         }
         SkirkCunningBridge.tickModeDrain(player, entityAvatar);
