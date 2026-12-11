@@ -252,6 +252,12 @@ public class ActionCreateGadget extends AbilityActionHandler {
                 && emu.grasscutter.game.dungeons.DoctorCastWall.isWallPiece(action.gadgetID)
                 && !createGadget.hasPos()) return true;
         if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
+        // Signora's four Hearts of Flame use client-resolved corner positions.
+        // A modifier replay without a position would place a duplicate at the boss.
+        if (action.gadgetID >= 42905018 && action.gadgetID <= 42905021
+                && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.world.SignoraCombatStartHelper.hasWeeklyIntro(boss)
+                && !createGadget.hasPos()) return true;
         // The underground animation supplies both positions: arena center for the
         // floor pattern and the moving tail attachment for its target. Modifier
         // replays carry neither and can run while the visible boss is above ground.
