@@ -3,7 +3,6 @@ package emu.grasscutter.game.ability.actions;
 import com.google.protobuf.ByteString;
 import emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction;
 import emu.grasscutter.game.ability.Ability;
-import emu.grasscutter.game.ability.SkirkCunningHelper;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.props.FightProperty;
 import it.unimi.dsi.fastutil.objects.Object2FloatOpenHashMap;
@@ -33,7 +32,6 @@ public final class ActionGetFightProperty extends AbilityActionHandler {
         resolvedTarget.getGlobalAbilityValues().put(action.globalValueKey, fightPropertyValue);
         resolvedTarget.onAbilityValueUpdate();
         notifyGlobalValue(ability, resolvedTarget, action.globalValueKey, fightPropertyValue);
-        if (SkirkCunningHelper.isSkirk(source)) SkirkCunningHelper.syncNyxFromSpecial(source);
 
         return true;
     }

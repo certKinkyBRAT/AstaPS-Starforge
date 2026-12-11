@@ -536,6 +536,18 @@ public final class SkirkCunningHelper {
                         skirk.getFightProperty(FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY));
     }
 
+    public static void applyReportedEnergy(Player player, EntityAvatar avatar, Ability source, float delta) {
+        if (player == null) {
+            return;
+        }
+        if (delta < 0f) {
+            SkirkCunningBridge.applyDelta(player, avatar, delta);
+        } else if (isPickableEnergyAbility(source)) {
+            grantPickableAbsorb(player, avatar, "energy:" + source.getData().abilityName);
+        }
+        // The successful initial E is the sole source of the base and C2 grants.
+    }
+
     /** Shared dedupe for GV latch and AddSpecialEnergy so one absorb cannot grant twice. */
     /** Only one +8 per absorb, so the GV and AddSpecialEnergy paths cannot both fire. */
     public static boolean tryMarkPickableGrant(int entityId) {
