@@ -84,6 +84,7 @@ public class Scene {
     @Getter @Setter private boolean dontDestroyWhenEmpty;
     @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter @Setter private volatile int signoraClimate = 3;
+    private int lastSignoraClimateUpdate;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -919,7 +920,15 @@ public class Scene {
             challenge.onCheckTimeOut();
         }
 
-        var sceneTime = getSceneTimeSeconds();
+        int sceneMillis = this.getSceneTime();
+        if (SignoraCombatStartHelper.isWeeklyArena(this)) {
+            int elapsed = sceneMillis - this.lastSignoraClimateUpdate;
+            if (elapsed >= 200) {
+                this.lastSignoraClimateUpdate = sceneMillis;
+                SignoraCombatStartHelper.tickClimate(this, elapsed);
+            }
+        }
+        var sceneTime = sceneMillis / 1000;
 
         var entities = Map.copyOf(this.getEntities());
         entities.forEach((eid, e) -> {
