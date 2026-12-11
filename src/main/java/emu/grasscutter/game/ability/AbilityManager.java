@@ -10,6 +10,10 @@ import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.game.ability.actions.*;
 import emu.grasscutter.game.ability.mixins.*;
 import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.dungeons.JoururiWorkshop;
+import emu.grasscutter.game.dungeons.TrounceOpeningModifier;
+import emu.grasscutter.game.dungeons.NeoAkashaTerminal;
+import emu.grasscutter.game.dungeons.ShogunTransformation;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
@@ -857,6 +861,7 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
 
+        emu.grasscutter.game.world.AzhdahaCombatStartHelper.onPlayerSkill(player, skillId);
         try {
             NyxSkillHook.handle(this, player, skillId, casterId);
         } catch (Throwable ignored) {
@@ -1179,6 +1184,30 @@ public final class AbilityManager extends BasePlayerManager {
             return;
         }
         var parentNameForGuard = modChange.getParentAbilityName();
+        int sceneId = scene.getId();
+        if ((sceneId == 20106 || sceneId == 20108 || sceneId == 20109 || sceneId == 20110)
+                && this.player == scene.getHost()
+                && scene.getEntityById(invoke.getEntityId()) instanceof EntityAvatar avatar
+                && scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
+                && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+            // Switch02 removes Protect from the party on exit, separately from the boss's
+            // modifier removals. These avatar-side additions can have no instanced ability ID.
+            int id = head.getInstancedModifierId();
+            if (isRemove) {
+                boss.removeFinalAvatarProtection(avatar.getId(), id);
+            } else if (modChange.getAction() == ModifierAction.ModifierAction_ADDED) {
+                String parent = sceneId == 20109 || sceneId == 20110
+                        ? "Monster_Dahaka_Switch_Ice" : "Monster_Dahaka_Switch_Electric";
+                if (parent.equals(parentNameForGuard.getStr()) || (parentNameForGuard.hasHash()
+                        && parentNameForGuard.getHash() == emu.grasscutter.utils.Utils.abilityHash(parent))) {
+                    var data = GameData.getAbilityData(parent);
+                    if (data != null && "Dahaka_Switch_Avatar_Protect".equals(
+                            data.modifierNameAt(modChange.getModifierLocalId()))) {
+                        boss.trackFinalAvatarProtection(avatar.getId(), id);
+                    }
+                }
+            }
+        }
         boolean hasParentName =
                 !parentNameForGuard.getStr().isEmpty() || parentNameForGuard.hasHash();
         boolean monsterWithParentName =
@@ -1301,6 +1330,42 @@ public final class AbilityManager extends BasePlayerManager {
                 return;
             }
             var modifierLocalId = modChange.getModifierLocalId();
+            if (JoururiWorkshop.isPhaseTwoShield(
+                    entity, instancedAbilityData.modifierNameAt(modifierLocalId))) {
+                TrounceOpeningModifier.removeClientModifier(entity, invoke, modChange, 1);
+                return;
+            }
+            if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.isOpeningSeal(
+                    entity, instancedAbilityData.abilityName, instancedAbilityData.modifierNameAt(modifierLocalId))) {
+                var boss = (EntityMonster) entity;
+                boss.openingSeal().attach(head.getInstancedModifierId(),
+                        "Dahaka_Debut".equals(instancedAbilityData.modifierNameAt(modifierLocalId)),
+                        () -> TrounceOpeningModifier.removeClientModifier(boss, invoke, modChange, 1));
+                return;
+            }
+            if (entity instanceof EntityMonster boss && this.player == scene.getHost()
+                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                String name = instancedAbilityData.modifierNameAt(modifierLocalId);
+                // Switch01's onRemoved applies the elemental foot effect after the shot.
+                if (("Monster_Dahaka_Switch_Fire".equals(instancedAbilityData.abilityName)
+                                && "Dahaka_FootEffect_Fire".equals(name))
+                        || ("Monster_Dahaka_Switch_Water".equals(instancedAbilityData.abilityName)
+                                && "Dahaka_FootEffect_Water".equals(name))) {
+                    boss.onFirstSwitchExit();
+                }
+                if ("Monster_Dahaka_CameraState".equals(instancedAbilityData.abilityName)) {
+                    if ("Dahaka_Camera_Switch01".equals(name)) boss.beginInfusionCamera(1, head.getInstancedModifierId());
+                    if ("Dahaka_Camera_Switch02".equals(name)) boss.beginInfusionCamera(2, head.getInstancedModifierId());
+                }
+                if (("Monster_" + name).equals(instancedAbilityData.abilityName)) {
+                    switch (name) {
+                        case "Dahaka_Switch_Fire", "Dahaka_Switch_Water" ->
+                                boss.beginInfusion(1, head.getInstancedModifierId());
+                        case "Dahaka_Switch_Ice", "Dahaka_Switch_Electric" ->
+                                boss.beginInfusion(2, head.getInstancedModifierId());
+                    }
+                }
+            }
             var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
             if (modifierData == null) {
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
@@ -1413,6 +1478,21 @@ public final class AbilityManager extends BasePlayerManager {
                 });
             }
 
+            // The host reports the gate modifier, while the server owns its realm entities.
+            if (entity.getScene() != null && entity.getScene().getId() == 20335
+                    && entity.getConfigId() == 1001 && entity.getGroupId() == 220335001
+                    && entity.getScene().getHost() == this.player
+                    && "Monster_Dotorre_Moon_Summon".equals(instancedAbilityData.abilityName)
+                    && "Monster_Dotorre_Moon_CreateGate_Yes".equals(
+                            instancedAbilityData.modifierNameAt(modifierLocalId))
+                    && modifierData.onAdded != null) {
+                for (var action : modifierData.onAdded) {
+                    if (action != null && action.type == AbilityModifierAction.Type.ServerLuaCall) {
+                        executeActionNow(instancedAbility, action, invoke.getAbilityData(), entity);
+                    }
+                }
+            }
+
             // Lauma C1: HealHP usually arrives only as MODIFIER_CHANGE, never through
             // ApplyModifier.
             try {
@@ -1450,6 +1530,8 @@ public final class AbilityManager extends BasePlayerManager {
                 Grasscutter.getLogger().warn("Unable to resolve modifier name: {}", t.toString());
             }
 
+            ShogunTransformation.onModifierAdded(
+                    this.player, entity, instancedAbilityData.abilityName, resolvedModName);
             KnuckleDuckleCombat.onModifierAdded(entity, resolvedModName);
             KnuckleDuckleCombat.onBossImpactModifier(
                     entity, resolvedModName, modChange.getApplyEntityId());
@@ -1512,6 +1594,14 @@ public final class AbilityManager extends BasePlayerManager {
                 }
             }
         } else if (modChange.getAction() == ModifierAction.ModifierAction_REMOVED) {
+            if (entity instanceof EntityMonster boss && this.player == scene.getHost()
+                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                boss.endInfusion(head.getInstancedModifierId());
+            }
+            if (entity instanceof EntityMonster boss && boss.getEntityTypeId() / 100 == 290401
+                    && boss.openingSeal().isDebut(head.getInstancedModifierId())) {
+                boss.openingSeal().release();
+            }
             AbilityModifierController removed =
                     entity.getInstancedModifiers().remove(head.getInstancedModifierId());
             if (removed != null && entity instanceof EntityMonster) {
@@ -1692,6 +1782,20 @@ public final class AbilityManager extends BasePlayerManager {
                 && entry.getKey().getHash() == WildHuntCorrosion.METER_HASH) {
             key = WildHuntCorrosion.METER;
         }
+        if (key == null && NeoAkashaTerminal.isChargeKey(entry.getKey())) {
+            key = NeoAkashaTerminal.CHARGE_KEY;
+        }
+        if (entry.getKey().hasHash() && entry.getKey().getHash() == ShogunTransformation.STAGE_HASH) {
+            key = ShogunTransformation.STAGE;
+        }
+        if (key == null && entry.getKey().hasHash() && entity instanceof EntityMonster boss
+                && emu.grasscutter.game.dungeons.DoctorCastWall.isBoss(boss)) {
+            int hash = entry.getKey().getHash();
+            if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.KILL_HASH)
+                key = emu.grasscutter.game.dungeons.DoctorCastWall.KILL_WALL;
+            if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.STAGE_HASH)
+                key = emu.grasscutter.game.dungeons.DoctorCastWall.CAST_STAGE;
+        }
         if (key == null || key.startsWith("SGV_")) return;
 
         float value = entry.getFloatValue();
@@ -1760,6 +1864,12 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        if (ShogunTransformation.STAGE.equals(key)) {
+            ShogunTransformation.onStageChanged(this.player, entity, value);
+        }
+        if (NeoAkashaTerminal.CHARGE_KEY.equals(key)) {
+            ShogunTransformation.onChargeChanged(this.player, entity, previous, value);
+        }
         if (WildHuntCorrosion.METER.equals(key) && entity instanceof EntityMonster monster) {
             WildHuntCorrosion.finishIfDepleted(monster, value);
             return;

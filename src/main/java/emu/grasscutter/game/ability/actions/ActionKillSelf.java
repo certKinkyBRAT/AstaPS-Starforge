@@ -24,6 +24,20 @@ public final class ActionKillSelf extends AbilityActionHandler {
             return false;
         }
 
+        var name = ability == null || ability.getData() == null ? "" : ability.getData().abilityName;
+        int nadaBombId = switch (name == null ? "" : name) {
+            case "Nada_ElementBomb_FireBomb_Explode" -> 42907106;
+            case "Nada_ElementBomb_IceBomb_Explode" -> 42907107;
+            case "Nada_ElementBomb_WindBomb_Explode" -> 42907108;
+            case "Nada_ElementBomb_WaterBomb_Explode" -> 42907109;
+            default -> 0;
+        };
+        // The bomb's out-of-area modifier can arrive with the boss as its invocation target.
+        if (nadaBombId != 0
+                && (!(target instanceof EntityBaseGadget gadget) || gadget.getGadgetId() != nadaBombId)) {
+            return true;
+        }
+
         // Hound portal transitions use KillSelf against their owned effects. An empty
         // child selection is a no-op, so it cannot kill the boss that issued the action.
         if (action.otherTargets != null

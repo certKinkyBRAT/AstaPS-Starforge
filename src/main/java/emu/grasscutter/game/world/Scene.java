@@ -82,6 +82,7 @@ public class Scene {
     private Set<SpawnDataEntry.GridBlockId> loadedGridBlocks;
     private int loadedBlossomRevision;
     @Getter @Setter private boolean dontDestroyWhenEmpty;
+    @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -369,6 +370,10 @@ public class Scene {
         getEntities().put(entity.getId(), entity);
         if (blossomManager != null) blossomManager.onSceneEntityCreated(entity);
         entity.onCreate();
+        if (entity instanceof EntityBaseGadget gadget) {
+            AzhdahaCombatStartHelper.onFireAreaCreated(gadget);
+            emu.grasscutter.game.dungeons.DoctorCastWall.onCreate(gadget);
+        }
     }
 
     public synchronized void addEntity(GameEntity entity) {
@@ -565,6 +570,9 @@ public class Scene {
         }
 
         GameEntity attacker = getEntityById(result.getAttackerId());
+        if (attackType == ElementType.Fire && target instanceof EntityAvatar
+                && attacker instanceof EntityMonster boss && AzhdahaCombatStartHelper.hasWeeklyIntro(boss)
+                && boss.hasFinalInfusion()) return;
         if (KnuckleDuckleCombat.onReportedHit(target, attacker)) return;
         // Dulin's Blood ice break: while the buff is held, hitting solid ice or an ice seal
         // shatters it
@@ -1636,6 +1644,10 @@ public class Scene {
 
         this.addEntityDirectly(gadget);
         owner.getTeamManager().getGadgets().add(gadget);
+        if (AzhdahaCombatStartHelper.blocksPyroHazard(this, gadget.getGadgetId())) {
+            onPlayerDestroyGadget(gadget.getId());
+            return;
+        }
 
         for (var player : this.getPlayers()) {
             if (player != owner) {

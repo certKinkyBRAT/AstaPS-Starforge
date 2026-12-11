@@ -9,6 +9,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
 import emu.grasscutter.game.dungeons.challenge.factory.ChallengeFactory;
@@ -416,6 +417,11 @@ public class ScriptLib {
 
     public int AddSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call AddSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            TrouncePhaseTags.updatePhaseTag(scene, sceneTagId, true);
+            return 0;
+        }
         getSceneScriptManager()
                 .getScene()
                 .getHost()
@@ -628,6 +634,10 @@ public class ScriptLib {
 
     public boolean CheckSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call CheckSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            return TrouncePhaseTags.isPhaseTagActive(scene, sceneTagId);
+        }
         return getSceneScriptManager()
                 .getScene()
                 .getHost()
@@ -818,6 +828,11 @@ public class ScriptLib {
 
     public int DelSceneTag(int sceneId, int sceneTagId) {
         logger.debug("[LUA] Call DelSceneTag with {}, {}", sceneId, sceneTagId);
+        var scene = getSceneScriptManager().getScene();
+        if (TrouncePhaseTags.isPhaseTag(scene, sceneId, sceneTagId)) {
+            TrouncePhaseTags.updatePhaseTag(scene, sceneTagId, false);
+            return 0;
+        }
         getSceneScriptManager()
                 .getScene()
                 .getHost()
@@ -1385,6 +1400,37 @@ public class ScriptLib {
         return TransPlayerToPos(var1);
     }
 
+    public int ReturnFromMoonwitherRealm() {
+        var scene = getSceneScriptManager().getScene();
+        var group = currentGroup.getIfExists();
+        if (scene.getId() != 20335 || group == null || group.id != 220335001) return 1;
+
+        for (var player : List.copyOf(scene.getPlayers())) {
+            if (!isInsideMoonwitherRealm(player, scene)) continue;
+            var team = player.getTeamManager().getEntity();
+            if (team != null) {
+                // The exit portal uses this team value to restore the main-arena visuals and move the avatar.
+                player.sendPacket(new PacketServerGlobalValueChangeNotify(team, "_TRASPORT_TYPE", 2f));
+            }
+            scene.getScheduler().scheduleDelayedTask(() -> {
+                if (!isInsideMoonwitherRealm(player, scene)) return;
+                player.getWorld().transferPlayerToScene(player, TeleportProperties.builder()
+                        .sceneId(scene.getId())
+                        .teleportType(TeleportType.SCRIPT)
+                        .enterReason(Lua)
+                        .enterType(EnterTypeOuterClass.EnterType.EnterType_ENTER_GOTO)
+                        .teleportTo(new Position(800.1f, 1200.1f, 817.5f))
+                        .teleportRot(new Position(0, 180, 0))
+                        .build());
+            }, 2);
+        }
+        return 0;
+    }
+
+    private static boolean isInsideMoonwitherRealm(Player player, Scene scene) {
+        return player.getScene() == scene && player.getPosition().getX() < -450;
+    }
+
     public int PlayCutScene(int cutsceneId, int var2) {
         logger.debug("[LUA] Call PlayCutScene with {} {}", cutsceneId, var2);
         var scriptManager = getSceneScriptManager();
@@ -1395,7 +1441,10 @@ public class ScriptLib {
             return 0;
         }
         // Scene triggers need the client's finish acknowledgement to resume after the movie.
-        scriptManager.getScene().broadcastPacket(new PacketCutsceneBeginNotify(cutsceneId, true));
+        var scene = scriptManager.getScene();
+        boolean soloSkippable = scene.getId() == 20214 || (scene.getId() == 20342 && cutsceneId == 213);
+        boolean waitForOthers = !soloSkippable || scene.getPlayers().size() > 1;
+        scene.broadcastPacket(new PacketCutsceneBeginNotify(cutsceneId, waitForOthers));
 
         return 0;
     }

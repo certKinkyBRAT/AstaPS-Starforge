@@ -10,6 +10,7 @@ import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.proto.AbilityActionSummonOuterClass.AbilityActionSummon;
 import emu.grasscutter.server.packet.send.PacketMonsterSummonTagNotify;
+import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.*;
 
 @AbilityAction(AbilityModifierAction.Type.Summon)
@@ -65,7 +66,22 @@ public class ActionSummon extends AbilityActionHandler {
             ownerEntity.getSummonTagMap().put(action.summonTag, entity);
             entity.setSummonedTag(action.summonTag);
             entity.setOwnerEntityId(target.getId());
+            if (scene.getId() == 20335 && ownerEntity.getGroupId() == 220335001
+                    && ownerEntity.getConfigId() == 1001 && monsterId == 29130301
+                    && action.summonServerGlobalValues != null) {
+                var host = scene.getHost();
+                var avatar = host == null ? null : host.getTeamManager().getCurrentAvatarEntity();
+                if (avatar != null && avatar.isAlive()) entity.setSummonAttackTargetId(avatar.getId());
+                // The shade listens for a value change after the client creates the entity.
+                scene.getScheduler().scheduleDelayedTask(() -> {
+                    if (entity.isAlive() && scene.getEntityById(entity.getId()) == entity) {
+                        action.summonServerGlobalValues.forEach((key, value) ->
+                                scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(entity, key, value)));
+                    }
+                }, 1);
+            }
             scene.addEntity(entity);
+            scheduleFalseMoonGate(ownerEntity, ability, action);
             if (stampingDevice)
                 scene.broadcastPacket(new PacketMonsterSummonTagNotify(ownerEntity));
             else
@@ -86,6 +102,32 @@ public class ActionSummon extends AbilityActionHandler {
         } else {
             return false;
         }
+    }
+
+    private static void scheduleFalseMoonGate(
+            EntityMonster doctor, Ability ability, AbilityModifierAction summon) {
+        var scene = doctor.getScene();
+        if (scene.getId() != 20335 || doctor.getGroupId() != 220335001
+                || doctor.getConfigId() != 1001 || ability == null
+                || !"Monster_Dotorre_Moon_Summon".equals(ability.getData().abilityName)) return;
+        var modifiers = ability.getData().modifiers;
+        var spaceAttack = modifiers.get("Monster_Dotorre_Moon_Summon_ShadowSpaceAttack1");
+        var createGate = modifiers.get("Monster_Dotorre_Moon_CreateGate_Yes");
+        if (spaceAttack == null || createGate == null) return;
+        // This cast has three summons. The first schedules a backup for the missing gate callback.
+        var firstSummon = java.util.Arrays.stream(spaceAttack.onAdded)
+                .filter(action -> action.type == AbilityModifierAction.Type.Summon)
+                .findFirst().orElse(null);
+        if (firstSummon != summon) return;
+        var gateCall = java.util.Arrays.stream(createGate.onAdded)
+                .filter(action -> action.type == AbilityModifierAction.Type.ServerLuaCall)
+                .findFirst().orElse(null);
+        if (gateCall == null) return;
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            if (doctor.isAlive() && scene.getEntityById(doctor.getId()) == doctor) {
+                new ActionServerLuaCall().execute(ability, gateCall, ByteString.EMPTY, doctor);
+            }
+        }, 4);
     }
 
     /**

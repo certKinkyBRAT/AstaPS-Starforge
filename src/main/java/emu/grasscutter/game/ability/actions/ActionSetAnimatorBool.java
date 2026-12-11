@@ -17,8 +17,11 @@ public final class ActionSetAnimatorBool extends AbilityActionHandler {
             GameEntity target) {
         if (action.animatorParamName == null || target.getScene() == null) return true;
         boolean val = action.writtenValue().get(ability, 0f) != 0f;
-        ActionSetAnimatorTrigger.broadcastAnimatorParam(
-                target, action.animatorParamName, BOOL_TYPE, val);
+        sync(target, action.animatorParamName, val);
         return true;
+    }
+
+    public static void sync(GameEntity target, String parameter, boolean value) {
+        ActionSetAnimatorTrigger.broadcastAnimatorParam(target, parameter, BOOL_TYPE, value);
     }
 }

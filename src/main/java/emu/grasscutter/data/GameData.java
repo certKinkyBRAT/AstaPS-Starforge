@@ -283,6 +283,10 @@ public final class GameData {
             new Int2ObjectOpenHashMap<>();
 
     @Getter
+    private static final Int2ObjectMap<DungeonRosterData> dungeonRosterDataMap =
+            new Int2ObjectOpenHashMap<>();
+
+    @Getter
     private static final Int2ObjectMap<DropTableData> dropTableDataMap =
             new Int2ObjectOpenHashMap<>();
 

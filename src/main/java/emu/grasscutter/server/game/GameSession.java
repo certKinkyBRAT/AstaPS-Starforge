@@ -14,6 +14,7 @@ import io.netty.buffer.*;
 import java.io.File;
 import java.net.InetSocketAddress;
 import java.nio.file.Path;
+import java.util.concurrent.atomic.AtomicBoolean;
 import lombok.*;
 
 public class GameSession implements GameSessionManager.KcpChannel {
@@ -25,6 +26,16 @@ public class GameSession implements GameSessionManager.KcpChannel {
 
     // Session-scoped GM playback completions must not drive gameplay state machines.
     private final ManualCutsceneTracker manualCutscenes = new ManualCutsceneTracker();
+    private final AtomicBoolean domainHandbookRefreshPending = new AtomicBoolean();
+    @Getter @Setter private int trounceQuickChallengeEntryId;
+
+    public void requestDomainHandbookRefresh() {
+        domainHandbookRefreshPending.set(true);
+    }
+
+    public boolean consumeDomainHandbookRefresh() {
+        return domainHandbookRefreshPending.getAndSet(false);
+    }
 
     public boolean registerManualCutscene(int cutsceneId) {
         return manualCutscenes.register(cutsceneId);

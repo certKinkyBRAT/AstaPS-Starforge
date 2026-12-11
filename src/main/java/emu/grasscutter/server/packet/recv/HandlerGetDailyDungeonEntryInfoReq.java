@@ -48,7 +48,8 @@ public class HandlerGetDailyDungeonEntryInfoReq extends PacketHandler {
         long now = nanoTime.getAsLong();
         var previous = snapshots.put(session, new Snapshot(sceneId, data, now));
         // A successful duplicate response rebuilds the client's list and resets its scroll.
-        return previous == null
+        return session.consumeDomainHandbookRefresh()
+                || previous == null
                 || previous.sceneId() != sceneId
                 || now - previous.lastRequest() >= POLL_IDLE_NANOS
                 || !Arrays.equals(previous.data(), data);

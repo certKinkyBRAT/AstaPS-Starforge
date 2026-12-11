@@ -12,28 +12,29 @@ final class WeeklyBossClaimStateTest {
     @Test
     void firstThreeClaimsAreDiscountedAndFourthCostsFullPrice() {
         for (int used = 0; used < 3; used++) {
-            var quote = WeeklyBossClaimState.decide(used, used, false, 113003 + used, 60);
+            var quote = WeeklyBossClaimState.decide(used, used, 113003 + used, 60);
             assertTrue(quote.allowed());
             assertEquals(30, quote.cost());
             assertEquals(3 - used, quote.remainingDiscounts());
         }
-        var fourth = WeeklyBossClaimState.decide(3, 3, false, 113087, 60);
+        var fourth = WeeklyBossClaimState.decide(3, 3, 113087, 60);
         assertTrue(fourth.allowed());
         assertEquals(60, fourth.cost());
         assertEquals(0, fourth.remainingDiscounts());
     }
 
     @Test
-    void sameBossCannotBeClaimedTwiceAcrossRunsOrDifficulties() {
+    void repeatedClaimsForOneBossAreAllowedAndUseTheWeeklyDiscounts() {
         Instant now = Instant.parse("2026-10-26T08:00:00Z");
         var state = new WeeklyBossClaimState();
-        var first = state.quote(now, 113017, 60);
-        state.recordPaidClaim(now, 113017, first);
-        assertEquals(
-                WeeklyBossClaimState.Refusal.ALREADY_CLAIMED,
-                state.quote(now, 113017, 60).refusal());
-        assertEquals(30, state.quote(now, 113013, 60).cost());
-        assertEquals(1, state.getTotalClaims(now));
+        for (int claim = 0; claim < 5; claim++) {
+            var quote = state.quote(now, 113017, 60);
+            assertTrue(quote.allowed());
+            assertEquals(claim < 3 ? 30 : 60, quote.cost());
+            state.recordPaidClaim(now, 113017, quote);
+        }
+        assertEquals(60, state.quote(now, 113013, 60).cost());
+        assertEquals(5, state.getTotalClaims(now));
     }
 
     @Test
@@ -46,7 +47,7 @@ final class WeeklyBossClaimStateTest {
     }
 
     @Test
-    void mondayFourAmResetsDiscountAndBossClaim() {
+    void mondayFourAmResetsDiscountAndClaimCount() {
         Instant before = Instant.parse("2026-10-25T19:59:59Z");
         Instant after = Instant.parse("2026-10-25T20:00:00Z");
         assertNotEquals(
@@ -63,9 +64,9 @@ final class WeeklyBossClaimStateTest {
     void invalidCostAndBossFailClosed() {
         assertEquals(
                 WeeklyBossClaimState.Refusal.INVALID_COST,
-                WeeklyBossClaimState.decide(0, 0, false, 113003, 20).refusal());
+                WeeklyBossClaimState.decide(0, 0, 113003, 20).refusal());
         assertEquals(
                 WeeklyBossClaimState.Refusal.INVALID_BOSS,
-                WeeklyBossClaimState.decide(0, 0, false, 0, 60).refusal());
+                WeeklyBossClaimState.decide(0, 0, 0, 60).refusal());
     }
 }

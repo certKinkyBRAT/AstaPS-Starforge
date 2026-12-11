@@ -459,6 +459,9 @@ public class AbilityModifier implements Serializable {
 
         public int summonTag;
 
+        @SerializedName(value = "summonServerGlobalValues", alternate = "FCLMJDMLPMI")
+        public Map<String, Float> summonServerGlobalValues;
+
         public AbilityModifierAction[] actions;
 
         /** Which gadget an action is about, where it does not carry a flat gadgetID. */
@@ -506,6 +509,7 @@ public class AbilityModifier implements Serializable {
                 param3 = DynamicFloat.ZERO;
 
         public String funcName;
+        public String sourceName;
         public LuaCallType luaCallType;
 
         @SerializedName("CallParamList")

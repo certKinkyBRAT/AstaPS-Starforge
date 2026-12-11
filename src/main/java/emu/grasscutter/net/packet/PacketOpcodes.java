@@ -3134,6 +3134,8 @@ public final class PacketOpcodes {
     public static final int AvatarTraceEffectChangeNotify = -1001; // no 7.1 CmdId known
     public static final int DungeonQuickOpenReq = 24777; // 7.1: 23939
     public static final int DungeonQuickOpenRsp = 539; // 7.1: 20791
+    public static final int DungeonQuickStartReq = 27671;
+    public static final int DungeonQuickStartRsp = 8054;
     public static final int EnterMapLayerReq = 7526; // 7.1: 5991
     public static final int EnterMapLayerReq_660 = -1002; // no 7.1 CmdId known
     public static final int EnterMapLayerRsp = 8723; // 7.1: 21115

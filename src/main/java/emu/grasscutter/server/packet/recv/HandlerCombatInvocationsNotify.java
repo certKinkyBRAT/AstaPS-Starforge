@@ -33,6 +33,17 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
         for (CombatInvokeEntry entry : notif.getInvokeListList()) {
 
             switch (entry.getArgumentType()) {
+                case CombatTypeArgument_COMBAT_SET_ATTACK_TARGET -> {
+                    var scene = session.getPlayer().getScene();
+                    if (scene != null && scene.getId() == 20335 && scene.getHost() == session.getPlayer()) {
+                        var target = emu.grasscutter.net.proto.WeeklyCombatTargetOuterClass.WeeklyCombatTarget
+                                .parseFrom(entry.getCombatData());
+                        if (scene.getEntityById(target.getAttackerId()) instanceof EntityMonster boss
+                                && boss.getGroupId() == 220335001 && boss.getConfigId() == 1001) {
+                            boss.reportFalseMoonTarget(target.getTargetId());
+                        }
+                    }
+                }
                 case CombatTypeArgument_COMBAT_EVT_BEING_HIT -> {
                     EvtBeingHitInfo hitInfo = EvtBeingHitInfo.parseFrom(entry.getCombatData());
                     AttackResult attackResult = hitInfo.getAttackResult();
@@ -213,6 +224,18 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
 
                         MotionInfo motionInfo = moveInfo.getMotionInfo();
                         MotionState motionState = motionInfo.getState();
+                        if (entity instanceof EntityAvatar avatar
+                                && avatar == session.getPlayer().getTeamManager().getCurrentAvatarEntity()
+                                && moveInfo.getSceneTime() > avatar.getLastMoveSceneTimeMs()) {
+                            var scene = avatar.getScene();
+                            int id = scene.getId();
+                            if ((id == 20106 || id == 20108 || id == 20109 || id == 20110)
+                                    && scene.getPlayerCount() == 1 && scene.getHost() == session.getPlayer()
+                                    && scene.getFirstEntityByConfigId(1001) instanceof EntityMonster boss
+                                    && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(boss)) {
+                                boss.onInfusionCameraMotion(motionState);
+                            }
+                        }
 
                         EntityMoveEvent event =
                                 new EntityMoveEvent(
