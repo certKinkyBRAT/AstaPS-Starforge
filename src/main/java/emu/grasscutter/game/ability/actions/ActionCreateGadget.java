@@ -319,6 +319,18 @@ public class ActionCreateGadget extends AbilityActionHandler {
         }
 
         entity.getScene().addEntity(entityCreated);
+        if (action.gadgetID == 42905101
+                && owner instanceof EntityMonster signora
+                && emu.grasscutter.game.world.SignoraCombatStartHelper.hasWeeklyIntro(signora)) {
+            // The visual's native modifier lasts ten seconds. Expire the server prompt with it.
+            var scene = entityCreated.getScene();
+            scene.getScheduler().scheduleDelayedTask(() -> {
+                if (scene.getEntityById(entityCreated.getId()) == entityCreated) {
+                    scene.removeEntity(entityCreated,
+                            emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
+                }
+            }, 10);
+        }
         emu.grasscutter.game.world.BossTraceHelper.gadgetCreated(
                 "created by server at " + entityCreated.getPosition(),
                 action.gadgetID,
