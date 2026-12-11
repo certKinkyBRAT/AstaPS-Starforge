@@ -10,6 +10,7 @@ import lombok.Getter;
 @Getter
 public class AvatarSkillData extends GameResource {
     private static final int ODETTE_BURST_ID = 11505;
+    private static final int YOIMIYA_SKILL_ID = 10492;
     @Getter private int id;
 
     private float cdTime;
@@ -39,5 +40,9 @@ public class AvatarSkillData extends GameResource {
 
     public int getCostElemVal() {
         return this.id == ODETTE_BURST_ID ? 60 : this.costElemVal;
+    }
+
+    public float getCdTime() {
+        return this.id == YOIMIYA_SKILL_ID ? 10f : this.cdTime;
     }
 }
