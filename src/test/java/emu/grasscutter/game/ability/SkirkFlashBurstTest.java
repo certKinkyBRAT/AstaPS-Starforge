@@ -70,7 +70,7 @@ class SkirkFlashBurstTest {
         assertEquals(50f, skirk.getFightProperty(start));
         skirk.getGlobalAbilityValues().put("_ABILITY_SkirkNew_ElementalArt_Transform_Flag", 1f);
         SpecialEnergyBarHelper.ensureAndSync(skirk);
-        assertEquals(0f, skirk.getFightProperty(start));
+        assertEquals(50f, skirk.getFightProperty(start));
 
         packets.clear();
         SkirkCunningBridge.syncBar(player, skirk, 100f);
@@ -85,7 +85,7 @@ class SkirkFlashBurstTest {
     }
 
     @Test
-    void flashEntryPublishesAlternateChargeOnceWithoutChangingCooldown() throws Exception {
+    void flashEntryPublishesAlternateChargeOnceWithTheSameBurstThreshold() throws Exception {
         var start = FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY;
         var flag = SkirkCunningHelper.TRANSFORM_FLAG;
         SkirkCunningBridge.syncBar(player, skirk, 45f);
@@ -93,7 +93,7 @@ class SkirkFlashBurstTest {
 
         skirk.getGlobalAbilityValues().put(flag, 1f);
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 0f, 1f);
-        assertEquals(0f, skirk.getFightProperty(start));
+        assertEquals(50f, skirk.getFightProperty(start));
         assertEquals(45f, skirk.getFightProperty(ENERGY));
         SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 2f);
         SpecialEnergyBarHelper.ensureAndSync(skirk);

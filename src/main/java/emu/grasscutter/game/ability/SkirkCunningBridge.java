@@ -659,13 +659,11 @@ public final class SkirkCunningBridge {
         float current = NyxHelper.clampNyx(avatar, value);
         Float previousNyx = globals.put(NyxHelper.NYX_KEY, current);
         float before = safeSpecial(avatar);
-        boolean inFlash = isDrainScheduled(avatar) || SkirkCunningHelper.isInSevenPhaseFlash(avatar);
-
         var changes = EnumSet.noneOf(FightProperty.class);
         setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY,
                 SkirkCunningHelper.BAR_MAX);
         setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY,
-                inFlash ? 0f : SkirkCunningHelper.BURST_COST);
+                SkirkCunningHelper.BURST_COST);
         setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY, current);
 
         boolean nyxChanged = previousNyx == null || Math.abs(previousNyx - current) > 0.001f;
