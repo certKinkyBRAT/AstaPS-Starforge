@@ -4,36 +4,15 @@
 package emu.grasscutter.game.ability;
 
 import emu.grasscutter.Grasscutter;
-import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass;
 import emu.grasscutter.net.proto.AbilityInvokeEntryHeadOuterClass;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass;
-import java.util.ArrayList;
-import java.util.concurrent.ConcurrentHashMap;
 
 public final class SkirkInvokeLog {
-    private static final long BURST_DEBOUNCE_MS = 1500L;
-    private static final ConcurrentHashMap<Integer, Long> lastBurstMs = new ConcurrentHashMap();
-
     private SkirkInvokeLog() {}
-
-    public static void clearPlayerState(Player player) {
-        if (player == null || player.getTeamManager() == null) {
-            return;
-        }
-        for (EntityAvatar entityAvatar : new ArrayList<>(player.getTeamManager().getActiveTeam())) {
-            if (entityAvatar != null) {
-                lastBurstMs.remove(entityAvatar.getId());
-            }
-        }
-    }
-
-    public static void clearEntityState(int entityId) {
-        lastBurstMs.remove(entityId);
-    }
 
     public static void maybeLog(
             Player player,
@@ -83,23 +62,6 @@ public final class SkirkInvokeLog {
                                 Float.valueOf(
                                         gameEntity.getFightProperty(
                                                 FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY)));
-            }
-            if ((n2 == 98923 || n2 == 131691) && string != null && string.contains("NONE")) {
-                float f = gameEntity.getFightProperty(FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY);
-                if (f < 49.5f) {
-                    return;
-                }
-                int n4 = gameEntity.getId();
-                long l = System.currentTimeMillis();
-                Long l2 = lastBurstMs.get(n4);
-                if (l2 != null && l - l2 < 1500L) {
-                    return;
-                }
-                lastBurstMs.put(n4, l);
-                if (gameEntity instanceof EntityAvatar) {
-                    EntityAvatar entityAvatar = (EntityAvatar) gameEntity;
-                    SkirkCunningBridge.onBurstSkill(player, entityAvatar);
-                }
             }
         } catch (Throwable throwable) {
             Grasscutter.getLogger().warn("SkirkInvoke log failed", throwable);

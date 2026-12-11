@@ -77,7 +77,7 @@ public final class SkirkCunningHelper {
     private static final String NYX_KEY = "NyxValue";
     private static final String NYX_MAX = "NyxValueMax";
     private static final String NYX_MIN = "NyxValueMin";
-    private static final String TRANSFORM_FLAG = "_ABILITY_SkirkNew_ElementalArt_Transform_Flag";
+    public static final String TRANSFORM_FLAG = "_ABILITY_SkirkNew_ElementalArt_Transform_Flag";
     private static final String CUR_SPECIAL_GV = "_SKIRKNEW_CUR_SPECIAL_ENERGY";
     private static final String OVERFLOW_GV = "_SKIRKNEW_CUR_SPECIAL_ENERGY_OVERFLOW";
     private static final long DEBOUNCE_MS = 900L;

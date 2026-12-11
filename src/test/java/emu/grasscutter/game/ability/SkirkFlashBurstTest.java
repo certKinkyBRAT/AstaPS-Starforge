@@ -10,7 +10,6 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
-import emu.grasscutter.net.proto.AvatarSkillInfoNotifyOuterClass.AvatarSkillInfoNotify;
 import java.util.ArrayList;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -47,7 +46,7 @@ class SkirkFlashBurstTest {
 
     @ParameterizedTest
     @ValueSource(floats = {80f, 100f})
-    void flashBurstOnlyDrainsOverTimeAndPublishesCooldownOnce(float initial) throws Exception {
+    void flashBurstOnlyDrainsOverTimeAndLeavesCooldownToTheClient(float initial) {
         skirk.setFightProperty(ENERGY, initial);
         skirk.getGlobalAbilityValues().put("NyxValue", initial);
         skirk.getGlobalAbilityValues().put("_ABILITY_SkirkNew_ElementalArt_Transform_Flag", 1f);
@@ -59,13 +58,8 @@ class SkirkFlashBurstTest {
         // One normal drain tick may run before skill-start processing returns.
         float remaining = skirk.getFightProperty(ENERGY);
         assertTrue(remaining <= initial && remaining >= initial - 1.4f);
-        var updates = packets.stream()
-                .filter(packet -> packet.getOpcode() == PacketOpcodes.AvatarSkillInfoNotify)
-                .toList();
-        assertEquals(1, updates.size());
-        var skillInfo = AvatarSkillInfoNotify.parseFrom(updates.getFirst().getData());
-        assertEquals(15_000, skillInfo.getSkillMapOrThrow(11145).getFullCdTimeList(0));
-        assertEquals(15_000, skillInfo.getSkillMapOrThrow(11147).getFullCdTimeList(0));
+        assertTrue(packets.stream().noneMatch(
+                packet -> packet.getOpcode() == PacketOpcodes.AvatarSkillInfoNotify));
     }
 
     @Test
@@ -87,6 +81,25 @@ class SkirkFlashBurstTest {
         assertEquals(50f, skirk.getFightProperty(start));
         assertTrue(packets.stream().noneMatch(
                 packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify));
+    }
+
+    @Test
+    void flashEntryMakesBurstAvailableBelowRegularThreshold() {
+        var start = FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY;
+        var flag = SkirkCunningHelper.TRANSFORM_FLAG;
+        SkirkCunningBridge.syncBar(player, skirk, 45f);
+        assertEquals(50f, skirk.getFightProperty(start));
+
+        skirk.getGlobalAbilityValues().put(flag, 1f);
+        SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 0f, 1f);
+        assertEquals(0f, skirk.getFightProperty(start));
+        assertEquals(45f, skirk.getFightProperty(ENERGY));
+        assertTrue(packets.stream().noneMatch(
+                packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify));
+
+        skirk.getGlobalAbilityValues().put(flag, 0f);
+        SkirkCunningBridge.onGlobalValueChanged(skirk, flag, 1f, 0f);
+        assertEquals(50f, skirk.getFightProperty(start));
     }
 
     @Test

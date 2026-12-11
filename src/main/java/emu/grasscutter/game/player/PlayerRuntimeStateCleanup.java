@@ -16,7 +16,6 @@ import emu.grasscutter.game.ability.ShareCDHelper;
 import emu.grasscutter.game.ability.ShinobuC6Helper;
 import emu.grasscutter.game.ability.SkirkCunningBridge;
 import emu.grasscutter.game.ability.SkirkCunningHelper;
-import emu.grasscutter.game.ability.SkirkInvokeLog;
 import emu.grasscutter.game.ability.SymphonistWeaponHelper;
 import emu.grasscutter.game.ability.XilonenC6HealHelper;
 import emu.grasscutter.game.ability.actions.ActionAvatarSkillStart;
@@ -45,7 +44,6 @@ public final class PlayerRuntimeStateCleanup {
         run("Mavuika", () -> MavuikaSpiritHelper.clearPlayerState(uid));
         run("Skirk bridge", () -> SkirkCunningBridge.clearPlayerState(player));
         run("Skirk helper", () -> SkirkCunningHelper.clearPlayerState(player));
-        run("Skirk invoke log", () -> SkirkInvokeLog.clearPlayerState(player));
         run("Skirk team bonus", () -> SkirkTeamBonusHelper.clearPlayerState(player));
         run("Tartaglia team bonus", () -> TartagliaTeamBonusHelper.clearPlayerState(player));
         run("Lohen ExtraArt level", () -> LohenExtraArtSkillLevelHelper.clearPlayerState(player));

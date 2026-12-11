@@ -6,6 +6,7 @@ import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.ability.AbilityManager;
 import emu.grasscutter.game.ability.HymnOfTheMaelstrom;
 import emu.grasscutter.game.ability.PredicateEvaluator;
+import emu.grasscutter.game.ability.SkirkCunningBridge;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import java.util.List;
@@ -55,6 +56,7 @@ public final class ActionAddGlobalValue extends AbilityActionHandler {
             }
         }
 
+        SkirkCunningBridge.onGlobalValueChanged(target, valueKey, currentGlobalValue, newValue);
         return true;
     }
 }

@@ -11,7 +11,6 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
-import emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
@@ -257,8 +256,6 @@ public final class SkirkCunningBridge {
             Grasscutter.getLogger().info(
                     "Skirk: confirmed Seven-Phase Flash Burst skill={} entity={} subtlety={} cooldownMs={}",
                     skillId, avatar.getId(), safeSpecial(avatar), cooldown);
-            long guid = avatar.getAvatar().getGuid();
-            player.sendPacket(new PacketAvatarSkillInfoNotify(guid, cooldown, 1, SKIRK_Q_BURST, alternate));
             return;
         }
 
@@ -629,6 +626,26 @@ public final class SkirkCunningBridge {
     static void syncCurrentBar(EntityAvatar avatar) {
         synchronized (barLock(avatar.getId())) {
             publishBar(avatar.getPlayer(), avatar, safeSpecial(avatar));
+        }
+    }
+
+    public static void onGlobalValueChanged(GameEntity entity, String key, float previous, float value) {
+        if (!SkirkCunningHelper.TRANSFORM_FLAG.equals(key)
+                || (previous > 0.5f) == (value > 0.5f)
+                || !(entity instanceof EntityAvatar avatar)
+                || !NyxHelper.isSkirkEntity(avatar)) {
+            return;
+        }
+        synchronized (barLock(avatar.getId())) {
+            if (value <= 0.5f) {
+                deactivateDrain(avatar);
+                E_MODES.remove(avatar.getId());
+            }
+            publishBar(avatar.getPlayer(), avatar, safeSpecial(avatar));
+            Grasscutter.getLogger().info(
+                    "Skirk: Seven-Phase Flash active={} entity={} subtlety={} burstThreshold={}",
+                    value > 0.5f, avatar.getId(), safeSpecial(avatar),
+                    avatar.getFightProperty(FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY));
         }
     }
 

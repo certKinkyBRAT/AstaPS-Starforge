@@ -7,20 +7,14 @@ import it.unimi.dsi.fastutil.ints.Int2IntMap;
 
 public class PacketAvatarSkillInfoNotify extends BasePacket {
     public PacketAvatarSkillInfoNotify(long avatarGuid, int skillId, int cooldownMillis, int charges) {
-        this(avatarGuid, cooldownMillis, charges, new int[] {skillId});
-    }
-
-    public PacketAvatarSkillInfoNotify(long avatarGuid, int cooldownMillis, int charges, int... skillIds) {
         super(PacketOpcodes.AvatarSkillInfoNotify);
-        var skillInfo = AvatarSkillInfo.newBuilder()
-                .setMaxChargeCount(charges)
-                .addFullCdTimeList(cooldownMillis)
-                .build();
-        var proto = AvatarSkillInfoNotify.newBuilder().setGuid(avatarGuid);
-        for (int skillId : skillIds) {
-            proto.putSkillMap(skillId, skillInfo);
-        }
-        this.setData(proto);
+        this.setData(AvatarSkillInfoNotify.newBuilder()
+                .setGuid(avatarGuid)
+                .putSkillMap(skillId, AvatarSkillInfo.newBuilder()
+                        .setMaxChargeCount(charges)
+                        .addFullCdTimeList(cooldownMillis)
+                        .build())
+                .build());
     }
 
     public PacketAvatarSkillInfoNotify(long avatarGuid, Int2IntMap skillExtraChargeMap) {

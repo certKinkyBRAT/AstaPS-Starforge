@@ -1791,6 +1791,10 @@ public final class AbilityManager extends BasePlayerManager {
                 && entry.getKey().getHash() == WildHuntCorrosion.METER_HASH) {
             key = WildHuntCorrosion.METER;
         }
+        if (key == null && SkirkCunningHelper.isSkirk(entity) && entry.getKey().hasHash()
+                && entry.getKey().getHash() == Utils.abilityHash(SkirkCunningHelper.TRANSFORM_FLAG)) {
+            key = SkirkCunningHelper.TRANSFORM_FLAG;
+        }
         if (key == null && NeoAkashaTerminal.isChargeKey(entry.getKey())) {
             key = NeoAkashaTerminal.CHARGE_KEY;
         }
@@ -1873,6 +1877,7 @@ public final class AbilityManager extends BasePlayerManager {
 
         entity.getGlobalAbilityValues().put(key, value);
         entity.onAbilityValueUpdate();
+        SkirkCunningBridge.onGlobalValueChanged(entity, key, previous, value);
         if (ShogunTransformation.STAGE.equals(key)) {
             ShogunTransformation.onStageChanged(this.player, entity, value);
         }
