@@ -10,6 +10,7 @@ import emu.grasscutter.data.excels.monster.*;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.ShogunTransformation;
 import emu.grasscutter.game.world.AzhdahaCombatStartHelper;
+import emu.grasscutter.game.world.SignoraCombatStartHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
@@ -495,10 +496,6 @@ public class EntityMonster extends GameEntity {
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
         emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
 
-        try {
-            emu.grasscutter.game.world.SignoraCombatStartHelper.onMonsterTick(this);
-        } catch (Throwable ignored) {
-        }
 
         try {
             emu.grasscutter.game.world.EffigyCombatHelper.onMonsterTick(this);
@@ -520,13 +517,6 @@ public class EntityMonster extends GameEntity {
         // Get HP before damage.
         float hpBeforeDamage = this.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
 
-        try {
-            if (emu.grasscutter.game.world.SignoraCombatStartHelper.tryInterceptDamage(
-                    this, amount)) {
-                return;
-            }
-        } catch (Throwable ignored) {
-        }
         try {
             if (emu.grasscutter.game.world.EffigyCombatHelper.tryInterceptDamage(this, amount)) {
                 return;
@@ -721,10 +711,6 @@ public class EntityMonster extends GameEntity {
         } catch (Throwable ignored) {
         }
         try {
-            emu.grasscutter.game.world.SignoraCombatStartHelper.onBossRemoved(this);
-        } catch (Throwable ignored) {
-        }
-        try {
             InvestigationSpawnHelper.markKilled(this);
         } catch (Throwable ignored) {
         }
@@ -823,7 +809,8 @@ public class EntityMonster extends GameEntity {
         var data = this.getMonsterData();
 
         // These encounters initialize the debut or transformation controls on the first alert.
-        boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+        boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
+        boolean needsFirstAlert = signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
                 || isMoonwitherShade()
@@ -886,7 +873,7 @@ public class EntityMonster extends GameEntity {
                         .setConfigId(this.getConfigId())
                         .addAllAffixList(data.getAffix())
                         .setAuthorityPeerId(this.getWorld().getHostPeerId())
-                        .setPoseId(this.getPoseId())
+                        .setPoseId(signoraIntro && getPoseId() == 0 ? 100 : getPoseId())
                         .setBlockId(DomainDungeonHelper.notifySceneId(this.getScene().getId()))
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
