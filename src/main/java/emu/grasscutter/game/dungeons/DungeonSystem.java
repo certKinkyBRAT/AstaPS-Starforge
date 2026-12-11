@@ -264,6 +264,11 @@ public final class DungeonSystem extends BaseGameSystem {
                 }
                 if (entry != null && entry.getPointData().getTranPos() != null) {
                     prevPos.set(entry.getPointData().getTranPos());
+                } else if (DomainStatueDropService.isWeeklyBoss(dungeonData)
+                        && player.getPrevSceneForDungeon() > 0
+                        && player.getPrevPosForDungeon() != null) {
+                    prevScene = player.getPrevSceneForDungeon();
+                    prevPos.set(player.getPrevPosForDungeon());
                 }
             }
             if (!dungeonManager.isEnded() && !dungeonManager.isFinishedSuccessfully()) {

@@ -1,6 +1,7 @@
 package emu.grasscutter.scripts.data;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.player.WeeklyBossClaimState;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.scripts.ScriptLoader;
 import emu.grasscutter.game.managers.blossom.ImportedBlossomEncounter;
@@ -87,6 +88,27 @@ public final class SceneGroup {
         return this.bindings;
     }
 
+    private void repairWeeklyBossBlossom(int sceneId) {
+        if (sceneId == 20236 && id == 220236004) {
+            // The Lord of Eroded Primal Fire's Lua spawns a blossom without claim metadata.
+            var flower = gadgets.get(4017);
+            if (flower == null || flower.gadget_id != 70210106 || flower.boss_chest != null) return;
+            var chest = new SceneBossChest();
+            chest.monster_config_id = 4001;
+            chest.resin = WeeklyBossClaimState.ORIGINAL_RESIN_COST;
+            chest.life_time = 1800;
+            chest.take_num = 1;
+            flower.boss_chest = chest;
+        } else if (sceneId == 20258 && id == 220258004) {
+            // The Chess Game blossom points at a nonexistent config instead of the final king.
+            var flower = gadgets.get(4060);
+            if (flower != null && flower.boss_chest != null
+                    && flower.boss_chest.monster_config_id == 1002 && monsters.containsKey(4063)) {
+                flower.boss_chest.monster_config_id = 4063;
+            }
+        }
+    }
+
     public synchronized SceneGroup load(int sceneId) {
         if (this.loaded) {
             return this;
@@ -147,6 +169,7 @@ public final class SceneGroup {
                             .stream()
                             .collect(Collectors.toMap(x -> x.config_id, y -> y, (a, b) -> a));
             this.gadgets.values().forEach(m -> m.group = this);
+            repairWeeklyBossBlossom(sceneId);
 
             this.triggers =
                     ScriptLoader.getSerializer()

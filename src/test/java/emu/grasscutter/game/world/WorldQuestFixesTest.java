@@ -6,15 +6,18 @@ import com.google.protobuf.ByteString;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.binout.AbilityData;
 import emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction;
 import emu.grasscutter.data.excels.EnvAnimalGatherConfigData;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.ability.actions.ActionKillSelf;
+import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.DungeonSystem;
+import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.props.FightProperty;
@@ -24,12 +27,15 @@ import emu.grasscutter.game.world.TestWorld.TestScene;
 import emu.grasscutter.game.world.data.TeleportProperties;
 import emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
+import emu.grasscutter.net.proto.SceneDataNotifyOuterClass.SceneDataNotify;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.ScriptLoader;
 import emu.grasscutter.server.event.player.PlayerTeleportEvent.TeleportType;
+import emu.grasscutter.server.packet.send.PacketSceneDataNotify;
 import emu.grasscutter.utils.JsonUtils;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -261,6 +267,47 @@ final class WorldQuestFixesTest {
         scene.getEntities().remove(effect.getId());
         assertTrue(handler.execute(null, action, com.google.protobuf.ByteString.EMPTY, boss));
         assertEquals(1, scene.kills, "An absent child must never make its caster the target");
+    }
+
+    @Test
+    void joururiBombCleanupCannotKillTheBoss() throws Exception {
+        var boss = animal();
+        var bomb = new EntityGadget(scene, GADGET, new Position()) {
+            @Override
+            public int getGadgetId() {
+                return 42907108;
+            }
+        };
+        var data = decode(AbilityData.class, "{abilityName:'Nada_ElementBomb_WindBomb_Explode'}");
+        var ability = new Ability(data, bomb, null);
+        var handler = new ActionKillSelf();
+        var action = new AbilityModifierAction();
+
+        assertTrue(handler.execute(ability, action, ByteString.EMPTY, boss));
+        assertEquals(0, scene.kills);
+        assertTrue(handler.execute(ability, action, ByteString.EMPTY, bomb));
+        assertEquals(1, scene.kills);
+    }
+
+    @org.junit.jupiter.params.ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"20154,1179,1180", "20214,1434,1435", "20342,1958,1959"})
+    void freshTrounceRunAdvertisesTheFirstArena(int sceneId, int firstTag, int secondTag) throws Exception {
+        var arena = new TestScene(world, sceneId, SceneType.SCENE_DUNGEON);
+        player.setScene(arena);
+        player.setSceneId(sceneId);
+        player.getSceneTags().put(sceneId, Set.of(secondTag, 12345));
+        var first = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
+        assertEquals(Set.of(firstTag, 12345), Set.copyOf(first.getSceneTagIdListList()));
+
+        TrouncePhaseTags.updatePhaseTag(arena, firstTag, false);
+        TrouncePhaseTags.updatePhaseTag(arena, secondTag, true);
+        var second = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
+        assertEquals(Set.of(secondTag, 12345), Set.copyOf(second.getSceneTagIdListList()));
+
+        player.setScene(new TestScene(world, sceneId, SceneType.SCENE_DUNGEON));
+        var retry = SceneDataNotify.parseFrom(new PacketSceneDataNotify(player).getData());
+        assertEquals(Set.of(firstTag, 12345), Set.copyOf(retry.getSceneTagIdListList()));
+        assertEquals(Set.of(secondTag, 12345), player.getSceneTags().get(sceneId));
     }
 
     @Test

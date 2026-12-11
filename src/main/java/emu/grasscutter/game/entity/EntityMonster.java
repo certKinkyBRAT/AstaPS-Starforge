@@ -8,6 +8,8 @@ import emu.grasscutter.data.common.PropGrowCurve;
 import emu.grasscutter.data.excels.EnvAnimalGatherConfigData;
 import emu.grasscutter.data.excels.monster.*;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
+import emu.grasscutter.game.dungeons.ShogunTransformation;
+import emu.grasscutter.game.world.AzhdahaCombatStartHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
@@ -30,6 +32,18 @@ import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
+import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
+import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
+import emu.grasscutter.net.proto.WeeklyCombatTargetOuterClass.WeeklyCombatTarget;
+import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
+import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
+import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
+import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
+import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import java.util.*;
@@ -52,6 +66,219 @@ public class EntityMonster extends GameEntity {
     @Getter private Map<Integer, EntityMonster> summonTagMap;
     @Getter @Setter private int summonedTag;
     @Getter @Setter private int ownerEntityId;
+    @Setter private int summonAttackTargetId;
+    private AzhdahaCombatStartHelper.Seal openingSeal;
+    private boolean shogunInShieldPhase;
+    private boolean falseMoonAlertSent;
+    private boolean moonwitherShadeAlertSent;
+
+    private boolean isMoonwitherShade() {
+        return getGroupId() == 220335001 && getEntityTypeId() == 29130302;
+    }
+
+    private void alertMoonwitherShade() {
+        if (!isMoonwitherShade() || moonwitherShadeAlertSent) return;
+        var scene = getScene();
+        var inRealm = scene.getPlayers().stream().anyMatch(player ->
+                player.getSceneLoadState() == Player.SceneLoadState.LOADED
+                        && player.getPosition().computeDistance(getPosition()) <= 40);
+        if (!inRealm) return;
+        moonwitherShadeAlertSent = true;
+        scene.broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+    }
+    private volatile int reportedFalseMoonTarget;
+    private int lastFalseMoonTarget;
+    private int nextFalseMoonTargetCheck;
+
+    public void reportFalseMoonTarget(int targetId) {
+        reportedFalseMoonTarget = targetId;
+    }
+
+    private void refreshFalseMoonTarget(int sceneSeconds) {
+        if (!falseMoonAlertSent || getScene().getPlayerCount() != 1) return;
+        var host = getScene().getHost();
+        if (host == null || host.getScene() != getScene()) return;
+        var avatar = host.getTeamManager().getCurrentAvatarEntity();
+        // The flower field is a separate arena; let the shades fight there.
+        if (avatar == null || !avatar.isAlive()
+                || avatar.getPosition().computeDistance(getPosition()) > 60) {
+            reportedFalseMoonTarget = 0;
+            lastFalseMoonTarget = 0;
+            return;
+        }
+        int id = avatar.getId();
+        if (id == reportedFalseMoonTarget
+                || (id == lastFalseMoonTarget && sceneSeconds < nextFalseMoonTargetCheck)) return;
+        lastFalseMoonTarget = id;
+        nextFalseMoonTargetCheck = sceneSeconds + 5;
+        // Target selection also requires a battle marker on the candidate avatar.
+        var key = "_DOTORRE_MOON_BATTLE_TARGET";
+        var marker = AbilityScalarValueEntry.newBuilder()
+                .setKey(AbilityString.newBuilder().setStr(key))
+                .setFloatValue(1f).build();
+        host.sendPacket(new PacketAbilityInvocationsNotify(AbilityInvokeEntry.newBuilder()
+                .setEntityId(id)
+                .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                .setAbilityData(marker.toByteString()).build()));
+        var data = WeeklyCombatTarget.newBuilder().setAttackerId(getId())
+                .setTargetId(id).setTargetIndex(9999).build();
+        host.sendPacket(new PacketCombatInvocationsNotify(CombatInvokeEntry.newBuilder()
+                .setArgumentType(CombatTypeArgument.CombatTypeArgument_COMBAT_SET_ATTACK_TARGET)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                .setCombatData(data.toByteString()).build()));
+    }
+
+    private boolean isFalseMoonDoctor() {
+        return getGroupId() == 220335001 && getConfigId() == 1001;
+    }
+
+    private void startFalseMoonCombat() {
+        if (falseMoonAlertSent || !isFalseMoonDoctor() || !isAlive()) return;
+        var host = getScene().getHost();
+        if (host == null || host.getScene() != getScene()
+                || host.getSceneLoadState() != Player.SceneLoadState.LOADED) return;
+        falseMoonAlertSent = true;
+        var scene = getScene();
+        // The client observes Stop_AI changes only after the actor has initialized.
+        var key = "SGV_Monster_Dotorre_Stop_AI";
+        scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(this, key, 1f));
+        scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(this, key, 0f));
+        scene.broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+        emu.grasscutter.Grasscutter.getLogger().info("Activated False Moon Doctor {}", getId());
+    }
+
+    public synchronized boolean enterShogunStun(float stage) {
+        boolean refill = shogunInShieldPhase && stage == 3f;
+        shogunInShieldPhase = stage == 2f;
+        return refill;
+    }
+
+    private int completedInfusions;
+    private int infusionModifier = -1;
+    private int infusionCameraModifier = -1;
+    private boolean cameraSawIdle;
+    private boolean finalExitConfirmed;
+    private final Map<Integer, Integer> finalAvatarProtection = new HashMap<>();
+
+    public synchronized void trackFinalAvatarProtection(int avatarId, int modifierId) {
+        if (completedInfusions == 1 && !finalExitConfirmed) finalAvatarProtection.put(avatarId, modifierId);
+    }
+
+    public synchronized void removeFinalAvatarProtection(int avatarId, int modifierId) {
+        if (finalAvatarProtection.remove(avatarId, modifierId)) confirmCameraExit();
+    }
+
+    private void confirmCameraExit() {
+        if (completedInfusions == 1 || completedInfusions == 2) finalExitConfirmed = true;
+        if (completedInfusions < 2) finishInfusion();
+        else infusionCameraModifier = -1;
+    }
+    private boolean firstSwitchRequested;
+    private boolean finalSwitchRequested;
+
+    public synchronized void checkInfusionThreshold(float hp, float maxHp) {
+        if (completedInfusions == 0 && !firstSwitchRequested && maxHp > 0 && hp <= maxHp * 0.75f) {
+            firstSwitchRequested = true;
+            if (infusionModifier < 0 && infusionCameraModifier < 0) AzhdahaCombatStartHelper.enterFirstSwitch(this);
+        }
+        if (completedInfusions == 1 && infusionModifier < 0 && !finalSwitchRequested
+                && maxHp > 0 && hp <= maxHp * 0.45f) {
+            finalSwitchRequested = true;
+            AzhdahaCombatStartHelper.enterFinalSwitch(this);
+        }
+    }
+
+    public synchronized void beginInfusion(int number, int modifierId) {
+        if (number == completedInfusions + 1) infusionModifier = modifierId;
+    }
+
+    public synchronized void beginInfusionCamera(int number, int modifierId) {
+        if (number == completedInfusions + 1 || (number == 2 && completedInfusions == 2 && !finalExitConfirmed)) {
+            // A camera notification can arrive after the elemental modifier has already exited.
+            infusionCameraModifier = modifierId;
+        }
+    }
+
+    public synchronized void onInfusionCameraMotion(emu.grasscutter.net.proto.MotionStateOuterClass.MotionState motion) {
+        if (infusionCameraModifier < 0) return;
+        switch (motion) {
+            case MotionState_MOTION_STANDBY, MotionState_MOTION_DANGER_STANDBY -> cameraSawIdle = true;
+            case MotionState_MOTION_WALK, MotionState_MOTION_RUN, MotionState_MOTION_DASH,
+                    MotionState_MOTION_DANGER_WALK, MotionState_MOTION_DANGER_RUN,
+                    MotionState_MOTION_DANGER_DASH, MotionState_MOTION_JUMP -> {
+                if (cameraSawIdle) confirmCameraExit();
+            }
+            default -> { }
+        }
+    }
+
+    public synchronized void onActiveAvatarSkill() {
+        if (infusionCameraModifier >= 0 && cameraSawIdle) {
+            confirmCameraExit();
+        } else if (completedInfusions == 0 && infusionCameraModifier < 0 && infusionModifier >= 0) {
+            finishInfusion();
+        }
+    }
+
+    public synchronized void onFirstSwitchExit() {
+        if (completedInfusions == 0) finishInfusion();
+    }
+
+    public synchronized void onBossCombatSkill(int skillId) {
+        // The first infused Roar variants can run only in post-Switch01 pose 201.
+        if (completedInfusions == 0 && firstSwitchRequested && (skillId == 1601 || skillId == 1611)) {
+            finishInfusion();
+        }
+        // Only the native ElementSpring and ElementBurst skills require the final combat pose.
+        // They provide an exit signal if the client omitted the entire Switch02 modifier pair.
+        if (completedInfusions == 1 && finalSwitchRequested && infusionCameraModifier < 0
+                && infusionModifier < 0
+                && (skillId == 1201 || skillId == 1211 || skillId == 1401 || skillId == 1411)) {
+            finishInfusion();
+        }
+    }
+
+    public synchronized void endInfusion(int modifierId) {
+        if (modifierId < 0) return;
+        if (modifierId == infusionCameraModifier) {
+            infusionCameraModifier = -1;
+            confirmCameraExit();
+        } else if (modifierId == infusionModifier) {
+            infusionModifier = -1;
+            if (infusionCameraModifier < 0) finishInfusion();
+        }
+    }
+
+    private void finishInfusion() {
+        cameraSawIdle = false;
+        completedInfusions++;
+        infusionCameraModifier = -1;
+        infusionModifier = -1;
+        emu.grasscutter.Grasscutter.getLogger().info(
+                "Weekly Azhdaha {} finished infusion {}", getId(), completedInfusions);
+        if (completedInfusions == 1) AzhdahaCombatStartHelper.finishFirstSwitch(this);
+        else if (completedInfusions == 2) AzhdahaCombatStartHelper.finishFinalSwitch(this);
+    }
+
+    public synchronized boolean hasFinalInfusion() {
+        return completedInfusions == 2;
+    }
+
+    public synchronized float limitInfusionDamage(float hp, float maxHp, float damage) {
+        if (infusionModifier >= 0 || infusionCameraModifier >= 0
+                || (completedInfusions == 1 && finalSwitchRequested)) return 0f;
+        if (completedInfusions >= 2) return damage;
+        // StageControl triggers at 75/45% and sets its Limbo floors at 65/35%.
+        float floor = Math.max(1f, maxHp * (completedInfusions == 0 ? 0.65f : 0.35f));
+        return Math.min(damage, Math.max(0f, hp - floor));
+    }
+
+    public synchronized AzhdahaCombatStartHelper.Seal openingSeal() {
+        if (openingSeal == null) openingSeal = new AzhdahaCombatStartHelper.Seal();
+        return openingSeal;
+    }
+
     @Getter @Setter private int poseId;
     @Getter @Setter private int aiId = -1;
 
@@ -172,15 +399,6 @@ public class EntityMonster extends GameEntity {
         if (this.configEntityMonster != null && this.configEntityMonster.getAbilities() != null) {
             for (var configAbilityData : this.configEntityMonster.getAbilities()) {
                 String abilityName = configAbilityData.abilityName;
-                try {
-                    if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.isAzhdahaScene(
-                                    this.getScene().getId())
-                            && emu.grasscutter.game.world.AzhdahaCombatStartHelper
-                                    .shouldSkipAbility(abilityName)) {
-                        continue;
-                    }
-                } catch (Throwable ignored) {
-                }
                 this.addConfigAbility(abilityName);
             }
         }
@@ -270,15 +488,18 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        startFalseMoonCombat();
+        alertMoonwitherShade();
+        if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
+        emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
+        if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
+        emu.grasscutter.game.dungeons.TrounceDefeat.checkChessPair(this);
 
         try {
             emu.grasscutter.game.world.SignoraCombatStartHelper.onMonsterTick(this);
         } catch (Throwable ignored) {
         }
-        try {
-            emu.grasscutter.game.world.AzhdahaCombatStartHelper.onMonsterTick(this);
-        } catch (Throwable ignored) {
-        }
+
         try {
             emu.grasscutter.game.world.EffigyCombatHelper.onMonsterTick(this);
         } catch (Throwable ignored) {
@@ -363,6 +584,7 @@ public class EntityMonster extends GameEntity {
 
     @Override
     public void onDeath(int killerId) {
+        emu.grasscutter.game.dungeons.DoctorCastWall.clear(this);
         super.onDeath(killerId); // Invoke super class's onDeath() method.
         if (isQuestEncounter()) return;
         var scene = this.getScene();
@@ -600,14 +822,37 @@ public class EntityMonster extends GameEntity {
     public SceneEntityInfo toProto() {
         var data = this.getMonsterData();
 
-        var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(true);
+        // These encounters initialize the debut or transformation controls on the first alert.
+        boolean needsFirstAlert = AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+                || ShogunTransformation.isWeeklyBoss(this)
+                || isFalseMoonDoctor()
+                || isMoonwitherShade()
+                || (getGroupId() == 220214001 && getConfigId() == 1002);
+        var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
+                !needsFirstAlert || !playerOnBattle.isEmpty());
+        // The weekly Doctor syncs his cooldowns even when the host has no attack target.
+        // Seed the arena host only on spawn. The client handles later target changes.
+        EntityAvatar falseMoonTarget = null;
+        if (isFalseMoonDoctor()) {
+            var host = getScene().getHost();
+            if (host != null && host.getScene() == getScene()) {
+                falseMoonTarget = host.getTeamManager().getCurrentAvatarEntity();
+                if (falseMoonTarget != null && falseMoonTarget.isAlive()) {
+                    aiInfo.setIsEnteredCombat(true).putAiThreatMap(falseMoonTarget.getId(), 1);
+                } else {
+                    falseMoonTarget = null;
+                }
+            }
+        }
         if (ownerEntityId != 0) {
             aiInfo.setServantInfo(ServantInfo.newBuilder().setMasterEntityId(ownerEntityId));
         }
 
+        var abilityInfo = AbilitySyncStateInfo.newBuilder();
+        ShogunTransformation.addSpawnState(this, abilityInfo);
         var authority =
                 EntityAuthorityInfo.newBuilder()
-                        .setAbilityInfo(AbilitySyncStateInfo.newBuilder())
+                        .setAbilityInfo(abilityInfo)
                         .setRendererChangedInfo(EntityRendererChangedInfo.newBuilder())
                         .setAiInfo(aiInfo)
                         .setBornPos(this.getBornPos().toProto())
@@ -646,6 +891,13 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        if (falseMoonTarget != null) {
+            monsterInfo.setAttackTargetId(falseMoonTarget.getId()).setInitPoseId(getPoseId());
+        }
+        if (summonAttackTargetId != 0 && getScene().getEntityById(summonAttackTargetId) instanceof EntityAvatar target
+                && target.isAlive()) {
+            monsterInfo.setAttackTargetId(summonAttackTargetId);
+        }
         summonTagMap.forEach((k, v) -> monsterInfo.putSummonTagMap(k, v == null ? 0 : 1));
 
         var names = MonsterNameResolver.resolve(data, this.metaMonster);

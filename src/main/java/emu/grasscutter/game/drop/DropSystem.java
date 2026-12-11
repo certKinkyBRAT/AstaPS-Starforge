@@ -90,19 +90,15 @@ public final class DropSystem extends BaseGameSystem {
      * statueDrop column. Return candidate native roots for the dungeon enemy level; the caller must
      * independently verify boss identity.
      */
-    public Map<String, Integer> weeklyBossRewardRoots(int level) {
-        if (level <= 0) return Map.of();
-        var roots = new java.util.TreeMap<String, Integer>();
-        chestReward.forEach((tag, entries) -> {
-            if (entries.stream()
-                    .noneMatch(entry ->
-                            entry instanceof ChestDropData chest && chest.getSourceType() == 35)) {
-                return;
-            }
-            int root = queryDropData(tag, level, chestReward);
-            if (hasUsableDungeonRewardRoot(root)) roots.put(tag, root);
-        });
-        return Map.copyOf(roots);
+    public int weeklyBossRewardRoot(String tag, int level) {
+        var entries = chestReward.getOrDefault(tag, List.of());
+        return entries.stream()
+                .filter(entry ->
+                        entry instanceof ChestDropData chest && chest.getSourceType() == 35)
+                .filter(entry -> entry.getMinLevel() <= level)
+                .max(Comparator.comparingInt(BaseDropData::getMinLevel))
+                .map(BaseDropData::getDropId)
+                .orElse(0);
     }
 
     /** Use native roots only when they contain at least one positive-weight entry. */

@@ -2,6 +2,7 @@ package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.game.ability.NyxHelper;
 import emu.grasscutter.game.ability.SkirkCunningBridge;
+import emu.grasscutter.game.dungeons.NeoAkashaTerminal;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.AbilityInvocationsNotifyOuterClass.AbilityInvocationsNotify;
@@ -16,8 +17,11 @@ public class HandlerAbilityInvocationsNotify extends PacketHandler {
         AbilityInvocationsNotify notif = AbilityInvocationsNotify.parseFrom(payload);
 
         Player player = session.getPlayer();
-        for (AbilityInvokeEntry entry : notif.getInvokesList()) {
-            player.getAbilityManager().onAbilityInvoke(entry);
+        for (AbilityInvokeEntry original : notif.getInvokesList()) {
+            var entry = NeoAkashaTerminal.boostCharge(player, original);
+            if (!emu.grasscutter.game.world.AzhdahaCombatStartHelper.handleAttackGadget(player, entry)) {
+                player.getAbilityManager().onAbilityInvoke(entry);
+            }
             player.getAbilityInvokeHandler().addEntry(entry.getForwardType(), entry);
         }
         player.getAbilityManager().flushPendingBoL();
