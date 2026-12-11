@@ -16,7 +16,9 @@ import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotif
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import java.util.ArrayList;
-import java.util.Arrays;
+import java.util.EnumSet;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -251,6 +253,10 @@ public final class SkirkCunningBridge {
                 state[TS_BURST_PAUSE_UNTIL] = 0L;
                 ensureDrainTicker(player, avatar);
             }
+            syncBar(player, avatar, safeSpecial(avatar));
+            Grasscutter.getLogger().info(
+                    "Skirk: confirmed Seven-Phase Flash Burst skill={} entity={} subtlety={} cooldownMs={}",
+                    skillId, avatar.getId(), safeSpecial(avatar), cooldown);
             long guid = avatar.getAvatar().getGuid();
             player.sendPacket(new PacketAvatarSkillInfoNotify(guid, cooldown, 1, SKIRK_Q_BURST, alternate));
             return;
@@ -611,67 +617,82 @@ public final class SkirkCunningBridge {
         SkirkCunningBridge.syncBar(player, entityAvatar, f);
     }
 
-    public static void syncBar(Player player, EntityAvatar entityAvatar, float f) {
-        if (player == null || entityAvatar == null || !NyxHelper.isSkirkEntity(entityAvatar)) {
+    public static void syncBar(Player player, EntityAvatar avatar, float value) {
+        if (!NyxHelper.isSkirkEntity(avatar)) {
             return;
         }
-        NyxHelper.ensureSkirkNyxBounds(entityAvatar);
-        float f2 = SkirkCunningBridge.safeNyx(entityAvatar);
-        float f3 = NyxHelper.clampNyx(entityAvatar, f);
-        float f4 = f3 - f2;
-        entityAvatar.getGlobalAbilityValues().put("NyxValue", Float.valueOf(f3));
-        entityAvatar.getGlobalAbilityValues().put("NyxValueMax", Float.valueOf(100.0f));
-        entityAvatar.getGlobalAbilityValues().put("NyxValueMin", Float.valueOf(0.0f));
-        entityAvatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY, 100.0f);
-        entityAvatar.setFightProperty(FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY, 50.0f);
-        entityAvatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY, f3);
-        entityAvatar
-                .getAvatar()
-                .setFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY, 100.0f);
-        entityAvatar
-                .getAvatar()
-                .setFightProperty(FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY, 50.0f);
-        entityAvatar.getAvatar().setFightProperty(FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY, f3);
-        entityAvatar.onAbilityValueUpdate();
-        player.sendPacket(new PacketServerGlobalValueChangeNotify(entityAvatar, "NyxValue", f3));
-        player.sendPacket(
-                new PacketServerGlobalValueChangeNotify(entityAvatar, "NyxValueMax", 100.0f));
-        player.sendPacket(
-                new PacketServerGlobalValueChangeNotify(entityAvatar, "NyxValueMin", 0.0f));
-        PacketEntityFightPropUpdateNotify packetEntityFightPropUpdateNotify =
-                new PacketEntityFightPropUpdateNotify(
-                        (GameEntity) entityAvatar,
-                        Arrays.asList(
-                                FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY,
-                                FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY,
-                                FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY));
-        player.sendPacket(packetEntityFightPropUpdateNotify);
-        if (entityAvatar.getScene() != null) {
-            entityAvatar.getScene().broadcastPacket(packetEntityFightPropUpdateNotify);
+        synchronized (barLock(avatar.getId())) {
+            publishBar(player, avatar, value);
         }
-        player.sendPacket(
-                new PacketAvatarFightPropUpdateNotify(
-                        entityAvatar.getAvatar(), FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY));
-        player.sendPacket(
-                new PacketAvatarFightPropUpdateNotify(
-                        entityAvatar.getAvatar(), FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY));
-        player.sendPacket(
-                new PacketAvatarFightPropUpdateNotify(
-                        entityAvatar.getAvatar(), FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY));
-        if (Math.abs(f4) > 0.001f) {
-            PacketEntityFightPropChangeReasonNotify packetEntityFightPropChangeReasonNotify =
-                    new PacketEntityFightPropChangeReasonNotify(
-                            (GameEntity) entityAvatar,
-                            FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY,
-                            Float.valueOf(f4),
-                            PropChangeReasonOuterClass.PropChangeReason
-                                    .PropChangeReason_PROP_CHANGE_ABILITY);
-            player.sendPacket(packetEntityFightPropChangeReasonNotify);
-            if (entityAvatar.getScene() != null) {
-                entityAvatar.getScene().broadcastPacket(packetEntityFightPropChangeReasonNotify);
+    }
+
+    static void syncCurrentBar(EntityAvatar avatar) {
+        synchronized (barLock(avatar.getId())) {
+            publishBar(avatar.getPlayer(), avatar, safeSpecial(avatar));
+        }
+    }
+
+    private static void publishBar(Player player, EntityAvatar avatar, float value) {
+        var globals = avatar.getGlobalAbilityValues();
+        Float previousMax = globals.put(NyxHelper.NYX_MAX_KEY, SkirkCunningHelper.BAR_MAX);
+        Float previousMin = globals.put(NyxHelper.NYX_MIN_KEY, 0f);
+        float current = NyxHelper.clampNyx(avatar, value);
+        Float previousNyx = globals.put(NyxHelper.NYX_KEY, current);
+        float before = safeSpecial(avatar);
+        boolean inFlash = isDrainScheduled(avatar) || SkirkCunningHelper.isInSevenPhaseFlash(avatar);
+
+        var changes = EnumSet.noneOf(FightProperty.class);
+        setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY,
+                SkirkCunningHelper.BAR_MAX);
+        setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY,
+                inFlash ? 0f : SkirkCunningHelper.BURST_COST);
+        setBarProperty(avatar, changes, FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY, current);
+
+        boolean nyxChanged = previousNyx == null || Math.abs(previousNyx - current) > 0.001f;
+        if (nyxChanged || !changes.isEmpty()) {
+            avatar.onAbilityValueUpdate();
+        }
+        if (player == null) {
+            return;
+        }
+        if (!changes.isEmpty()) {
+            var entityUpdate = new PacketEntityFightPropUpdateNotify(avatar, changes);
+            player.sendPacket(entityUpdate);
+            if (avatar.getScene() != null) {
+                avatar.getScene().broadcastPacketToOthers(player, entityUpdate);
+            }
+            Map<Integer, Float> props = new HashMap<>();
+            changes.forEach(prop -> props.put(prop.getId(), avatar.getFightProperty(prop)));
+            player.sendPacket(new PacketAvatarFightPropUpdateNotify(avatar.getAvatar(), props));
+        }
+        if (previousMax == null || previousMax != SkirkCunningHelper.BAR_MAX) {
+            player.sendPacket(new PacketServerGlobalValueChangeNotify(
+                    avatar, NyxHelper.NYX_MAX_KEY, SkirkCunningHelper.BAR_MAX));
+        }
+        if (previousMin == null || previousMin != 0f) {
+            player.sendPacket(new PacketServerGlobalValueChangeNotify(avatar, NyxHelper.NYX_MIN_KEY, 0f));
+        }
+        if (nyxChanged) {
+            player.sendPacket(new PacketServerGlobalValueChangeNotify(avatar, NyxHelper.NYX_KEY, current));
+        }
+        float delta = current - before;
+        if (Math.abs(delta) > 0.001f) {
+            var reason = new PacketEntityFightPropChangeReasonNotify(
+                    avatar, FightProperty.FIGHT_PROP_CUR_SPECIAL_ENERGY, delta,
+                    PropChangeReasonOuterClass.PropChangeReason.PropChangeReason_PROP_CHANGE_ABILITY);
+            player.sendPacket(reason);
+            if (avatar.getScene() != null) {
+                avatar.getScene().broadcastPacketToOthers(player, reason);
             }
         }
-        Grasscutter.getLogger().debug("Skirk cunning sync now=" + f3);
+    }
+
+    private static void setBarProperty(
+            EntityAvatar avatar, EnumSet<FightProperty> changes, FightProperty property, float value) {
+        if (avatar.getFightProperty(property) != value) {
+            avatar.setFightProperty(property, value);
+            changes.add(property);
+        }
     }
 
     private static boolean markESkillCast(EntityAvatar entityAvatar, int n) {

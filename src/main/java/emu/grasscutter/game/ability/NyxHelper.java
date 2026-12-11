@@ -119,21 +119,12 @@ public final class NyxHelper {
     }
 
     public static void ensureSkirkNyxBounds(GameEntity gameEntity) {
-        EntityAvatar entityAvatar;
         if (!NyxHelper.isSkirkEntity(gameEntity)) {
             return;
         }
         Map map = gameEntity.getGlobalAbilityValues();
         map.put(NYX_MAX_KEY, Float.valueOf(100.0f));
         map.put(NYX_MIN_KEY, Float.valueOf(0.0f));
-        gameEntity.setFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY, 100.0f);
-        gameEntity.setFightProperty(FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY, 50.0f);
-        if (gameEntity instanceof EntityAvatar
-                && (entityAvatar = (EntityAvatar) gameEntity).getAvatar() != null) {
-            Avatar avatar = entityAvatar.getAvatar();
-            avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_SPECIAL_ENERGY, 100.0f);
-            avatar.setFightProperty(FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY, 50.0f);
-        }
     }
 
     public static void setNyxForInvoke(Player player, GameEntity gameEntity, float f) {

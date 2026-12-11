@@ -33,6 +33,11 @@ class SkirkFlashBurstTest {
         public int getAvatarId() {
             return SkirkCunningHelper.SKIRK_AVATAR_ID;
         }
+
+        @Override
+        public Player getPlayer() {
+            return player;
+        }
     });
 
     @AfterEach
@@ -61,6 +66,27 @@ class SkirkFlashBurstTest {
         var skillInfo = AvatarSkillInfoNotify.parseFrom(updates.getFirst().getData());
         assertEquals(15_000, skillInfo.getSkillMapOrThrow(11145).getFullCdTimeList(0));
         assertEquals(15_000, skillInfo.getSkillMapOrThrow(11147).getFullCdTimeList(0));
+    }
+
+    @Test
+    void redundantBarRefreshSendsNoPacketsAndKeepsThresholdStable() {
+        var start = FightProperty.FIGHT_PROP_START_SPECIAL_ENERGY;
+        SkirkCunningBridge.syncBar(player, skirk, 100f);
+        assertEquals(50f, skirk.getFightProperty(start));
+        skirk.getGlobalAbilityValues().put("_ABILITY_SkirkNew_ElementalArt_Transform_Flag", 1f);
+        SpecialEnergyBarHelper.ensureAndSync(skirk);
+        assertEquals(0f, skirk.getFightProperty(start));
+
+        packets.clear();
+        SkirkCunningBridge.syncBar(player, skirk, 100f);
+        SpecialEnergyBarHelper.ensureAndSync(skirk);
+        assertTrue(packets.isEmpty());
+
+        skirk.getGlobalAbilityValues().put("_ABILITY_SkirkNew_ElementalArt_Transform_Flag", 0f);
+        SpecialEnergyBarHelper.ensureAndSync(skirk);
+        assertEquals(50f, skirk.getFightProperty(start));
+        assertTrue(packets.stream().noneMatch(
+                packet -> packet.getOpcode() == PacketOpcodes.CanUseSkillNotify));
     }
 
     @Test
