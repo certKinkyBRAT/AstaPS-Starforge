@@ -44,7 +44,7 @@ public final class NodKraiExploreSpawnHelper {
     private static final Path CLAIMED_FILE = Path.of("data", "nodkrai_explore_claimed.json");
     private static final Path GUARD_KILL_FILE = Path.of("data", "nodkrai_guard_respawn.json");
 
-    /** One hour after a camp wipe before guards respawn. */
+    /** Ten minutes after a camp wipe before guards respawn. */
     private static final long GUARD_RESPAWN_MS =
             OpenWorldSpawnHelper.MONSTER_RESPAWN_SECONDS * 1000L;
 
@@ -383,7 +383,7 @@ public final class NodKraiExploreSpawnHelper {
         guardKilledAtMs.put(pointId, System.currentTimeMillis());
         saveGuardKills();
         Grasscutter.getLogger()
-                .info("NodKraiExploreSpawnHelper guards killed id={}; respawn in 1h", pointId);
+                .info("NodKraiExploreSpawnHelper guards killed id={}; respawn in 10 minutes", pointId);
     }
 
     private static boolean isGuardOnCooldown(int pointId) {

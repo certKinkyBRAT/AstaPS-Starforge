@@ -11,6 +11,7 @@ import emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver;
 import emu.grasscutter.game.props.MonsterType;
 import emu.grasscutter.scripts.data.*;
 import java.io.*;
+import java.lang.reflect.Type;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -32,20 +33,38 @@ public final class RegionalCampChests {
     // Scene 3 LevelDesign supplies missing monster config IDs. Types come from the group's
     // investigation family or the previous guard pool at its chest marker. Three standalone
     // chests retain their previous camp guards where LevelDesign omits the roster.
-    private static final Map<Integer, MissingCamp> MISSING = loadMissingCamps();
+    private static final Map<Integer, MissingCamp> MISSING = readResource(
+            "/regional-chest-guards.json", new TypeToken<Map<Integer, MissingCamp>>() {}.getType());
 
-    private static Map<Integer, MissingCamp> loadMissingCamps() {
-        try (var input = RegionalCampChests.class.getResourceAsStream("/regional-chest-guards.json");
+    // Static scene groups audited against the 7.2 block and suite exports. Each entry
+    // identifies the original chest or patrol member used to position reinforcements.
+    private record Population(Map<Integer, Integer> unguardedChests, Map<Integer, Integer> patrolLeaders) {}
+    private static final Population POPULATION = readResource("/regional-camp-population.json", Population.class);
+
+    private static <T> T readResource(String path, Type type) {
+        try (var input = RegionalCampChests.class.getResourceAsStream(path);
                 var reader = new InputStreamReader(Objects.requireNonNull(input), StandardCharsets.UTF_8)) {
-            var type = new TypeToken<Map<Integer, MissingCamp>>() {};
-            return new Gson().fromJson(reader, type.getType());
+            return new Gson().fromJson(reader, type);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
     }
 
     public static void prepare(int sceneId, SceneGroup group) {
-        if (sceneId != 3 || group.gadgets.isEmpty()) return;
+        if (sceneId != 3) return;
+        if (group.gadgets.isEmpty()) {
+            var leaderId = POPULATION.patrolLeaders().get(group.id);
+            if (leaderId != null && isSimpleCamp(group)) {
+                var suite = group.suites.getFirst();
+                var leader = group.monsters.get(leaderId);
+                if (leader != null && leader.pos != null && suite.monsters.contains(leaderId)
+                        && regionForArea(WorldAreaIndex.forScene(sceneId).level1AreaAt(
+                                leader.pos.getX(), leader.pos.getZ())) != null) {
+                    reinforce(group, suite, leader, leader.monster_id, suite.sceneMonsters.size());
+                }
+            }
+            return;
+        }
         var chests = new HashSet<Integer>();
         for (var gadget : group.gadgets.values()) {
             var data = GameData.getGadgetDataMap().get(gadget.gadget_id);
@@ -62,8 +81,7 @@ public final class RegionalCampChests {
                 chests.add(gadget.config_id);
             }
         }
-        if (chests.isEmpty() || group.suites.size() != 1 || !group.triggers.isEmpty()
-                || !group.regions.isEmpty() || !group.npcs.isEmpty() || !group.variables.isEmpty()) return;
+        if (chests.isEmpty() || !isSimpleCamp(group)) return;
         var suite = group.suites.getFirst();
         if (!suite.gadgets.containsAll(chests) || !suite.triggers.isEmpty()
                 || !suite.regions.isEmpty()) return;
@@ -78,9 +96,24 @@ public final class RegionalCampChests {
         }
         if (group.monsters.isEmpty()) {
             var missing = MISSING.get(group.id);
-            if (missing == null || !chests.contains(missing.chest())
-                    || group.gadgets.get(missing.chest()).state != ChestLocked) return;
-            restoreGuards(group, suite, missing);
+            if (missing != null && chests.contains(missing.chest())
+                    && group.gadgets.get(missing.chest()).state == ChestLocked) {
+                restoreGuards(group, suite, missing);
+            } else {
+                var chestId = POPULATION.unguardedChests().get(group.id);
+                if (chestId == null || !chests.contains(chestId)) return;
+                var chest = group.gadgets.get(chestId);
+                if (chest.state != ChestLocked) return;
+                int type = switch (chest.rewardRegion) {
+                    case "fontaine" -> GameData.getGadgetDataMap().get(chest.gadget_id)
+                            .getJsonName().endsWith("_UnderWater") ? 26151001 : 24060101;
+                    case "natlan" -> 25500101;
+                    case "nodkrai" -> 23080102;
+                    case "snezhnaya" -> 23020101;
+                    default -> 0;
+                };
+                reinforce(group, suite, chest, type, 0);
+            }
         }
         var guards = new HashSet<Integer>();
         for (var monster : suite.sceneMonsters) {
@@ -89,8 +122,53 @@ public final class RegionalCampChests {
                     || data.getType() == MonsterType.MONSTER_LITTLE_MONSTER)) guards.add(monster.config_id);
         }
         if (guards.isEmpty()) return;
+        var leader = group.monsters.get(Collections.min(guards));
+        guards.addAll(reinforce(group, suite, leader, leader.monster_id, guards.size()));
         group.campChestGuards = Set.copyOf(guards);
         group.campChests = Set.copyOf(chests);
+    }
+
+    private static boolean isSimpleCamp(SceneGroup group) {
+        return group.suites.size() == 1 && group.triggers.isEmpty() && group.regions.isEmpty()
+                && group.npcs.isEmpty() && group.variables.isEmpty();
+    }
+
+    /** Stable group-local IDs let existing host saves and ordinary respawn timers survive reloads. */
+    private static List<Integer> reinforce(SceneGroup group, SceneSuite suite, SceneObject anchor,
+            int monsterId, int present) {
+        if (present >= 3 || anchor.pos == null) return List.of();
+        var data = GameData.getMonsterDataMap().get(monsterId);
+        if (data == null || (data.getType() != MonsterType.MONSTER_ORDINARY
+                && data.getType() != MonsterType.MONSTER_LITTLE_MONSTER)) return List.of();
+        var additions = new ArrayList<Integer>();
+        var configs = new ArrayList<>(suite.monsters);
+        for (int i = present; i < 3; i++) {
+            int config = (group.id % 1000) * 1000 + 990 + i;
+            if (group.monsters.containsKey(config) || group.gadgets.containsKey(config)) continue;
+            double angle = (2 * Math.PI / 3) * i;
+            addGuard(group, anchor, config, monsterId, angle);
+            configs.add(config);
+            additions.add(config);
+        }
+        suite.monsters = configs;
+        suite.init(group);
+        return additions;
+    }
+
+    private static void addGuard(SceneGroup group, SceneObject anchor, int config, int monsterId,
+            double angle) {
+        var guard = new SceneMonster();
+        guard.config_id = config;
+        guard.group = group;
+        guard.monster_id = monsterId;
+        guard.level = Math.max(1, anchor.level);
+        guard.area_id = anchor.area_id;
+        guard.pos = new Position(anchor.pos.getX() + 3 * (float) Math.cos(angle),
+                anchor.pos.getY(), anchor.pos.getZ() + 3 * (float) Math.sin(angle));
+        guard.rot = new Position();
+        guard.pose_id = 201;
+        guard.drop_id = GameData.getMonsterDataMap().get(monsterId).getKillDropId();
+        group.monsters.put(config, guard);
     }
 
     private static String regionForArea(int area) {
@@ -110,23 +188,12 @@ public final class RegionalCampChests {
 
     private static void restoreGuards(SceneGroup group, SceneSuite suite, MissingCamp camp) {
         if (!camp.guards().values().stream().allMatch(GameData.getMonsterDataMap()::containsKey)) return;
-        var center = group.gadgets.get(camp.chest()).pos;
+        var chest = group.gadgets.get(camp.chest());
         var configs = new ArrayList<Integer>();
         for (var slot : camp.guards().entrySet()) {
             int config = slot.getKey();
-            var data = GameData.getMonsterDataMap().get(slot.getValue().intValue());
             double angle = 2 * Math.PI * configs.size() / camp.guards().size();
-            var monster = new SceneMonster();
-            monster.group = group;
-            monster.config_id = config;
-            monster.monster_id = data.getId();
-            monster.level = 1;
-            monster.pos = new Position(center.getX() + 3 * (float) Math.cos(angle),
-                    center.getY(), center.getZ() + 3 * (float) Math.sin(angle));
-            monster.rot = new Position();
-            monster.pose_id = 201;
-            monster.drop_id = data.getKillDropId();
-            group.monsters.put(config, monster);
+            addGuard(group, chest, config, slot.getValue(), angle);
             configs.add(config);
         }
         suite.monsters = configs;
@@ -137,6 +204,14 @@ public final class RegionalCampChests {
     public static void restoreRecordedKills(Scene scene, SceneGroupInstance instance) {
         var group = instance.getLuaGroup();
         if (group.campChestGuards.isEmpty() || instance.isCampChestsUnlocked()) return;
+        // Reconcile expired partial clears before counting any still-cooling guards.
+        boolean changed = false;
+        for (int config : group.campChestGuards) {
+            if (instance.isDefeatedChestGuard(config)
+                    && !OpenWorldSpawnHelper.isEntityRespawnBlocked(scene, group.id, config))
+                changed |= instance.reviveChestGuard(config);
+        }
+        if (changed) instance.save();
         for (int config : group.campChestGuards) {
             if (!instance.isDefeatedChestGuard(config)
                     && scene.getEntityByConfigId(config, group.id) == null

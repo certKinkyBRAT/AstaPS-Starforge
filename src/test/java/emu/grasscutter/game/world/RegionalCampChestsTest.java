@@ -9,6 +9,22 @@ import org.junit.jupiter.api.Test;
 
 class RegionalCampChestsTest {
     @Test
+    void aRespawnedGuardMustBeDefeatedAgainBeforeTheFirstUnlock() {
+        var group = SceneGroup.of(133509187);
+        group.campChestGuards = Set.of(187990, 187991, 187992);
+        var host = new Gson().fromJson("{}", SceneGroupInstance.class);
+        host.setLuaGroup(group);
+        assertTrue(host.defeatChestGuard(187990));
+        assertTrue(host.reviveChestGuard(187990));
+        assertTrue(host.defeatChestGuard(187991));
+        assertTrue(host.defeatChestGuard(187992));
+        assertFalse(host.isCampChestsUnlocked());
+        assertTrue(host.defeatChestGuard(187990));
+        assertTrue(host.isCampChestsUnlocked());
+        assertFalse(host.reviveChestGuard(187990));
+    }
+
+    @Test
     void onlyDistinctGuardDeathsInTheHostsCampUnlockItsChestAcrossReloads() {
         var group = SceneGroup.of(133403196);
         group.campChestGuards = Set.of(196001, 196004, 196005);
