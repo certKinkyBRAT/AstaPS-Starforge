@@ -66,12 +66,45 @@ class CharacterBalanceTest {
     void yoimiyaSkillTalentExposesTunedValueToBothParameterReaders() {
         var skill = gson.fromJson(
                 """
-                {"proudSkillGroupId":4932,"paramList":[0.38,10,18,1.38],"addProps":[]}
+                {"proudSkillId":493213,"proudSkillGroupId":4932,
+                 "paramList":[0.70597,10,18,1.70597],"addProps":[]}
                 """,
                 ProudSkillData.class);
         skill.onLoad();
         assertEquals(10f, skill.getParamList()[2]);
         assertEquals(10f, skill.getParamListMap().getFloat("3"));
+        assertEquals(6.90597f, skill.getParamList()[3], 0.00001f);
+        assertEquals(5.90597f, skill.getParamListMap().getFloat("1"), 0.00001f);
+        var skillData = gson.fromJson("{\"id\":10492,\"cdTime\":18}", AvatarSkillData.class);
+        assertEquals(10f, skillData.getCdTime());
+    }
+
+    @Test
+    void yoimiyaNormalAttackBuffOnlyChangesHitsTwoThreeAndFive() {
+        var skill = gson.fromJson(
+                """
+                {"proudSkillId":493110,"proudSkillGroupId":4931,
+                 "paramList":[0.6,1.2,1.5,0.8,1.8,2],"addProps":[]}
+                """,
+                ProudSkillData.class);
+        skill.onLoad();
+        org.junit.jupiter.api.Assertions.assertArrayEquals(
+                new float[] {0.6f, 3.7f, 4f, 0.8f, 4.3f, 2f}, skill.getParamList(), 0.00001f);
+    }
+
+    @Test
+    void yoimiyaBurstMultiplierOnlyChangesAurousBlazeExplosion() {
+        var skill = gson.fromJson(
+                """
+                {"proudSkillId":493913,"proudSkillGroupId":4939,
+                 "paramList":[2.703,2.5925,2,10],"addProps":[]}
+                """,
+                ProudSkillData.class);
+        skill.onLoad();
+        assertEquals(2.703f, skill.getParamList()[0]);
+        assertEquals(12.9625f, skill.getParamListMap().getFloat("2"), 0.00001f);
+        assertEquals(2f, skill.getParamList()[2]);
+        assertEquals(10f, skill.getParamList()[3]);
     }
 
     private AvatarSkillData skill(int id, int resourceCost) {

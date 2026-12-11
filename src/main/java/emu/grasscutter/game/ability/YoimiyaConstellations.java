@@ -18,26 +18,47 @@ final class YoimiyaConstellations {
     private static final int BURST_SKILL_ID = 10495;
     private static final int BURST_SKILL_GROUP = 4939;
     private static final int BURST_DURATION_INDEX = 3;
+    static final int SKILL_ID = 10492;
+    private static final int SKILL_GROUP = 4932;
+    private static final int NORMAL_ATTACK_ID = 10491;
+    private static final int NORMAL_ATTACK_GROUP = 4931;
 
     private YoimiyaConstellations() {}
 
     static Map<String, Float> overrides(Avatar avatar, String abilityName) {
         if (avatar.getAvatarId() != AVATAR_ID || abilityName == null) return Map.of();
-        return overrides(
-                abilityName,
-                avatar.getTalentIdList(),
-                "Avatar_Yoimiya_ElementalBurst_SetTag".equals(abilityName)
-                        ? baseBurstDuration(avatar)
-                        : 0f);
+        var unlocked = avatar.getTalentIdList();
+        if ("Avatar_Yoimiya_ElementalBurst_SetTag".equals(abilityName)) {
+            float[] params = effectiveSkillParams(avatar, BURST_SKILL_ID, BURST_SKILL_GROUP);
+            float duration = params != null && params.length > BURST_DURATION_INDEX
+                    ? params[BURST_DURATION_INDEX] : 10f;
+            var values = new HashMap<>(overrides(abilityName, unlocked, duration));
+            if (params != null && params.length > 1) values.put("Damage_Perhit", params[1]);
+            return values;
+        }
+        if ("Bullet_Yoimiya_NormalAttack_Handler".equals(abilityName)) {
+            float[] params = effectiveSkillParams(avatar, SKILL_ID, SKILL_GROUP);
+            var values = new HashMap<>(overrides(abilityName, unlocked, 0f));
+            if (params != null && params.length > 0) values.put("ElementalArtRaito", 1f + params[0]);
+            float[] normal = effectiveSkillParams(avatar, NORMAL_ATTACK_ID, NORMAL_ATTACK_GROUP);
+            if (normal != null && normal.length >= 5) {
+                values.put("NormalAttack_02", normal[1]);
+                values.put("NormalAttack_03", normal[2]);
+                values.put("NormalAttack_05", normal[4]);
+            }
+            return values;
+        }
+        return overrides(abilityName, unlocked, 0f);
     }
 
-    private static float baseBurstDuration(Avatar avatar) {
-        int level = avatar.getSkillLevelMap().getOrDefault(BURST_SKILL_ID, 1);
-        var skill = GameData.getProudSkillDataMap().get(BURST_SKILL_GROUP * 100 + level);
-        float[] params = skill == null ? null : skill.getParamList();
-        return params != null && params.length > BURST_DURATION_INDEX
-                ? params[BURST_DURATION_INDEX]
-                : 10f;
+    private static float[] effectiveSkillParams(Avatar avatar, int skillId, int skillGroup) {
+        if (avatar.getSkillDepot() == null) return null;
+        int baseLevel = avatar.getSkillLevelMap().getOrDefault(skillId, 1);
+        int bonus = avatar.getProudSkillBonusMap().getOrDefault(skillGroup, 0);
+        var rows = GameData.getProudSkillDataMap();
+        var skill = rows.get(skillGroup * 100 + Math.min(15, baseLevel + bonus));
+        if (skill == null) skill = rows.get(skillGroup * 100 + baseLevel);
+        return skill == null ? null : skill.getParamList();
     }
 
     static Map<String, Float> overrides(String abilityName, IntSet unlocked, float burstDuration) {
@@ -55,7 +76,7 @@ final class YoimiyaConstellations {
             case "Avatar_Yoimiya_Talent_ExtraBullet" ->
                     unlocked.contains(496) ? Map.of("Chance", 1f) : Map.of();
             case "Bullet_Yoimiya_NormalAttack_Handler" ->
-                    unlocked.contains(496) ? Map.of("TalentArrowRatio", 1f) : Map.of();
+                    unlocked.contains(496) ? Map.of("TalentArrowRatio", 4f) : Map.of();
             default -> Map.of();
         };
     }

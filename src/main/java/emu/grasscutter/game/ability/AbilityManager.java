@@ -891,6 +891,15 @@ public final class AbilityManager extends BasePlayerManager {
         var event = new PlayerUseSkillEvent(player, skillData, currentAvatar.getAvatar());
         if (!event.call()) return;
 
+        if (skillId == YoimiyaConstellations.SKILL_ID
+                && currentAvatar.getAvatar().getAvatarId() == YoimiyaConstellations.AVATAR_ID) {
+            player.sendPacket(new emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify(
+                    currentAvatar.getAvatar().getGuid(),
+                    skillId,
+                    Math.round(skillData.getCdTime() * 1000),
+                    skillData.getMaxChargeNum()));
+        }
+
         if (skillData.getCostElemVal() <= 0) {
             return;
         }
@@ -2055,10 +2064,6 @@ public final class AbilityManager extends BasePlayerManager {
         } else {
             abilities.add(newAbility);
         }
-        if (abilities.get(targetIndex) == newAbility) {
-            syncYoimiyaConstellations(newAbility, targetIndex + 1);
-        }
-
         if (abilityName != null && entity instanceof EntityClientGadget clientGadget) {
             var talentVars = GameData.getAbilityTalentVarMap().get(abilityName);
             if (talentVars != null && !talentVars.isEmpty()) {
@@ -2133,6 +2138,9 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                 }
             }
+        }
+        if (abilities.get(targetIndex) == newAbility) {
+            syncYoimiyaConstellations(newAbility, targetIndex + 1);
         }
     }
 
