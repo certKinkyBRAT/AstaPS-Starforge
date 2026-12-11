@@ -1357,6 +1357,15 @@ public class ScriptLib {
             if (climate != 0 && climate != 3 && climate != 4) return 1;
             if (scene.getSignoraClimate() != climate) {
                 scene.setSignoraClimate(climate);
+                if (climate == 0) {
+                    var moths =
+                            scene.getEntities().values().stream()
+                                    .filter(SignoraCombatStartHelper::isCrimsonLotusMoth)
+                                    .toList();
+                    scene.removeEntities(
+                            moths,
+                            VisionType.VisionType_VISION_REMOVE);
+                }
                 scene.getPlayers().stream()
                         .filter(p -> p.getSceneLoadState() == Player.SceneLoadState.LOADED)
                         .forEach(p -> SignoraCombatStartHelper.syncClimate(p, climate));

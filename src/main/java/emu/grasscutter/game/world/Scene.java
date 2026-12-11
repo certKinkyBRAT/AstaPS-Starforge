@@ -470,7 +470,12 @@ public class Scene {
     }
 
     public void removeEntity(GameEntity entity) {
-        this.removeEntity(entity, VisionType.VisionType_VISION_DIE);
+        // A moth has already played its pickup or expiry effect locally.
+        var visionType =
+                SignoraCombatStartHelper.isCrimsonLotusMoth(entity)
+                        ? VisionType.VisionType_VISION_REMOVE
+                        : VisionType.VisionType_VISION_DIE;
+        this.removeEntity(entity, visionType);
     }
 
     public synchronized void removeEntity(GameEntity entity, VisionType visionType) {
@@ -748,6 +753,10 @@ public class Scene {
     }
 
     public void killEntity(GameEntity target, int attackerId) {
+        if (SignoraCombatStartHelper.isCrimsonLotusMoth(target)) {
+            this.removeEntity(target);
+            return;
+        }
         BossTraceHelper.removed(target, "killed by " + attackerId);
         GameEntity attacker = null;
 

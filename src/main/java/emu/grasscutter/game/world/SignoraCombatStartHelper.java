@@ -1,6 +1,8 @@
 package emu.grasscutter.game.world;
 
+import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 
 /** Identifies the Cryo opening form in the two Narukami Island: Tenshukaku arenas. */
@@ -9,6 +11,13 @@ public final class SignoraCombatStartHelper {
 
     public static boolean hasWeeklyIntro(EntityMonster monster) {
         return isWeeklyForm(monster, 1003, 29050103);
+    }
+
+    public static boolean isCrimsonLotusMoth(GameEntity entity) {
+        return entity instanceof EntityGadget gadget
+                && gadget.getGadgetId() == 42905101
+                && gadget.getOwner() instanceof EntityMonster signora
+                && hasWeeklyIntro(signora);
     }
 
     public static boolean usesClientPlacement(EntityMonster monster, int gadgetId) {
