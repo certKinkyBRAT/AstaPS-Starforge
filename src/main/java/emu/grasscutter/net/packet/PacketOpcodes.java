@@ -1094,11 +1094,8 @@ public final class PacketOpcodes {
     public static final int _TakeDailyTaskScoreRewardRsp = 7357; // 7.1: 7226
     // public static final int FPCKPAHLBDD = 20060;
     // public static final int MLNGJJBBBMG = 9069;
-    // The client sends this when adding a party slot; opcode 2419 was read off a live session
-    // (see ARTIFACTS.md 50). Without it the handler is never registered - registerPacketHandler
-    // skips opcodes <= 0 - so the request landed on nobody and the client retried for a few
-    // seconds and gave up, which is why "add team" only ever produced a click response.
-    public static final int AddBackupAvatarTeamReq = 0; // 7.2 CmdId unknown (7.1: 2419)
+    // Party Setup "+" uses the 7.2 request/reply pair 29601/28148 (LunaGC_7.2.0 a19a39f2).
+    public static final int AddBackupAvatarTeamReq = 29601; // 7.1: 2419
     // public static final int JLGHHJBDLMD = 8258;
     public static final int LunaRiteSacrificeRsp = 0; // 7.2 CmdId unknown (7.1: 25613)
     public static final int CanUseSkillNotify = 3222; // 7.1: 918
@@ -1420,7 +1417,7 @@ public final class PacketOpcodes {
     public static final int FishBattleBeginRsp = 0; // 7.1 CmdId unknown (7.0: 9135)
     public static final int SpiceActivityFinishMakeSpiceRsp = 0; // 7.2 CmdId unknown (7.1: 20336)
     public static final int ChallengeDataNotify = 3386; // 7.1: 29437
-    public static final int AddBackupAvatarTeamRsp = 25919; // 7.1: 22904
+    public static final int AddBackupAvatarTeamRsp = 28148; // 7.1: 22904
     public static final int EvtCreateGadgetNotify = 3100; // 7.1: 22067
     public static final int TakeBackGivingItemRsp = 29228; // 7.1: 26864
     public static final int QuestTransmitRsp = 3380; // 7.1: 29015
