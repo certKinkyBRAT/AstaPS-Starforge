@@ -75,6 +75,39 @@ public class EntityMonster extends GameEntity {
     private boolean falseMoonAlertSent;
     private boolean moonwitherShadeAlertSent;
 
+    private boolean apepIntroSent;
+
+    private boolean isWeeklyApepOpening() {
+        return getGroupId() == 220179001 && getConfigId() == 1028
+                && getMonsterId() == 29080103 && getScene().getId() == 20179;
+    }
+
+    private void alertApepOnApproach() {
+        if (apepIntroSent || !isWeeklyApepOpening() || !isAlive()) return;
+        // The Stage1_Alert camera only plays within 25 m. Never force it on scene load.
+        if (!playerOnBattle.isEmpty()) {
+            apepIntroSent = true;
+            return;
+        }
+        for (var player : getScene().getPlayers()) {
+            if (player.getSceneLoadState() == Player.SceneLoadState.LOADED
+                    && player.getPosition().computeDistance(getPosition()) <= 23f) {
+                apepIntroSent = true;
+                getScene().broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+                break;
+            }
+        }
+    }
+
+    private int apepHeartTarget() {
+        if (getGroupId() != 220179001 || getScene().getId() != 20179) return 0;
+        // Karna attacks the Heart; Shiva must approach it before it can detonate.
+        if (getMonsterId() != 29080201 && getMonsterId() != 29080601) return 0;
+        var heart = getScene().getEntityByConfigId(1001, getGroupId());
+        return heart instanceof EntityGadget gadget && gadget.getGadgetId() == 70291046
+                ? heart.getId() : 0;
+    }
+
     public boolean isWeeklyApepFinalGuardian() {
         return getScene().getId() == 20179 && getGroupId() == 220179002
                 && getConfigId() == 1029 && getMonsterId() == 29080104;
@@ -501,6 +534,7 @@ public class EntityMonster extends GameEntity {
         super.onTick(sceneTime);
         startFalseMoonCombat();
         alertMoonwitherShade();
+        alertApepOnApproach();
         if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
         emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
@@ -820,13 +854,16 @@ public class EntityMonster extends GameEntity {
 
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
-        boolean needsFirstAlert = signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+        boolean apepIntro = isWeeklyApepOpening();
+        boolean needsFirstAlert = apepIntro || signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
                 || isMoonwitherShade()
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
+        int heartTarget = apepHeartTarget();
+        if (heartTarget != 0) aiInfo.putAiThreatMap(heartTarget, 1);
         // The weekly Doctor syncs his cooldowns even when the host has no attack target.
         // Seed the arena host only on spawn. The client handles later target changes.
         EntityAvatar falseMoonTarget = null;
@@ -888,6 +925,10 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        if (apepIntro && !apepIntroSent && playerOnBattle.isEmpty() && getPoseId() == 0) {
+            monsterInfo.setPoseId(1);
+        }
+        if (heartTarget != 0) monsterInfo.setAttackTargetId(heartTarget);
         if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
             monsterInfo.setPoseId(301).setInitPoseId(301);
         }

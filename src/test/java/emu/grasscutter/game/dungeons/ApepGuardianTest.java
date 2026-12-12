@@ -3,7 +3,10 @@ package emu.grasscutter.game.dungeons;
 import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
@@ -58,9 +61,39 @@ class ApepGuardianTest {
     }
 
     @Test
-    void weeklyOpeningAndUnrelatedSpawnsAreUntouched() {
+    void onlyHeartAttackersAreDirectedAtTheObjective() {
+        var gadgets = GameData.getGadgetDataMap();
+        boolean added = !gadgets.containsKey(70291046);
+        if (added) gadgets.put(70291046, JsonUtils.decode("{id:70291046,type:'Gadget'}", GadgetData.class));
+        try {
+            verifyHeartTargets();
+        } finally {
+            if (added) gadgets.remove(70291046);
+        }
+    }
+
+    private void verifyHeartTargets() {
+        for (int id : new int[] {29080201, 29080301, 29080401, 29080501, 29080601, 29080701}) {
+            var mob = spawn(id, 220179001, id == 29080601 ? 1049 : 1041);
+            var scene = mob.getScene();
+            assertEquals(0, mob.toProto().getMonster().getAttackTargetId());
+            var heart = new EntityGadget(scene, 70291046, new Position(100f, 10.271f, 100f));
+            heart.setGroupId(220179001);
+            heart.setConfigId(1001);
+            scene.getEntities().put(heart.getId(), heart);
+            var view = mob.toProto();
+            boolean attacker = id == 29080201 || id == 29080601;
+            assertEquals(attacker ? heart.getId() : 0, view.getMonster().getAttackTargetId());
+            assertEquals(attacker, view.getEntityAuthorityInfo().getAiInfo().containsAiThreatMap(heart.getId()));
+        }
+    }
+
+    @Test
+    void weeklyOpeningWaitsForAlertAndOtherSpawnsAreUntouched() {
         var first = spawn(29080103, 220179001, 1028).toProto();
         assertEquals(29080103, first.getMonster().getMonsterId());
+        assertFalse(first.getEntityAuthorityInfo().getAiInfo().getIsEnteredCombat());
+        assertEquals(1, first.getMonster().getPoseId());
         assertEquals(0, first.getMonster().getInitPoseId());
         assertEquals(0, first.getAnimatorParaList(0).getNameId());
         var unrelated = spawn(29080104, 220179001, 1029);
