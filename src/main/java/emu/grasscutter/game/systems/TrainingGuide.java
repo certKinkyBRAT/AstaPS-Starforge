@@ -45,7 +45,29 @@ public final class TrainingGuide {
         } catch (IOException | RuntimeException e) {
             Grasscutter.getLogger().error("Unable to load Training Guide profiles", e);
         }
+        var path = FileUtils.getDataUserPath("TrainingGuideProfiles.json");
+        if (Files.isRegularFile(path)) {
+            try (var reader = Files.newBufferedReader(path)) {
+                var overrides = JsonUtils.loadToList(reader, Profile.class);
+                for (var profile : overrides) {
+                    var choices = result.get(profile.avatarId());
+                    if (choices != null) choices.replaceAll(base -> compatible(base, profile) ? profile : base);
+                }
+            } catch (IOException | RuntimeException e) {
+                Grasscutter.getLogger().warn("Unable to load Training Guide overrides", e);
+            }
+        }
         return result;
+    }
+
+    static boolean compatible(Profile base, Profile profile) {
+        return base.avatarId() == profile.avatarId() && base.skillDepotId() == profile.skillDepotId()
+                && base.elementType() == profile.elementType() && base.talents().equals(profile.talents())
+                && profile.skills() != null && !profile.skills().isEmpty()
+                && base.talents().containsAll(profile.skills())
+                && profile.weapons() != null && !profile.weapons().isEmpty()
+                && profile.weapons().stream().allMatch(group -> group != null && !group.isEmpty()
+                        && group.stream().allMatch(id -> id != null && id > 0));
     }
 
     static Profile find(int avatarId, int element, int depot) {

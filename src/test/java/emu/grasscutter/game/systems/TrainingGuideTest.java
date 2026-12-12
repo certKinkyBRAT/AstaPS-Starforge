@@ -110,6 +110,17 @@ final class TrainingGuideTest {
     }
 
     @Test
+    void overrideMustMatchTheAvatarAndTalentSlots() {
+        var base = TrainingGuide.find(10000104, 0, 10401);
+        var custom = new TrainingGuide.Profile(base.avatarId(), base.elementType(), base.skillDepotId(),
+                List.of(11042), List.of(List.of(15401, 15403)), base.talents());
+        assertTrue(TrainingGuide.compatible(base, custom));
+        assertFalse(TrainingGuide.compatible(TrainingGuide.find(10000076, 0, 7601), custom));
+        assertFalse(TrainingGuide.compatible(base, new TrainingGuide.Profile(base.avatarId(),
+                base.elementType(), base.skillDepotId(), List.of(10765), custom.weapons(), base.talents())));
+    }
+
+    @Test
     void coversBothTravelersAndRecentCharacters() {
         for (int element : List.of(1,2,3,4,5,7,8)) {
             for (int traveler : List.of(10000005, 10000007)) {
