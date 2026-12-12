@@ -32,6 +32,7 @@ import emu.grasscutter.net.proto.SceneEntityInfoOuterClass.SceneEntityInfo;
 import emu.grasscutter.net.proto.SceneMonsterInfoOuterClass.SceneMonsterInfo;
 import emu.grasscutter.net.proto.SceneWeaponInfoOuterClass.SceneWeaponInfo;
 import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
@@ -45,6 +46,8 @@ import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
 import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
 import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketLifeStateChangeNotify;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
@@ -109,9 +112,18 @@ public class EntityMonster extends GameEntity {
         // without crediting the player for a kill or advancing cleansing progress.
         if (getGlobalAbilityValues().getOrDefault(
                 "_MONSTER_Apep_Underling_SeedOfAshura_SwallowTarget", 0f) != 1f) return;
-        if (getScene().getEntityByConfigId(1045, getGroupId()) instanceof EntityMonster predator
-                && predator.getMonsterId() == 29080301 && predator.isAlive()) {
-            getScene().removeEntity(this);
+        var scene = getScene();
+        synchronized (scene) {
+            if (scene.getEntityById(getId()) != this
+                    || !(scene.getEntityByConfigId(1045, getGroupId()) instanceof EntityMonster predator)
+                    || predator.getMonsterId() != 29080301 || !predator.isAlive()) return;
+
+            // VISION_DIE by itself leaves a full-HP copy on the client.
+            setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0f);
+            setDead(true);
+            scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(this, FightProperty.FIGHT_PROP_CUR_HP));
+            scene.broadcastPacket(new PacketLifeStateChangeNotify(predator, this, LifeState.LIFE_DEAD));
+            scene.removeEntity(this, VisionType.VisionType_VISION_REMOVE);
         }
     }
 

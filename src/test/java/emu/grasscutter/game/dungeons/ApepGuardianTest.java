@@ -15,13 +15,24 @@ import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.TestWorld;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.EntityFightPropUpdateNotifyOuterClass.EntityFightPropUpdateNotify;
+import emu.grasscutter.net.proto.LifeStateChangeNotifyOuterClass.LifeStateChangeNotify;
+import emu.grasscutter.net.proto.SceneEntityDisappearNotifyOuterClass.SceneEntityDisappearNotify;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.utils.JsonUtils;
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(ServerResourceFixture.class)
 class ApepGuardianTest {
     private static EntityMonster spawn(int id, int group, int config) {
+        return spawn(id, group, config, new ArrayList<>());
+    }
+
+    private static EntityMonster spawn(int id, int group, int config, List<BasePacket> sent) {
         var player = new TestWorld.TestPlayer() {
             private final TeamManager team = new TeamManager(this);
 
@@ -30,7 +41,12 @@ class ApepGuardianTest {
                 return team;
             }
         };
-        var scene = new TestWorld.TestScene(TestWorld.create(player), 20179, SceneType.SCENE_DUNGEON);
+        var scene = new TestWorld.TestScene(TestWorld.create(player), 20179, SceneType.SCENE_DUNGEON) {
+            @Override
+            public void broadcastPacket(BasePacket packet) {
+                sent.add(packet);
+            }
+        };
         player.setScene(scene);
         var data = JsonUtils.decode("{id:" + id + ",hpBase:100,affix:[]}", MonsterData.class);
         var monster = new EntityMonster(scene, data, new Position(), new Position(), 1);
@@ -84,8 +100,9 @@ class ApepGuardianTest {
     }
 
     @Test
-    void devourRemovesOnlyConsumedPreyAndRequiresALivePredator() {
-        var prey = spawn(29080201, 220179001, 1044);
+    void devourRemovesOnlyConsumedPreyAndRequiresALivePredator() throws Exception {
+        var sent = new ArrayList<BasePacket>();
+        var prey = spawn(29080201, 220179001, 1044, sent);
         var scene = prey.getScene();
         scene.getEntities().put(prey.getId(), prey);
         String prefix = "_MONSTER_Apep_Underling_SeedOfAshura_";
@@ -106,6 +123,20 @@ class ApepGuardianTest {
         prey.onAbilityValueUpdate();
         assertNull(scene.getEntityById(prey.getId()));
         assertSame(predator, scene.getEntityById(predator.getId()));
+        assertFalse(prey.isAlive());
+        prey.onAbilityValueUpdate();
+        assertEquals(0, ((TestWorld.TestScene) scene).kills);
+        assertEquals(3, sent.size());
+        var hp = EntityFightPropUpdateNotify.parseFrom(sent.get(0).getData());
+        assertEquals(prey.getId(), hp.getEntityId());
+        assertEquals(0f, hp.getFightPropMapOrThrow(FightProperty.FIGHT_PROP_CUR_HP.getId()));
+        var death = LifeStateChangeNotify.parseFrom(sent.get(1).getData());
+        assertEquals(prey.getId(), death.getEntityId());
+        assertEquals(predator.getId(), death.getSourceEntityId());
+        assertEquals(prey.getLifeState().getValue(), death.getLifeState());
+        var gone = SceneEntityDisappearNotify.parseFrom(sent.get(2).getData());
+        assertEquals(List.of(prey.getId()), gone.getEntityListList());
+        assertEquals(VisionType.VisionType_VISION_REMOVE, gone.getDisappearType());
     }
 
     @Test
