@@ -612,8 +612,19 @@ public final class DailyTaskGroupLifecycleTest {
                 "actual queued two-second recovery callback cannot recreate dormant remote wave");
         owner.position = center.clone();
         manager.loadActiveGroups(scene);
+        // Make this the fourth commission, with a payable bonus available.
+        for (int id = 1; id <= 3; id++) {
+            manager.getDailyTasks().add(
+                    gson.fromJson("{taskId:" + id + ",finished:true}", DailyTask.class));
+        }
+        GameData.getItemDataMap().put(
+                105005,
+                gson.fromJson("{id:105005,itemType:ITEM_MATERIAL,stackLimit:99999}", ItemData.class));
         for (int kill = 1; kill < 8; kill++)
             manager.onMonsterDeath(scene, group.id, owner.position);
+        check(
+                manager.getFinishedCount() == 4 && !manager.isScoreRewardTaken(),
+                "the last kill leaves the four-commission bonus available at Katheryne");
         check(
                 combatTask.isFinished() && combatTask.getProgress() == 8 && manager.saves == 8,
                 "actual normal death-notification chain reaches capped8/8");
@@ -677,6 +688,11 @@ public final class DailyTaskGroupLifecycleTest {
 
         M(Player p) {
             super(p);
+        }
+
+        @Override
+        public int getScoreRewardId() {
+            return 991001;
         }
 
         @Override

@@ -259,13 +259,12 @@ public final class DailyTaskCommand implements CommandHandler {
         @Override
         public void run() {
             if (!loadManager()) return;
-            if (!targetPlayer.getDailyTaskManager().claimScoreReward()) {
-                CommandOutput.sendMessage(
-                        sender,
-                        "The four-commission bonus cannot be claimed yet, was already claimed, or its reward data was unavailable.");
-                return;
-            }
-            CommandOutput.sendMessage(sender, "Daily commission completion bonus claimed.");
+            var manager = targetPlayer.getDailyTaskManager();
+            CommandOutput.sendMessage(
+                    sender,
+                    manager.hasCurrentBoard() && manager.isScoreRewardTaken()
+                            ? "Today's daily commission bonus has already been claimed."
+                            : "Complete all four daily commissions, then claim the bonus from Katheryne.");
         }
     }
 
