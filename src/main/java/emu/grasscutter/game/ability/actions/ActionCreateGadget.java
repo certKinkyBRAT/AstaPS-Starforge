@@ -253,6 +253,15 @@ public class ActionCreateGadget extends AbilityActionHandler {
                 && emu.grasscutter.game.dungeons.DoctorCastWall.isWallPiece(action.gadgetID)
                 && !createGadget.hasPos()) return true;
         if (action.gadgetID == 42904016 && !createGadget.hasPos()) return true;
+        // Narwhal's static DimensionGate sends a 400m shader cut to its owner.
+        // Modifier replays lack the attachment transform. Falling back to the
+        // monster origin can clip its body during Rise, WideRangeAttack or Devour.
+        // Devour's SLC_Whale_Eat_Player is independent of the large visual gate.
+        if (!createGadget.hasPos()
+                && (action.gadgetID == 42909010 || action.gadgetID == 42909011 || action.gadgetID == 42909029)
+                && entity instanceof EntityMonster whale && whale.getNarwhalDevour() != null) {
+            return true;
+        }
         // The client places Signora's temperature devices and moths. A modifier replay
         // without a position would leave an extra gadget at the boss.
         if (!createGadget.hasPos()

@@ -9,6 +9,7 @@ import emu.grasscutter.data.excels.EnvAnimalGatherConfigData;
 import emu.grasscutter.data.excels.monster.*;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.ShogunTransformation;
+import emu.grasscutter.game.dungeons.NarwhalDevour;
 import emu.grasscutter.game.world.AzhdahaCombatStartHelper;
 import emu.grasscutter.game.world.SignoraCombatStartHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
@@ -280,6 +281,7 @@ public class EntityMonster extends GameEntity {
         return openingSeal;
     }
 
+    @Getter private final NarwhalDevour narwhalDevour;
     @Getter @Setter private int poseId;
     @Getter @Setter private int aiId = -1;
 
@@ -300,6 +302,8 @@ public class EntityMonster extends GameEntity {
 
         this.id = this.getWorld().getNextEntityId(EntityIdType.MONSTER);
         this.monsterData = monsterData;
+        this.narwhalDevour = scene.getId() == 20199 && monsterData.getId() == 29090101
+                ? new NarwhalDevour() : null;
         this.fightProperties = new Int2FloatOpenHashMap();
         this.position = new Position(pos);
         this.rotation = new Position(rot);
@@ -878,6 +882,9 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
+            monsterInfo.setPoseId(301).setInitPoseId(301);
+        }
         if (falseMoonTarget != null) {
             monsterInfo.setAttackTargetId(falseMoonTarget.getId()).setInitPoseId(getPoseId());
         }

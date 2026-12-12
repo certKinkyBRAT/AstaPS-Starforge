@@ -521,6 +521,9 @@ public class Scene {
         List<GameEntity> entities =
                 this.getEntities().values().stream()
                         .filter(entity -> entity != currentEntity)
+                        .filter(entity -> getId() != 20199
+                                || emu.grasscutter.game.dungeons.NarwhalDevour.visible(
+                                        entity.getGroupId(), entity.getConfigId(), player.getPosition().getX()))
                         .filter(gameEntity ->
                                 !(gameEntity instanceof Rebornable rebornable)
                                         || !rebornable.isInCD())

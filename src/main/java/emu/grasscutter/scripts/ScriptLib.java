@@ -1418,6 +1418,33 @@ public class ScriptLib {
         return TransPlayerToPos(var1);
     }
 
+    private EntityMonster narwhalBoss() {
+        var group = currentGroup.getIfExists();
+        if (group == null || group.id != 220199001) return null;
+        return emu.grasscutter.game.dungeons.NarwhalDevour.boss(getSceneScriptManager().getScene());
+    }
+
+    public boolean BeginNarwhalDevour() {
+        var boss = narwhalBoss();
+        return boss != null && boss.getNarwhalDevour().begin(boss);
+    }
+
+    public boolean PrepareNarwhalShadow() {
+        var boss = narwhalBoss();
+        return boss != null && boss.getNarwhalDevour().prepareShadow(boss.getScene());
+    }
+
+    public int CancelNarwhalDevour() {
+        var boss = narwhalBoss();
+        if (boss != null) boss.getNarwhalDevour().cancel();
+        return 0;
+    }
+
+    public boolean DefeatNarwhalShadow() {
+        var boss = narwhalBoss();
+        return boss != null && boss.getNarwhalDevour().defeated(boss);
+    }
+
     public int ReturnFromMoonwitherRealm() {
         var scene = getSceneScriptManager().getScene();
         var group = currentGroup.getIfExists();

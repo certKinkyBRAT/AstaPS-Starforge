@@ -170,6 +170,9 @@ public class HandlerEnterSceneDoneReq extends PacketHandler {
 
         // Rsp
         session.send(new PacketEnterSceneDoneRsp(player));
+        if (player.getSceneId() == 20199) {
+            emu.grasscutter.game.dungeons.NarwhalDevour.onLoaded(player);
+        }
         emu.grasscutter.game.beyond.BeyondHallSystem.onSceneEntryDone(player);
         if (emu.grasscutter.game.world.SignoraCombatStartHelper.isWeeklyArena(player.getScene())) {
             emu.grasscutter.game.world.SignoraCombatStartHelper.syncClimate(
