@@ -122,6 +122,7 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         ? resolveTarget(ability, target, action.target)
                         : ability.getOwner();
         if (entity == null) return false;
+        if (entity.getScene().blocksErodedAttack(action.gadgetID)) return true;
         if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksPyroHazard(entity.getScene(), action.gadgetID)) return true;
         if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksElementalAttack(
                 entity, ability.getData().abilityName)) {
