@@ -75,6 +75,11 @@ public class EntityMonster extends GameEntity {
     private boolean falseMoonAlertSent;
     private boolean moonwitherShadeAlertSent;
 
+    public boolean isWeeklyApepFinalGuardian() {
+        return getScene().getId() == 20179 && getGroupId() == 220179002
+                && getConfigId() == 1029 && getMonsterId() == 29080104;
+    }
+
     private boolean isMoonwitherShade() {
         return getGroupId() == 220335001 && getEntityTypeId() == 29130302;
     }
@@ -923,8 +928,10 @@ public class EntityMonster extends GameEntity {
             if (names.titleId() == 0 || names.specialNameId() == 0)
                 monsterInfo.setTitleId(121).setSpecialNameId(2012101);
         }
-        if (getScene().getId() == 20179 && getGroupId() == 220179002
-                && getConfigId() == 1029 && getMonsterId() == 29080104) {
+        if (isWeeklyApepFinalGuardian()) {
+            // The named boss bar is bound to the opening encounter slot. Only alias
+            // the client view: death, dungeon credit and the blossom use 220179002/1029.
+            monsterInfo.setGroupId(220179001).setConfigId(1028);
             monsterInfo.setTitleId(173).setSpecialNameId(2017301);
             // Stage3 starts with initial pose 11 and runs its attack set in pose 301.
             monsterInfo.setInitPoseId(11).setPoseId(getPoseId() == 0 ? 301 : getPoseId());
