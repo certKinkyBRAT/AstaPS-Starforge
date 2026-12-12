@@ -1,8 +1,12 @@
 # Training Guide on 7.2
 
-The bundled defaults cover 136 character and element combinations. They use the game's talent slots and available talent orders, with role-based priorities for the remaining characters. Weapon suggestions combine character-specific choices where available with general options by weapon class. These are starter suggestions. The client labels rank groups as usage tiers. High is the first group, Mid the next two and Low the remainder. No player usage data is collected.
+## Source and credit
 
-To customize the recommendations, place a JSON array in the configured data directory as `TrainingGuideProfiles.json` and restart the server. Use the bundled rows as a template. Match the character, element, depot and talent slots. List the desired skill IDs in priority order and group tied weapon IDs together. Unmatched characters retain their defaults. The server makes no network requests. For manual build research see the [Genshin Impact Helper Team guide](https://genshin-impact-helper-team.github.io/genshin-builds/en/).
+Weapon rankings and talent priorities are adapted with permission from the [Genshin Impact Helper Team guide](https://genshin-impact-helper-team.github.io/genshin-builds/en/). Copyright © 2026 Genshin Impact Helper Team contributors. See the [source revision and copyright notice](https://github.com/genshin-impact-helper-team/genshin-builds/blob/e83c849ee9321cb414b37cf683f5e255e200b8a7/LICENSE.md). This permission does not grant downstream redistribution rights.
+
+The bundled file maps the default builds from 129 pages to 136 character and element combinations, including both Travelers. The guide field records each page and build. Tied weapons share a rank. The client labels rank groups as usage tiers. High is the first group, Mid the next two and Low the remainder. No player usage data is collected.
+
+To customize the recommendations, place a JSON array in the configured data directory as `TrainingGuideProfiles.json` and restart the server. Use the bundled rows as a template. Match the character, element, depot and talent slots. List the desired skill IDs in priority order and group tied weapon IDs together. Unmatched characters retain their defaults. The server makes no network requests.
 
 Training Guide opens with a batch of recommendations (23630 → 9239). The response carries the original selection, flags, reason and client sequence. It includes one answer per request in the same order, including party members and the selected character. Single requests use the same recommendation logic.
 
