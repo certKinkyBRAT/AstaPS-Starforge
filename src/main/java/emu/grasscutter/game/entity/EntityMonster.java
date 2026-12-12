@@ -99,8 +99,32 @@ public class EntityMonster extends GameEntity {
         }
     }
 
-    private int apepHeartTarget() {
+    @Override
+    public void onAbilityValueUpdate() {
+        if (getMonsterId() != 29080201 || getGroupId() != 220179001 || getScene().getId() != 20179
+                || getConfigId() < 1041 || getConfigId() > 1044 || !isAlive()) return;
+
+        // TriggerTaunt only selects prey. SwallowTarget marks the actual consumption.
+        // The filtered KillSelf action handles gadgets, so retire this Karna here
+        // without crediting the player for a kill or advancing cleansing progress.
+        if (getGlobalAbilityValues().getOrDefault(
+                "_MONSTER_Apep_Underling_SeedOfAshura_SwallowTarget", 0f) != 1f) return;
+        if (getScene().getEntityByConfigId(1045, getGroupId()) instanceof EntityMonster predator
+                && predator.getMonsterId() == 29080301 && predator.isAlive()) {
+            getScene().removeEntity(this);
+        }
+    }
+
+    private int apepAttackTarget() {
         if (getGroupId() != 220179001 || getScene().getId() != 20179) return 0;
+        // Ashura's command position follows its prey. Keep the player as its combat
+        // target so it can chase them when Swallow switches it to Rage Mode.
+        if (getMonsterId() == 29080301 && getConfigId() == 1045) {
+            var host = getScene().getHost();
+            if (host == null || host.getScene() != getScene()) return 0;
+            var avatar = host.getTeamManager().getCurrentAvatarEntity();
+            return avatar != null && avatar.isAlive() ? avatar.getId() : 0;
+        }
         // Karna attacks the Heart; Shiva must approach it before it can detonate.
         if (getMonsterId() != 29080201 && getMonsterId() != 29080601) return 0;
         var heart = getScene().getEntityByConfigId(1001, getGroupId());
@@ -862,8 +886,8 @@ public class EntityMonster extends GameEntity {
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
-        int heartTarget = apepHeartTarget();
-        if (heartTarget != 0) aiInfo.putAiThreatMap(heartTarget, 1);
+        int apepTarget = apepAttackTarget();
+        if (apepTarget != 0) aiInfo.putAiThreatMap(apepTarget, 1);
         // The weekly Doctor syncs his cooldowns even when the host has no attack target.
         // Seed the arena host only on spawn. The client handles later target changes.
         EntityAvatar falseMoonTarget = null;
@@ -928,7 +952,7 @@ public class EntityMonster extends GameEntity {
         if (apepIntro && !apepIntroSent && playerOnBattle.isEmpty() && getPoseId() == 0) {
             monsterInfo.setPoseId(1);
         }
-        if (heartTarget != 0) monsterInfo.setAttackTargetId(heartTarget);
+        if (apepTarget != 0) monsterInfo.setAttackTargetId(apepTarget);
         if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
             monsterInfo.setPoseId(301).setInitPoseId(301);
         }

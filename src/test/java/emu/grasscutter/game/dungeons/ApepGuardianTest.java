@@ -6,8 +6,11 @@ import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.Position;
@@ -19,7 +22,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 class ApepGuardianTest {
     private static EntityMonster spawn(int id, int group, int config) {
-        var player = new TestWorld.TestPlayer();
+        var player = new TestWorld.TestPlayer() {
+            private final TeamManager team = new TeamManager(this);
+
+            @Override
+            public TeamManager getTeamManager() {
+                return team;
+            }
+        };
         var scene = new TestWorld.TestScene(TestWorld.create(player), 20179, SceneType.SCENE_DUNGEON);
         player.setScene(scene);
         var data = JsonUtils.decode("{id:" + id + ",hpBase:100,affix:[]}", MonsterData.class);
@@ -58,6 +68,44 @@ class ApepGuardianTest {
         assertEquals(220179001, resync.getMonster().getGroupId());
         assertEquals(1029, boss.getConfigId());
         assertEquals(220179002, boss.getGroupId());
+    }
+
+    @Test
+    void predatorKeepsAPlayerTargetForAfterDevour() {
+        var predator = spawn(29080301, 220179001, 1045);
+        var scene = predator.getScene();
+        var avatar = new EntityAvatar(scene, new Avatar());
+        scene.getHost().getTeamManager().getActiveTeam().add(avatar);
+        var view = predator.toProto();
+        assertEquals(avatar.getId(), view.getMonster().getAttackTargetId());
+        assertTrue(view.getEntityAuthorityInfo().getAiInfo().containsAiThreatMap(avatar.getId()));
+        predator.setGroupId(220179002);
+        assertEquals(0, predator.toProto().getMonster().getAttackTargetId());
+    }
+
+    @Test
+    void devourRemovesOnlyConsumedPreyAndRequiresALivePredator() {
+        var prey = spawn(29080201, 220179001, 1044);
+        var scene = prey.getScene();
+        scene.getEntities().put(prey.getId(), prey);
+        String prefix = "_MONSTER_Apep_Underling_SeedOfAshura_";
+        prey.getGlobalAbilityValues().put(prefix + "SwallowTarget", 1f);
+        prey.onAbilityValueUpdate();
+        assertSame(prey, scene.getEntityById(prey.getId()));
+        prey.getGlobalAbilityValues().clear();
+
+        var data = JsonUtils.decode("{id:29080301,hpBase:100,affix:[]}", MonsterData.class);
+        var predator = new EntityMonster(scene, data, new Position(), new Position(), 1);
+        predator.setGroupId(220179001);
+        predator.setConfigId(1045);
+        scene.getEntities().put(predator.getId(), predator);
+        prey.getGlobalAbilityValues().put(prefix + "TriggerTaunt", 1f);
+        prey.onAbilityValueUpdate();
+        assertSame(prey, scene.getEntityById(prey.getId()));
+        prey.getGlobalAbilityValues().put(prefix + "SwallowTarget", 1f);
+        prey.onAbilityValueUpdate();
+        assertNull(scene.getEntityById(prey.getId()));
+        assertSame(predator, scene.getEntityById(predator.getId()));
     }
 
     @Test
