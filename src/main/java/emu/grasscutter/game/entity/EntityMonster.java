@@ -18,6 +18,7 @@ import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.proto.AbilitySyncStateInfoOuterClass.AbilitySyncStateInfo;
+import emu.grasscutter.net.proto.AnimatorParameterValueInfoOuterClass.AnimatorParameterValueInfo;
 import emu.grasscutter.net.proto.AnimatorParameterValueInfoPairOuterClass.AnimatorParameterValueInfoPair;
 import emu.grasscutter.net.proto.EntityAuthorityInfoOuterClass.EntityAuthorityInfo;
 import emu.grasscutter.net.proto.EntityClientDataOuterClass.EntityClientData;
@@ -921,6 +922,16 @@ public class EntityMonster extends GameEntity {
             if (metaMonster != null) monsterInfo.setMarkFlag(metaMonster.mark_flag);
             if (names.titleId() == 0 || names.specialNameId() == 0)
                 monsterInfo.setTitleId(121).setSpecialNameId(2012101);
+        }
+        if (getScene().getId() == 20179 && getGroupId() == 220179002
+                && getConfigId() == 1029 && getMonsterId() == 29080104) {
+            monsterInfo.setTitleId(173).setSpecialNameId(2017301);
+            // Stage3 starts with initial pose 11 and runs its attack set in pose 301.
+            monsterInfo.setInitPoseId(11).setPoseId(getPoseId() == 0 ? 301 : getPoseId());
+            entityInfo.clearAnimatorParaList().addAnimatorParaList(
+                    AnimatorParameterValueInfoPair.newBuilder()
+                            .setNameId(62766189) // Animator.StringToHash("Stage")
+                            .setAnimatorPara(AnimatorParameterValueInfo.newBuilder().setIntVal(3)));
         }
         entityInfo.setMonster(monsterInfo);
 
