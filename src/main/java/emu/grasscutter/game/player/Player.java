@@ -802,8 +802,18 @@ public class Player implements PlayerHook, FieldFetch {
         return this.getProperty(PlayerProperty.PROP_PLAYER_WORLD_LEVEL);
     }
 
+    // The Training Guide uses the highest unlocked level, even while difficulty is reduced.
+    void syncWorldLevelLimit(boolean notify) {
+        int limit = properties.getOrDefault(PlayerProperty.PROP_PLAYER_WORLD_LEVEL_LIMIT.getId(), 0);
+        int current = properties.getOrDefault(PlayerProperty.PROP_PLAYER_WORLD_LEVEL.getId(), 0);
+        if (current > limit) {
+            setProperty(PlayerProperty.PROP_PLAYER_WORLD_LEVEL_LIMIT, current, notify);
+        }
+    }
+
     public boolean setWorldLevel(int level) {
         if (this.setProperty(PlayerProperty.PROP_PLAYER_WORLD_LEVEL, level)) {
+            syncWorldLevelLimit(true);
             if (this.world != null && this.world.getHost() == this) this.world.setWorldLevel(level);
             this.updateProfile();
             return true;
@@ -2002,6 +2012,7 @@ public class Player implements PlayerHook, FieldFetch {
         getQuestManager().onLogin();
 
         getStaminaManager().onPlayerLogin();
+        syncWorldLevelLimit(false);
         session.send(new PacketPlayerDataNotify(this));
         session.send(new PacketStoreWeightLimitNotify());
         session.send(new PacketPlayerStoreNotify(this));

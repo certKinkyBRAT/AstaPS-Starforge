@@ -71,6 +71,26 @@ public class PlayerProgress {
     /** rankLevel -> historical obtain count for handbook relic tasks. */
     private Map<Integer, Integer> handbookReliquaryHistoryCount;
 
+    // Level-up targets are UI preferences only. Publish a snapshot for asynchronous saves.
+    @Getter(AccessLevel.NONE)
+    private volatile Map<Integer, TrainingPlans.Goal> trainingPlans = Map.of();
+
+    public Map<Integer, TrainingPlans.Goal> trainingPlans() {
+        return trainingPlans == null ? Map.of() : trainingPlans;
+    }
+
+    public synchronized boolean updateTrainingPlan(int id, TrainingPlans.Goal goal) {
+        var next = new java.util.LinkedHashMap<>(trainingPlans());
+        if (goal == null) {
+            if (next.remove(id) == null) return false;
+        } else {
+            if (!next.containsKey(id) && next.size() >= TrainingPlans.MAX_PLANS) return false;
+            next.put(id, goal);
+        }
+        trainingPlans = next;
+        return true;
+    }
+
     public PlayerProgress() {
         this.questProgressCountMap = new ConcurrentHashMap<>();
         this.completedDungeons = new IntArrayList();

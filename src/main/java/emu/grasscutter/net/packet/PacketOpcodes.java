@@ -2636,6 +2636,12 @@ public final class PacketOpcodes {
     // public static final int HCONJAHFJPO = 26497;
     // public static final int PNHPNOEGAND = 8406;
     public static final int _GetWidgetQuickSlotListRsp = 9610; // 7.1: 5047
+    public static final int AvatarTrainingPlanDataNotify = 26325; // GKIJGHAKIDJ
+    public static final int AddAvatarTrainingPlanReq = 4228; // CFMBGAHGAGA
+    public static final int RemoveAvatarTrainingPlanReq = 262; // LMLAOOJDBAG
+    public static final int SetAvatarTrainingPlanReq = 21520; // OOLFLNOCFLI
+    public static final int GetGameplayRecommendationBatchReq = 23630; // HNCIKMFJNMH
+    public static final int GetGameplayRecommendationBatchRsp = 9239; // MMKCGHINFFE
     public static final int GetGameplayRecommendationReq = 3515; // 7.1: 79
     public static final int _AnecdoteFinishNotify = 28396; // 7.1: 406
     public static final int EvtLocalGadgetOwnerLeaveSceneNotify = 9176; // 7.1: 3095
