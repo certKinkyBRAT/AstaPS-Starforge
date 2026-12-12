@@ -7,6 +7,7 @@ import emu.grasscutter.game.inventory.EquipType;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.GHOKJJIDEFHOuterClass.GHOKJJIDEFH;
+import emu.grasscutter.net.proto.GOHGOEGPIACOuterClass.GOHGOEGPIAC;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquaryResponseOuterClass.GameplayRecommendationElementReliquaryResponse;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquarySetResponse._GameplayRecommendationElementReliquarySetResponse;
 import emu.grasscutter.net.proto.GameplayRecommendationReliquaryMainPropDataOuterClass.GameplayRecommendationReliquaryMainPropData;
@@ -161,16 +162,20 @@ final class ArtifactRecommendations {
             return new Key(avatarId, elementType == null ? 0 : elementType.getValue());
         }
 
-        List<GameplayRecommendationReliquaryMainPropData> mainProps(int slot) {
-            var props = switch (EquipType.getTypeByValue(slot)) {
+        private List<Integer> mainStatTypes(EquipType slot) {
+            return switch (slot) {
                 case EQUIP_BRACER -> List.of(FightProperty.FIGHT_PROP_HP.getId());
                 case EQUIP_NECKLACE -> List.of(FightProperty.FIGHT_PROP_ATTACK.getId());
                 case EQUIP_SHOES -> sands;
                 case EQUIP_RING -> goblet;
                 case EQUIP_DRESS -> circlet;
-                default -> null;
+                default -> List.of();
             };
-            if (props == null) return List.of();
+        }
+
+        List<GameplayRecommendationReliquaryMainPropData> mainProps(int slot) {
+            var props = mainStatTypes(EquipType.getTypeByValue(slot));
+            if (props == null || props.isEmpty()) return List.of();
             int depot = switch (EquipType.getTypeByValue(slot)) {
                 case EQUIP_BRACER -> 4000;
                 case EQUIP_NECKLACE -> 2000;
@@ -199,9 +204,13 @@ final class ArtifactRecommendations {
             return result;
         }
 
+        private static List<Integer> statTypes(List<Integer> props) {
+            if (props == null) return List.of();
+            return props.stream().filter(id -> id != null && id > 0).distinct().toList();
+        }
+
         List<IEKIAKEBONH> minorProps() {
-            if (minor == null) return List.of();
-            var ids = minor.stream().filter(id -> id != null && id > 0).distinct().toList();
+            var ids = statTypes(minor);
             var result = new ArrayList<IEKIAKEBONH>();
             for (int index = 0; index < ids.size(); index++) {
                 result.add(IEKIAKEBONH.newBuilder()
@@ -211,6 +220,25 @@ final class ArtifactRecommendations {
                         .build());
             }
             return result;
+        }
+
+        private GHOKJJIDEFH.Builder quickConfiguration() {
+            // The 7.2 set response shares BDKPHGAIMOL and KLNMIAOLHJI with
+            // ReliquaryWearCustomData (main and append FightProperty types).
+            // The separate slot recommendation packets use main affix IDs instead.
+            var data = GHOKJJIDEFH.newBuilder().addAllKLNMIAOLHJI(statTypes(minor));
+            var main = new LinkedHashSet<Integer>();
+            for (var slot : List.of(EquipType.EQUIP_SHOES, EquipType.EQUIP_RING, EquipType.EQUIP_DRESS)) {
+                var types = statTypes(mainStatTypes(slot));
+                if (types.isEmpty()) continue;
+                main.addAll(types);
+                var weights = GOHGOEGPIAC.newBuilder();
+                for (int i = 0; i < types.size(); i++) {
+                    weights.putOCLELJGDKOL(types.get(i), share(types.size(), i));
+                }
+                data.putCKFFNJNLIJM(slot.getValue(), weights.build());
+            }
+            return data.addAllBDKPHGAIMOL(main);
         }
 
         List<GHOKJJIDEFH> setData() {
@@ -225,9 +253,7 @@ final class ArtifactRecommendations {
             var result = new ArrayList<GHOKJJIDEFH>();
             for (int index = 0; index < groups.size(); index++) {
                 var group = groups.get(index);
-                var data = GHOKJJIDEFH.newBuilder()
-                        .setPermillage(share(groups.size(), index))
-                        .addAllBDKPHGAIMOL(group);
+                var data = quickConfiguration().setPermillage(share(groups.size(), index));
                 int pieces = 4 / group.size();
                 for (int id : group) {
                     data.putNNFOOLCKFEF(id, pieces);
