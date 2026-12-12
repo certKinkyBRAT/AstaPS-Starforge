@@ -18,6 +18,7 @@ import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.proto.AbilitySyncStateInfoOuterClass.AbilitySyncStateInfo;
+import emu.grasscutter.net.proto.AnimatorParameterValueInfoOuterClass.AnimatorParameterValueInfo;
 import emu.grasscutter.net.proto.AnimatorParameterValueInfoPairOuterClass.AnimatorParameterValueInfoPair;
 import emu.grasscutter.net.proto.EntityAuthorityInfoOuterClass.EntityAuthorityInfo;
 import emu.grasscutter.net.proto.EntityClientDataOuterClass.EntityClientData;
@@ -31,6 +32,7 @@ import emu.grasscutter.net.proto.SceneEntityInfoOuterClass.SceneEntityInfo;
 import emu.grasscutter.net.proto.SceneMonsterInfoOuterClass.SceneMonsterInfo;
 import emu.grasscutter.net.proto.SceneWeaponInfoOuterClass.SceneWeaponInfo;
 import emu.grasscutter.net.proto.ServantInfoOuterClass.ServantInfo;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.data.*;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
@@ -44,6 +46,8 @@ import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
 import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
 import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketLifeStateChangeNotify;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
@@ -73,6 +77,77 @@ public class EntityMonster extends GameEntity {
     private boolean shogunInShieldPhase;
     private boolean falseMoonAlertSent;
     private boolean moonwitherShadeAlertSent;
+
+    private boolean apepIntroSent;
+
+    private boolean isWeeklyApepOpening() {
+        return getGroupId() == 220179001 && getConfigId() == 1028
+                && getMonsterId() == 29080103 && getScene().getId() == 20179;
+    }
+
+    private void alertApepOnApproach() {
+        if (apepIntroSent || !isWeeklyApepOpening() || !isAlive()) return;
+        // The Stage1_Alert camera only plays within 25 m. Never force it on scene load.
+        if (!playerOnBattle.isEmpty()) {
+            apepIntroSent = true;
+            return;
+        }
+        for (var player : getScene().getPlayers()) {
+            if (player.getSceneLoadState() == Player.SceneLoadState.LOADED
+                    && player.getPosition().computeDistance(getPosition()) <= 23f) {
+                apepIntroSent = true;
+                getScene().broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+                break;
+            }
+        }
+    }
+
+    @Override
+    public void onAbilityValueUpdate() {
+        if (getMonsterId() != 29080201 || getGroupId() != 220179001 || getScene().getId() != 20179
+                || getConfigId() < 1041 || getConfigId() > 1044 || !isAlive()) return;
+
+        // TriggerTaunt only selects prey. SwallowTarget marks the actual consumption.
+        // The filtered KillSelf action handles gadgets, so retire this Karna here
+        // without crediting the player for a kill or advancing cleansing progress.
+        if (getGlobalAbilityValues().getOrDefault(
+                "_MONSTER_Apep_Underling_SeedOfAshura_SwallowTarget", 0f) != 1f) return;
+        var scene = getScene();
+        synchronized (scene) {
+            if (scene.getEntityById(getId()) != this
+                    || !(scene.getEntityByConfigId(1045, getGroupId()) instanceof EntityMonster predator)
+                    || predator.getMonsterId() != 29080301 || !predator.isAlive()) return;
+
+            // VISION_DIE by itself leaves a full-HP copy on the client.
+            setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0f);
+            setDead(true);
+            scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(this, FightProperty.FIGHT_PROP_CUR_HP));
+            scene.broadcastPacket(new PacketLifeStateChangeNotify(predator, this, LifeState.LIFE_DEAD));
+            scene.removeEntity(this, VisionType.VisionType_VISION_REMOVE);
+        }
+    }
+
+    private int apepAttackTarget() {
+        if (getGroupId() != 220179001 || getScene().getId() != 20179) return 0;
+        // Ashura's command position follows its prey. Keep the player as its combat
+        // target so it can chase them when Swallow switches it to Rage Mode.
+        if (getMonsterId() == 29080301 && getConfigId() == 1045) {
+            var host = getScene().getHost();
+            if (host == null || host.getScene() != getScene()) return 0;
+            var avatar = host.getTeamManager().getCurrentAvatarEntity();
+            return avatar != null && avatar.isAlive() ? avatar.getId() : 0;
+        }
+        // Karna attacks the Heart; Shiva must approach it before it can detonate.
+        if (getMonsterId() != 29080201 && getMonsterId() != 29080601) return 0;
+        var heart = getScene().getEntityByConfigId(1001, getGroupId());
+        return heart instanceof EntityGadget gadget && gadget.getGadgetId() == 70291046
+                ? heart.getId() : 0;
+    }
+
+    public boolean isWeeklyApepFinalGuardian() {
+        return getScene().getId() == 20179 && getGroupId() == 220179002
+                && getConfigId() == 1029 && getMonsterId() == 29080104;
+    }
 
     private boolean isMoonwitherShade() {
         return getGroupId() == 220335001 && getEntityTypeId() == 29130302;
@@ -495,6 +570,7 @@ public class EntityMonster extends GameEntity {
         super.onTick(sceneTime);
         startFalseMoonCombat();
         alertMoonwitherShade();
+        alertApepOnApproach();
         if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
         emu.grasscutter.game.dungeons.DoctorCastWall.onTick(this);
         if (emu.grasscutter.game.dungeons.TrounceDefeat.checkDoctor(this)) return;
@@ -814,13 +890,16 @@ public class EntityMonster extends GameEntity {
 
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
-        boolean needsFirstAlert = signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+        boolean apepIntro = isWeeklyApepOpening();
+        boolean needsFirstAlert = apepIntro || signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
                 || isMoonwitherShade()
                 || (getGroupId() == 220214001 && getConfigId() == 1002);
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
+        int apepTarget = apepAttackTarget();
+        if (apepTarget != 0) aiInfo.putAiThreatMap(apepTarget, 1);
         // The weekly Doctor syncs his cooldowns even when the host has no attack target.
         // Seed the arena host only on spawn. The client handles later target changes.
         EntityAvatar falseMoonTarget = null;
@@ -882,6 +961,10 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        if (apepIntro && !apepIntroSent && playerOnBattle.isEmpty() && getPoseId() == 0) {
+            monsterInfo.setPoseId(1);
+        }
+        if (apepTarget != 0) monsterInfo.setAttackTargetId(apepTarget);
         if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
             monsterInfo.setPoseId(301).setInitPoseId(301);
         }
@@ -921,6 +1004,18 @@ public class EntityMonster extends GameEntity {
             if (metaMonster != null) monsterInfo.setMarkFlag(metaMonster.mark_flag);
             if (names.titleId() == 0 || names.specialNameId() == 0)
                 monsterInfo.setTitleId(121).setSpecialNameId(2012101);
+        }
+        if (isWeeklyApepFinalGuardian()) {
+            // The named boss bar is bound to the opening encounter slot. Only alias
+            // the client view: death, dungeon credit and the blossom use 220179002/1029.
+            monsterInfo.setGroupId(220179001).setConfigId(1028);
+            monsterInfo.setTitleId(173).setSpecialNameId(2017301);
+            // Stage3 starts with initial pose 11 and runs its attack set in pose 301.
+            monsterInfo.setInitPoseId(11).setPoseId(getPoseId() == 0 ? 301 : getPoseId());
+            entityInfo.clearAnimatorParaList().addAnimatorParaList(
+                    AnimatorParameterValueInfoPair.newBuilder()
+                            .setNameId(62766189) // Animator.StringToHash("Stage")
+                            .setAnimatorPara(AnimatorParameterValueInfo.newBuilder().setIntVal(3)));
         }
         entityInfo.setMonster(monsterInfo);
 

@@ -1011,8 +1011,20 @@ public class SceneScriptManager {
         var toCreate = new ArrayList<GameEntity>();
         toCreate.addAll(getGadgetsInGroupSuite(groupInstance, suite));
         toCreate.addAll(getMonstersInGroupSuite(groupInstance, suite));
-        if (entities != null) entities.addAll(toCreate);
-        else this.addEntities(toCreate);
+        if (entities != null) {
+            entities.addAll(toCreate);
+        } else if (group.id == 220179002) {
+            // The arena is loaded by the time the Guardian arrives. Introduce it
+            // separately with the same MEET packet used for a scene refresh.
+            var guardians = toCreate.stream()
+                    .filter(e -> e instanceof EntityMonster m && m.isWeeklyApepFinalGuardian())
+                    .toList();
+            toCreate.removeAll(guardians);
+            addEntities(toCreate);
+            meetEntities(guardians);
+        } else {
+            addEntities(toCreate);
+        }
 
         registerRegionInGroupSuite(group, suite);
     }

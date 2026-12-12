@@ -1418,6 +1418,16 @@ public class ScriptLib {
         return TransPlayerToPos(var1);
     }
 
+    /** A same-scene transfer changes coordinates before the player finishes loading. */
+    public boolean IsApepFinalArenaLoaded() {
+        var scene = getSceneScriptManager().getScene();
+        if (scene.getId() != 20179 || scene.getPlayers().isEmpty()) return false;
+        var center = new Position(300f, 10.271f, 100f);
+        return scene.getPlayers().stream().allMatch(player ->
+                player.getSceneLoadState() == Player.SceneLoadState.LOADED
+                        && player.getPosition().computeDistance(center) <= 35);
+    }
+
     private EntityMonster narwhalBoss() {
         var group = currentGroup.getIfExists();
         if (group == null || group.id != 220199001) return null;
