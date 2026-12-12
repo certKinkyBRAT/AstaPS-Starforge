@@ -17,7 +17,7 @@ public class PacketPlayerPropNotify extends BasePacket {
                 PlayerPropNotify.newBuilder()
                         .putPropMap(
                                 prop.getId(),
-                                ProtoHelper.newPropValue(prop, player.getProperty(prop)))
+                                ProtoHelper.newPlayerPropValue(prop.getId(), player.getProperty(prop)))
                         .build();
 
         this.setData(proto);

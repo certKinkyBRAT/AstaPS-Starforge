@@ -7,6 +7,7 @@ import lombok.*;
 
 public class ShopInfo {
     @Getter @Setter private int goodsId = 0;
+    private int clientGoodsId;
     @Getter @Setter private ItemParamData goodsItem;
     @Getter @Setter private int scoin = 0;
     @Getter @Setter private List<ItemParamData> costItemList;
@@ -28,6 +29,24 @@ public class ShopInfo {
 
     public ShopInfo() {
         // Gson, and the goods the server builds itself
+    }
+
+    /**
+     * Tabbed shops look up the sheet by goods ID in the client's ShopGoods table.
+     * A display slot is local to the requested shop. Keep goodsId for saved stock
+     * so using a slot from another shop never changes that shop's purchase limits.
+     */
+    public int getClientGoodsId() {
+        return clientGoodsId > 0 ? clientGoodsId : goodsId;
+    }
+
+    public boolean isUnlimitedRefinementMaterial() {
+        return buyLimit == 0
+                && clientGoodsId > 0
+                && goodsId >= 202103
+                && goodsId <= 202129
+                && goodsItem.getId() == goodsId - 2000
+                && goodsItem.getCount() == 1;
     }
 
     public ShopInfo(ShopGoodsData sgd) {
