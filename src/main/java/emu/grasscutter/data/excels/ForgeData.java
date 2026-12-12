@@ -11,6 +11,8 @@ import lombok.Getter;
         loadPriority = LoadPriority.HIGHEST)
 @Getter
 public class ForgeData extends GameResource {
+    private static final int MYSTIC_ENHANCEMENT_ORE = 104013;
+
     @Getter
     private int id;
 
@@ -26,4 +28,14 @@ public class ForgeData extends GameResource {
     private int priority;
     private int forgePoint;
     private List<ItemParamData> materialItems;
+
+    // Both starting and cancelling an order must use the same point cost.
+    public int getForgePoint() {
+        return resultItemId == MYSTIC_ENHANCEMENT_ORE ? 0 : forgePoint;
+    }
+
+    public int getForgeTime() {
+        // The Resin recipe already produces six ores in five seconds.
+        return resultItemId == MYSTIC_ENHANCEMENT_ORE && resultItemCount == 1 ? 20 : forgeTime;
+    }
 }

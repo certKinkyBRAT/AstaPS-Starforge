@@ -10,11 +10,16 @@ import emu.grasscutter.data.excels.ForgeData;
 import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.ForgeStartReqOuterClass.ForgeStartReq;
 import emu.grasscutter.net.proto.ForgeStartRspOuterClass.ForgeStartRsp;
+import emu.grasscutter.net.proto.PlayerDataNotifyOuterClass.PlayerDataNotify;
+import emu.grasscutter.net.proto.PlayerPropNotifyOuterClass.PlayerPropNotify;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
+import emu.grasscutter.server.packet.send.PacketPlayerDataNotify;
+import emu.grasscutter.server.packet.send.PacketPlayerPropNotify;
 import java.util.ArrayList;
 import java.util.List;
 import org.junit.jupiter.api.*;
@@ -38,6 +43,47 @@ class ForgeStartValidationTest {
     void restore() {
         if (original == null) GameData.getForgeDataMap().remove(RECIPE);
         else GameData.getForgeDataMap().put(RECIPE, original);
+    }
+
+    @Test
+    void fourFullMysticOreOrdersAtZeroPointsStillChargeMaterialsAndTakeTwentySecondsEach()
+            throws Exception {
+        var recipe =
+                new Gson()
+                        .fromJson(
+                                """
+                                {"id":981001,"resultItemId":104013,"resultItemCount":1,
+                                "queueNum":10,"forgePoint":10000,"forgeTime":180,"scoinCost":50,
+                                "materialItems":[{"id":101003,"count":4}],"isDefaultShow":true}
+                                """,
+                                ForgeData.class);
+        GameData.getForgeDataMap().put(RECIPE, recipe);
+        player.points = 0;
+        for (int i = 0; i < 4; i++) {
+            assertEquals(Retcode.RET_SUCC_VALUE, start(10));
+            var order = player.getActiveForges().getLast();
+            assertEquals(0, order.getFinishedCount(order.getStartTime() + 19));
+            assertEquals(1, order.getFinishedCount(order.getStartTime() + 20));
+            assertEquals(200, order.getTotalFinishTimestamp() - order.getStartTime());
+        }
+        assertEquals(0, player.points);
+        assertEquals(40, player.inventory.paidCount);
+        assertEquals(Retcode.RET_FORGE_QUEUE_FULL_VALUE, start(1));
+    }
+
+    @Test
+    void exhaustedPointsStillAllowSelectingMysticOreButDoNotFundOtherRecipes()
+            throws Exception {
+        var prop = PlayerProperty.PROP_PLAYER_FORGE_POINT;
+        player.points = 0;
+        player.getProperties().put(prop.getId(), 0);
+        var login = PlayerDataNotify.parseFrom(new PacketPlayerDataNotify(player).getData());
+        var update = PlayerPropNotify.parseFrom(new PacketPlayerPropNotify(player, prop).getData());
+        assertEquals(100_000, login.getPropMapOrThrow(prop.getId()).getVal());
+        assertEquals(100_000, update.getPropMapOrThrow(prop.getId()).getIval());
+        assertEquals(0, player.getProperty(prop));
+        register(true);
+        assertEquals(Retcode.RET_FORGE_POINT_NOT_ENOUGH_VALUE, start(1));
     }
 
     @Test
@@ -97,6 +143,11 @@ class ForgeStartValidationTest {
         final TestInventory inventory = new TestInventory(this);
         int rank = 15;
         int points = 100;
+
+        @Override
+        public String getNickname() {
+            return "Traveler";
+        }
 
         @Override
         public int getLevel() {

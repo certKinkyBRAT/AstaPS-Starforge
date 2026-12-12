@@ -3,7 +3,7 @@ package emu.grasscutter.server.packet.send;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.PlayerDataNotifyOuterClass.PlayerDataNotify;
-import emu.grasscutter.net.proto.PropValueOuterClass.PropValue;
+import emu.grasscutter.utils.helpers.ProtoHelper;
 
 public class PacketPlayerDataNotify extends BasePacket {
 
@@ -18,15 +18,7 @@ public class PacketPlayerDataNotify extends BasePacket {
                         .setRegionId(player.getRegionId());
 
         player.getProperties()
-                .forEach((key, value) -> {
-                    p.putPropMap(
-                            key,
-                            PropValue.newBuilder()
-                                    .setType(key)
-                                    .setIval(value)
-                                    .setVal(value)
-                                    .build());
-                });
+                .forEach((key, value) -> p.putPropMap(key, ProtoHelper.newPlayerPropValue(key, value)));
 
         this.setData(p.build());
     }

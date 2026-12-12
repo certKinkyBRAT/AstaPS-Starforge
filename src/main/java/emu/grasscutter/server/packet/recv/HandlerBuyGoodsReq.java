@@ -42,14 +42,17 @@ public class HandlerBuyGoodsReq extends PacketHandler {
         }
 
         List<Integer> targetShopGoodsId = List.of(buyGoodsReq.getGoods().getGoodsId());
-        for (int goodsId : targetShopGoodsId) {
+        for (int clientGoodsId : targetShopGoodsId) {
             Optional<ShopInfo> sg2 =
-                    configShop.stream().filter(x -> x.getGoodsId() == goodsId).findFirst();
+                    configShop.stream()
+                            .filter(x -> x.getClientGoodsId() == clientGoodsId)
+                            .findFirst();
             if (sg2.isEmpty()) {
                 session.send(new PacketBuyGoodsRsp(Retcode.RET_SVR_ERROR));
                 continue;
             }
             ShopInfo sg = sg2.get();
+            int goodsId = sg.getGoodsId();
             int itemId = sg.getGoodsItem().getId();
             AvatarCostumeData costumeData = GameData.getAvatarCostumeDataItemIdMap().get(itemId);
 
@@ -112,6 +115,29 @@ public class HandlerBuyGoodsReq extends PacketHandler {
             costs.add(new ItemParamData(202, sg.getScoin()));
             costs.add(new ItemParamData(201, sg.getHcoin()));
             costs.add(new ItemParamData(203, sg.getMcoin()));
+            if (sg.isUnlimitedRefinementMaterial()) {
+                // Admit the full stack before charging. No stock counter is needed for
+                // unlimited materials, even if this player bought from an older listing.
+                var inventory = player.getInventory();
+                var result =
+                        inventory.addItems(
+                                List.of(new GameItem(itemId, buyCount)),
+                                ActionReason.Shop,
+                                InventoryAddPolicy.ALL_OR_NOTHING,
+                                () -> inventory.payItems(costs, buyCount),
+                                () -> {});
+                if (result.allAccepted()) {
+                    session.send(new PacketBuyGoodsRsp(buyGoodsReq.getShopType(), buyCount, 0, sg, 0));
+                } else {
+                    var status = result.entries().getFirst().status();
+                    session.send(
+                            new PacketBuyGoodsRsp(
+                                    status == InventoryAddResult.Status.AUTHORIZATION_FAILED
+                                            ? Retcode.RET_SHOP_CONTENT_NOT_MATCH
+                                            : Retcode.RET_PACK_EXCEED_MAX_WEIGHT));
+                }
+                continue;
+            }
             if (!player.getInventory().payItems(costs, buyCount)) {
                 session.send(new PacketBuyGoodsRsp(Retcode.RET_SHOP_CONTENT_NOT_MATCH));
                 continue;

@@ -21,6 +21,13 @@ public final class ShopGoodsBuilder {
             bought = Math.max(0, bought);
         }
         boolean soldOut = buyLimit > 0 && bought >= buyLimit;
+        int singleLimit = buyLimit > 0 ? buyLimit - bought : 0;
+        if (info.isUnlimitedRefinementMaterial()) {
+            // The borrowed weapon slots default to a single purchase. Explicitly allow
+            // a full material stack per transaction without imposing a stock limit.
+            singleLimit = 9_999;
+            bought = 0;
+        }
         int disableType = info.getDisableType();
         if (soldOut && disableType == 0) {
             disableType = DISABLE_TYPE_SOLD_OUT;
@@ -28,7 +35,7 @@ public final class ShopGoodsBuilder {
 
         ShopGoods.Builder goods =
                 ShopGoods.newBuilder()
-                        .setGoodsId(info.getGoodsId())
+                        .setGoodsId(info.getClientGoodsId())
                         .setGoodsItem(
                                 ItemParam.newBuilder()
                                         .setItemId(info.getGoodsItem().getId())
@@ -38,7 +45,7 @@ public final class ShopGoodsBuilder {
                         .setHcoin(info.getHcoin())
                         .setMcoin(info.getMcoin())
                         .setBuyLimit(buyLimit)
-                        .setSingleLimit(buyLimit > 0 ? buyLimit - bought : 0)
+                        .setSingleLimit(singleLimit)
                         .setBeginTime(info.getBeginTime())
                         .setEndTime(info.getEndTime())
                         .setMinLevel(info.getMinLevel())

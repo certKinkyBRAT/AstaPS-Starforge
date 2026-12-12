@@ -30,6 +30,52 @@ final class ShopPurchaseProtocolTest {
     private static final int STARDUST_ID = 222;
 
     @Test
+    void wagnerUsesTabbedClientSlotsWithoutSharingPurchaseLimits() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
+            assertNotNull(stream);
+            var shops =
+                    JsonUtils.decode(
+                            new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8),
+                            ShopTable[].class);
+            var stock =
+                    java.util.Arrays.stream(shops)
+                            .filter(s -> s.getShopId() == ShopType.SHOP_TYPE_BLACKSMITH.shopTypeId)
+                            .findFirst()
+                            .orElseThrow()
+                            .getItems();
+            assertEquals(27, stock.size());
+            var slots = new java.util.HashSet<Integer>();
+            var materials = new java.util.HashSet<Integer>();
+            for (var info : stock) {
+                var entry = ShopGoodsBuilder.fromShopInfo(info, 1, 0).build();
+                int slot = entry.getGoodsId();
+                assertTrue(slots.add(slot), "duplicate display slot " + slot);
+                int item = entry.getGoodsItem().getItemId();
+                assertTrue(item >= 200103 && item <= 200129);
+                assertTrue(materials.add(item));
+                assertNotEquals(info.getGoodsId(), slot);
+                // ShopGoodsExcelConfigData 7.2 sheet 4 only.
+                assertTrue(
+                        (slot >= 202001 && slot <= 202005)
+                                || (slot >= 601101 && slot <= 601105)
+                                || (slot >= 703101 && slot <= 703105)
+                                || (slot >= 801101 && slot <= 801105)
+                                || (slot >= 902006 && slot <= 902010)
+                                || (slot >= 1004201 && slot <= 1004205));
+                assertEquals(1, entry.getGoodsItem().getCount());
+                assertEquals(0, entry.getBuyLimit());
+                assertEquals(0, entry.getBoughtNum());
+                assertEquals(9_999, entry.getSingleLimit());
+                assertEquals(9_999, readVarints(entry.toByteArray()).get(1983));
+                assertEquals(1, entry.getCostItemListCount());
+                assertEquals(201, entry.getCostItemList(0).getItemId());
+                assertEquals(10_000, entry.getCostItemList(0).getCount());
+            }
+            assertEquals(27, materials.size());
+        }
+    }
+
+    @Test
     void advertisesRemainingPacksOnThe72Wire() throws Exception {
         var goods = ShopGoodsBuilder.fromShopInfo(stardustGoods(), 27, 0).build();
         var fields = readVarints(goods.toByteArray());
