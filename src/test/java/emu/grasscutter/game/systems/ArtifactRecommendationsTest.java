@@ -8,11 +8,13 @@ import emu.grasscutter.data.excels.reliquary.ReliquaryMainPropData;
 import emu.grasscutter.data.excels.reliquary.ReliquarySetData;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquaryRequestOuterClass.GameplayRecommendationElementReliquaryRequest;
 import emu.grasscutter.net.proto.GameplayRecommendationReliquaryRequestOuterClass.GameplayRecommendationReliquaryRequest;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetRequest._GameplayRecommendationReliquarySetRequest;
 import emu.grasscutter.net.proto.GameplayRecommendationSkillRequestOuterClass.GameplayRecommendationSkillRequest;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
 import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
 import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
+import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -60,6 +62,8 @@ final class ArtifactRecommendationsTest {
             assertEquals(0, reply.getRetcode());
             var set = reply.getKKEALIACELJ().getReliquaryDataList(0);
             assertEquals(Map.of(shimenawa, 4), set.getNNFOOLCKFEFMap());
+            assertEquals(List.of(6, 40, 20), set.getBDKPHGAIMOLList());
+            assertEquals(List.of(20, 22, 6, 28, 23), set.getKLNMIAOLHJIList());
             assertEquals(1000, set.getPermillage());
             assertEquals(5, reply.getBHLMMIHDOIACount());
             var goblet = reply.getBHLMMIHDOIA(3);
@@ -71,6 +75,43 @@ final class ArtifactRecommendationsTest {
         } finally {
             if (previous == null) sets.remove(shimenawa);
             else sets.put(shimenawa, previous);
+        }
+    }
+
+    @Test
+    void quickConfigurationUsesCharacterStatsEvenForTwoAnemoCharacters() throws Exception {
+        var sets = GameData.getReliquarySetDataMap();
+        var previous = new java.util.HashMap<Integer, ReliquarySetData>();
+        try {
+            for (int id : List.of(15002, 15027)) {
+                previous.put(id, sets.put(id, new Gson().fromJson(
+                        "{\"setId\":%d,\"setNeedNum\":[2,4]}".formatted(id), ReliquarySetData.class)));
+            }
+            for (int id : List.of(10000047, 10000075)) {
+                boolean kazuha = id == 10000047;
+                var request = GetGameplayRecommendationReq.newBuilder()
+                        .setAvatarId(id)
+                        .setReliquarySetRequest(_GameplayRecommendationReliquarySetRequest.getDefaultInstance())
+                        .build();
+                var reply = GetGameplayRecommendationRsp.parseFrom(
+                        ArtifactRecommendations.gameplay(request, 7).toByteArray());
+                assertEquals(id, reply.getAvatarId());
+                var set = reply.getReliquarySetResponse().getReliquaryDataList(0);
+                assertEquals(Map.of(kazuha ? 15002 : 15027, 4), set.getNNFOOLCKFEFMap());
+                assertEquals(kazuha ? List.of(28) : List.of(6, 44, 20), set.getBDKPHGAIMOLList());
+                assertEquals(kazuha ? List.of(23, 28, 20, 22) : List.of(20, 22, 6),
+                        set.getKLNMIAOLHJIList());
+                var stats = kazuha ? List.of(28, 28, 28) : List.of(6, 44, 20);
+                for (int slot = 3; slot <= 5; slot++) {
+                    assertEquals(Map.of(stats.get(slot - 3), 1000),
+                            set.getCKFFNJNLIJMOrThrow(slot).getOCLELJGDKOLMap());
+                }
+            }
+        } finally {
+            previous.forEach((id, value) -> {
+                if (value == null) sets.remove(id.intValue());
+                else sets.put(id.intValue(), value);
+            });
         }
     }
 
