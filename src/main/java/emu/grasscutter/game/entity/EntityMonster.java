@@ -914,6 +914,14 @@ public class EntityMonster extends GameEntity {
             monsterInfo.setAiConfigId(aiId);
         }
 
+        // Golden House starts with a form that lacks describeId. The client also
+        // needs the entity name, even when the scripted special name is valid.
+        if (getEntityTypeId() == 29030104 && getGroupId() == 220034001 && getConfigId() == 1001) {
+            entityInfo.setName("Childe");
+            if (metaMonster != null) monsterInfo.setMarkFlag(metaMonster.mark_flag);
+            if (names.titleId() == 0 || names.specialNameId() == 0)
+                monsterInfo.setTitleId(121).setSpecialNameId(2012101);
+        }
         entityInfo.setMonster(monsterInfo);
 
         return entityInfo.build();

@@ -11,6 +11,7 @@ public class SceneMonster extends SceneObject {
     public int drop_id;
     public boolean disableWander;
     public int title_id;
+    public int mark_flag;
     public int special_name_id;
     public String drop_tag;
     public List<Integer> affix;

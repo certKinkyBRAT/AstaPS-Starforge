@@ -23,6 +23,7 @@ public enum ActionReason {
     AreaExploreReward(18),
     UnlockPointReward(19),
     DungeonFirstPass(20),
+    BossDungeonFirstPassReward(1204),
     DungeonPass(21),
     ChangeElemType(23),
     FetterOpen(25),

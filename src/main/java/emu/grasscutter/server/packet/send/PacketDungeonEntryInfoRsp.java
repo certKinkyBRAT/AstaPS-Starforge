@@ -8,6 +8,8 @@ import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.DungeonEntryInfoOuterClass.DungeonEntryInfo;
 import emu.grasscutter.net.proto.DungeonEntryInfoRspOuterClass.DungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.DungeonEntryPointInfoOuterClass.DungeonEntryPointInfo;
+import emu.grasscutter.game.dungeons.TrounceFirstClear;
+import emu.grasscutter.game.player.PlayerProgress;
 import java.util.*;
 
 public class PacketDungeonEntryInfoRsp extends BasePacket {
@@ -26,6 +28,12 @@ public class PacketDungeonEntryInfoRsp extends BasePacket {
      */
     public PacketDungeonEntryInfoRsp(
             Map<ScenePointEntry, List<Integer>> entries, int playerLevel, boolean entryList) {
+        this(entries, playerLevel, entryList, null);
+    }
+
+    public PacketDungeonEntryInfoRsp(
+            Map<ScenePointEntry, List<Integer>> entries, int playerLevel, boolean entryList,
+            PlayerProgress progress) {
         super(PacketOpcodes.DungeonEntryInfoRsp);
         var response = DungeonEntryInfoRsp.newBuilder().setHGBKKNDDABP(entryList);
         for (var entry : entries.entrySet()) {
@@ -34,10 +42,11 @@ public class PacketDungeonEntryInfoRsp extends BasePacket {
                             entry.getKey().getPointData(),
                             entry.getValue(),
                             entry.getKey().getSceneId(),
-                            playerLevel);
+                            playerLevel, progress);
             response.addDungeonEntryPointList(point);
             if (response.getDungeonEntryPointListCount() == 1) {
                 response.setPointId(point.getPointId())
+                        .setFirstPassRewardStatus(point.getFirstPassRewardStatus())
                         .setRecommendDungeonId(point.getRecommendDungeonId())
                         .addAllDungeonEntryList(point.getDungeonEntryListList());
             }
@@ -47,7 +56,7 @@ public class PacketDungeonEntryInfoRsp extends BasePacket {
     }
 
     private static DungeonEntryPointInfo buildEntryPoint(
-            PointData pointData, List<Integer> additional, int sceneId, int playerLevel) {
+            PointData pointData, List<Integer> additional, int sceneId, int playerLevel, PlayerProgress progress) {
         if (pointData.getDungeonRandomList() != null
                 && pointData.getDungeonRandomList().length > 0) {
             pointData.updateDailyDungeon();
@@ -63,9 +72,12 @@ public class PacketDungeonEntryInfoRsp extends BasePacket {
                 DungeonEntryPointInfo.newBuilder()
                         .setPointId(pointData.getId())
                         .setSceneId(sceneId)
+                        .setFirstPassRewardStatus(TrounceFirstClear.status(
+                                progress, TrounceFirstClear.find(sceneId, pointData.getId())))
                         .setRecommendDungeonId(pickRecommend(dungeonIds, playerLevel));
         for (int id : dungeonIds) {
-            point.addDungeonEntryList(DungeonEntryInfo.newBuilder().setDungeonId(id));
+            point.addDungeonEntryList(DungeonEntryInfo.newBuilder().setDungeonId(id)
+                    .setIsPassed(progress != null && progress.getCompletedDungeons().contains(id)));
         }
         return point.build();
     }
