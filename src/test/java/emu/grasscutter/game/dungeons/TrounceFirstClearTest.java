@@ -19,6 +19,7 @@ import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.proto.DungeonEntryInfoRspOuterClass.DungeonEntryInfoRsp;
+import emu.grasscutter.server.packet.recv.HandlerTakeDungeonEntryFirstPassRewardReq;
 import emu.grasscutter.server.packet.send.PacketDungeonEntryInfoRsp;
 import emu.grasscutter.utils.JsonUtils;
 import java.util.*;
@@ -90,6 +91,64 @@ class TrounceFirstClearTest {
         return com.google.protobuf.UnknownFieldSet.parseFrom(response.getData());
     }
 
+    @Test
+    void capturedGoldenHouseClaimGrantsThreeMaterialsOnlyOnce() throws Exception {
+        var request = HexFormat.of().parseHex("7a02f807");
+        var entry = JsonUtils.decode("""
+                {"id":1016,"sceneId":3,"dungeonEntryId":218,"type":"DUNGEON_ENTRY_TYPE_TRIAL",
+                 "isShowInAdvHandbook":true,"DCIOPGEOALH":456002,"NKJIIAMEGAP":[106]}
+                """, DungeonEntryData.class);
+        var reward = new RewardData();
+        reward.rewardId = 456002;
+        var materials = List.of(113013, 113014, 113015);
+        reward.rewardItemList = materials.stream().map(id -> new ItemParamData(id, 1)).toList();
+        var player = new TestWorld.TestPlayer() {
+            int saves;
+            final List<Integer> received = new ArrayList<>();
+            @Override public void save() { saves++; }
+            @Override public Inventory getInventory() {
+                return new Inventory(this) {
+                    @Override public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
+                        assertEquals(ActionReason.BossDungeonFirstPassReward, reason);
+                        return new InventoryAddResult(items.stream().map(item -> {
+                            received.add(item.getItemId());
+                            assertEquals(1, item.getCount());
+                            return new InventoryAddResult.Entry(item.getItemId(), 1, 1, InventoryAddResult.Status.ADDED);
+                        }).toList());
+                    }
+                };
+            }
+        };
+        var oldEntry = GameData.getDungeonEntryDataMap().put(1016, entry);
+        var oldReward = GameData.getRewardDataMap().put(456002, reward);
+        var items = GameData.getItemDataMap();
+        var oldItems = new HashMap<Integer, ItemData>();
+        try {
+            for (int id : materials) {
+                oldItems.put(id, items.put(id, JsonUtils.decode(
+                        "{id:" + id + ",itemType:'ITEM_MATERIAL'}", ItemData.class)));
+            }
+            var progress = player.getPlayerProgress();
+            progress.getCompletedDungeons().add(105);
+            assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, request));
+            progress.getCompletedDungeons().add(106);
+            assertEquals(1, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, request));
+            assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, request));
+            assertEquals(materials, player.received);
+            assertEquals(1, player.saves);
+            assertEquals(List.of(1016L), statusFields(progress).getField(11).getVarintList());
+        } finally {
+            GameData.getDungeonEntryDataMap().remove(1016);
+            if (oldEntry != null) GameData.getDungeonEntryDataMap().put(1016, oldEntry);
+            GameData.getRewardDataMap().remove(456002);
+            if (oldReward != null) GameData.getRewardDataMap().put(456002, oldReward);
+            oldItems.forEach((id, old) -> {
+                if (old == null) items.remove(id.intValue());
+                else items.put(id.intValue(), old);
+            });
+        }
+    }
+
     private static DungeonEntryData entry() {
         return JsonUtils.decode("""
                 {"id":990943,"sceneId":993,"dungeonEntryId":218,
@@ -137,7 +196,7 @@ class TrounceFirstClearTest {
     }
 
     @Test
-    void grantRequiresAQualifyingClearAndSuccessfulInventoryAdmission() {
+    void grantRequiresAQualifyingClearAndSuccessfulInventoryAdmission() throws Exception {
         var entry = entry();
         var reward = new RewardData();
         reward.rewardId = entry.getFirstPassRewardId();
@@ -159,21 +218,36 @@ class TrounceFirstClearTest {
                 };
             }
         };
+        var packed = new java.io.ByteArrayOutputStream();
+        var ids = com.google.protobuf.CodedOutputStream.newInstance(packed);
+        ids.writeUInt32NoTag(entry.getId());
+        ids.writeUInt32NoTag(entry.getId());
+        ids.flush();
+        var wire = new java.io.ByteArrayOutputStream();
+        var stream = com.google.protobuf.CodedOutputStream.newInstance(wire);
+        stream.writeByteArray(15, packed.toByteArray());
+        stream.writeUInt32(15, 999999);
+        stream.flush();
+        byte[] payload = wire.toByteArray();
+        GameData.getDungeonEntryDataMap().put(entry.getId(), entry);
         GameData.getRewardDataMap().put(reward.rewardId, reward);
         GameData.getItemDataMap().put(990945,
                 JsonUtils.decode("{id:990945,itemType:'ITEM_MATERIAL'}", ItemData.class));
         try {
-            assertFalse(TrounceFirstClear.claim(player, entry));
+            assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, payload));
             assertEquals(0, player.attempts);
             player.getPlayerProgress().getCompletedDungeons().add(121);
-            assertFalse(TrounceFirstClear.claim(player, entry));
+            assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, payload));
             assertEquals(0, player.saves);
             player.reject = false;
-            assertTrue(TrounceFirstClear.claim(player, entry));
-            assertFalse(TrounceFirstClear.claim(player, entry));
+            assertThrows(java.io.IOException.class, () ->
+                    HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, Arrays.copyOf(payload, payload.length - 1)));
+            assertEquals(1, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, payload));
+            assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, payload));
             assertEquals(2, player.attempts);
             assertEquals(1, player.saves);
         } finally {
+            GameData.getDungeonEntryDataMap().remove(entry.getId());
             GameData.getRewardDataMap().remove(reward.rewardId);
             GameData.getItemDataMap().remove(990945);
         }

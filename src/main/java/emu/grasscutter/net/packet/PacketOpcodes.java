@@ -3132,6 +3132,7 @@ public final class PacketOpcodes {
 
     // Opcodes only this repository's handlers use (negative: never matches a packet).
     public static final int AvatarTraceEffectChangeNotify = -1001; // no 7.1 CmdId known
+    public static final int TakeDungeonEntryFirstPassRewardReq = 20423;
     public static final int GetDungeonEntryFirstPassRewardStatusReq = 23788;
     public static final int GetDungeonEntryFirstPassRewardStatusRsp = 9029;
     public static final int DungeonQuickOpenReq = 24777; // 7.1: 23939
