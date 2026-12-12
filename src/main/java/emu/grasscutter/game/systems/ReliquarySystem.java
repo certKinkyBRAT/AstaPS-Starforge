@@ -14,6 +14,8 @@ import emu.grasscutter.net.proto.DeleteReliquarySetSchemeReqOuterClass.DeleteRel
 import emu.grasscutter.net.proto.DeleteReliquarySetSchemeRspOuterClass.DeleteReliquarySetSchemeRsp;
 import emu.grasscutter.net.proto.DeleteReliquaryWearCustomDataReqOuterClass.DeleteReliquaryWearCustomDataReq;
 import emu.grasscutter.net.proto.GKEDIBFPBOPOuterClass.GKEDIBFPBOP;
+import emu.grasscutter.net.proto.GetGameplayRecommendationBatchReqOuterClass.GetGameplayRecommendationBatchReq;
+import emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
 import emu.grasscutter.net.proto.GetReliquaryDustReqOuterClass.GetReliquaryDustReq;
@@ -83,6 +85,7 @@ public final class ReliquarySystem {
         PacketOpcodes.PBPOECKENDB,
         PacketOpcodes.JDPEKGBJFDA,
         PacketOpcodes.GetGameplayRecommendationReq,
+        PacketOpcodes.GetGameplayRecommendationBatchReq,
         PacketOpcodes.GetReliquaryDustReq,
         PacketOpcodes.GetReliquaryDustSelectReq,
         PacketOpcodes.GetReliquaryPurchaseReq,
@@ -159,7 +162,22 @@ public final class ReliquarySystem {
                 case PacketOpcodes.PBPOECKENDB -> recommendation(PBPOECKENDB.parseFrom(data));
                 case PacketOpcodes.JDPEKGBJFDA -> saveAvatarFilter(JDPEKGBJFDA.parseFrom(data));
                 case PacketOpcodes.GetGameplayRecommendationReq ->
-                        gameplay(GetGameplayRecommendationReq.parseFrom(data));
+                        send(PacketOpcodes.GetGameplayRecommendationRsp,
+                                gameplay(GetGameplayRecommendationReq.parseFrom(data)));
+                case PacketOpcodes.GetGameplayRecommendationBatchReq -> {
+                    require(data.length <= 32768);
+                    var batch = GetGameplayRecommendationBatchReq.parseFrom(data);
+                    require(batch.getRequestsCount() <= 256);
+                    var result = GetGameplayRecommendationBatchRsp.newBuilder()
+                            .setAvatarId(batch.getAvatarId())
+                            .setReason(batch.getReason())
+                            .setPMLCEACCJEE(batch.getPMLCEACCJEE())
+                            .setKCHPLNLPHEJ(batch.getKCHPLNLPHEJ());
+                    for (var request : batch.getRequestsList()) {
+                        result.addResponses(gameplay(request));
+                    }
+                    send(PacketOpcodes.GetGameplayRecommendationBatchRsp, result.build());
+                }
                 default -> throw new IllegalArgumentException("未注册的圣遗物协议");
             }
         }
@@ -205,6 +223,8 @@ public final class ReliquarySystem {
                     case PacketOpcodes.JDPEKGBJFDA -> BDIEPNMGNIB.newBuilder();
                     case PacketOpcodes.GetGameplayRecommendationReq ->
                             GetGameplayRecommendationRsp.newBuilder();
+                    case PacketOpcodes.GetGameplayRecommendationBatchReq ->
+                            GetGameplayRecommendationBatchRsp.newBuilder();
                     default -> null;
                 };
         if (builder == null) return;
@@ -248,6 +268,8 @@ public final class ReliquarySystem {
                     case PacketOpcodes.JDPEKGBJFDA -> PacketOpcodes.BDIEPNMGNIB;
                     case PacketOpcodes.GetGameplayRecommendationReq ->
                             PacketOpcodes.GetGameplayRecommendationRsp;
+                    case PacketOpcodes.GetGameplayRecommendationBatchReq ->
+                            PacketOpcodes.GetGameplayRecommendationBatchRsp;
                     default -> 0;
                 };
         send(response, builder.build());
@@ -853,42 +875,10 @@ public final class ReliquarySystem {
         send(PacketOpcodes.BDIEPNMGNIB, BDIEPNMGNIB.getDefaultInstance());
     }
 
-    private void gameplay(GetGameplayRecommendationReq req) {
-        var artifactResponse =
-                ArtifactRecommendations.gameplay(req, recommendationElement(req.getAvatarId()));
-        if (artifactResponse != null) {
-            send(PacketOpcodes.GetGameplayRecommendationRsp, artifactResponse);
-            return;
-        }
-        var rsp =
-                GetGameplayRecommendationRsp.newBuilder()
-                        .setAvatarId(req.getAvatarId())
-                        .setType(req.getType());
-        boolean matched = false;
-        for (var entry : req.getAllFields().entrySet()) {
-            if (entry.getKey().getContainingOneof() == null
-                    || !(entry.getValue() instanceof Message request)) continue;
-            var field =
-                    rsp.getDescriptorForType()
-                            .findFieldByName(
-                                    entry.getKey().getName().replace("Request", "Response"));
-            if (field == null) continue;
-            var child = rsp.newBuilderForField(field);
-            for (var value : request.getAllFields().entrySet()) {
-                var target = child.getDescriptorForType().findFieldByName(value.getKey().getName());
-                if (target != null
-                        && target.getType() == value.getKey().getType()
-                        && target.isRepeated() == value.getKey().isRepeated()
-                        && target.getJavaType()
-                                != com.google.protobuf.Descriptors.FieldDescriptor.JavaType.MESSAGE
-                        && target.getJavaType()
-                                != com.google.protobuf.Descriptors.FieldDescriptor.JavaType.ENUM)
-                    child.setField(target, value.getValue());
-            }
-            rsp.setField(field, child.build());
-            matched = true;
-        }
-        if (!matched) rsp.setRetcode(Retcode.RET_FAIL_VALUE);
-        send(PacketOpcodes.GetGameplayRecommendationRsp, rsp.build());
+    private GetGameplayRecommendationRsp gameplay(GetGameplayRecommendationReq req) {
+        int element = recommendationElement(req.getAvatarId());
+        var response = ArtifactRecommendations.gameplay(req, element);
+        if (response == null) response = TrainingGuide.gameplay(req, element, player);
+        return response;
     }
 }

@@ -1,0 +1,14 @@
+syntax = "proto3";
+option java_package = "emu.grasscutter.net.proto";
+
+import "GetGameplayRecommendationRsp.proto";
+
+// MMKCGHINFFE
+message GetGameplayRecommendationBatchRsp {
+  bool KCHPLNLPHEJ = 1;
+  int32 retcode = 6;
+  uint32 PMLCEACCJEE = 7;
+  uint32 reason = 8;
+  repeated GetGameplayRecommendationRsp responses = 9;
+  uint32 avatar_id = 12;
+}

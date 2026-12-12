@@ -158,6 +158,7 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
 
         // Send notify after optional mass unlock so the login snapshot is complete.
         player.getSession().send(new PacketOpenStateUpdateNotify(this.player));
+        player.getSession().send(TrainingPlans.snapshot(player));
 
         // Offerings such as the Sacred Sakura: send PlayerOfferingDataNotify on login, otherwise
         // the
