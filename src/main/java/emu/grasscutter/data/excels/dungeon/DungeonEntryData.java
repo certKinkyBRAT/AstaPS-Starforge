@@ -17,6 +17,12 @@ public class DungeonEntryData extends GameResource {
     /** Native metadata determines whether this entrance offers a first-discovery reward. */
     private int rewardDataId;
 
+    @SerializedName(value = "firstPassRewardId", alternate = {"DCIOPGEOALH"})
+    private int firstPassRewardId;
+
+    @SerializedName(value = "firstPassDungeonIds", alternate = {"NKJIIAMEGAP"})
+    private int[] firstPassDungeonIds;
+
     private int sceneId;
     private DungunEntryType type;
     private DungeonEntryCondCombType condComb;

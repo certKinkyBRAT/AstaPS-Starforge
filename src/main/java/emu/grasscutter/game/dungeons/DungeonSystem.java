@@ -79,7 +79,9 @@ public final class DungeonSystem extends BaseGameSystem {
             if (entry == null || !"DungeonEntry".equals(entry.getPointData().getType())) continue;
             entries.put(entry, player.getQuestManager().questsForDungeon(entry));
         }
-        player.sendPacket(new PacketDungeonEntryInfoRsp(entries, player.getLevel(), entryList));
+
+        player.sendPacket(new PacketDungeonEntryInfoRsp(
+                entries, player.getLevel(), entryList, player.getPlayerProgress()));
     }
 
     public boolean triggerCondition(

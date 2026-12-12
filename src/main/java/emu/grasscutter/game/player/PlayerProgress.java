@@ -25,6 +25,21 @@ public class PlayerProgress {
      */
     private IntArrayList completedDungeons;
 
+    // One receipt per domain entrance, shared across rotations and independent of resin.
+    @Getter(AccessLevel.NONE)
+    private volatile Set<Integer> claimedTrounceEntries = Set.of();
+
+    public boolean hasClaimedTrounceEntry(int entryId) {
+        return claimedTrounceEntries != null && claimedTrounceEntries.contains(entryId);
+    }
+
+    public synchronized void recordTrounceClaim(int entryId) {
+        var entries = claimedTrounceEntries == null
+                ? new HashSet<Integer>() : new HashSet<>(claimedTrounceEntries);
+        entries.add(entryId);
+        claimedTrounceEntries = entries;
+    }
+
     // Replace the snapshot so an asynchronous player save can iterate it safely.
     @Getter(AccessLevel.NONE)
     private volatile Map<Integer, DungeonExitPoint> questDungeonExits = Map.of();
