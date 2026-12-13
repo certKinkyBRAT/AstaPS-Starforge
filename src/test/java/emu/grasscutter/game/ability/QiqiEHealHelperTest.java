@@ -17,8 +17,12 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
+import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.game.GameSessionManager;
 import emu.grasscutter.server.packet.send.PacketEvtBeingHealedNotify;
 import emu.grasscutter.server.scheduler.ServerTaskScheduler;
+import java.net.InetSocketAddress;
+import java.nio.ByteBuffer;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -97,6 +101,40 @@ class QiqiEHealHelperTest {
         while (elapsedMs < end * 1000) {
             elapsedMs += Configuration.GAME_INFO.tickRateMs;
             scheduler.runTasks();
+        }
+    }
+
+    @Test
+    void successiveHealsReachTheTransportWithIncreasingSequenceNumbers() throws Exception {
+        var frames = new ArrayList<byte[]>();
+        var session = new GameSession(null);
+        var tunnel = GameSession.class.getDeclaredField("tunnel");
+        tunnel.setAccessible(true);
+        tunnel.set(session, new GameSessionManager.KcpTunnel() {
+            public InetSocketAddress getAddress() { return new InetSocketAddress("127.0.0.1", 1); }
+            public void writeData(byte[] data) { frames.add(data); }
+            public void close() {}
+            public int getSrtt() { return 0; }
+        });
+        qiqi.setId(101);
+        ally.setId(102);
+        long previous = 0;
+        for (var target : List.of(qiqi, ally)) {
+            var packet = new PacketEvtBeingHealedNotify(qiqi, target, 3000f, 725.5f);
+            packet.shouldEncrypt = false;
+            session.send(packet);
+            assertEquals(1, frames.size());
+            var frame = ByteBuffer.wrap(frames.removeFirst());
+            assertEquals(0x4567, frame.getShort());
+            assertEquals(1642, frame.getShort());
+            var header = new byte[frame.getShort()];
+            var body = new byte[frame.getInt()];
+            frame.get(header).get(body);
+            var sequences = UnknownFieldSet.parseFrom(header).getField(3).getVarintList();
+            assertEquals(1, sequences.size(), "Missing standalone combat sequence");
+            assertTrue(sequences.getFirst() > previous);
+            previous = sequences.getFirst();
+            assertEquals(target.getId(), EvtBeingHealedNotify.parseFrom(body).getTargetId());
         }
     }
 

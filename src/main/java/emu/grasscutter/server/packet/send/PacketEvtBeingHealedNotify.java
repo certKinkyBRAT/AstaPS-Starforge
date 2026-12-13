@@ -17,9 +17,9 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
             float healAmount,
             float realHealAmount,
             String healTag) {
-        // The 7.2 client has a dedicated receive path for this event. Send it once,
-        // independently of the combat invocation sequence.
-        super(PacketOpcodes.EvtBeingHealedNotify);
+        // Standalone combat events take their sequence from PacketHead. Let GameSession
+        // stamp it for each recipient, including when the same heal is broadcast to co-op.
+        super(PacketOpcodes.EvtBeingHealedNotify, true);
         setData(EvtBeingHealedNotify.newBuilder()
                 .setSourceId(source != null ? source.getId() : target.getId())
                 .setTargetId(target.getId())
