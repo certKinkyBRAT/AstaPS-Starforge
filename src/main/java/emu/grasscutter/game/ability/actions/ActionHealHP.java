@@ -148,7 +148,7 @@ public final class ActionHealHP extends AbilityActionHandler {
                         .getScene()
                         .broadcastPacket(
                                 new PacketEvtBeingHealedNotify(
-                                        owner, healTarget, finalAmount, realHeal, healTag));
+                                        owner, healTarget, finalAmount, realHeal, healTag, abilityName));
             }
         }
 

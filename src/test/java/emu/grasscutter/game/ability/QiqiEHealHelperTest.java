@@ -131,6 +131,22 @@ class QiqiEHealHelperTest {
     }
 
     @Test
+    void dionaBurstFieldCarriesTheRestoredAmountAfterSwapping() throws Exception {
+        var diona = member(10000039);
+        diona.setId(103);
+        ally.setId(104);
+        var packet = new PacketEvtBeingHealedNotify(
+                diona, ally, 3000f, 725.5f, null, "Avatar_Diona_IceWine_Fog");
+        var entry = CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeList(0);
+        var fields = UnknownFieldSet.parseFrom(entry.getCombatData());
+        assertEquals(List.of(103L), fields.getField(4).getVarintList());
+        assertEquals(List.of(104L), fields.getField(8).getVarintList());
+        for (int field : List.of(9, 12)) {
+            assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(field).getFixed32List());
+        }
+    }
+
+    @Test
     void anotherHealerTargetingQiqiKeepsItsOriginalPacket() throws Exception {
         var packet = new PacketEvtBeingHealedNotify(ally, qiqi, 1500f, 500f);
         var data = CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeList(0).getCombatData();

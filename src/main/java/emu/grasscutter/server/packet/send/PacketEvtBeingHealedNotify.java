@@ -25,6 +25,16 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
             float healAmount,
             float realHealAmount,
             String healTag) {
+        this(source, target, healAmount, realHealAmount, healTag, "");
+    }
+
+    public PacketEvtBeingHealedNotify(
+            GameEntity source,
+            GameEntity target,
+            float healAmount,
+            float realHealAmount,
+            String healTag,
+            String abilityName) {
         super(PacketOpcodes.CombatInvocationsNotify, true);
 
         var healed =
@@ -32,9 +42,12 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
                         .setTargetId(target.getId())
                         .setHealTag(healTag != null ? healTag : "")
                         .setSourceId(source != null ? source.getId() : target.getId());
-        if (source instanceof EntityAvatar caster
+        // A field can own the action even when its caster has left the field.
+        boolean qiqi = source instanceof EntityAvatar caster
                 && caster.getAvatar() != null
-                && caster.getEntityTypeId() == QiqiEHealHelper.QIQI_AVATAR_ID) {
+                && caster.getEntityTypeId() == QiqiEHealHelper.QIQI_AVATAR_ID;
+        if (qiqi || "Avatar_Diona_IceWine_Fog".equals(abilityName)
+                || (abilityName != null && abilityName.startsWith("Avatar_Qiqi_"))) {
             // 7.2 reads floats 9 and 12, not the parked fields 20001/20003. Until a
             // capped-heal capture resolves their order, report the HP gained in both
             // slots so the popup cannot exceed the amount restored.
