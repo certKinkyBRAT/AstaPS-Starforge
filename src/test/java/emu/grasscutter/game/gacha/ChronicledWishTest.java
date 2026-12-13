@@ -173,6 +173,97 @@ class ChronicledWishTest {
         }
     }
 
+    private static GachaSystem alwaysLose() {
+        return new GachaSystem(null) {
+            @Override
+            public int randomRange(int min, int max) {
+                return max;
+            }
+        };
+    }
+
+    private static int pullFiveStar(GachaSystem system, Player player) {
+        var banner = system.getActiveBanner(player, 6666);
+        var path = player.getGachaInfo().getChronicleBanner();
+        path.setPity5(49);
+        return system.doPull(banner, path, system.new BannerPools(banner, player)).itemId();
+    }
+
+    @Test
+    void sameCategoryCarriesOneGuaranteeDirectlyOrThroughCancelAndRefresh() {
+        var system = alwaysLose();
+        var template = system.getGachaBanners().get(6666);
+        for (int[] pair : new int[][] {{1089, 1046}, {11501, 15516}}) {
+            for (boolean cancel : new boolean[] {false, true}) {
+                var player = player();
+                var path = player.getGachaInfo().getChronicleBanner();
+                path.changeWishItem(template, pair[0]);
+                assertNotEquals(pair[0], pullFiveStar(system, player));
+                assertEquals(1, path.getFailedChosenItemPulls());
+                path.setPity5(34);
+                path.setPity4(8);
+                if (cancel) {
+                    assertTrue(path.changeWishItem(template, 0));
+                    assertFalse(path.changeWishItem(template, 0));
+                    var cleared = system.toProto(player).getGachaInfoList(0);
+                    assertEquals(0, cleared.getWishItemId());
+                    assertEquals(0, cleared.getWishProgress());
+                }
+                assertTrue(path.changeWishItem(template, pair[1]));
+                assertFalse(path.changeWishItem(template, pair[1]));
+                var tab = system.toProto(player).getGachaInfoList(0);
+                assertEquals(pair[1], tab.getWishItemId());
+                assertEquals(1, tab.getWishProgress());
+                assertEquals(34, path.getPity5());
+                assertEquals(8, path.getPity4());
+                assertEquals(pair[1], pullFiveStar(system, player));
+                assertEquals(0, path.getFailedChosenItemPulls());
+                path.changeWishItem(template, pair[0]);
+                assertNotEquals(pair[0], pullFiveStar(system, player));
+            }
+        }
+    }
+
+    @Test
+    void changingCategoryForfeitsThePointEvenIfThePlayerSwitchesBack() {
+        var system = alwaysLose();
+        var template = system.getGachaBanners().get(6666);
+        for (int[] pair : new int[][] {{1089, 11501}, {15516, 1046}}) {
+            for (boolean cancel : new boolean[] {false, true}) {
+                var player = player();
+                var path = player.getGachaInfo().getChronicleBanner();
+                path.changeWishItem(template, pair[0]);
+                assertNotEquals(pair[0], pullFiveStar(system, player));
+                assertEquals(1, path.getFailedChosenItemPulls());
+                path.setPity5(37);
+                if (cancel) {
+                    path.changeWishItem(template, 0);
+                    system.toProto(player);
+                }
+                path.changeWishItem(template, pair[1]);
+                assertEquals(0, system.toProto(player).getGachaInfoList(0).getWishProgress());
+                path.changeWishItem(template, pair[0]);
+                assertEquals(37, path.getPity5());
+                assertEquals(0, path.getFailedChosenItemPulls());
+                assertNotEquals(pair[0], pullFiveStar(system, player));
+            }
+        }
+    }
+
+    @Test
+    void gettingAFiveStarWithoutASelectionEndsThePendingGuarantee() {
+        var system = alwaysLose();
+        var template = system.getGachaBanners().get(6666);
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        path.changeWishItem(template, 1089);
+        assertNotEquals(1089, pullFiveStar(system, player));
+        path.changeWishItem(template, 0);
+        pullFiveStar(system, player);
+        path.changeWishItem(template, 1046);
+        assertEquals(0, path.getFailedChosenItemPulls());
+    }
+
     @Test
     void excessFiveStarCopiesGrantOneStellaEachStartingAfterTheSixthConstellation() {
         var player = player();

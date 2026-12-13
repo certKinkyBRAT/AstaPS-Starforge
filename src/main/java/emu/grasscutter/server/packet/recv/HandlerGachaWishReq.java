@@ -53,13 +53,7 @@ public class HandlerGachaWishReq extends PacketHandler {
 
         PlayerGachaBannerInfo gachaInfo = session.getPlayer().getGachaInfo().getBannerInfo(banner);
 
-        // Fate Points are only lost when the chosen item actually changes; re-picking the same one
-        // keeps them.
-        boolean changed = gachaInfo.getWishItemId() != req.getItemId();
-        if (changed) {
-            gachaInfo.setFailedChosenItemPulls(0);
-            gachaInfo.setWishItemId(req.getItemId());
-        }
+        boolean changed = gachaInfo.changeWishItem(banner, req.getItemId());
 
         session.send(
                 new PacketGachaWishRsp(

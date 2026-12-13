@@ -200,6 +200,8 @@ public class GachaSystem extends BaseGameSystem {
             PlayerGachaBannerInfo gachaInfo) {
         int itemId = 0;
         int wishItemId = rarity == 5 ? banner.reconcileEpitomizedPath(gachaInfo) : 0;
+        // An uncharted five-star ends a cancelled course. Lower rarities keep it pending.
+        if (rarity == 5 && wishItemId == 0) gachaInfo.clearPendingChronicleWish();
         boolean epitomized = wishItemId != 0;
         boolean pityEpitomized =
                 (gachaInfo.getFailedChosenItemPulls()
