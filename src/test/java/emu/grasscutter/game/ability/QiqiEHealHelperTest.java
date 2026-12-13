@@ -16,8 +16,6 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.FightProperty;
-import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
-import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
 import emu.grasscutter.server.packet.send.PacketEvtBeingHealedNotify;
 import emu.grasscutter.server.scheduler.ServerTaskScheduler;
@@ -111,18 +109,15 @@ class QiqiEHealHelperTest {
             var packet = self
                     ? new PacketEvtBeingHealedNotify(qiqi, target, 3932.9658f, 3932.9658f)
                     : new PacketEvtBeingHealedNotify(qiqi, target, 492.09534f, 159.21582f, "test");
-            var combat = CombatInvocationsNotify.parseFrom(packet.getData());
-            assertEquals(1, combat.getInvokeListCount());
-            var entry = combat.getInvokeList(0);
-            assertEquals(CombatTypeArgument.CombatTypeArgument_COMBAT_BEING_HEALED_NTF,
-                    entry.getArgumentType());
-            // Inspect the actual wire tags independently of the generated heal schema.
-            var fields = UnknownFieldSet.parseFrom(entry.getCombatData());
+            // Inspect the standalone packet independently of the generated heal schema.
+            assertEquals(1642, packet.getOpcode());
+            var fields = UnknownFieldSet.parseFrom(packet.getData());
             assertEquals(List.of(101L), fields.getField(4).getVarintList());
             assertEquals(List.of((long) target.getId()), fields.getField(8).getVarintList());
             int bits = Float.floatToRawIntBits(self ? 3932.9658f : 159.21582f);
             assertEquals(List.of(bits), fields.getField(9).getFixed32List());
-            assertEquals(List.of(bits), fields.getField(12).getFixed32List());
+            int requested = Float.floatToRawIntBits(self ? 3932.9658f : 492.09534f);
+            assertEquals(List.of(requested), fields.getField(12).getFixed32List());
             assertFalse(fields.hasField(20001));
             assertFalse(fields.hasField(20003));
             assertFalse(fields.hasField(13));
@@ -135,21 +130,20 @@ class QiqiEHealHelperTest {
         var diona = member(10000039);
         diona.setId(103);
         ally.setId(104);
-        var packet = new PacketEvtBeingHealedNotify(
-                diona, ally, 3000f, 725.5f, null, "Avatar_Diona_IceWine_Fog");
-        var entry = CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeList(0);
-        var fields = UnknownFieldSet.parseFrom(entry.getCombatData());
+        var packet = new PacketEvtBeingHealedNotify(diona, ally, 3000f, 725.5f);
+        assertEquals(1642, packet.getOpcode());
+        var fields = UnknownFieldSet.parseFrom(packet.getData());
         assertEquals(List.of(103L), fields.getField(4).getVarintList());
         assertEquals(List.of(104L), fields.getField(8).getVarintList());
-        for (int field : List.of(9, 12)) {
-            assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(field).getFixed32List());
-        }
+        assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(9).getFixed32List());
+        assertEquals(List.of(Float.floatToRawIntBits(3000f)), fields.getField(12).getFixed32List());
     }
 
     @Test
-    void anotherHealerTargetingQiqiKeepsItsOriginalPacket() throws Exception {
+    void anotherHealerTargetingQiqiUsesTheSameDisplayPacket() throws Exception {
         var packet = new PacketEvtBeingHealedNotify(ally, qiqi, 1500f, 500f);
-        var data = CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeList(0).getCombatData();
+        assertEquals(1642, packet.getOpcode());
+        var data = packet.getData();
         var heal = EvtBeingHealedNotify.parseFrom(data);
         assertEquals(1500f, heal.getHealAmount());
         assertEquals(500f, heal.getRealHealAmount());
