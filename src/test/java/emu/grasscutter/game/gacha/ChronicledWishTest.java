@@ -33,92 +33,87 @@ class ChronicledWishTest {
     }
 
     @Test
-    void everyCharacterGetsExactlyOnePersonalizedTabAndMatchingPools() {
+    void everyCharacterRestrictsTheOnlyTabToItsThreeDisplayedFourStars() {
         var system = new GachaSystem(null);
         var player = player();
         var path = player.getGachaInfo().getChronicleBanner();
-        var selector = system.getGachaBanners().get(6666);
-        int[] cards = Arrays.stream(selector.getRateUpItems5()).filter(id -> id < 10000).toArray();
+        var template = system.getGachaBanners().get(6666);
+        assertEquals(1, system.getGachaBanners().size());
+        assertNull(system.getActiveBanner(player, 5099));
+        assertNull(system.getActiveBanner(player, 5098));
+        int[] cards = Arrays.stream(template.getRateUpItems5()).filter(id -> id < 10000).toArray();
         assertEquals(70, cards.length);
-        assertEquals(1, system.toProto(player).getGachaInfoListCount());
         for (int card : cards) {
             path.setWishItemId(card);
             path.setFailedChosenItemPulls(1);
+            path.setPity5(37);
             var tabs = system.toProto(player);
-            assertEquals(2, tabs.getGachaInfoListCount());
-            var tab = tabs.getGachaInfoList(1);
-            assertEquals(5099, tab.getScheduleId());
-            assertEquals(301, tab.getGachaType());
-            assertEquals(0, tab.getWishItemId());
-            assertEquals(0, tab.getWishMaxProgress());
-            assertEquals(0, tab.getWishProgress());
-            assertEquals(List.of(card), tab.getDisplayUp5ItemListList());
-            assertEquals(3, tab.getDisplayUp4ItemListList().stream().distinct().count());
-            assertEquals(
-                    GachaEpitomizedPrefabHelper.resolve(card).getPrefabPath(),
-                    tab.getGachaPrefabPath());
-            assertEquals(card, path.getWishItemId());
-            assertEquals(1, path.getFailedChosenItemPulls());
-
-            var banner = system.getActiveBanner(player, 5099);
+            assertEquals(1, tabs.getGachaInfoListCount());
+            var tab = tabs.getGachaInfoList(0);
+            assertEquals(6666, tab.getScheduleId());
+            assertEquals(500, tab.getGachaType());
+            assertEquals(template.getPrefabPath(), tab.getGachaPrefabPath());
+            assertEquals(146, tab.getDisplayChronicle5ItemListCount());
+            assertEquals(card, tab.getWishItemId());
+            assertEquals(1, tab.getWishProgress());
+            assertEquals(1, tab.getWishMaxProgress());
+            assertTrue(tab.getGachaProbUrl().endsWith("&character=" + card));
+            var banner = system.getActiveBanner(player, 6666);
+            assertSame(path, player.getGachaInfo().getBannerInfo(banner));
+            assertEquals(37, path.getPity5());
+            assertEquals(card, banner.getSelectedCharacterId());
             var pools = system.new BannerPools(banner, player);
-            assertArrayEquals(new int[] {card}, pools.rateUpItems5);
-            assertArrayEquals(
-                    Arrays.stream(cards).filter(id -> id != card).toArray(),
-                    pools.fallbackItems5Pool1);
-            assertEquals(0, pools.fallbackItems5Pool2.length);
-            assertEquals(3, pools.rateUpItems4.length);
-            assertArrayEquals(
-                    GachaEpitomizedPrefabHelper.resolve(card).getDisplayItemIds(), pools.rateUpItems4);
-            assertEquals(
-                    tab.getDisplayUp4ItemListList(),
-                    Arrays.stream(pools.rateUpItems4).boxed().toList());
-            for (int id : pools.rateUpItems4) {
-                assertTrue(Arrays.stream(selector.getFallbackItems4Pool1()).anyMatch(i -> i == id));
-            }
+            assertArrayEquals(template.getRateUpItems5(), pools.rateUpItems5);
+            assertEquals(3, Arrays.stream(pools.rateUpItems4).distinct().count());
+            assertArrayEquals(GachaEpitomizedPrefabHelper.resolve(card), pools.rateUpItems4);
+            var ids = Arrays.stream(pools.rateUpItems4).boxed().toList();
+            assertEquals(ids, tab.getDisplayUp4ItemListList());
+            assertEquals(1, tab.getGachaUpInfoList(1).getItemParentType());
+            assertEquals(ids, tab.getGachaUpInfoList(1).getItemIdListList());
             assertEquals(0, pools.fallbackItems4Pool1.length + pools.fallbackItems4Pool2.length);
             assertEquals(100, banner.getEventChance(4));
-            assertEquals(30, banner.getEventChance(5));
+            assertEquals(10000, banner.getWeight(4, 10));
             assertEquals(10000, banner.getWeight(5, 50));
             assertEquals(223, banner.getCost(10).getId());
             assertEquals(10, banner.getCost(10).getCount());
         }
-        assertEquals(0, system.getGachaBanners().get(5099).getRateUpItems5().length);
-        assertNull(system.getActiveBanner(player(), 5099));
     }
 
     @Test
-    void furinaUsesHerVersion61LineupInsteadOfHerDebutLineup() {
+    void switchingCharactersOrCancellingNeverChangesAnotherPlayersPool() {
         var system = new GachaSystem(null);
-        var player = player();
-        player.getGachaInfo().getChronicleBanner().setWishItemId(1089);
-        var tab = system.toProto(player).getGachaInfoList(1);
-        assertEquals("GachaShowPanel_A260", tab.getGachaPrefabPath());
-        assertEquals(List.of(1025, 1067, 1077), tab.getDisplayUp4ItemListList());
-    }
-
-    @Test
-    void cancellingOrChoosingAWeaponHidesTheTabWithoutStealingWeaponFate() {
-        var system = new GachaSystem(null);
-        var player = player();
-        var path = player.getGachaInfo().getChronicleBanner();
-        path.setWishItemId(1046);
+        var first = player();
+        var second = player();
+        var path = first.getGachaInfo().getChronicleBanner();
+        path.setWishItemId(1089);
+        second.getGachaInfo().getChronicleBanner().setWishItemId(1046);
+        var furina = system.getActiveBanner(first, 6666);
+        assertArrayEquals(new int[] {1025, 1067, 1077}, furina.getRateUpItems4());
+        path.setWishItemId(1002);
         assertArrayEquals(
-                new int[] {1097, 1025, 1065},
-                system.getActiveBanner(player, 5099).getRateUpItems4());
-        for (int id : new int[] {0, 1025, 11501}) {
+                new int[] {1043, 1045, 1072}, system.getActiveBanner(first, 6666).getRateUpItems4());
+        var template = system.getGachaBanners().get(6666);
+        for (int id : new int[] {0, 11501, 1025}) {
             path.setWishItemId(id);
-            path.setFailedChosenItemPulls(1);
-            assertNull(system.getActiveBanner(player, 5099));
-            var tabs = system.toProto(player);
-            assertEquals(1, tabs.getGachaInfoListCount());
+            var banner = system.getActiveBanner(first, 6666);
+            assertSame(template, banner);
+            assertEquals(0, banner.getSelectedCharacterId());
+            var pools = system.new BannerPools(banner, first);
+            assertEquals(0, pools.rateUpItems4.length);
+            assertTrue(pools.fallbackItems4Pool1.length > 3);
+            assertTrue(pools.fallbackItems4Pool2.length > 0);
+            var tab = system.toProto(first).getGachaInfoList(0);
+            assertEquals(0, tab.getDisplayUp4ItemListCount());
+            assertFalse(tab.getGachaProbUrl().contains("&character="));
+            assertEquals(
+                    List.of(1097, 1025, 1065),
+                    system.toProto(second).getGachaInfoList(0).getDisplayUp4ItemListList());
         }
-        assertEquals(11501, path.getWishItemId());
-        assertEquals(1, path.getFailedChosenItemPulls());
+        assertArrayEquals(new int[] {1025, 1067, 1077}, furina.getRateUpItems4());
     }
 
     @Test
-    void bothBannersRollThirtyPercentForTheSelectionThenGuaranteeAfterOneLoss() {
+    void chartedCharactersAndWeaponsKeepThirtyPercentAndOneLossGuarantee() throws Exception {
         class ControlledRoll extends GachaSystem {
             int roll;
 
@@ -131,147 +126,33 @@ class ChronicledWishTest {
                 return min == 1 && max == 100 ? roll : min;
             }
         }
-
         var system = new ControlledRoll();
         var player = player();
-        var chronicle = system.getActiveBanner(player, 6666);
         var path = player.getGachaInfo().getChronicleBanner();
         for (int chosen : new int[] {1002, 4150, 11501, 15516}) {
             path.setWishItemId(chosen);
-            for (int schedule : new int[] {6666, 5099}) {
-                if (schedule == 5099 && chosen >= 10000) continue;
-                var banner = system.getActiveBanner(player, schedule);
-                var pools = system.new BannerPools(banner, player);
-                var state = player.getGachaInfo().getBannerInfo(banner);
-                assertEquals(10000, banner.getWeight(5, 50));
-                for (int roll = 1; roll <= 100; roll++) {
-                    system.roll = roll;
-                    state.setConsecutiveFeaturedLosses(4);
-                    state.setPity5(49);
-                    var result = system.doPull(banner, state, pools);
-                    assertEquals(roll <= 30, result.itemId() == chosen);
-                    assertFalse(result.capturedRadiance());
-                    assertEquals(0, state.getPity5());
-                    assertEquals(
-                            roll > 30 && banner == chronicle ? 1 : 0,
-                            state.getFailedChosenItemPulls());
-                    assertEquals(
-                            roll > 30 && banner != chronicle ? 1 : 0,
-                            state.getFailedFeaturedItemPulls(5));
-                    if (roll > 30) {
-                        assertTrue(
-                                Arrays.stream(chronicle.getRateUpItems5())
-                                        .anyMatch(id -> id == result.itemId()));
-                        state.setPity5(49);
-                        assertEquals(chosen, system.doPull(banner, state, pools).itemId());
-                        assertEquals(0, state.getFailedFeaturedItemPulls(5));
-                        assertEquals(0, state.getFailedChosenItemPulls());
-                    }
+            var banner = system.getActiveBanner(player, 6666);
+            var pools = system.new BannerPools(banner, player);
+            for (int roll = 1; roll <= 100; roll++) {
+                system.roll = roll;
+                path.setPity5(49);
+                var result = system.doPull(banner, path, pools);
+                assertEquals(roll <= 30, result.itemId() == chosen);
+                assertFalse(result.capturedRadiance());
+                assertEquals(0, path.getPity5());
+                assertEquals(roll > 30 ? 1 : 0, path.getFailedChosenItemPulls());
+                if (roll > 30) {
+                    var packet = new PacketDoGachaRsp(banner, List.of(), path, true);
+                    var rsp = DoGachaRsp.parseFrom(packet.getData());
+                    assertTrue(rsp.getIsEpitomized());
+                    assertEquals(chosen, rsp.getWishItemId());
+                    assertEquals(1, rsp.getWishProgress());
+                    path.setPity5(49);
+                    assertEquals(chosen, system.doPull(banner, path, pools).itemId());
+                    assertEquals(0, path.getFailedChosenItemPulls());
                 }
             }
         }
-    }
-
-    @Test
-    void oneLossGuaranteesTheNextCharacterEvenAfterSwitching() throws Exception {
-        var system =
-                new GachaSystem(null) {
-                    @Override
-                    public int randomRange(int min, int max) {
-                        return max;
-                    }
-                };
-        var player = player();
-        var path = player.getGachaInfo().getChronicleBanner();
-        path.setWishItemId(1002);
-        var banner = system.getActiveBanner(player, 5099);
-        var state = player.getGachaInfo().getBannerInfo(banner);
-        assertNotSame(path, state);
-        assertInternalGuarantee(system, player, 1002, 0);
-        state.setPity5(49);
-        var offBanner = system.doPull(banner, state, system.new BannerPools(banner, player));
-        assertNotEquals(1002, offBanner.itemId());
-        assertTrue(offBanner.itemId() < 10000);
-        assertEquals(1, state.getFailedFeaturedItemPulls(5));
-        assertTrue(banner.isFeaturedGuaranteed(state, 5));
-        assertInternalGuarantee(system, player, 1002, 1);
-        path.setWishItemId(1046);
-        assertInternalGuarantee(system, player, 1046, 1);
-        banner = system.getActiveBanner(player, 5099);
-        assertSame(state, player.getGachaInfo().getBannerInfo(banner));
-        assertTrue(banner.isFeaturedGuaranteed(state, 5));
-        state.setPity5(49);
-        assertEquals(
-                1046,
-                system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
-        assertFalse(banner.isFeaturedGuaranteed(state, 5));
-        assertInternalGuarantee(system, player, 1046, 0);
-
-        // A saved counter from the previous two-loss rule must still pay out exactly once.
-        state.setFailedFeaturedItemPulls(5, 2);
-        state.setPity5(49);
-        assertEquals(
-                1046,
-                system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
-        assertInternalGuarantee(system, player, 1046, 0);
-    }
-
-    private static void assertInternalGuarantee(GachaSystem system, Player player, int selected, int points)
-            throws Exception {
-        var tab = system.toProto(player).getGachaInfoList(1);
-        assertEquals(0, tab.getWishItemId());
-        assertEquals(0, tab.getWishProgress());
-        assertEquals(0, tab.getWishMaxProgress());
-        var banner = system.getActiveBanner(player, 5099);
-        var state = player.getGachaInfo().getBannerInfo(banner);
-        var packet = new PacketDoGachaRsp(banner, List.of(), state, true);
-        var rsp = DoGachaRsp.parseFrom(packet.getData());
-        assertEquals(selected, tab.getDisplayUp5ItemList(0));
-        assertEquals(points, state.getFailedFeaturedItemPulls(5));
-        assertFalse(rsp.getIsEpitomized());
-        assertEquals(0, rsp.getWishItemId());
-        assertEquals(0, rsp.getWishProgress());
-        assertEquals(0, rsp.getWishMaxProgress());
-    }
-
-    @Test
-    void aChronicleLossAndACharacterLossEachPayOutOnTheirOwnBanner() {
-        var system =
-                new GachaSystem(null) {
-                    @Override
-                    public int randomRange(int min, int max) {
-                        return max;
-                    }
-                };
-        var player = player();
-        var path = player.getGachaInfo().getChronicleBanner();
-        path.setWishItemId(1002);
-        var chronicle = system.getActiveBanner(player, 6666);
-        var character = system.getActiveBanner(player, 5099);
-        var state = player.getGachaInfo().getBannerInfo(character);
-        var mixed = system.new BannerPools(chronicle, player);
-        var chars = system.new BannerPools(character, player);
-        state.setPity5(49);
-        path.setPity5(49);
-        assertNotEquals(1002, system.doPull(chronicle, path, mixed).itemId());
-        assertEquals(49, state.getPity5());
-        assertNotEquals(1002, system.doPull(character, state, chars).itemId());
-        assertEquals(1, system.toProto(player).getGachaInfoList(0).getWishProgress());
-        path.setPity5(49);
-        assertEquals(1002, system.doPull(chronicle, path, mixed).itemId());
-        assertEquals(0, system.toProto(player).getGachaInfoList(0).getWishProgress());
-        state.setPity5(49);
-        assertEquals(1002, system.doPull(character, state, chars).itemId());
-    }
-
-    @Test
-    void otherBannersAndFourStarGuaranteesStillUseOneLoss() {
-        var state = new PlayerGachaBannerInfo();
-        state.setFailedFeaturedItemPulls(5, 1);
-        state.setFailedFeaturedItemPulls(4, 1);
-        var system = new GachaSystem(null);
-        assertTrue(system.getGachaBanners().get(6666).isFeaturedGuaranteed(state, 5));
-        assertTrue(system.getGachaBanners().get(5099).isFeaturedGuaranteed(state, 4));
     }
 
     @Test

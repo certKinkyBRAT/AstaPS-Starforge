@@ -132,7 +132,7 @@ public final class GachaHandler implements Router {
             return;
         }
 
-        int featured = banner.getLinkedWishItemId();
+        int featured = banner.getSelectedCharacterId();
         template = template.replace("{{FEATURED_ITEM}}", Integer.toString(featured));
         ctx.header("Cache-Control", "private, no-store");
 

@@ -306,27 +306,22 @@ public class GachaSystem extends BaseGameSystem {
         long now = System.currentTimeMillis() / 1000L;
         var banner = gachaBanners.get(scheduleId);
         if (banner == null || !banner.isActiveAt(now)) return null;
-        if (!banner.isChronicleLinkedBanner()) return banner;
+        if (banner.getBannerType() != GachaBanner.BannerType.CHRONICLE) return banner;
 
         int selected = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
-        if (selected == 0) return null;
-        var skin = GachaEpitomizedPrefabHelper.resolve(selected);
-        if (skin == null || skin.getDisplayItemIds().length != 3) return null;
-        int[] companions = skin.getDisplayItemIds();
-        if (Arrays.stream(companions).distinct().count() != 3) return null;
-        for (var source : gachaBanners.values()) {
-            if (source.getBannerType() == GachaBanner.BannerType.CHRONICLE
-                    && source.hasEpitomized()
-                    && source.isActiveAt(now)
-                    && source.isValidEpitomizedWish(selected)) {
-                int[] allowed = source.getFallbackItems4Pool1();
-                for (int id : companions) {
-                    if (!Utils.intInArray(id, allowed)) return null;
-                }
-                return banner.forSelection(selected, skin, source);
-            }
+        if (selected == 0 || !banner.isValidEpitomizedWish(selected)) return banner;
+
+        // Reject a broken mapping before charging for a wish from the wrong pool.
+        int[] companions = GachaEpitomizedPrefabHelper.resolve(selected);
+        if (companions == null
+                || companions.length != 3
+                || Arrays.stream(companions).distinct().count() != 3
+                || Arrays.stream(companions)
+                        .anyMatch(id -> !Utils.intInArray(id, banner.getFallbackItems4Pool1()))) {
+            Grasscutter.getLogger().error("Invalid Chronicled Wish lineup for {}", selected);
+            return null;
         }
-        return null;
+        return banner.withCharacterLineup(selected, companions);
     }
 
     public synchronized void doPulls(Player player, int scheduleId, int times) {

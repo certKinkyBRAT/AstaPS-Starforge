@@ -8,7 +8,6 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.GachaInfoOuterClass.GachaInfo;
 import emu.grasscutter.net.proto.GachaUpInfoOuterClass.GachaUpInfo;
 import emu.grasscutter.utils.Utils;
-import java.util.Arrays;
 import lombok.Getter;
 
 public class GachaBanner implements Cloneable {
@@ -64,6 +63,7 @@ public class GachaBanner implements Cloneable {
         11301, 11302, 11306, 12301, 12302, 12305, 13303, 14301, 14302, 14304, 15301, 15302, 15304
     };
 
+    @Getter private transient int selectedCharacterId;
     @Getter private int[] fallbackItems4Pool1 = DEFAULT_FALLBACK_ITEMS_4_POOL_1;
     @Getter private int[] fallbackItems4Pool2 = DEFAULT_FALLBACK_ITEMS_4_POOL_2;
     // Different banner types have different defaults, see above for default values and the enum for
@@ -189,7 +189,6 @@ public class GachaBanner implements Cloneable {
     }
 
     public boolean hasEpitomized() {
-        if (isChronicleLinkedBanner()) return false;
         return epitomizedPath
                 || bannerType.equals(BannerType.WEAPON)
                 || bannerType.equals(BannerType.CHRONICLE);
@@ -206,7 +205,7 @@ public class GachaBanner implements Cloneable {
     }
 
     public boolean isCharacterFocusedPool() {
-        if (isChronicleLinkedBanner()) return true;
+        if (selectedCharacterId != 0) return true;
         if ("CHRONICLE".equalsIgnoreCase(pityGroup)
                 && !"CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)) return true;
         return bannerType == BannerType.CHARACTER
@@ -214,12 +213,8 @@ public class GachaBanner implements Cloneable {
                 || bannerType == BannerType.EVENT;
     }
 
-    public boolean isChronicleLinkedBanner() {
-        return scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID;
-    }
-
     public boolean isChronicleMixedBanner() {
-        return bannerType == BannerType.CHRONICLE && epitomizedPath && !isChronicleLinkedBanner();
+        return bannerType == BannerType.CHRONICLE && epitomizedPath;
     }
 
     public boolean isCharacterEpitomizedPool() {
@@ -232,7 +227,6 @@ public class GachaBanner implements Cloneable {
 
     public boolean isValidEpitomizedWish(int itemId) {
         if (itemId <= 0) return false;
-        if (isChronicleLinkedBanner()) return false;
         if (isCharacterEpitomizedPool() && itemId > 10000) return false;
         if (isWeaponEpitomizedPool() && itemId > 0 && itemId < 10000) return false;
         for (int candidate : resolveEpitomizedPathItems()) {
@@ -281,7 +275,6 @@ public class GachaBanner implements Cloneable {
             case 803 -> 10000;
             case 5002 -> 9000;
             case 5003 -> 8000;
-            case 5099 -> 7000;
             case 1 -> 5000;
             default -> sortId;
         };
@@ -309,8 +302,8 @@ public class GachaBanner implements Cloneable {
     }
 
     public void ensureFallback4Pools() {
-        // A linked tab only drops its explicitly displayed four-stars.
-        if (isChronicleLinkedBanner() && eventChance4 == 100) return;
+        // Rebuilding fallback pools must not add any characters to a selected trio.
+        if (selectedCharacterId != 0) return;
         this.applyFallback4PoolRouting();
         if (this.isWeaponFocusedPool()) {
             if (this.fallbackItems4Pool2 == null || this.fallbackItems4Pool2.length == 0) {
@@ -374,35 +367,19 @@ public class GachaBanner implements Cloneable {
         };
     }
 
-    /** Personalize the template without changing another player's lineup or the selector. */
-    GachaBanner forSelection(int selected, GachaEpitomizedPrefabHelper.Skin skin, GachaBanner selector) {
-        GachaBanner banner;
+    /** Keep the Chronicled Wish selector, five-star catalog and pity on the same schedule. */
+    GachaBanner withCharacterLineup(int selected, int[] companions) {
         try {
-            // Shared configuration arrays are read-only. Replace both featured arrays below.
-            banner = (GachaBanner) super.clone();
+            var banner = (GachaBanner) super.clone();
+            banner.selectedCharacterId = selected;
+            banner.rateUpItems4 = companions.clone();
+            banner.eventChance4 = 100;
+            banner.fallbackItems4Pool1 = EMPTY_POOL;
+            banner.fallbackItems4Pool2 = EMPTY_POOL;
+            return banner;
         } catch (CloneNotSupportedException impossible) {
             throw new AssertionError(impossible);
         }
-        banner.rateUpItems5 = new int[] {selected};
-        banner.rateUpItems4 = skin.getDisplayItemIds().clone();
-        int[] offBanner =
-                Arrays.stream(selector.resolveEpitomizedPathItems())
-                        .filter(id -> id > 0 && id < 10000 && id != selected)
-                        .toArray();
-        banner.fallbackItems5Pool1 = offBanner;
-        banner.fallbackItems5Pool2 = EMPTY_POOL;
-        if (offBanner.length == 0) banner.eventChance5 = 100;
-        banner.prefabPath = skin.getPrefabPath();
-        banner.previewPrefabPath = skin.getPreviewPrefabPath();
-        if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
-            banner.titlePath = skin.getTitlePath();
-        }
-        return banner;
-    }
-
-    /** The selection belongs to Chronicled Wish. The linked tab owns its guarantee. */
-    public int getLinkedWishItemId() {
-        return isChronicleLinkedBanner() && rateUpItems5.length == 1 ? rateUpItems5[0] : 0;
     }
 
     public GachaInfo toProto(Player player) {
@@ -431,7 +408,8 @@ public class GachaBanner implements Cloneable {
                         + "/gacha/details?s="
                         + sessionKey
                         + "&scheduleId="
-                        + scheduleId;
+                        + scheduleId
+                        + (selectedCharacterId == 0 ? "" : "&character=" + selectedCharacterId);
 
         // Grasscutter.getLogger().info("record = " + record);
         PlayerGachaBannerInfo gachaInfo = player.getGachaInfo().getBannerInfo(this);
