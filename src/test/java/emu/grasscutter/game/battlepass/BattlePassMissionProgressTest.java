@@ -42,11 +42,15 @@ class BattlePassMissionProgressTest {
     private final BattlePassManager pass = player.getBattlePassManager();
 
     private void define(int id, String type, int goal, String parameter, boolean weekly) {
+        define(id, type, goal, parameter, weekly ? "CYCLE_CROSS_SCHEDULE" : "DAILY");
+    }
+
+    private void define(int id, String type, int goal, String parameter, String refresh) {
         var data = JsonUtils.decode("""
-                {"id":%d,"progress":%d,"addPoint":450,
+                {"id":%d,"progress":%d,"addPoint":450,"scheduleId":%d,
                  "refreshType":"BATTLE_PASS_MISSION_REFRESH_%s",
                  "triggerConfig":{"triggerType":"%s","paramList":["%s","","",""]}}
-                """.formatted(id, goal, weekly ? "CYCLE_CROSS_SCHEDULE" : "DAILY", type, parameter),
+                """.formatted(id, goal, refresh.equals("SCHEDULE") ? 6700 : 0, refresh, type, parameter),
                 BattlePassMissionData.class);
         data.onLoad();
         originals.put(id, GameData.getBattlePassMissionDataMap().put(id, data));
@@ -100,30 +104,78 @@ class BattlePassMissionProgressTest {
     }
 
     @Test
-    void weeklyResetsOnlyAfterSuccessfulClaimAndCanBeEarnedAgain() throws Exception {
-        define(73006, "TRIGGER_CONSUME_RESIN", 1200, "", true);
+    void domainMissionResetsOnlyAfterSuccessfulClaimAndCanBeEarnedAgain() throws Exception {
+        define(73008, "TRIGGER_FINISH_DUNGEON", 10, "", true);
         define(73007, "TRIGGER_COST_MATERIAL", 500000, "202", true);
-        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
+        system.triggerMission(player, TRIGGER_FINISH_DUNGEON, 0, 10);
         system.triggerMission(player, TRIGGER_COST_MATERIAL, 202, 250000);
-        var weekly = pass.loadMissionById(73006);
+        var weekly = pass.loadMissionById(73008);
         assertEquals(MISSION_STATUS_FINISHED, weekly.getStatus());
         assertEquals(List.of(), claim(73007));
-        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 100);
-        assertEquals(1200, weekly.getProgress());
-        assertEquals(List.of(73006), claim(73006, 73006));
+        system.triggerMission(player, TRIGGER_FINISH_DUNGEON);
+        assertEquals(10, weekly.getProgress());
+        assertEquals(List.of(73008), claim(73008, 73008));
         assertEquals(MISSION_STATUS_UNFINISHED, weekly.getStatus());
         assertEquals(0, weekly.getProgress());
         assertEquals(250000, pass.loadMissionById(73007).getProgress());
         var last = packets.stream().filter(p -> p.getOpcode() == PacketOpcodes.BattlePassMissionUpdateNotify)
                 .reduce((a, b) -> b).orElseThrow();
         var update = BattlePassMissionUpdateNotify.parseFrom(last.getData()).getMissionList(0);
-        assertEquals(73006, update.getMissionId());
+        assertEquals(73008, update.getMissionId());
         assertEquals(0, update.getCurProgress());
         assertEquals(1, update.getMissionStatusValue());
-        assertEquals(List.of(), claim(73006));
+        assertEquals(List.of(), claim(73008));
+        system.triggerMission(player, TRIGGER_FINISH_DUNGEON, 0, 10);
+        assertEquals(List.of(73008), claim(73008));
+        assertEquals(900, pass.getCyclePoints());
+    }
+
+    @Test
+    void onlySelectedClaimsResetAndOrdinaryWeekliesStayClaimedThroughLogin() throws Exception {
+        define(73003, "TRIGGER_MONSTER_DIE", 10, "", true);
+        define(73008, "TRIGGER_FINISH_DUNGEON", 10, "", true);
+        define(73009, "TRIGGER_FINISH_BLOSSOM_PROGRESS", 15, "", true);
+        define(73020, "TRIGGER_WEEKLY_BOSS_KILL", 3, "", true);
+        define(40012, "TRIGGER_ROLE_COMBAT_FINISH_ROUND", 1, "8", "SCHEDULE");
+        define(40013, "TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE", 12, "", "SCHEDULE");
+        define(73006, "TRIGGER_CONSUME_RESIN", 1200, "", true);
+        define(40011, "TRIGGER_GACHA_NUM", 50, "", "SCHEDULE");
+        var repeatable = List.of(73003, 73008, 73009, 73020, 40012, 40013);
+        var batch = new ArrayList<>(repeatable);
+        batch.addAll(List.of(73006, 40011));
+        for (int id : batch) {
+            var mission = pass.loadMissionById(id);
+            mission.setProgress(mission.getData().getProgress());
+            mission.setStatus(MISSION_STATUS_FINISHED);
+        }
+        int[] ids = batch.stream().mapToInt(Integer::intValue).toArray();
+        assertEquals(batch, claim(ids));
+        assertEquals(5 * 450, pass.getCyclePoints());
+        assertTrue(claim(ids).isEmpty());
+        for (int id : repeatable) {
+            var mission = pass.loadMissionById(id);
+            assertEquals(MISSION_STATUS_UNFINISHED, mission.getStatus());
+            assertEquals(0, mission.getProgress());
+            // Simulate an older saved claim on login.
+            mission.setStatus(MISSION_STATUS_POINT_TAKEN);
+            mission.setProgress(mission.getData().getProgress());
+        }
+        pass.setPlayer(player);
+        for (int id : repeatable) {
+            assertEquals(MISSION_STATUS_UNFINISHED, pass.loadMissionById(id).getStatus());
+            assertEquals(0, pass.loadMissionById(id).getProgress());
+        }
+        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
+        assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(73006).getStatus());
+        assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(40011).getStatus());
+        assertTrue(claim(ids).isEmpty());
+        system.triggerMission(player, TRIGGER_TOWER_STARS_NUM, 0, 6);
+        pass.resetWeeklyProgress();
+        assertEquals(6, pass.loadMissionById(40013).getProgress());
+        assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(40011).getStatus());
         system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
         assertEquals(List.of(73006), claim(73006));
-        assertEquals(900, pass.getCyclePoints());
+        assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(73006).getStatus());
     }
 
     @Test

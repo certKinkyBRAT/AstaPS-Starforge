@@ -43,6 +43,18 @@ public class BattlePassMissionData extends GameResource {
                 || refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_CYCLE;
     }
 
+    /** Repeat only these objectives, without changing their tab or weekly EXP accounting. */
+    public boolean repeatsAfterClaim() {
+        return switch (id) {
+            // Bosses, domains, Ley Lines and Trounce Domains.
+            case 73003, 73008, 73009, 73020 -> isWeekly();
+            // Act 8 and 12 Abyss stars are period objectives in schedule 6700.
+            case 40012, 40013 -> scheduleId == SafeBattlePassSchedule.SCHEDULE_ID
+                    && refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_SCHEDULE;
+            default -> false;
+        };
+    }
+
     public boolean isValidRefreshType() {
         // Skip realm currency, furnishing, traveling salesman and weekly TCG challenges
         // in the login list, event index, updates and claim validation.
