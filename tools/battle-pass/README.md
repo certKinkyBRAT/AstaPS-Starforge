@@ -9,6 +9,24 @@ There are no Windows price strips or Paimon shop entries. The native level
 dialog still charges 2,000 Primogems per level even if the client shows 150.
 Weekly EXP can exceed the limit shown by the client.
 
+## Repeatable missions
+
+Only these objectives reset immediately after a successful claim.
+
+| Mission | Goal | ID |
+| --- | ---: | ---: |
+| Trounce Domains or Dominator of Wolves | 3 | 73020 |
+| Ley Line deposits | 15 | 73009 |
+| Domain challenges | 10 | 73008 |
+| Boss opponents | 10 | 73003 |
+| Imaginarium Theater | Finalize Act 8 | 40012 |
+| Spiral Abyss | 12 stars | 40013 |
+
+Theater and Abyss retain their period grouping. The reset works on finished
+missions. This server still needs an Act 8 completion event to award progress
+from Theater gameplay. All other weekly missions stay claimed until the
+weekly reset, including across reconnects.
+
 ## Optional Chorus checkout
 
 Open the server's HTTPS page at `/bp`. Send `/gnostic` in the in-game server

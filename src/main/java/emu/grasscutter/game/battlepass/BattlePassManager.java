@@ -72,7 +72,7 @@ public class BattlePassManager extends BasePlayerDataManager {
         if (missions != null) missions = new java.util.concurrent.ConcurrentHashMap<>(missions);
         for (var mission : getMissions().values()) {
             var data = mission.getData();
-            if (data != null && data.isWeekly() && data.isValidRefreshType()
+            if (data != null && data.isValidRefreshType() && data.repeatsAfterClaim()
                     && mission.getStatus() == BattlePassMissionStatus.MISSION_STATUS_POINT_TAKEN) {
                 mission.setProgress(0);
                 mission.setStatus(BattlePassMissionStatus.MISSION_STATUS_UNFINISHED);
@@ -243,7 +243,7 @@ public class BattlePassManager extends BasePlayerDataManager {
                 }
                 this.addPointsDirectly(data.getAddPoint(), data.isCycleRefresh());
                 synchronized (mission) {
-                    if (data.isWeekly()) {
+                    if (data.repeatsAfterClaim()) {
                         mission.setProgress(0);
                         mission.setStatus(BattlePassMissionStatus.MISSION_STATUS_UNFINISHED);
                     } else {
@@ -256,7 +256,7 @@ public class BattlePassManager extends BasePlayerDataManager {
         }
 
         if (!updatedMissions.isEmpty()) save();
-        // Acknowledge the claim before replacing the weekly row with its new progress.
+        // Acknowledge the claim before sending the new mission progress.
         acknowledge.accept(updatedMissions.stream().map(BattlePassMission::getId).toList());
         if (!updatedMissions.isEmpty()) {
             getPlayer().sendPacket(new PacketBattlePassMissionUpdateNotify(updatedMissions));
