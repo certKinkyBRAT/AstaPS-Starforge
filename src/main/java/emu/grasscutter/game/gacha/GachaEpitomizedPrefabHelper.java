@@ -31,13 +31,9 @@ public class GachaEpitomizedPrefabHelper {
         if (wish >= 10000) {
             return wish;
         }
-        int legacy = player.getGachaInfo().getChronicleBanner().getWishItemId();
-        if (legacy >= 10000) {
-            player.getGachaInfo().getChronicleWeaponBanner().setWishItemId(legacy);
-            player.getGachaInfo().getChronicleBanner().setWishItemId(0);
-            return legacy;
-        }
-        return 0;
+        // Reading a mixed Chronicled Wish must never move its selection or clear its fate point.
+        int mixed = player.getGachaInfo().getChronicleBanner().getWishItemId();
+        return mixed >= 10000 ? mixed : 0;
     }
 
     public static synchronized void load() {

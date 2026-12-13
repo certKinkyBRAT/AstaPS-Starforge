@@ -32,6 +32,17 @@
             font-size: 20px;
         }
 
+        #featured {
+            margin-bottom: 2rem;
+            padding: 1rem 1.25rem;
+            border-left: 4px solid #b38237;
+            background: #fffaf0;
+            color: #493c2e;
+        }
+
+        #featured strong { font-size: 1.25rem; }
+        #companions { color: #694b86; margin-top: .4rem; }
+
         h3 {
             font-size: 16px;
         }
@@ -44,6 +55,10 @@
     <div class="container">
         <h2 class="mb-5">{{TITLE}}</h2>
 
+        <section id="featured" hidden>
+            <strong id="character"></strong>
+            <div id="companions"></div>
+        </section>
         <h3 class="">{{AVAILABLE_FIVE_STARS}}</h3>
         <hr/>
         <ul id="5-star-list">
@@ -86,24 +101,10 @@
 </footer>
 
 <script>
-    var fiveStarItems = {
-    {
-        FIVE_STARS
-    }
-    }
-
-    var fourStarItems = {
-    {
-        FOUR_STARS
-    }
-    }
-
-    var threeStarItems = {
-    {
-        THREE_STARS
-    }
-    }
-
+    var fiveStarItems = {{FIVE_STARS}};
+    var fourStarItems = {{FOUR_STARS}};
+    var threeStarItems = {{THREE_STARS}};
+    var featured = {{FEATURED_CHARACTER}};
     var lang = "{{LANGUAGE}}".toLowerCase();
 
     function getNameForId(itemId) {
@@ -116,25 +117,29 @@
         return itemId.toString();
     }
 
-    fiveStarList = document.getElementById("5-star-list");
-    fourStarList = document.getElementById("4-star-list");
-    threeStarList = document.getElementById("3-star-list");
+    function nameForDisplay(itemId) {
+        return getNameForId(itemId).replace(/ \(\[N\/A\] \d+\)$/, "");
+    }
 
-    fiveStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        fiveStarList.appendChild(entry);
-    });
-    fourStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        fourStarList.appendChild(entry);
-    });
-    threeStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        threeStarList.appendChild(entry);
-    });
+    if (featured) {
+        document.getElementById("character").textContent = "★★★★★  " + nameForDisplay(featured);
+        document.getElementById("companions").textContent = "★★★★  " + fourStarItems.map(nameForDisplay).join("  ·  ");
+        document.getElementById("featured").hidden = false;
+    }
+
+    function showItems(id, items) {
+        var list = document.getElementById(id);
+        items.forEach(function (item) {
+            var entry = document.createElement("li");
+            entry.textContent = nameForDisplay(item);
+            if (item === featured) entry.style.fontWeight = "bold";
+            list.appendChild(entry);
+        });
+    }
+
+    showItems("5-star-list", fiveStarItems);
+    showItems("4-star-list", fourStarItems);
+    showItems("3-star-list", threeStarItems);
 </script>
 </body>
 </html>

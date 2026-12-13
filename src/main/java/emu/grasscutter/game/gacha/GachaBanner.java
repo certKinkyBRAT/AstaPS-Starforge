@@ -8,9 +8,10 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.GachaInfoOuterClass.GachaInfo;
 import emu.grasscutter.net.proto.GachaUpInfoOuterClass.GachaUpInfo;
 import emu.grasscutter.utils.Utils;
+import java.util.Arrays;
 import lombok.Getter;
 
-public class GachaBanner {
+public class GachaBanner implements Cloneable {
     // Constants used by the BannerType enum
     static final int[][] DEFAULT_WEIGHTS_4 = {{1, 510}, {8, 510}, {10, 10000}};
     static final int[][] DEFAULT_WEIGHTS_4_WEAPON = {{1, 600}, {7, 600}, {8, 6600}, {10, 12600}};
@@ -309,6 +310,9 @@ public class GachaBanner {
     }
 
     public void ensureFallback4Pools() {
+        // Only the three featured companions can appear on the linked tab.
+        if (scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID
+                && eventChance4 == 100) return;
         this.applyFallback4PoolRouting();
         if (this.isWeaponFocusedPool()) {
             if (this.fallbackItems4Pool2 == null || this.fallbackItems4Pool2.length == 0) {
@@ -367,6 +371,33 @@ public class GachaBanner {
         };
     }
 
+    /** Personalize the template without changing another player's lineup or the selector. */
+    GachaBanner forCharacter(int card, int[] companions, GachaBanner selector) {
+        GachaBanner banner;
+        try {
+            // Shared configuration arrays are read-only. Replace both featured arrays below.
+            banner = (GachaBanner) super.clone();
+        } catch (CloneNotSupportedException impossible) {
+            throw new AssertionError(impossible);
+        }
+        banner.rateUpItems5 = new int[] {card};
+        banner.rateUpItems4 = companions.clone();
+        banner.fallbackItems5Pool1 =
+                Arrays.stream(selector.resolveEpitomizedPathItems())
+                        .filter(id -> id > 0 && id < 10000 && id != card)
+                        .toArray();
+        if (banner.fallbackItems5Pool1.length == 0) banner.eventChance5 = 100;
+        var skin = GachaEpitomizedPrefabHelper.resolve(card);
+        if (skin != null) {
+            banner.prefabPath = skin.getPrefabPath();
+            banner.previewPrefabPath = skin.getPreviewPrefabPath();
+            if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
+                banner.titlePath = skin.getTitlePath();
+            }
+        }
+        return banner;
+    }
+
     public GachaInfo toProto(Player player) {
         // TODO: use other Nonce/key insteadof session key to ensure the overall security for the
         // player
@@ -397,14 +428,10 @@ public class GachaBanner {
 
         // Grasscutter.getLogger().info("record = " + record);
         PlayerGachaBannerInfo gachaInfo = player.getGachaInfo().getBannerInfo(this);
-        int linkedCharacterWish = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
         int linkedWeaponWish = GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player);
         int wishItemId;
         if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID) {
             wishItemId = linkedWeaponWish > 0 ? linkedWeaponWish : 0;
-            if (wishItemId > 0) gachaInfo.setWishItemId(wishItemId);
-        } else if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID) {
-            wishItemId = linkedCharacterWish > 0 ? linkedCharacterWish : 0;
             if (wishItemId > 0) gachaInfo.setWishItemId(wishItemId);
         } else {
             wishItemId = this.reconcileEpitomizedPath(gachaInfo);
@@ -472,35 +499,6 @@ public class GachaBanner {
             }
         }
 
-        if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID
-                && linkedCharacterWish > 0) {
-            info.setGachaType(BannerType.CHARACTER.gachaType);
-            GachaEpitomizedPrefabHelper.Skin skin =
-                    GachaEpitomizedPrefabHelper.resolve(linkedCharacterWish);
-            if (skin != null) {
-                info.setGachaPrefabPath(skin.getPrefabPath())
-                        .setGachaPreviewPrefabPath(skin.getPreviewPrefabPath());
-                if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
-                    info.setTitleTextmap(skin.getTitlePath());
-                }
-            }
-            GachaUpInfo.Builder linkedUp = GachaUpInfo.newBuilder().setItemParentType(1);
-            linkedUp.addItemIdList(linkedCharacterWish);
-            info.addDisplayUp5ItemList(linkedCharacterWish).addGachaUpInfoList(linkedUp);
-            int[] companion4 =
-                    GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(
-                            linkedCharacterWish, this.getRateUpItems4());
-            if (companion4.length > 0) {
-                GachaUpInfo.Builder up4 = GachaUpInfo.newBuilder().setItemParentType(1);
-                for (int id : companion4) {
-                    if (id <= 0) continue;
-                    up4.addItemIdList(id);
-                    info.addDisplayUp4ItemList(id);
-                }
-                info.addGachaUpInfoList(up4);
-            }
-        }
-
         if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID
                 && linkedWeaponWish > 0) {
             info.setGachaType(BannerType.WEAPON.gachaType);
@@ -550,7 +548,7 @@ public class GachaBanner {
                         ? GachaEpitomizedCompanionHelper.resolveRateUp4(this, wishItemId)
                         : this.getRateUpItems4();
         if (displayRateUp4.length > 0) {
-            int parentType4 = this.isCharacterEpitomizedPool() ? 1 : 2;
+            int parentType4 = isCharacterFocusedPool() || isCharacterEpitomizedPool() ? 1 : 2;
             GachaUpInfo.Builder upInfo = GachaUpInfo.newBuilder().setItemParentType(parentType4);
             for (int id : displayRateUp4) {
                 upInfo.addItemIdList(id);

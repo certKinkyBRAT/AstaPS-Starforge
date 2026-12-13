@@ -66,5 +66,19 @@
       [181, 10230]
     ],
     "bannerType": "CHRONICLE"
+  },
+  {
+    "comment": "Character selected on Chronicled Wish",
+    "bannerType": "CHARACTER",
+    "scheduleId": 5099,
+    "prefabPath": "GachaShowPanel_A022",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A022_TITLE",
+    "costItemId": 223,
+    "eventChance5": 50,
+    "eventChance4": 100,
+    "fallbackItems4Pool1": [],
+    "fallbackItems4Pool2": [],
+    "weights4": [[1, 510], [5, 510], [8, 510], [10, 10000]],
+    "weights5": [[1, 1], [49, 1], [50, 10000], [90, 10000]]
   }
 ]

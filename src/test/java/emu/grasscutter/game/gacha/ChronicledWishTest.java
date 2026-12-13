@@ -1,0 +1,202 @@
+package emu.grasscutter.game.gacha;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.Gson;
+
+import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.excels.ItemData;
+import emu.grasscutter.game.Account;
+import emu.grasscutter.game.inventory.GameItem;
+import emu.grasscutter.game.inventory.Inventory;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.net.proto.GachaItemOuterClass.GachaItem;
+import emu.grasscutter.server.event.player.PlayerWishEvent.WishCompute;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.List;
+
+@ExtendWith(ServerResourceFixture.class)
+class ChronicledWishTest {
+    private static Player player() {
+        var player = new Player();
+        var account = new Account();
+        account.setSessionKey("test");
+        player.setAccount(account);
+        return player;
+    }
+
+    @Test
+    void everyCharacterGetsExactlyOnePersonalizedTabAndMatchingPools() {
+        var system = new GachaSystem(null);
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        var selector = system.getGachaBanners().get(6666);
+        int[] cards = Arrays.stream(selector.getRateUpItems5()).filter(id -> id < 10000).toArray();
+        assertEquals(70, cards.length);
+        assertEquals(1, system.toProto(player).getGachaInfoListCount());
+        for (int card : cards) {
+            path.setWishItemId(card);
+            path.setFailedChosenItemPulls(1);
+            var tabs = system.toProto(player);
+            assertEquals(2, tabs.getGachaInfoListCount());
+            var tab = tabs.getGachaInfoList(1);
+            assertEquals(5099, tab.getScheduleId());
+            assertEquals(301, tab.getGachaType());
+            assertEquals(List.of(card), tab.getDisplayUp5ItemListList());
+            assertEquals(3, tab.getDisplayUp4ItemListList().stream().distinct().count());
+            assertEquals(
+                    GachaEpitomizedPrefabHelper.resolve(card).getPrefabPath(),
+                    tab.getGachaPrefabPath());
+            assertEquals(card, path.getWishItemId());
+            assertEquals(1, path.getFailedChosenItemPulls());
+
+            var banner = system.getActiveBanner(player, 5099);
+            var pools = system.new BannerPools(banner, player);
+            assertArrayEquals(new int[] {card}, pools.rateUpItems5);
+            assertArrayEquals(
+                    Arrays.stream(cards).filter(id -> id != card).toArray(),
+                    pools.fallbackItems5Pool1);
+            assertEquals(0, pools.fallbackItems5Pool2.length);
+            assertEquals(3, pools.rateUpItems4.length);
+            assertEquals(
+                    tab.getDisplayUp4ItemListList(),
+                    Arrays.stream(pools.rateUpItems4).boxed().toList());
+            for (int id : pools.rateUpItems4) {
+                assertTrue(Arrays.stream(selector.getFallbackItems4Pool1()).anyMatch(i -> i == id));
+            }
+            assertEquals(0, pools.fallbackItems4Pool1.length + pools.fallbackItems4Pool2.length);
+            assertEquals(100, banner.getEventChance(4));
+            assertEquals(50, banner.getEventChance(5));
+            assertEquals(10000, banner.getWeight(5, 50));
+            assertEquals(223, banner.getCost(10).getId());
+            assertEquals(10, banner.getCost(10).getCount());
+        }
+        assertEquals(0, system.getGachaBanners().get(5099).getRateUpItems5().length);
+        assertNull(system.getActiveBanner(player(), 5099));
+    }
+
+    @Test
+    void cancellingOrChoosingAWeaponHidesTheTabWithoutStealingWeaponFate() {
+        var system = new GachaSystem(null);
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        path.setWishItemId(1046);
+        assertArrayEquals(
+                new int[] {1065, 1025, 1097},
+                system.getActiveBanner(player, 5099).getRateUpItems4());
+        for (int id : new int[] {0, 1025, 11501}) {
+            path.setWishItemId(id);
+            path.setFailedChosenItemPulls(1);
+            assertNull(system.getActiveBanner(player, 5099));
+            assertEquals(1, system.toProto(player).getGachaInfoListCount());
+        }
+        assertEquals(11501, path.getWishItemId());
+        assertEquals(1, path.getFailedChosenItemPulls());
+    }
+
+    @Test
+    void lostCoinFlipGuaranteesTheNextSelectedCharacterEvenAfterSwitching() {
+        var system =
+                new GachaSystem(null) {
+                    @Override
+                    public int randomRange(int min, int max) {
+                        return max;
+                    }
+                };
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        path.setWishItemId(1002);
+        var banner = system.getActiveBanner(player, 5099);
+        var state = player.getGachaInfo().getBannerInfo(banner);
+        assertNotSame(path, state);
+        state.setPity5(49);
+        var offBanner = system.doPull(banner, state, system.new BannerPools(banner, player));
+        assertNotEquals(1002, offBanner.itemId());
+        assertTrue(offBanner.itemId() < 10000);
+        assertEquals(1, state.getFailedFeaturedItemPulls(5));
+        path.setWishItemId(4150);
+        banner = system.getActiveBanner(player, 5099);
+        state.setPity5(49);
+        assertEquals(
+                4150,
+                system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
+        assertEquals(0, state.getFailedFeaturedItemPulls(5));
+    }
+
+    @Test
+    void excessFiveStarCopiesGrantOneStellaEachStartingAfterTheSixthConstellation() {
+        var player = player();
+        var bag = new RecordingInventory(player);
+        var progress = new HashMap<Integer, Integer>();
+        progress.put(10000002, 5);
+        for (int i = 0; i < 3; i++) {
+            int level = GachaSystem.projectedConstellation(player, 1002, 10000002, progress);
+            var result = grant(bag, 5, level);
+            assertEquals(i, bag.stellas);
+            assertEquals(1, bag.cards);
+            assertEquals(i == 0 ? 0 : 1, result.getTransferItemsCount());
+            if (i > 0) {
+                var transfer = result.getTransferItems(0);
+                assertEquals(104300, transfer.getItem().getItemId());
+                assertEquals(1, transfer.getItem().getCount());
+                assertEquals(i == 1, transfer.getIsTransferItemNew());
+            }
+        }
+        assertEquals(0, grant(bag, 4, 6).getTransferItemsCount());
+        assertEquals(0, grant(bag, 5, -2).getTransferItemsCount());
+        assertEquals(2, bag.stellas);
+        assertEquals(2, bag.cards);
+        bag.reject = true;
+        assertEquals(0, grant(bag, 5, 6).getTransferItemsCount());
+    }
+
+    private static GachaItem grant(RecordingInventory bag, int rank, int level) {
+        var data =
+                new Gson()
+                        .fromJson(
+                                "{\"id\":1002,\"itemType\":\"ITEM_MATERIAL\",\"rankLevel\":"
+                                        + rank
+                                        + "}",
+                                ItemData.class);
+        var item = new GameItem(data);
+        var result = GachaItem.newBuilder();
+        var compute = new WishCompute(item, result, 0, 0, level >= 0, level >= 6);
+        GachaSystem.grantWishItem(bag, compute, item);
+        return result.build();
+    }
+
+    private static class RecordingInventory extends Inventory {
+        int stellas;
+        int cards;
+        boolean reject;
+
+        RecordingInventory(Player player) {
+            super(player);
+        }
+
+        @Override
+        public boolean addItem(GameItem item) {
+            cards++;
+            return true;
+        }
+
+        @Override
+        public int getItemCountById(int itemId) {
+            assertEquals(104300, itemId);
+            return stellas;
+        }
+
+        @Override
+        public boolean addItem(int itemId, int count) {
+            assertEquals(104300, itemId);
+            if (reject) return false;
+            stellas += count;
+            return true;
+        }
+    }
+}

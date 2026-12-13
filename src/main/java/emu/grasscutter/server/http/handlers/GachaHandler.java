@@ -5,6 +5,7 @@ import static emu.grasscutter.utils.lang.Language.translate;
 import com.google.gson.JsonObject;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.database.DatabaseHelper;
+import emu.grasscutter.game.gacha.GachaEpitomizedPrefabHelper;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.server.http.Router;
 import emu.grasscutter.utils.*;
@@ -120,11 +121,19 @@ public final class GachaHandler implements Router {
 
         var scheduleId = Integer.parseInt(scheduleIdStr);
         var manager = Grasscutter.getGameServer().getGachaSystem();
-        var banner = manager.getGachaBanners().get(scheduleId);
+        var player = Grasscutter.getGameServer().getPlayerByAccountId(account.getId());
+        var banner = manager.getActiveBanner(player, scheduleId);
         if (banner == null) {
             ctx.status(404).result("No banner with schedule id " + scheduleId);
             return;
         }
+
+        int featured =
+                scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID
+                        ? banner.getRateUpItems5()[0]
+                        : 0;
+        template = template.replace("{{FEATURED_CHARACTER}}", Integer.toString(featured));
+        ctx.header("Cache-Control", "private, no-store");
 
         // Add 5-star items.
         var fiveStarItems = new LinkedHashSet<String>();

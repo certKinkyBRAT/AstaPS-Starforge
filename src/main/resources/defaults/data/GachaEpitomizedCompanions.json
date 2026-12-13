@@ -1,45 +1,75 @@
 {
-  "_comment": "4-star UP companions per 5-star character for linked character pool (5099). Pull pool + UI should match the event banner art.",
+  "_comment": "Linked character wish (5099). Three featured four-stars per card, using existing lineups, trial teammates and regional companions.",
   "characterCompanions": [
-    {
-      "itemId": 1071,
-      "rateUp4": [1023, 1065, 1061]
-    },
-    {
-      "itemId": 1046,
-      "rateUp4": [1065, 1025, 1097]
-    },
-    {
-      "itemId": 1089,
-      "rateUp4": [1083, 1088, 1090]
-    },
-    {
-      "itemId": 1096,
-      "rateUp4": [4148, 1043, 1083]
-    },
-    {
-      "itemId": 4150,
-      "rateUp4": [4148, 1043, 1083]
-    },
-    {
-      "itemId": 1003,
-      "rateUp4": [1006, 1014, 1015]
-    },
-    {
-      "itemId": 1016,
-      "rateUp4": [1020, 1021, 1023]
-    },
-    {
-      "itemId": 1041,
-      "rateUp4": [1036, 1039, 1043]
-    },
-    {
-      "itemId": 1042,
-      "rateUp4": [1025, 1031, 1032]
-    },
-    {
-      "itemId": 1035,
-      "rateUp4": [1027, 1034, 1044]
-    }
+    { "itemId": 1002, "rateUp4": [1045, 1043, 1072] },
+    { "itemId": 1003, "rateUp4": [1006, 1014, 1015] },
+    { "itemId": 1016, "rateUp4": [1020, 1021, 1023] },
+    { "itemId": 1022, "rateUp4": [1076, 1032, 1031] },
+    { "itemId": 1026, "rateUp4": [1076, 1048, 1092] },
+    { "itemId": 1029, "rateUp4": [1080, 1045, 1020] },
+    { "itemId": 1030, "rateUp4": [1023, 1032, 1064] },
+    { "itemId": 1033, "rateUp4": [1024, 1031, 1025] },
+    { "itemId": 1035, "rateUp4": [1027, 1034, 1044] },
+    { "itemId": 1037, "rateUp4": [1067, 1061, 1072] },
+    { "itemId": 1038, "rateUp4": [1023, 1024, 1014] },
+    { "itemId": 1041, "rateUp4": [1036, 1039, 1043] },
+    { "itemId": 1042, "rateUp4": [1025, 1031, 1032] },
+    { "itemId": 1046, "rateUp4": [1065, 1025, 1097] },
+    { "itemId": 1047, "rateUp4": [4100, 1023, 1032] },
+    { "itemId": 1049, "rateUp4": [1090, 1056, 1032] },
+    { "itemId": 1051, "rateUp4": [1080, 1045, 1020] },
+    { "itemId": 1052, "rateUp4": [1025, 1023, 1032] },
+    { "itemId": 1054, "rateUp4": [1045, 1048, 1076] },
+    { "itemId": 1057, "rateUp4": [1055, 1064, 1068] },
+    { "itemId": 1058, "rateUp4": [1076, 1048, 1092] },
+    { "itemId": 1060, "rateUp4": [1025, 1023, 1032] },
+    { "itemId": 1062, "rateUp4": [1039, 1045, 1043] },
+    { "itemId": 1063, "rateUp4": [1036, 1045, 1043] },
+    { "itemId": 1066, "rateUp4": [1023, 1065, 1061] },
+    { "itemId": 1069, "rateUp4": [1067, 1039, 1031] },
+    { "itemId": 1070, "rateUp4": [1067, 1014, 1077] },
+    { "itemId": 1071, "rateUp4": [1023, 1065, 1061] },
+    { "itemId": 1073, "rateUp4": [1065, 1025, 1077] },
+    { "itemId": 1075, "rateUp4": [1076, 1074, 1059] },
+    { "itemId": 1078, "rateUp4": [1097, 1032, 1050] },
+    { "itemId": 1079, "rateUp4": [1032, 1014, 1067] },
+    { "itemId": 1082, "rateUp4": [1081, 1074, 1024] },
+    { "itemId": 1084, "rateUp4": [4105, 1043, 1014] },
+    { "itemId": 1086, "rateUp4": [1088, 1036, 1031] },
+    { "itemId": 1087, "rateUp4": [1043, 1023, 1032] },
+    { "itemId": 1089, "rateUp4": [1083, 1088, 1090] },
+    { "itemId": 1091, "rateUp4": [1027, 1023, 1032] },
+    { "itemId": 1093, "rateUp4": [4110, 1092, 1032] },
+    { "itemId": 1094, "rateUp4": [1067, 1072, 1068] },
+    { "itemId": 1095, "rateUp4": [1055, 1053, 1023] },
+    { "itemId": 1096, "rateUp4": [4148, 1043, 1083] },
+    { "itemId": 1098, "rateUp4": [4108, 1045, 1090] },
+    { "itemId": 1099, "rateUp4": [4115, 1023, 1077] },
+    { "itemId": 4101, "rateUp4": [1056, 1090, 1050] },
+    { "itemId": 4102, "rateUp4": [4113, 1077, 1023] },
+    { "itemId": 4103, "rateUp4": [1025, 1023, 1048] },
+    { "itemId": 4104, "rateUp4": [4105, 1031, 1039] },
+    { "itemId": 4106, "rateUp4": [4105, 1015, 4100] },
+    { "itemId": 4107, "rateUp4": [1072, 1039, 1092] },
+    { "itemId": 4109, "rateUp4": [1055, 1053, 1023] },
+    { "itemId": 4111, "rateUp4": [4110, 1090, 1023] },
+    { "itemId": 4112, "rateUp4": [1085, 1025, 1080] },
+    { "itemId": 4114, "rateUp4": [4115, 1072, 1036] },
+    { "itemId": 4116, "rateUp4": [1025, 1031, 1043] },
+    { "itemId": 4119, "rateUp4": [1074, 1025, 4121] },
+    { "itemId": 4120, "rateUp4": [4121, 1025, 1065] },
+    { "itemId": 4122, "rateUp4": [4121, 1039, 1067] },
+    { "itemId": 4123, "rateUp4": [1032, 1031, 1043] },
+    { "itemId": 4125, "rateUp4": [4121, 4124, 1043] },
+    { "itemId": 4126, "rateUp4": [4127, 4121, 1055] },
+    { "itemId": 4128, "rateUp4": [1032, 1076, 4124] },
+    { "itemId": 4130, "rateUp4": [4121, 4127, 1027] },
+    { "itemId": 4131, "rateUp4": [4132, 1043, 1032] },
+    { "itemId": 4129, "rateUp4": [1080, 1032, 1031] },
+    { "itemId": 4133, "rateUp4": [1065, 4121, 1043] },
+    { "itemId": 4150, "rateUp4": [4148, 1043, 1083] },
+    { "itemId": 4140, "rateUp4": [1076, 4148, 1043] },
+    { "itemId": 4143, "rateUp4": [1076, 1039, 4148] },
+    { "itemId": 4136, "rateUp4": [4137, 4148, 1076] }
   ]
 }

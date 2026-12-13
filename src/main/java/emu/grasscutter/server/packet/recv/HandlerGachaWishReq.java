@@ -7,6 +7,7 @@ import emu.grasscutter.net.proto.GachaWishReqOuterClass.GachaWishReq;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketGachaWishRsp;
+import emu.grasscutter.server.packet.send.PacketGetGachaInfoRsp;
 import java.util.Arrays;
 
 @Opcodes(PacketOpcodes.GachaWishReq)
@@ -54,7 +55,8 @@ public class HandlerGachaWishReq extends PacketHandler {
 
         // Fate Points are only lost when the chosen item actually changes; re-picking the same one
         // keeps them.
-        if (gachaInfo.getWishItemId() != req.getItemId()) {
+        boolean changed = gachaInfo.getWishItemId() != req.getItemId();
+        if (changed) {
             gachaInfo.setFailedChosenItemPulls(0);
             gachaInfo.setWishItemId(req.getItemId());
         }
@@ -66,5 +68,11 @@ public class HandlerGachaWishReq extends PacketHandler {
                         gachaInfo.getWishItemId(),
                         gachaInfo.getFailedChosenItemPulls(),
                         banner.getWishMaxProgress()));
+
+        if (changed && banner.getBannerType() == GachaBanner.BannerType.CHRONICLE) {
+            session.send(
+                    new PacketGetGachaInfoRsp(
+                            session.getServer().getGachaSystem(), session.getPlayer()));
+        }
     }
 }

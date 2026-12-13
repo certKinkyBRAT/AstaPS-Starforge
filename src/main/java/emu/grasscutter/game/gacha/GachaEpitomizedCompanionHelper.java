@@ -162,10 +162,6 @@ public class GachaEpitomizedCompanionHelper {
     }
 
     public static int[] resolveRateUp4(GachaBanner banner, int wishItemId) {
-        if (banner.getScheduleId() == 5099 && wishItemId > 0) {
-            return GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(
-                    wishItemId, banner.getRateUpItems4());
-        }
         if (banner.getScheduleId() == 5098) {
             GachaEpitomizedCompanionHelper.ensurePoolsBuilt();
             return allFourStarWeapons.length > 0 ? allFourStarWeapons : banner.getRateUpItems4();
