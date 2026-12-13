@@ -1120,5 +1120,1400 @@
         ]
       }
     ]
+  },
+  {
+    "expId": 501,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101229,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100061,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101229,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100061,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101229,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100061,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101229,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100061,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 502,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101230,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100064,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101230,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100064,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101230,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100064,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101230,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100064,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 503,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101231,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100062,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101231,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100062,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101231,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100062,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101231,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100062,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 504,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101234,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100011,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101234,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100011,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101234,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100011,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101234,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100011,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 505,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100016,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100016,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100016,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100016,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 601,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100061,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100001,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100061,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100001,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100061,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100001,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100061,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100001,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 602,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101243,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100011,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101243,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100011,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101243,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100011,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101243,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100011,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 604,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101251,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100014,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101251,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100014,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101251,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100014,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101251,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100014,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 605,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101246,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100013,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101246,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100013,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101246,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100013,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101246,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100013,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 606,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101245,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100016,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101245,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100016,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101245,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100016,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101245,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100016,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 701,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100100,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100062,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100100,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100062,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100100,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100062,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100100,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100062,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 702,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101001,
+            "minCount": 4,
+            "maxCount": 5
+          },
+          {
+            "itemId": 101002,
+            "minCount": 2,
+            "maxCount": 3
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101001,
+            "minCount": 5,
+            "maxCount": 6
+          },
+          {
+            "itemId": 101002,
+            "minCount": 6,
+            "maxCount": 7
+          },
+          {
+            "itemId": 101010,
+            "minCount": 1,
+            "maxCount": 2
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101001,
+            "minCount": 6,
+            "maxCount": 7
+          },
+          {
+            "itemId": 101002,
+            "minCount": 6,
+            "maxCount": 7
+          },
+          {
+            "itemId": 101010,
+            "minCount": 2,
+            "maxCount": 3
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101001,
+            "minCount": 7,
+            "maxCount": 8
+          },
+          {
+            "itemId": 101002,
+            "minCount": 3,
+            "maxCount": 4
+          },
+          {
+            "itemId": 101010,
+            "minCount": 7,
+            "maxCount": 8
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 704,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101262,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100061,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101262,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100061,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101262,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100061,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101262,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100061,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 705,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101264,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100064,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101264,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100064,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101264,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100064,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101264,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100064,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 706,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101265,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100001,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101265,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100001,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101265,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100001,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101265,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100001,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 801,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101280,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100062,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101280,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100062,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101280,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100062,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101280,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100062,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 802,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100063,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100063,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100063,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 100012,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100063,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 804,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101279,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100061,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101279,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100061,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101279,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100061,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101279,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100061,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 805,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101281,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100064,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101281,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100064,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101281,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100064,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101281,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100064,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "expId": 806,
+    "expeditionRewardDataList": [
+      {
+        "hourTime": 4,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101278,
+            "minCount": 1,
+            "maxCount": 1
+          },
+          {
+            "itemId": 100001,
+            "minCount": 1,
+            "maxCount": 1
+          }
+        ]
+      },
+      {
+        "hourTime": 8,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101278,
+            "minCount": 2,
+            "maxCount": 4
+          },
+          {
+            "itemId": 100001,
+            "minCount": 2,
+            "maxCount": 4
+          }
+        ]
+      },
+      {
+        "hourTime": 12,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101278,
+            "minCount": 4,
+            "maxCount": 6
+          },
+          {
+            "itemId": 100001,
+            "minCount": 4,
+            "maxCount": 6
+          }
+        ]
+      },
+      {
+        "hourTime": 20,
+        "rewardMora": 0,
+        "expeditionRewardData": [
+          {
+            "itemId": 101278,
+            "minCount": 8,
+            "maxCount": 12
+          },
+          {
+            "itemId": 100001,
+            "minCount": 8,
+            "maxCount": 12
+          }
+        ]
+      }
+    ]
   }
 ]
