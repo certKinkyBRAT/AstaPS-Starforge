@@ -74,6 +74,7 @@ public class GachaBanner implements Cloneable {
     private int[][] weights5;
     private int eventChance4 = -1; // Chance to win a featured event item
     private int eventChance5 = -1; // Chance to win a featured event item
+    private int featuredGuaranteeAfterLosses5 = 1;
     private int[] capturingRadianceChances = null; // Defaults to the banner type, see onLoad()
     //
     @Getter private boolean removeC6FromPool = false;
@@ -362,6 +363,11 @@ public class GachaBanner implements Cloneable {
         // Streaks longer than the table keep the last (guaranteed) entry
         int index = Math.min(Math.max(consecutiveLosses, 0), capturingRadianceChances.length - 1);
         return capturingRadianceChances[index];
+    }
+
+    boolean isFeaturedGuaranteed(PlayerGachaBannerInfo state, int rarity) {
+        int required = rarity == 5 ? Math.max(1, featuredGuaranteeAfterLosses5) : 1;
+        return state.getFailedFeaturedItemPulls(rarity) >= required;
     }
 
     public int getEventChance(int rarity) {

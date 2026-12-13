@@ -205,8 +205,7 @@ public class GachaSystem extends BaseGameSystem {
         boolean pityEpitomized =
                 (gachaInfo.getFailedChosenItemPulls()
                         >= banner.getWishMaxProgress()); // Maximum fate points reached
-        boolean pityFeatured =
-                (gachaInfo.getFailedFeaturedItemPulls(rarity) >= 1); // Lost previous coinflip
+        boolean pityFeatured = banner.isFeaturedGuaranteed(gachaInfo, rarity);
         boolean rollFeatured =
                 (this.randomRange(1, 100) <= banner.getEventChance(rarity)); // Won this coinflip
         boolean capturedRadiance = false;
@@ -341,12 +340,12 @@ public class GachaSystem extends BaseGameSystem {
                         new PlayerWishEvent.Pity(
                                 gachaInfo.getPity5(),
                                 gachaInfo.getPity4(),
-                                gachaInfo.getFailedFeaturedItemPulls(4) > 0,
+                                banner.isFeaturedGuaranteed(gachaInfo, 4),
                                 banner.hasEpitomized()
                                         ? wishItemId > 0
                                                 && gachaInfo.getFailedChosenItemPulls()
                                                         >= banner.getWishMaxProgress()
-                                        : gachaInfo.getFailedFeaturedItemPulls(5) > 0));
+                                        : banner.isFeaturedGuaranteed(gachaInfo, 5)));
         if (!event.call()) {
             player.sendPacket(new PacketDoGachaRsp(Retcode.RET_SVR_ERROR));
             return;
