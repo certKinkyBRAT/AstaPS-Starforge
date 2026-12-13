@@ -22,6 +22,7 @@ import emu.grasscutter.game.world.World;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult;
 import emu.grasscutter.net.proto.ChangHpReasonOuterClass.ChangHpReason;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
 import emu.grasscutter.net.proto.EntityFightPropChangeReasonNotifyOuterClass.EntityFightPropChangeReasonNotify;
 import emu.grasscutter.net.proto.EntityFightPropUpdateNotifyOuterClass.EntityFightPropUpdateNotify;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
@@ -736,8 +737,10 @@ public final class ActionHealHPArlecchinoTest {
                             .filter(PacketEvtBeingHealedNotify.class::isInstance)
                             .findFirst()
                             .orElseThrow();
-            assertEquals(1642, packet.getOpcode());
-            var wire = com.google.protobuf.UnknownFieldSet.parseFrom(packet.getData());
+            var combat = CombatInvocationsNotify.parseFrom(packet.getData());
+            var wire =
+                    com.google.protobuf.UnknownFieldSet.parseFrom(
+                            combat.getInvokeList(0).getCombatData());
             assertEquals(
                     "Test_Authored_Heal",
                     wire.getField(2).getLengthDelimitedList().getFirst().toStringUtf8());
@@ -909,8 +912,10 @@ public final class ActionHealHPArlecchinoTest {
             var healed =
                     packets.stream().filter(PacketEvtBeingHealedNotify.class::isInstance).toList();
             assertEquals(1, healed.size());
-            assertEquals(1642, healed.get(0).getOpcode());
-            var notification = EvtBeingHealedNotify.parseFrom(healed.get(0).getData());
+            var combat = CombatInvocationsNotify.parseFrom(healed.get(0).getData());
+            assertEquals(1, combat.getInvokeListCount());
+            var notification =
+                    EvtBeingHealedNotify.parseFrom(combat.getInvokeList(0).getCombatData());
             assertEquals(entity.getId(), notification.getTargetId());
             assertEquals(requested, notification.getHealAmount());
             assertEquals(actual, notification.getRealHealAmount());

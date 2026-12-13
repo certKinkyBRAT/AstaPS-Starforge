@@ -16,6 +16,7 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.game.GameSessionManager;
@@ -126,15 +127,21 @@ class QiqiEHealHelperTest {
             assertEquals(1, frames.size());
             var frame = ByteBuffer.wrap(frames.removeFirst());
             assertEquals(0x4567, frame.getShort());
-            assertEquals(1642, frame.getShort());
+            assertEquals(5791, frame.getShort());
             var header = new byte[frame.getShort()];
             var body = new byte[frame.getInt()];
             frame.get(header).get(body);
             var sequences = UnknownFieldSet.parseFrom(header).getField(3).getVarintList();
-            assertEquals(1, sequences.size(), "Missing standalone combat sequence");
+            assertEquals(1, sequences.size(), "Missing combat sequence");
             assertTrue(sequences.getFirst() > previous);
             previous = sequences.getFirst();
-            assertEquals(target.getId(), EvtBeingHealedNotify.parseFrom(body).getTargetId());
+            var combat = CombatInvocationsNotify.parseFrom(body);
+            assertEquals(previous, combat.getClientSequenceId());
+            assertEquals(1, combat.getInvokeListCount());
+            var entry = combat.getInvokeList(0);
+            assertEquals(16, entry.getArgumentTypeValue());
+            assertEquals(1, entry.getForwardTypeValue());
+            assertEquals(target.getId(), EvtBeingHealedNotify.parseFrom(entry.getCombatData()).getTargetId());
         }
     }
 
@@ -147,9 +154,8 @@ class QiqiEHealHelperTest {
             var packet = self
                     ? new PacketEvtBeingHealedNotify(qiqi, target, 3932.9658f, 3932.9658f)
                     : new PacketEvtBeingHealedNotify(qiqi, target, 492.09534f, 159.21582f, "test");
-            // Inspect the standalone packet independently of the generated heal schema.
-            assertEquals(1642, packet.getOpcode());
-            var fields = UnknownFieldSet.parseFrom(packet.getData());
+            // Inspect the nested payload independently of the generated heal schema.
+            var fields = UnknownFieldSet.parseFrom(healPayload(packet));
             assertEquals(List.of(101L), fields.getField(4).getVarintList());
             assertEquals(List.of((long) target.getId()), fields.getField(8).getVarintList());
             int bits = Float.floatToRawIntBits(self ? 3932.9658f : 159.21582f);
@@ -169,8 +175,7 @@ class QiqiEHealHelperTest {
         diona.setId(103);
         ally.setId(104);
         var packet = new PacketEvtBeingHealedNotify(diona, ally, 3000f, 725.5f);
-        assertEquals(1642, packet.getOpcode());
-        var fields = UnknownFieldSet.parseFrom(packet.getData());
+        var fields = UnknownFieldSet.parseFrom(healPayload(packet));
         assertEquals(List.of(103L), fields.getField(4).getVarintList());
         assertEquals(List.of(104L), fields.getField(8).getVarintList());
         assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(9).getFixed32List());
@@ -180,12 +185,16 @@ class QiqiEHealHelperTest {
     @Test
     void anotherHealerTargetingQiqiUsesTheSameDisplayPacket() throws Exception {
         var packet = new PacketEvtBeingHealedNotify(ally, qiqi, 1500f, 500f);
-        assertEquals(1642, packet.getOpcode());
-        var data = packet.getData();
-        var heal = EvtBeingHealedNotify.parseFrom(data);
+        var heal = EvtBeingHealedNotify.parseFrom(healPayload(packet));
         assertEquals(1500f, heal.getHealAmount());
         assertEquals(500f, heal.getRealHealAmount());
         assertTrue(heal.getUnknownFields().asMap().isEmpty());
+    }
+
+    private static byte[] healPayload(PacketEvtBeingHealedNotify packet) throws Exception {
+        assertEquals(5791, packet.getOpcode());
+        var combat = CombatInvocationsNotify.parseFrom(packet.getData());
+        return combat.getInvokeList(0).getCombatData().toByteArray();
     }
 
     @Test

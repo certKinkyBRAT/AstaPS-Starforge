@@ -1,9 +1,14 @@
 package emu.grasscutter.server.packet.send;
 
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.systems.CombatSequence;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
+import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
+import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
 
 public class PacketEvtBeingHealedNotify extends BasePacket {
     public PacketEvtBeingHealedNotify(
@@ -17,14 +22,34 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
             float healAmount,
             float realHealAmount,
             String healTag) {
-        // Standalone combat events take their sequence from PacketHead. Let GameSession
-        // stamp it for each recipient, including when the same heal is broadcast to co-op.
-        super(PacketOpcodes.EvtBeingHealedNotify, true);
-        setData(EvtBeingHealedNotify.newBuilder()
-                .setSourceId(source != null ? source.getId() : target.getId())
-                .setTargetId(target.getId())
-                .setHealTag(healTag != null ? healTag : "")
-                .setHealAmount(healAmount)
-                .setRealHealAmount(realHealAmount));
+        super(PacketOpcodes.CombatInvocationsNotify);
+        // Keep the same ordering as other combat entries, including when the client
+        // reads the sequence from the packet header instead of the combat body.
+        int sequence = CombatSequence.next();
+        buildHeader(sequence);
+
+        var healed =
+                EvtBeingHealedNotify.newBuilder()
+                        .setHealAmount(healAmount)
+                        .setTargetId(target.getId())
+                        .setRealHealAmount(realHealAmount)
+                        .setHealTag(healTag != null ? healTag : "")
+                        .setSourceId(source != null ? source.getId() : target.getId())
+                        .build();
+        CombatInvokeEntry entry =
+                CombatInvokeEntry.newBuilder()
+                        .setArgumentType(
+                                CombatTypeArgument.CombatTypeArgument_COMBAT_BEING_HEALED_NTF)
+                        .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                        .setCombatData(healed.toByteString())
+                        .build();
+
+        CombatInvocationsNotify proto =
+                CombatInvocationsNotify.newBuilder()
+                        .setClientSequenceId(sequence)
+                        .addInvokeList(entry)
+                        .build();
+
+        this.setData(proto);
     }
 }

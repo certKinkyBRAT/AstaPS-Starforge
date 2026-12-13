@@ -7,6 +7,7 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
 import emu.grasscutter.net.proto.EntityFightPropChangeReasonNotifyOuterClass.EntityFightPropChangeReasonNotify;
 import emu.grasscutter.net.proto.EntityFightPropUpdateNotifyOuterClass.EntityFightPropUpdateNotify;
 import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
@@ -151,9 +152,11 @@ final class ArlecchinoBurstHealTest {
     }
 
     private static EvtBeingHealedNotify healEvent(RecordingAvatar avatar) throws Exception {
-        var event = packet(avatar, PacketEvtBeingHealedNotify.class);
-        assertEquals(1642, event.getOpcode());
-        return EvtBeingHealedNotify.parseFrom(event.getData());
+        var invoke =
+                CombatInvocationsNotify.parseFrom(
+                                packet(avatar, PacketEvtBeingHealedNotify.class).getData())
+                        .getInvokeList(0);
+        return EvtBeingHealedNotify.parseFrom(invoke.getCombatData());
     }
 
     private static BasePacket packet(RecordingAvatar avatar, Class<? extends BasePacket> type) {
