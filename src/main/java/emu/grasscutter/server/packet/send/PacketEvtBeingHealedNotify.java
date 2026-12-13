@@ -1,5 +1,8 @@
 package emu.grasscutter.server.packet.send;
 
+import com.google.protobuf.UnknownFieldSet;
+import emu.grasscutter.game.ability.QiqiEHealHelper;
+import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.systems.CombatSequence;
 import emu.grasscutter.net.packet.BasePacket;
@@ -26,18 +29,31 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
 
         var healed =
                 EvtBeingHealedNotify.newBuilder()
-                        .setHealAmount(healAmount)
                         .setTargetId(target.getId())
-                        .setRealHealAmount(realHealAmount)
                         .setHealTag(healTag != null ? healTag : "")
-                        .setSourceId(source != null ? source.getId() : target.getId())
-                        .build();
+                        .setSourceId(source != null ? source.getId() : target.getId());
+        if (source instanceof EntityAvatar caster
+                && caster.getAvatar() != null
+                && caster.getEntityTypeId() == QiqiEHealHelper.QIQI_AVATAR_ID) {
+            // 7.2 reads floats 9 and 12, not the parked fields 20001/20003. Until a
+            // capped-heal capture resolves their order, report the HP gained in both
+            // slots so the popup cannot exceed the amount restored.
+            var restored = UnknownFieldSet.Field.newBuilder()
+                    .addFixed32(Float.floatToRawIntBits(realHealAmount))
+                    .build();
+            healed.setUnknownFields(UnknownFieldSet.newBuilder()
+                    .addField(9, restored)
+                    .addField(12, restored)
+                    .build());
+        } else {
+            healed.setHealAmount(healAmount).setRealHealAmount(realHealAmount);
+        }
         CombatInvokeEntry entry =
                 CombatInvokeEntry.newBuilder()
                         .setArgumentType(
                                 CombatTypeArgument.CombatTypeArgument_COMBAT_BEING_HEALED_NTF)
                         .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
-                        .setCombatData(healed.toByteString())
+                        .setCombatData(healed.build().toByteString())
                         .build();
 
         CombatInvocationsNotify proto =

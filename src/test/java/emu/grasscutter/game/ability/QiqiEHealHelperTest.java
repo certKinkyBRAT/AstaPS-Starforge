@@ -2,6 +2,7 @@ package emu.grasscutter.game.ability;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.google.protobuf.UnknownFieldSet;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.config.Configuration;
 import emu.grasscutter.data.GameData;
@@ -15,6 +16,10 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
+import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
+import emu.grasscutter.net.proto.EvtBeingHealedNotifyOuterClass.EvtBeingHealedNotify;
+import emu.grasscutter.server.packet.send.PacketEvtBeingHealedNotify;
 import emu.grasscutter.server.scheduler.ServerTaskScheduler;
 import java.util.ArrayList;
 import java.util.List;
@@ -95,6 +100,44 @@ class QiqiEHealHelperTest {
             elapsedMs += Configuration.GAME_INFO.tickRateMs;
             scheduler.runTasks();
         }
+    }
+
+    @Test
+    void heraldAndTaggedHealsUseClientFloatFieldsEvenWhenCapped() throws Exception {
+        qiqi.setId(101);
+        ally.setId(102);
+        for (var target : List.of(qiqi, ally)) {
+            boolean self = target == qiqi;
+            var packet = self
+                    ? new PacketEvtBeingHealedNotify(qiqi, target, 3932.9658f, 3932.9658f)
+                    : new PacketEvtBeingHealedNotify(qiqi, target, 492.09534f, 159.21582f, "test");
+            var combat = CombatInvocationsNotify.parseFrom(packet.getData());
+            assertEquals(1, combat.getInvokeListCount());
+            var entry = combat.getInvokeList(0);
+            assertEquals(CombatTypeArgument.CombatTypeArgument_COMBAT_BEING_HEALED_NTF,
+                    entry.getArgumentType());
+            // Inspect the actual wire tags independently of the generated heal schema.
+            var fields = UnknownFieldSet.parseFrom(entry.getCombatData());
+            assertEquals(List.of(101L), fields.getField(4).getVarintList());
+            assertEquals(List.of((long) target.getId()), fields.getField(8).getVarintList());
+            int bits = Float.floatToRawIntBits(self ? 3932.9658f : 159.21582f);
+            assertEquals(List.of(bits), fields.getField(9).getFixed32List());
+            assertEquals(List.of(bits), fields.getField(12).getFixed32List());
+            assertFalse(fields.hasField(20001));
+            assertFalse(fields.hasField(20003));
+            assertFalse(fields.hasField(13));
+            if (!self) assertEquals("test", fields.getField(2).getLengthDelimitedList().getFirst().toStringUtf8());
+        }
+    }
+
+    @Test
+    void anotherHealerTargetingQiqiKeepsItsOriginalPacket() throws Exception {
+        var packet = new PacketEvtBeingHealedNotify(ally, qiqi, 1500f, 500f);
+        var data = CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeList(0).getCombatData();
+        var heal = EvtBeingHealedNotify.parseFrom(data);
+        assertEquals(1500f, heal.getHealAmount());
+        assertEquals(500f, heal.getRealHealAmount());
+        assertTrue(heal.getUnknownFields().asMap().isEmpty());
     }
 
     @Test
