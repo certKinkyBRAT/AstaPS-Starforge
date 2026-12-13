@@ -81,12 +81,12 @@
   },
   {
     "itemId": 11517,
-    "prefabPath": "GachaShowPanel_A261",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A261",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A261_TITLE",
+    "prefabPath": "GachaShowPanel_A282",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A282",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A282_TITLE",
     "displayItemIds": [
-      14521,
-      11513
+      11517,
+      13514
     ]
   },
   {
@@ -161,33 +161,29 @@
   },
   {
     "itemId": 12515,
-    "prefabPath": "GachaShowPanel_A264",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A264",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A264_TITLE",
+    "prefabPath": "GachaShowPanel_A279",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A279",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A279_TITLE",
     "displayItemIds": [
-      13504,
-      13512
+      12515,
+      13516
     ]
   },
   {
     "itemId": 12516,
-    "prefabPath": "GachaShowPanel_A291",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A291",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A291_TITLE",
+    "prefabPath": "GachaShowPanel_A297",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A297",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A297_TITLE",
     "displayItemIds": [
-      14523,
-      11518
+      12516,
+      14517
     ]
   },
   {
     "itemId": 13502,
-    "prefabPath": "GachaShowPanel_A210",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A210",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A210_TITLE",
-    "displayItemIds": [
-      14511,
-      13501
-    ]
+    "prefabPath": "GachaShowPanel_A020",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A020",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A020_TITLE"
   },
   {
     "itemId": 13504,
@@ -361,22 +357,22 @@
   },
   {
     "itemId": 14518,
-    "prefabPath": "GachaShowPanel_A282",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A282",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A282_TITLE",
+    "prefabPath": "GachaShowPanel_A225",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A225",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A225_TITLE",
     "displayItemIds": [
-      11517,
-      13514
+      14518,
+      15513
     ]
   },
   {
     "itemId": 14519,
-    "prefabPath": "GachaShowPanel_A288",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A288",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A288_TITLE",
+    "prefabPath": "GachaShowPanel_A270",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A270",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A270_TITLE",
     "displayItemIds": [
-      14520,
-      14521
+      14519,
+      11516
     ]
   },
   {
@@ -391,12 +387,12 @@
   },
   {
     "itemId": 14521,
-    "prefabPath": "GachaShowPanel_A291",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A291",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A291_TITLE",
+    "prefabPath": "GachaShowPanel_A288",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A288",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A288_TITLE",
     "displayItemIds": [
-      14523,
-      11518
+      14520,
+      14521
     ]
   },
   {
@@ -471,9 +467,13 @@
   },
   {
     "itemId": 15511,
-    "prefabPath": "GachaShowPanel_A102",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A102",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A102_TITLE"
+    "prefabPath": "GachaShowPanel_A093",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A093",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A093_TITLE",
+    "displayItemIds": [
+      15511,
+      13504
+    ]
   },
   {
     "itemId": 15512,
@@ -507,22 +507,22 @@
   },
   {
     "itemId": 15515,
-    "prefabPath": "GachaShowPanel_A273",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A273",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A273_TITLE",
+    "prefabPath": "GachaShowPanel_A267",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A267",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A267_TITLE",
     "displayItemIds": [
-      14522,
-      13515
+      11518,
+      15515
     ]
   },
   {
     "itemId": 15516,
-    "prefabPath": "GachaShowPanel_A279",
-    "previewPrefabPath": "UI_Tab_GachaShowPanel_A279",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A279_TITLE",
+    "prefabPath": "GachaShowPanel_A285",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A285",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A285_TITLE",
     "displayItemIds": [
-      12515,
-      13516
+      15516,
+      15514
     ]
   },
   {
@@ -1009,7 +1009,7 @@
     "itemId": 11520,
     "prefabPath": "GachaShowPanel_A303",
     "previewPrefabPath": "UI_Tab_GachaShowPanel_A303",
-    "titlePath": "UI_GACHA_SHOW_PANEL_A021_TITLE",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A303_TITLE",
     "displayItemIds": [
       11520,
       13512
@@ -1110,5 +1110,37 @@
     "prefabPath": "GachaShowPanel_A020",
     "previewPrefabPath": "UI_Tab_GachaShowPanel_A020",
     "titlePath": "UI_GACHA_SHOW_PANEL_A020_TITLE"
+  },
+  {
+    "itemId": 11521,
+    "prefabPath": "GachaShowPanel_A020",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A020",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A020_TITLE"
+  },
+  {
+    "itemId": 11522,
+    "prefabPath": "GachaShowPanel_A309",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A309",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A309_TITLE",
+    "displayItemIds": [
+      11522,
+      14524
+    ]
+  },
+  {
+    "itemId": 14524,
+    "prefabPath": "GachaShowPanel_A309",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A309",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A309_TITLE",
+    "displayItemIds": [
+      11522,
+      14524
+    ]
+  },
+  {
+    "itemId": 14525,
+    "prefabPath": "GachaShowPanel_A315",
+    "previewPrefabPath": "UI_Tab_GachaShowPanel_A315",
+    "titlePath": "UI_GACHA_SHOW_PANEL_A315_TITLE"
   }
 ]

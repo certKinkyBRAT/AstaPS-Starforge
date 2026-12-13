@@ -93,7 +93,9 @@ class ChronicledWishTest {
             path.setWishItemId(id);
             path.setFailedChosenItemPulls(1);
             assertNull(system.getActiveBanner(player, 5099));
-            assertEquals(1, system.toProto(player).getGachaInfoListCount());
+            var tabs = system.toProto(player);
+            assertEquals(id == 11501 ? 2 : 1, tabs.getGachaInfoListCount());
+            if (id == 11501) assertEquals(5098, tabs.getGachaInfoList(1).getScheduleId());
         }
         assertEquals(11501, path.getWishItemId());
         assertEquals(1, path.getFailedChosenItemPulls());

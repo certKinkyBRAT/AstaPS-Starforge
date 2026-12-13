@@ -27,13 +27,9 @@ public class GachaEpitomizedPrefabHelper {
         if (player == null || player.getGachaInfo() == null) {
             return 0;
         }
-        int wish = player.getGachaInfo().getChronicleWeaponBanner().getWishItemId();
-        if (wish >= 10000) {
-            return wish;
-        }
-        // Reading a mixed Chronicled Wish must never move its selection or clear its fate point.
-        int mixed = player.getGachaInfo().getChronicleBanner().getWishItemId();
-        return mixed >= 10000 ? mixed : 0;
+        // The mixed selector alone controls visibility, including cancellation and category changes.
+        int wish = player.getGachaInfo().getChronicleBanner().getWishItemId();
+        return wish >= 10000 ? wish : 0;
     }
 
     public static synchronized void load() {
@@ -68,39 +64,6 @@ public class GachaEpitomizedPrefabHelper {
 
     public static Skin resolve(int itemId) {
         return (Skin) SKINS.get(itemId);
-    }
-
-    public static int[] resolveWeaponDisplayPair(int wishItemId) {
-        if (wishItemId <= 0) {
-            return new int[0];
-        }
-        Skin skin = GachaEpitomizedPrefabHelper.resolve(wishItemId);
-        if (skin != null
-                && GachaEpitomizedPrefabHelper.containsItem(skin.getDisplayItemIds(), wishItemId)) {
-            return skin.getDisplayItemIds();
-        }
-        for (Skin candidate : SKINS.values()) {
-            int[] displayItemIds = candidate.getDisplayItemIds();
-            if (displayItemIds.length < 2
-                    || !GachaEpitomizedPrefabHelper.containsItem(displayItemIds, wishItemId))
-                continue;
-            return displayItemIds;
-        }
-        if (skin != null && skin.getDisplayItemIds().length > 0) {
-            return skin.getDisplayItemIds();
-        }
-        return new int[] {wishItemId};
-    }
-
-    private static boolean containsItem(int[] itemIds, int itemId) {
-        if (itemIds == null) {
-            return false;
-        }
-        for (int id : itemIds) {
-            if (id != itemId) continue;
-            return true;
-        }
-        return false;
     }
 
     public static final class PrefabEntry {

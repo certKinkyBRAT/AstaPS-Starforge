@@ -5,7 +5,6 @@ import static emu.grasscutter.utils.lang.Language.translate;
 import com.google.gson.JsonObject;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.database.DatabaseHelper;
-import emu.grasscutter.game.gacha.GachaEpitomizedPrefabHelper;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.server.http.Router;
 import emu.grasscutter.utils.*;
@@ -90,9 +89,12 @@ public final class GachaHandler implements Router {
 
         String template;
         try {
-            template = Files.readString(detailsTemplate);
+            var names = FileUtils.getBundledDataPath("gacha/weapon-names.json");
+            template =
+                    Files.readString(detailsTemplate)
+                            .replace("{{WEAPON_NAMES}}", Files.readString(names));
         } catch (IOException e) {
-            Grasscutter.getLogger().warn("Failed to read data/gacha/details.html");
+            Grasscutter.getLogger().warn("Failed to read gacha details resources");
             ctx.status(500);
             return;
         }
@@ -128,11 +130,8 @@ public final class GachaHandler implements Router {
             return;
         }
 
-        int featured =
-                scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID
-                        ? banner.getRateUpItems5()[0]
-                        : 0;
-        template = template.replace("{{FEATURED_CHARACTER}}", Integer.toString(featured));
+        int featured = banner.isChronicleLinkedBanner() ? banner.getRateUpItems5()[0] : 0;
+        template = template.replace("{{FEATURED_ITEM}}", Integer.toString(featured));
         ctx.header("Cache-Control", "private, no-store");
 
         // Add 5-star items.

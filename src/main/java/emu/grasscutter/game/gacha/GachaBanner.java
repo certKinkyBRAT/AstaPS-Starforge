@@ -162,7 +162,9 @@ public class GachaBanner implements Cloneable {
                     };
         // Set max wish progress based on wish type, otherwise its 0.
         // The Epitomized Path costs one Fate Point since 5.0; it was two from 2.0 to 4.8.
-        if (this.bannerType.equals(BannerType.WEAPON)) this.wishMaxProgress = 1;
+        if (this.bannerType.equals(BannerType.WEAPON)) {
+            this.wishMaxProgress = isChronicleLinkedBanner() ? featuredGuaranteeAfterLosses5 : 1;
+        }
         if (this.bannerType.equals(BannerType.CHRONICLE)) this.wishMaxProgress = 1;
         this.applyFallback4PoolRouting();
     }
@@ -311,9 +313,8 @@ public class GachaBanner implements Cloneable {
     }
 
     public void ensureFallback4Pools() {
-        // Only the three featured companions can appear on the linked tab.
-        if (scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID
-                && eventChance4 == 100) return;
+        // A linked tab only drops its explicitly displayed four-stars.
+        if (isChronicleLinkedBanner() && eventChance4 == 100) return;
         this.applyFallback4PoolRouting();
         if (this.isWeaponFocusedPool()) {
             if (this.fallbackItems4Pool2 == null || this.fallbackItems4Pool2.length == 0) {
@@ -378,7 +379,7 @@ public class GachaBanner implements Cloneable {
     }
 
     /** Personalize the template without changing another player's lineup or the selector. */
-    GachaBanner forCharacter(int card, int[] companions, GachaBanner selector) {
+    GachaBanner forSelection(int selected, int[] companions, GachaBanner selector) {
         GachaBanner banner;
         try {
             // Shared configuration arrays are read-only. Replace both featured arrays below.
@@ -386,14 +387,17 @@ public class GachaBanner implements Cloneable {
         } catch (CloneNotSupportedException impossible) {
             throw new AssertionError(impossible);
         }
-        banner.rateUpItems5 = new int[] {card};
+        banner.rateUpItems5 = new int[] {selected};
         banner.rateUpItems4 = companions.clone();
-        banner.fallbackItems5Pool1 =
+        boolean weapon = isWeaponFocusedPool();
+        int[] offBanner =
                 Arrays.stream(selector.resolveEpitomizedPathItems())
-                        .filter(id -> id > 0 && id < 10000 && id != card)
+                        .filter(id -> id > 0 && (id >= 10000) == weapon && id != selected)
                         .toArray();
-        if (banner.fallbackItems5Pool1.length == 0) banner.eventChance5 = 100;
-        var skin = GachaEpitomizedPrefabHelper.resolve(card);
+        banner.fallbackItems5Pool1 = weapon ? EMPTY_POOL : offBanner;
+        banner.fallbackItems5Pool2 = weapon ? offBanner : EMPTY_POOL;
+        if (offBanner.length == 0) banner.eventChance5 = 100;
+        var skin = GachaEpitomizedPrefabHelper.resolve(selected);
         if (skin != null) {
             banner.prefabPath = skin.getPrefabPath();
             banner.previewPrefabPath = skin.getPreviewPrefabPath();
@@ -402,6 +406,14 @@ public class GachaBanner implements Cloneable {
             }
         }
         return banner;
+    }
+
+    // Report the selected weapon and loss count to the client without creating a second path.
+    public int getLinkedWeaponId() {
+        return scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID
+                        && rateUpItems5.length == 1
+                ? rateUpItems5[0]
+                : 0;
     }
 
     public GachaInfo toProto(Player player) {
@@ -434,14 +446,7 @@ public class GachaBanner implements Cloneable {
 
         // Grasscutter.getLogger().info("record = " + record);
         PlayerGachaBannerInfo gachaInfo = player.getGachaInfo().getBannerInfo(this);
-        int linkedWeaponWish = GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player);
-        int wishItemId;
-        if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID) {
-            wishItemId = linkedWeaponWish > 0 ? linkedWeaponWish : 0;
-            if (wishItemId > 0) gachaInfo.setWishItemId(wishItemId);
-        } else {
-            wishItemId = this.reconcileEpitomizedPath(gachaInfo);
-        }
+        int wishItemId = this.reconcileEpitomizedPath(gachaInfo);
         int leftGachaTimes =
                 switch (gachaTimesLimit) {
                     case Integer.MAX_VALUE -> Integer.MAX_VALUE;
@@ -477,7 +482,11 @@ public class GachaBanner implements Cloneable {
                         // with only one set the Epitomized Path button did nothing, so both are.
                         .setHMOJLEMLHDK(true);
 
-        if (hasEpitomized()) {
+        if (getLinkedWeaponId() > 0) {
+            info.setWishItemId(getLinkedWeaponId())
+                    .setWishProgress(gachaInfo.getFailedFeaturedItemPulls(5))
+                    .setWishMaxProgress(getWishMaxProgress());
+        } else if (hasEpitomized()) {
             info.setWishItemId(wishItemId)
                     .setWishProgress(wishItemId > 0 ? gachaInfo.getFailedChosenItemPulls() : 0)
                     .setWishMaxProgress(this.getWishMaxProgress());
@@ -488,7 +497,8 @@ public class GachaBanner implements Cloneable {
         }
 
         if (this.getRateUpItems5().length > 0) {
-            GachaUpInfo.Builder upInfo = GachaUpInfo.newBuilder().setItemParentType(1);
+            GachaUpInfo.Builder upInfo =
+                    GachaUpInfo.newBuilder().setItemParentType(isWeaponFocusedPool() ? 2 : 1);
 
             for (int id : getRateUpItems5()) {
                 upInfo.addItemIdList(id);
@@ -502,50 +512,6 @@ public class GachaBanner implements Cloneable {
             for (int id : this.resolveEpitomizedPathItems()) {
                 info.addDisplayChronicle5ItemList(id);
                 info.addDisplayUp5ItemList(id);
-            }
-        }
-
-        if (this.scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID
-                && linkedWeaponWish > 0) {
-            info.setGachaType(BannerType.WEAPON.gachaType);
-            GachaEpitomizedPrefabHelper.Skin skin =
-                    GachaEpitomizedPrefabHelper.resolve(linkedWeaponWish);
-            if (skin != null) {
-                info.setGachaPrefabPath(skin.getPrefabPath())
-                        .setGachaPreviewPrefabPath(skin.getPreviewPrefabPath());
-                if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
-                    info.setTitleTextmap(skin.getTitlePath());
-                }
-            }
-            info.setWishItemId(linkedWeaponWish)
-                    .setWishProgress(gachaInfo.getFailedChosenItemPulls())
-                    .setWishMaxProgress(this.getWishMaxProgress());
-            GachaUpInfo.Builder linkedUp = GachaUpInfo.newBuilder().setItemParentType(2);
-            linkedUp.addItemIdList(linkedWeaponWish);
-            int[] displayPair =
-                    GachaEpitomizedPrefabHelper.resolveWeaponDisplayPair(linkedWeaponWish);
-            if (displayPair.length >= 2) {
-                for (int id : displayPair) {
-                    if (id <= 0) continue;
-                    info.addDisplayUp5ItemList(id);
-                    linkedUp.addItemIdList(id);
-                }
-            } else {
-                info.addDisplayUp5ItemList(linkedWeaponWish);
-            }
-            info.addGachaUpInfoList(linkedUp);
-            int[] display4 = GachaEpitomizedCompanionHelper.resolveRateUp4(this, linkedWeaponWish);
-            if (display4.length > 5) {
-                display4 = GachaEpitomizedCompanionHelper.pickDisplaySample(display4, 5);
-            }
-            if (display4.length > 0) {
-                GachaUpInfo.Builder up4 = GachaUpInfo.newBuilder().setItemParentType(2);
-                for (int id : display4) {
-                    if (id <= 0) continue;
-                    up4.addItemIdList(id);
-                    info.addDisplayUp4ItemList(id);
-                }
-                info.addGachaUpInfoList(up4);
             }
         }
 

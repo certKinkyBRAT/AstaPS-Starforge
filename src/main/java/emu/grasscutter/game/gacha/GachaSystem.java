@@ -293,18 +293,27 @@ public class GachaSystem extends BaseGameSystem {
         long now = System.currentTimeMillis() / 1000L;
         var banner = gachaBanners.get(scheduleId);
         if (banner == null || !banner.isActiveAt(now)) return null;
-        if (scheduleId != GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID) return banner;
+        if (!banner.isChronicleLinkedBanner()) return banner;
 
-        int card = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
-        if (card == 0) return null;
-        int[] companions = GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(card, null);
-        if (companions.length != 3) return null;
+        boolean weapon = banner.isWeaponFocusedPool();
+        int selected =
+                weapon
+                        ? GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player)
+                        : GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
+        if (selected == 0) return null;
+        int[] companions = GachaEpitomizedCompanionHelper.resolveLinkedRateUp4(selected);
+        if (companions.length != (weapon ? 5 : 3)) return null;
         for (var source : gachaBanners.values()) {
             if (source.getBannerType() == GachaBanner.BannerType.CHRONICLE
                     && source.hasEpitomized()
                     && source.isActiveAt(now)
-                    && source.isValidEpitomizedWish(card)) {
-                return banner.forCharacter(card, companions, source);
+                    && source.isValidEpitomizedWish(selected)) {
+                int[] allowed =
+                        weapon ? source.getFallbackItems4Pool2() : source.getFallbackItems4Pool1();
+                for (int id : companions) {
+                    if (!Utils.intInArray(id, allowed)) return null;
+                }
+                return banner.forSelection(selected, companions, source);
             }
         }
         return null;
@@ -412,7 +421,7 @@ public class GachaSystem extends BaseGameSystem {
             GachaItem.Builder gachaItem = GachaItem.newBuilder();
             // Plays the Capturing Radiance animation on this card
             if (pull.capturedRadiance()) gachaItem.setIsFlashCard(true);
-            if (isFiveStar(itemData)) anyGold = true; // 出金 -> 客户端播捕获明光
+            if (isFiveStar(itemData) && !banner.isWeaponFocusedPool()) anyGold = true;
             int addStardust = 0, addStarglitter = 0;
             boolean isTransferItem = false;
 
@@ -657,9 +666,6 @@ public class GachaSystem extends BaseGameSystem {
         for (int scheduleId : gachaBanners.keySet()) {
             var banner = getActiveBanner(player, scheduleId);
             if (banner == null) continue;
-            if (scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID
-                    && GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player) == 0)
-                continue;
             activeBanners.add(banner);
         }
         activeBanners.sort(Comparator.comparingInt(GachaBanner::getTabSortId).reversed());
@@ -694,13 +700,6 @@ public class GachaSystem extends BaseGameSystem {
             int wishItemId = player.getGachaInfo().getBannerInfo(banner).getWishItemId();
             rateUpItems4 = GachaEpitomizedCompanionHelper.resolveRateUp4(banner, wishItemId);
             rateUpItems5 = banner.getRateUpItems5();
-            if (banner.getScheduleId() == 5098) {
-                int linkedWish = GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player);
-                if (linkedWish > 0) {
-                    rateUpItems5 = new int[] {linkedWish};
-                }
-                rateUpItems4 = GachaEpitomizedCompanionHelper.resolveRateUp4(banner, wishItemId);
-            }
             fallbackItems4Pool1 = banner.getFallbackItems4Pool1();
             fallbackItems4Pool2 = banner.getFallbackItems4Pool2();
             fallbackItems5Pool1 = banner.getFallbackItems5Pool1();

@@ -56,7 +56,7 @@
         <h2 class="mb-5">{{TITLE}}</h2>
 
         <section id="featured" hidden>
-            <strong id="character"></strong>
+            <strong id="featured-item"></strong>
             <div id="companions"></div>
         </section>
         <h3 class="">{{AVAILABLE_FIVE_STARS}}</h3>
@@ -104,7 +104,8 @@
     var fiveStarItems = {{FIVE_STARS}};
     var fourStarItems = {{FOUR_STARS}};
     var threeStarItems = {{THREE_STARS}};
-    var featured = {{FEATURED_CHARACTER}};
+    var featured = {{FEATURED_ITEM}};
+    var weaponNames = {{WEAPON_NAMES}};
     var lang = "{{LANGUAGE}}".toLowerCase();
 
     function getNameForId(itemId) {
@@ -118,11 +119,16 @@
     }
 
     function nameForDisplay(itemId) {
-        return getNameForId(itemId).replace(/ \(\[N\/A\] \d+\)$/, "");
+        var label = getNameForId(itemId);
+        // Some 7.2 mappings contain an internal icon name and a missing translation marker.
+        if (weaponNames[itemId] && (lang.startsWith("en") || label.includes("[N/A]") || label === String(itemId))) {
+            return weaponNames[itemId];
+        }
+        return label.replace(/ \(\[N\/A\] \d+\)$/, "");
     }
 
     if (featured) {
-        document.getElementById("character").textContent = "★★★★★  " + nameForDisplay(featured);
+        document.getElementById("featured-item").textContent = "★★★★★  " + nameForDisplay(featured);
         document.getElementById("companions").textContent = "★★★★  " + fourStarItems.map(nameForDisplay).join("  ·  ");
         document.getElementById("featured").hidden = false;
     }
