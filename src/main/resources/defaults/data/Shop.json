@@ -675,13 +675,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203102,
@@ -691,13 +691,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203103,
@@ -707,13 +707,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203104,
@@ -723,13 +723,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203105,
@@ -739,13 +739,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203106,
@@ -755,13 +755,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203107,
@@ -771,13 +771,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203108,
@@ -787,13 +787,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203109,
@@ -803,13 +803,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203110,
@@ -819,13 +819,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203111,
@@ -835,13 +835,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203114,
@@ -851,13 +851,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203118,
@@ -867,13 +867,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203120,
@@ -883,13 +883,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203123,
@@ -899,13 +899,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203124,
@@ -915,13 +915,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203125,
@@ -931,13 +931,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203126,
@@ -947,13 +947,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203127,
@@ -963,13 +963,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203128,
@@ -979,13 +979,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203129,
@@ -995,13 +995,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203130,
@@ -1011,13 +1011,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203131,
@@ -1027,13 +1027,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203132,
@@ -1043,13 +1043,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203133,
@@ -1059,13 +1059,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203134,
@@ -1075,13 +1075,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203135,
@@ -1091,13 +1091,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203136,
@@ -1107,13 +1107,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203137,
@@ -1123,13 +1123,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203138,
@@ -1139,13 +1139,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203139,
@@ -1155,13 +1155,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203140,
@@ -1171,13 +1171,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203141,
@@ -1187,13 +1187,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203142,
@@ -1203,13 +1203,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203143,
@@ -1219,13 +1219,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203144,
@@ -1235,13 +1235,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203145,
@@ -1251,13 +1251,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203146,
@@ -1267,13 +1267,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203147,
@@ -1283,13 +1283,13 @@
         },
         "scoin": 2000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203149,
@@ -1299,13 +1299,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203150,
@@ -1315,13 +1315,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203151,
@@ -1331,13 +1331,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203154,
@@ -1347,13 +1347,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203155,
@@ -1363,13 +1363,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203156,
@@ -1379,13 +1379,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203157,
@@ -1395,13 +1395,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203158,
@@ -1411,13 +1411,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203159,
@@ -1427,13 +1427,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203161,
@@ -1443,13 +1443,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203162,
@@ -1459,13 +1459,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203163,
@@ -1475,13 +1475,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203164,
@@ -1491,13 +1491,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203165,
@@ -1507,13 +1507,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203167,
@@ -1523,13 +1523,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203168,
@@ -1539,13 +1539,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203169,
@@ -1555,13 +1555,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203170,
@@ -1571,13 +1571,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203171,
@@ -1587,13 +1587,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203172,
@@ -1603,13 +1603,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203174,
@@ -1619,13 +1619,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203175,
@@ -1635,13 +1635,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203176,
@@ -1651,13 +1651,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203177,
@@ -1667,13 +1667,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203178,
@@ -1683,13 +1683,13 @@
         },
         "scoin": 2500,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203179,
@@ -1699,13 +1699,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203180,
@@ -1715,13 +1715,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203181,
@@ -1731,13 +1731,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203182,
@@ -1747,13 +1747,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203183,
@@ -1763,13 +1763,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203184,
@@ -1779,13 +1779,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203185,
@@ -1795,13 +1795,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203186,
@@ -1811,13 +1811,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203187,
@@ -1827,13 +1827,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203188,
@@ -1843,13 +1843,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203189,
@@ -1859,13 +1859,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203190,
@@ -1875,13 +1875,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203191,
@@ -1891,13 +1891,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       },
       {
         "goodsId": 203192,
@@ -1907,13 +1907,13 @@
         },
         "scoin": 3000,
         "costItemList": [],
-        "buyLimit": 100,
+        "buyLimit": 0,
         "beginTime": 0,
         "endTime": 2051215200,
         "minLevel": 1,
         "maxLevel": 99,
-        "refreshType": "SHOP_REFRESH_DAILY",
-        "shopRefreshParam": 1
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0
       }
     ]
   },
@@ -2175,146 +2175,6 @@
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
         "shopRefreshParam": 1
-      },
-      {
-        "goodsId": 204015,
-        "goodsItem": {
-          "id": 109401,
-          "count": 1
-        },
-        "scoin": 2500,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 15,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204016,
-        "goodsItem": {
-          "id": 109103,
-          "count": 1
-        },
-        "scoin": 2500,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 20,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204017,
-        "goodsItem": {
-          "id": 109203,
-          "count": 1
-        },
-        "scoin": 2500,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 25,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204018,
-        "goodsItem": {
-          "id": 109106,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 30,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204019,
-        "goodsItem": {
-          "id": 109107,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 35,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204020,
-        "goodsItem": {
-          "id": 109304,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 40,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204021,
-        "goodsItem": {
-          "id": 109445,
-          "count": 1
-        },
-        "scoin": 1250,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 15,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204022,
-        "goodsItem": {
-          "id": 109444,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 30,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204026,
-        "goodsItem": {
-          "id": 109580,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 30,
-        "maxLevel": 99
-      },
-      {
-        "goodsId": 204027,
-        "goodsItem": {
-          "id": 109581,
-          "count": 1
-        },
-        "scoin": 5000,
-        "costItemList": [],
-        "buyLimit": 1,
-        "beginTime": 0,
-        "endTime": 2051215200,
-        "minLevel": 30,
-        "maxLevel": 99
       }
     ]
   },
