@@ -160,12 +160,12 @@ public class GachaBanner implements Cloneable {
                         default ->
                                 EMPTY_POOL; // Capturing Radiance only exists on character banners
                     };
-        // Set max wish progress based on wish type, otherwise its 0.
-        // The Epitomized Path costs one Fate Point since 5.0; it was two from 2.0 to 4.8.
-        if (this.bannerType.equals(BannerType.WEAPON)) {
-            this.wishMaxProgress = isChronicleLinkedBanner() ? featuredGuaranteeAfterLosses5 : 1;
+        // Linked tabs display the actual five-star loss counter, not the selector's path.
+        if (isChronicleLinkedBanner()) {
+            this.wishMaxProgress = Math.max(1, featuredGuaranteeAfterLosses5);
+        } else if (bannerType == BannerType.WEAPON || bannerType == BannerType.CHRONICLE) {
+            this.wishMaxProgress = 1;
         }
-        if (this.bannerType.equals(BannerType.CHRONICLE)) this.wishMaxProgress = 1;
         this.applyFallback4PoolRouting();
     }
 
@@ -408,15 +408,12 @@ public class GachaBanner implements Cloneable {
         return banner;
     }
 
-    // Report the selected weapon and loss count to the client without creating a second path.
-    public int getLinkedWeaponId() {
-        return scheduleId == GachaEpitomizedPrefabHelper.LINKED_WEAPON_SCHEDULE_ID
-                        && rateUpItems5.length == 1
-                ? rateUpItems5[0]
-                : 0;
+    /** The selection belongs to Chronicled Wish. The linked tab owns its guarantee. */
+    public int getLinkedWishItemId() {
+        return isChronicleLinkedBanner() && rateUpItems5.length == 1 ? rateUpItems5[0] : 0;
     }
 
-    public int getLinkedWeaponProgress(PlayerGachaBannerInfo state) {
+    public int getLinkedWishProgress(PlayerGachaBannerInfo state) {
         return Math.min(state.getFailedFeaturedItemPulls(5), getWishMaxProgress());
     }
 
@@ -486,9 +483,9 @@ public class GachaBanner implements Cloneable {
                         // with only one set the Epitomized Path button did nothing, so both are.
                         .setHMOJLEMLHDK(true);
 
-        if (getLinkedWeaponId() > 0) {
-            info.setWishItemId(getLinkedWeaponId())
-                    .setWishProgress(getLinkedWeaponProgress(gachaInfo))
+        if (getLinkedWishItemId() > 0) {
+            info.setWishItemId(getLinkedWishItemId())
+                    .setWishProgress(getLinkedWishProgress(gachaInfo))
                     .setWishMaxProgress(getWishMaxProgress());
         } else if (hasEpitomized()) {
             info.setWishItemId(wishItemId)

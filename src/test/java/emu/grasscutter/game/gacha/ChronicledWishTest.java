@@ -10,8 +10,10 @@ import emu.grasscutter.game.Account;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.net.proto.DoGachaRspOuterClass.DoGachaRsp;
 import emu.grasscutter.net.proto.GachaItemOuterClass.GachaItem;
 import emu.grasscutter.server.event.player.PlayerWishEvent.WishCompute;
+import emu.grasscutter.server.packet.send.PacketDoGachaRsp;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -47,6 +49,9 @@ class ChronicledWishTest {
             var tab = tabs.getGachaInfoList(1);
             assertEquals(5099, tab.getScheduleId());
             assertEquals(301, tab.getGachaType());
+            assertEquals(card, tab.getWishItemId());
+            assertEquals(2, tab.getWishMaxProgress());
+            assertEquals(0, tab.getWishProgress());
             assertEquals(List.of(card), tab.getDisplayUp5ItemListList());
             assertEquals(3, tab.getDisplayUp4ItemListList().stream().distinct().count());
             assertEquals(
@@ -143,7 +148,7 @@ class ChronicledWishTest {
     }
 
     @Test
-    void twoLossesGuaranteeTheThirdFiveStarEvenAfterSwitching() {
+    void twoLossesGuaranteeTheThirdFiveStarEvenAfterSwitching() throws Exception {
         var system =
                 new GachaSystem(null) {
                     @Override
@@ -157,13 +162,16 @@ class ChronicledWishTest {
         var banner = system.getActiveBanner(player, 5099);
         var state = player.getGachaInfo().getBannerInfo(banner);
         assertNotSame(path, state);
+        assertPath(system, player, 1002, 0);
         state.setPity5(49);
         var offBanner = system.doPull(banner, state, system.new BannerPools(banner, player));
         assertNotEquals(1002, offBanner.itemId());
         assertTrue(offBanner.itemId() < 10000);
         assertEquals(1, state.getFailedFeaturedItemPulls(5));
         assertFalse(banner.isFeaturedGuaranteed(state, 5));
+        assertPath(system, player, 1002, 1);
         path.setWishItemId(1046);
+        assertPath(system, player, 1046, 1);
         banner = system.getActiveBanner(player, 5099);
         assertSame(state, player.getGachaInfo().getBannerInfo(banner));
         state.setPity5(49);
@@ -171,7 +179,9 @@ class ChronicledWishTest {
                 1046,
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
         assertEquals(2, state.getFailedFeaturedItemPulls(5));
+        assertPath(system, player, 1046, 2);
         path.setWishItemId(4150);
+        assertPath(system, player, 4150, 2);
         banner = system.getActiveBanner(player, 5099);
         assertTrue(banner.isFeaturedGuaranteed(state, 5));
         state.setPity5(49);
@@ -180,6 +190,23 @@ class ChronicledWishTest {
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
         assertEquals(0, state.getFailedFeaturedItemPulls(5));
         assertFalse(banner.isFeaturedGuaranteed(state, 5));
+        assertPath(system, player, 4150, 0);
+    }
+
+    private static void assertPath(GachaSystem system, Player player, int selected, int points)
+            throws Exception {
+        var tab = system.toProto(player).getGachaInfoList(1);
+        assertEquals(selected, tab.getWishItemId());
+        assertEquals(points, tab.getWishProgress());
+        assertEquals(2, tab.getWishMaxProgress());
+        var banner = system.getActiveBanner(player, 5099);
+        var state = player.getGachaInfo().getBannerInfo(banner);
+        var packet = new PacketDoGachaRsp(banner, List.of(), state, true);
+        var rsp = DoGachaRsp.parseFrom(packet.getData());
+        assertTrue(rsp.getIsEpitomized());
+        assertEquals(selected, rsp.getWishItemId());
+        assertEquals(points, rsp.getWishProgress());
+        assertEquals(2, rsp.getWishMaxProgress());
     }
 
     @Test

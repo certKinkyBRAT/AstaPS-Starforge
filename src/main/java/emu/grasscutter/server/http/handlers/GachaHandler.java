@@ -90,9 +90,11 @@ public final class GachaHandler implements Router {
         String template;
         try {
             var names = FileUtils.getBundledDataPath("gacha/weapon-names.json");
+            var characters = FileUtils.getBundledDataPath("gacha/character-names.json");
             template =
                     Files.readString(detailsTemplate)
-                            .replace("{{WEAPON_NAMES}}", Files.readString(names));
+                            .replace("{{WEAPON_NAMES}}", Files.readString(names))
+                            .replace("{{CHARACTER_NAMES}}", Files.readString(characters));
         } catch (IOException e) {
             Grasscutter.getLogger().warn("Failed to read gacha details resources");
             ctx.status(500);
@@ -130,8 +132,15 @@ public final class GachaHandler implements Router {
             return;
         }
 
-        int featured = banner.isChronicleLinkedBanner() ? banner.getRateUpItems5()[0] : 0;
-        template = template.replace("{{FEATURED_ITEM}}", Integer.toString(featured));
+        int featured = banner.getLinkedWishItemId();
+        int points =
+                featured == 0
+                        ? 0
+                        : banner.getLinkedWishProgress(player.getGachaInfo().getBannerInfo(banner));
+        template =
+                template.replace("{{FEATURED_ITEM}}", Integer.toString(featured))
+                        .replace("{{FATE_POINTS}}", Integer.toString(points))
+                        .replace("{{FATE_LIMIT}}", Integer.toString(banner.getWishMaxProgress()));
         ctx.header("Cache-Control", "private, no-store");
 
         // Add 5-star items.

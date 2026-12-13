@@ -40,10 +40,10 @@ public class PacketDoGachaRsp extends BasePacket {
                         .setTenCostItemNum(costItem10.getCount())
                         .addAllGachaItemList(list);
 
-        if (banner.getLinkedWeaponId() > 0) {
+        if (banner.getLinkedWishItemId() > 0) {
             rsp.setIsEpitomized(true)
-                    .setWishItemId(banner.getLinkedWeaponId())
-                    .setWishProgress(banner.getLinkedWeaponProgress(gachaInfo))
+                    .setWishItemId(banner.getLinkedWishItemId())
+                    .setWishProgress(banner.getLinkedWishProgress(gachaInfo))
                     .setWishMaxProgress(banner.getWishMaxProgress());
         } else if (banner.hasEpitomized()) {
             int wishItemId = banner.sanitizeWishItemId(gachaInfo.getWishItemId());

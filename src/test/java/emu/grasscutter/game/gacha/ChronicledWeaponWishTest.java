@@ -89,7 +89,7 @@ class ChronicledWeaponWishTest {
         info.getEventWeaponBanner().setWishItemId(14525);
         var path = info.getChronicleBanner();
         path.setWishItemId(11521);
-        assertEquals(11521, system.getActiveBanner(player, 5098).getLinkedWeaponId());
+        assertEquals(11521, system.getActiveBanner(player, 5098).getLinkedWishItemId());
         for (int id : new int[] {0, 11401, 19999, 1046}) {
             path.setWishItemId(id);
             assertNull(system.getActiveBanner(player, 5098));
