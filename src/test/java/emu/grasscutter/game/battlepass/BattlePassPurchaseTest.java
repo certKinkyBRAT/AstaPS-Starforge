@@ -31,27 +31,20 @@ class BattlePassPurchaseTest {
     }
 
     @Test
-    void paidFlagAffectsActualSevenPointOneSchedule() {
+    void hymnIsAlwaysActiveWithoutGrantingChorus() throws Exception {
         var bp = new BattlePassManager();
-        assertFalse(bp.isPaid());
-
-        var freeSchedule = SafeBattlePassSchedule.build(bp);
-        assertEquals(
-                BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_FREE, freeSchedule.getUnlockStatus());
-        assertEquals(0, freeSchedule.getPaidPlatformFlags());
-
-        bp.setPaid(true);
         assertTrue(bp.isPaid());
-        var paidSchedule = SafeBattlePassSchedule.build(bp);
-        assertEquals(
-                BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_PAID, paidSchedule.getUnlockStatus());
-        assertEquals(3, paidSchedule.getPaidPlatformFlags());
-
-        assertTrue(BattlePassCompatHelper.setPaidFlag(bp, false));
-        assertFalse(bp.isPaid());
-        assertFalse(BattlePassCompatHelper.setPaidFlag(null, true));
-        assertEquals(
-                BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_FREE,
-                SafeBattlePassSchedule.build(bp).getUnlockStatus());
+        assertFalse(bp.isChorus());
+        for (long now : new long[]{1795982400L, 1795982400L + 30L * 86400, 1795982400L + 60L * 86400}) {
+            var schedule = SafeBattlePassSchedule.build(bp, now);
+            assertEquals(BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_PAID, schedule.getUnlockStatus());
+            assertEquals(3, schedule.getPaidPlatformFlags());
+            assertFalse(schedule.getIsExtraPaidRewardTaken());
+            assertEquals(0, schedule.getLevel());
+        }
+        var beyond = emu.grasscutter.net.proto.BeyondBattlePassAllDataNotify
+                ._BeyondBattlePassAllDataNotify.parseFrom(BeyondBattlePassWireEncoder.encodeAllDataNotify(bp));
+        assertEquals(2, beyond.getCurSchedule().getUnlockStatusValue());
+        assertFalse(beyond.getCurSchedule().getIsExtraPaidRewardTaken());
     }
 }

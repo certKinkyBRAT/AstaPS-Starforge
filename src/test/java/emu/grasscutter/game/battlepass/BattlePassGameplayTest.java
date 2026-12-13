@@ -3,6 +3,7 @@ package emu.grasscutter.game.battlepass;
 import static emu.grasscutter.config.Configuration.GAME_OPTIONS;
 import static emu.grasscutter.game.props.BattlePassMissionStatus.*;
 import static emu.grasscutter.game.props.WatcherTriggerType.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.GameConstants;
@@ -15,14 +16,21 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.game.props.WatcherTriggerType;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.BattlePassAllDataNotifyOuterClass.BattlePassAllDataNotify;
+import emu.grasscutter.net.proto.BattlePassCurScheduleUpdateNotifyOuterClass.BattlePassCurScheduleUpdateNotify;
+import emu.grasscutter.net.proto.SetBattlePassViewedReqOuterClass.SetBattlePassViewedReq;
+import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.recv.HandlerSetBattlePassViewedReq;
 import emu.grasscutter.server.packet.send.PacketBattlePassAllDataNotify;
 import emu.grasscutter.utils.JsonUtils;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(ServerResourceFixture.class)
 class BattlePassGameplayTest {
@@ -64,33 +72,120 @@ class BattlePassGameplayTest {
     }
 
     @Test
-    void seasonPointsLeaveTheWeeklyAllowanceAvailable() {
+    void weeklyPointsContinuePastTenThousandAndExcludeSeasonPoints() {
         var pass = new BattlePassManager();
-        int cap = GameConstants.BATTLE_PASS_POINT_PER_WEEK;
+        int cap = 10_000;
         pass.addPointsDirectly(cap - 100, true);
         pass.addPointsDirectly(1200, false);
         assertEquals(cap - 100, pass.getCyclePoints());
         pass.addPointsDirectly(500, true);
-        assertEquals(cap, pass.getCyclePoints());
+        assertEquals(cap + 400, pass.getCyclePoints());
         assertEquals(
-                cap + 1200,
+                cap + 400 + 1200,
                 pass.getLevel() * GameConstants.BATTLE_PASS_POINT_PER_LEVEL + pass.getPoint());
     }
 
     @Test
     void missionCycleSwitchesAtTheShanghaiWeeklyReset() {
-        long mondayReset = OffsetDateTime.parse("2026-10-26T04:00:00+08:00").toEpochSecond();
+        long mondayReset = OffsetDateTime.parse("2026-12-07T04:00:00+08:00").toEpochSecond();
         var before = SafeBattlePassSchedule.build(null, mondayReset - 1).getCurCycle();
         var after = SafeBattlePassSchedule.build(null, mondayReset).getCurCycle();
 
         assertEquals(mondayReset - 1, before.getEndTime());
         assertEquals(mondayReset, after.getBeginTime());
         assertEquals(mondayReset + 7 * 24 * 3600 - 1, after.getEndTime());
-        assertEquals(
-                SafeBattlePassSchedule.END_TIME,
-                SafeBattlePassSchedule.build(null, SafeBattlePassSchedule.END_TIME + 1L)
-                        .getCurCycle()
-                        .getEndTime());
+    }
+
+    @Test
+    void thirtyDayPeriodsKeepTheCurrentStartAndClipPartialGameWeeks() {
+        long start = OffsetDateTime.parse("2026-11-30T04:00:00+08:00").toEpochSecond();
+        long now = OffsetDateTime.parse("2026-12-13T12:00:00+08:00").toEpochSecond();
+        assertEquals(start, SafeBattlePassSchedule.beginTime(now));
+        // Successive 30-day windows cover every possible starting weekday.
+        for (int period = 0; period < 7; period++, start += 30L * 86400) {
+            long next = start + 30L * 86400;
+            long cursor = start;
+            int index = 0;
+            while (cursor < next) {
+                var schedule = SafeBattlePassSchedule.build(null, cursor);
+                var cycle = schedule.getCurCycle();
+                assertEquals(start, schedule.getBeginTime());
+                assertEquals(next - 1, schedule.getEndTime());
+                assertEquals(++index, cycle.getCycleIdx());
+                assertEquals(cursor, cycle.getBeginTime());
+                long monday = emu.grasscutter.utils.GameDay.nextWeeklyResetTime(cursor);
+                assertEquals(Math.min(monday, next) - 1, cycle.getEndTime());
+                cursor = cycle.getEndTime() + 1L;
+            }
+            assertTrue(index == 5 || index == 6);
+            assertEquals(start, SafeBattlePassSchedule.beginTime(next - 1));
+            assertEquals(next, SafeBattlePassSchedule.beginTime(next));
+        }
+    }
+
+    @Test
+    void loginAndViewedUpdateSendTheSelectedPlanAndFiveWireTiers() throws Exception {
+        var player = new RecordingPlayer();
+        var packets = new ArrayList<BasePacket>();
+        var session =
+                new GameSession(null) {
+                    @Override
+                    public Player getPlayer() {
+                        return player;
+                    }
+
+                    @Override
+                    public void send(BasePacket packet) {
+                        packets.add(packet);
+                    }
+                };
+        var plan =
+                emu.grasscutter.net.proto.BattlePassSetRewardPlanReq._BattlePassSetRewardPlanReq
+                        .newBuilder()
+                        .setBattlePassPlan(4)
+                        .setIsNoRemind(true)
+                        .build();
+        new emu.grasscutter.server.packet.recv.HandlerBattlePassSetRewardPlanReq70()
+                .handle(session, new byte[0], plan.toByteArray());
+        var response =
+                emu.grasscutter.net.proto.BattlePassSetRewardPlanRsp._BattlePassSetRewardPlanRsp
+                        .parseFrom(packets.getFirst().getData());
+        assertTrue(response.getHBHFBAGFADF());
+        assertEquals(4, response.getBattlePassPlan());
+        packets.clear();
+        BattlePassCompatHelper.clearPlayerState(player.getUid());
+        assertEquals(402, BattlePassCompatHelper.rewardDataKey(player.pass, 2));
+        try {
+            var login =
+                    BattlePassAllDataNotify.parseFrom(
+                            new PacketBattlePassAllDataNotify(player).getData());
+            assertTrue(login.getHaveCurSchedule() && login.getIsViewed());
+            assertTrue(login.getHBHFBAGFADF());
+            assertEquals(4, login.getBattlePassPlan());
+            assertEquals(5, login.getCurSchedule().getRewardPlanOptionListCount());
+            for (int i = 0; i < 5; i++) {
+                var tier = login.getCurSchedule().getRewardPlanOptionList(i);
+                var fields = com.google.protobuf.UnknownFieldSet.parseFrom(tier.toByteArray());
+                assertEquals(List.of(i + 1L), fields.getField(7).getVarintList());
+                assertEquals(List.of(4L), fields.getField(11).getVarintList());
+            }
+            var request = SetBattlePassViewedReq.newBuilder().setScheduleId(6700).build();
+            new HandlerSetBattlePassViewedReq().handle(session, new byte[0], request.toByteArray());
+            assertTrue(player.pass.isViewed());
+            assertEquals(1, packets.size());
+            assertEquals(
+                    PacketOpcodes.BattlePassCurScheduleUpdateNotify,
+                    packets.getFirst().getOpcode());
+            var update = BattlePassCurScheduleUpdateNotify.parseFrom(packets.getFirst().getData());
+            assertTrue(update.getHaveCurSchedule() && update.getIsViewed());
+            assertTrue(update.getHBHFBAGFADF());
+            assertEquals(4, update.getBattlePassPlan());
+            assertEquals(
+                    login.getCurSchedule().getRewardPlanOptionListList(),
+                    update.getCurSchedule().getRewardPlanOptionListList());
+        } finally {
+            BattlePassCompatHelper.clearPlayerState(player.getUid());
+        }
     }
 
     @Test

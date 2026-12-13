@@ -1,42 +1,27 @@
 package emu.grasscutter.server.packet.recv;
 
-import com.google.protobuf.UnknownFieldSet;
-import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.battlepass.SafeBattlePassSchedule;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SetBattlePassViewedReqOuterClass.SetBattlePassViewedReq;
 import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.send.PacketBattlePassCurScheduleUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketSetBattlePassViewedRsp;
 
 @Opcodes(PacketOpcodes.SetBattlePassViewedReq)
 public class HandlerSetBattlePassViewedReq extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
-        int scheduleId = 6700;
-        try {
-            var req = SetBattlePassViewedReq.parseFrom(payload);
-            if (req.getScheduleId() > 0) scheduleId = req.getScheduleId();
-        } catch (Throwable ignored) {
+        var player = session.getPlayer();
+        if (player == null || player.getBattlePassManager() == null) return;
+        int id = SetBattlePassViewedReq.parseFrom(payload).getScheduleId();
+        player.getBattlePassManager().updateViewed();
+        if (PacketOpcodes.SetBattlePassViewedRsp > 0) {
+            session.send(
+                    new PacketSetBattlePassViewedRsp(
+                            id == 0 ? SafeBattlePassSchedule.SCHEDULE_ID : id));
+        } else {
+            // The 7.2 response opcode is unmapped. Send the viewed state on the known update.
+            session.send(new PacketBattlePassCurScheduleUpdateNotify(player));
         }
-        if (payload != null && payload.length > 0 && scheduleId == 6700) {
-            try {
-                UnknownFieldSet fields = UnknownFieldSet.parseFrom(payload);
-                for (int fieldNumber : new int[] {2, 1, 7, 12, 5}) {
-                    UnknownFieldSet.Field field = fields.getField(fieldNumber);
-                    if (field != null && !field.getVarintList().isEmpty()) {
-                        long value = field.getVarintList().get(0);
-                        if (value > 0 && value <= Integer.MAX_VALUE) {
-                            scheduleId = (int) value;
-                            break;
-                        }
-                    }
-                }
-            } catch (Throwable throwable) {
-                Grasscutter.getLogger().warn("SetBattlePassViewed parse: {}", throwable.toString());
-            }
-        }
-        if (session.getPlayer() != null && session.getPlayer().getBattlePassManager() != null) {
-            session.getPlayer().getBattlePassManager().updateViewed();
-        }
-        session.send(new PacketSetBattlePassViewedRsp(scheduleId));
     }
 }

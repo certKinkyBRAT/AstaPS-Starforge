@@ -483,10 +483,14 @@ public final class DungeonManager {
                                         dungeonData.getId());
                     }
 
-                    // Battle pass trigger
-                    if (dungeonData.getType().isCountsToBattlepass() && successfully) {
-                        p.getBattlePassManager()
-                                .triggerMission(WatcherTriggerType.TRIGGER_FINISH_DUNGEON);
+                    var pass = p.getBattlePassManager();
+                    if (successfully && pass != null) {
+                        if (DomainStatueDropService.isWeeklyBoss(dungeonData)) {
+                            pass.triggerMission(WatcherTriggerType.TRIGGER_WEEKLY_BOSS_KILL);
+                        }
+                        if (dungeonData.getType().isCountsToBattlepass()) {
+                            pass.triggerMission(WatcherTriggerType.TRIGGER_FINISH_DUNGEON);
+                        }
                     }
                 });
         var future =

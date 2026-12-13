@@ -5,14 +5,13 @@ import static emu.grasscutter.game.props.BattlePassMissionStatus.MISSION_STATUS_
 import static emu.grasscutter.game.props.BattlePassMissionStatus.MISSION_STATUS_UNFINISHED;
 import static org.junit.jupiter.api.Assertions.*;
 
-import emu.grasscutter.GameConstants;
 import emu.grasscutter.data.excels.BattlePassMissionData;
 import java.lang.reflect.Field;
 import org.junit.jupiter.api.Test;
 
 class BattlePassWeeklyResetTest {
     @Test
-    void newWeekClearsMissionAndPointCapWithoutChangingAccumulatedLevel() throws Exception {
+    void newWeekClearsMissionAndWeeklyTotalWithoutChangingAccumulatedLevel() throws Exception {
         var pass = new BattlePassManager();
         var mission = new BattlePassMission(1);
         var data = new BattlePassMissionData();
@@ -22,8 +21,8 @@ class BattlePassWeeklyResetTest {
         mission.setProgress(3);
         pass.getMissions().put(mission.getId(), mission);
 
-        pass.addPointsDirectly(GameConstants.BATTLE_PASS_POINT_PER_WEEK, true);
-        assertEquals(GameConstants.BATTLE_PASS_POINT_PER_WEEK, pass.getCyclePoints());
+        pass.addPointsDirectly(12_000, true);
+        assertEquals(12_000, pass.getCyclePoints());
         int level = pass.getLevel();
         int point = pass.getPoint();
 

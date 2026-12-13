@@ -163,6 +163,7 @@ public final class Grasscutter {
             httpServer.addRouter(AnnouncementsHandler.class);
             httpServer.addRouter(AuthenticationHandler.class);
             httpServer.addRouter(GachaHandler.class);
+            httpServer.addRouter(emu.grasscutter.server.http.handlers.BattlePassPage.class);
             httpServer.addRouter(DocumentationServerHandler.class);
             httpServer.addRouter(HandbookHandler.class);
             httpServer.addRouter(emu.grasscutter.server.http.api.ApiHandler.class);

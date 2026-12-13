@@ -5,10 +5,6 @@ import emu.grasscutter.command.CommandHandler;
 import emu.grasscutter.command.CommandOutput;
 import emu.grasscutter.game.battlepass.BattlePassManager;
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.server.packet.send.PacketBattlePassAllDataNotify;
-import emu.grasscutter.server.packet.send.PacketBattlePassCurScheduleUpdateNotify;
-import emu.grasscutter.server.packet.send.PacketBeyondBattlePassAllDataNotify;
-import emu.grasscutter.server.packet.send.PacketBeyondBattlePassCurScheduleUpdateNotify;
 import java.util.Locale;
 import picocli.CommandLine;
 import picocli.CommandLine.Parameters;
@@ -143,24 +139,7 @@ public final class BattlePassCommand implements CommandHandler {
             BattlePassManager battlePass = battlePass(player);
             if (battlePass == null) return;
 
-            if (paid == null) {
-                CommandOutput.sendMessage(sender, "Pearl BP paid=" + battlePass.isPaid());
-                return;
-            }
-
-            battlePass.setPaid(paid.value());
-            battlePass.save();
-            player.sendPacket(new PacketBattlePassAllDataNotify(player));
-            player.sendPacket(new PacketBattlePassCurScheduleUpdateNotify(player));
-            player.sendPacket(new PacketBeyondBattlePassAllDataNotify(player));
-            player.sendPacket(new PacketBeyondBattlePassCurScheduleUpdateNotify(player));
-            CommandOutput.sendMessage(
-                    sender,
-                    "Pearl BP paid set to "
-                            + paid.value()
-                            + " (isPaid="
-                            + battlePass.isPaid()
-                            + ")");
+            CommandOutput.sendMessage(sender, "Gnostic Hymn is always active for every Battle Pass period.");
         }
     }
 }

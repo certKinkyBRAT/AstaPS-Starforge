@@ -15,6 +15,7 @@ public class BattlePassMissionData extends GameResource {
     @Getter private int id;
 
     private int addPoint;
+    private int rewardId;
     private int scheduleId;
     private int progress;
     private TriggerConfig triggerConfig;
@@ -37,7 +38,15 @@ public class BattlePassMissionData extends GameResource {
                                 .BATTLE_PASS_MISSION_REFRESH_CYCLE_CROSS_SCHEDULE;
     }
 
+    public boolean isWeekly() {
+        return refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_CYCLE_CROSS_SCHEDULE
+                || refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_CYCLE;
+    }
+
     public boolean isValidRefreshType() {
+        // Skip realm currency, furnishing, traveling salesman and weekly TCG challenges
+        // in the login list, event index, updates and claim validation.
+        if (id == 73017 || id == 73018 || id == 73019 || id == 73021) return false;
         return isCycleRefresh() || getScheduleId() == SafeBattlePassSchedule.SCHEDULE_ID;
     }
 
@@ -83,6 +92,12 @@ public class BattlePassMissionData extends GameResource {
         private String[] paramList;
 
         public WatcherTriggerType getTriggerType() {
+            if ("TRIGGER_ANY_RANK_LEVEL_RELIQUARY_UPGRADE_LEVEL".equals(triggerName)) {
+                return WatcherTriggerType.TRIGGER_ANY_RELIQUARY_UPGRADE;
+            }
+            if ("TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE".equals(triggerName)) {
+                return WatcherTriggerType.TRIGGER_TOWER_STARS_NUM;
+            }
             // The authored resin watcher subscribes to the server's original-resin spending event.
             return isResinConsumption()
                     ? WatcherTriggerType.TRIGGER_COST_MATERIAL

@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101f39">
+<title>Battle Pass · AstaPS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="/bp/pass.css">
+<script defer src="/bp/pass.js"></script>
+</head>
+<body>
+<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <path id="star" d="M0-12 3-3 12 0 3 3 0 12-3 3-12 0-3-3Z"/>
+    <symbol id="gem" viewBox="0 0 40 40">
+      <path fill="#ddedff" stroke="#fff" stroke-width="2" d="M20 2 27 13 38 20 27 27 20 38 13 27 2 20 13 13Z"/>
+      <path fill="#f69aca" d="M20 2 20 20 13 13Z"/><path fill="#bc92ff" d="M20 2 27 13 20 20Z"/>
+      <path fill="#7ab6ff" d="M2 20 13 13 20 20 13 27Z"/><path fill="#3e70d3" d="M2 20 20 20 13 27Z"/>
+      <path fill="#69e4ff" d="M20 20 27 13 38 20 27 27Z"/><path fill="#4099ec" d="M20 20 38 20 27 27Z"/>
+      <path fill="#5d78d4" d="M13 27 20 20 20 38Z"/><path fill="#3cb8ee" d="M27 27 20 20 20 38Z"/>
+      <use href="#star" transform="translate(20 20) scale(.76)" fill="white"/>
+    </symbol>
+    <symbol id="halo" viewBox="0 0 120 108">
+      <g fill="none" stroke="currentColor"><circle cx="60" cy="54" r="44" opacity=".55"/>
+      <circle cx="60" cy="54" r="39" opacity=".4" stroke-dasharray="1 4"/>
+      <path d="M60 4 110 54 60 104 10 54Z" opacity=".7"/></g>
+      <g fill="currentColor"><use href="#star" transform="translate(60 8) scale(.6)"/>
+      <use href="#star" transform="translate(60 100) scale(.5)"/>
+      <use href="#star" transform="translate(11 54) scale(.65)"/><use href="#star" transform="translate(109 54) scale(.65)"/></g>
+    </symbol>
+  </defs>
+</svg>
+<main>
+  <header><span class="brand"><svg viewBox="-13 -13 26 26" aria-hidden="true"><use href="#star"/></svg>AstaPS</span>
+    <span id="status">Guest</span><button id="leave" hidden>Disconnect</button></header>
+  <h1>Battle Pass</h1>
+  <div class="trim" aria-hidden="true">✦</div>
+  <section id="pair">
+    <form id="link">
+      <label for="code">Send <strong>/gnostic</strong> in game chat, then enter your code.</label>
+      <div class="row"><input id="code" placeholder="Link code" maxlength="14" autocomplete="off" autocapitalize="characters" spellcheck="false" required aria-label="Link code">
+      <button type="submit">Link account</button></div>
+    </form>
+  </section>
+  <section id="account" hidden>
+    <div><strong id="uid"></strong><small id="level"></small></div>
+    <div class="balance"><svg aria-hidden="true"><use href="#gem"/></svg><strong id="funds"></strong></div>
+    <button id="refresh" aria-label="Refresh balance and ownership">Refresh</button>
+  </section>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <div class="cards">
+    <article class="hymn">
+      <svg viewBox="0 0 120 108" class="crest" aria-hidden="true">
+        <use href="#halo"/>
+        <g fill="currentColor">
+         <path d="M60 74Q35 59 60 22Q85 59 60 74M56 74Q26 71 26 40Q41 44 46 52Q46 64 56 74M64 74Q94 71 94 40Q79 44 74 52Q74 64 64 74"/>
+         <path d="M27 66Q39 79 60 78Q81 79 93 66Q85 83 60 86Q35 83 27 66"/>
+        </g>
+        <use href="#star" transform="translate(60 51) scale(.8 1.35)" fill="#17768c"/>
+      </svg>
+      <h2>Gnostic Hymn</h2>
+      <p>The full Hymn reward track unlocks free every period.</p>
+      <button class="price" data-key="hymn" disabled><span>Always active</span></button>
+    </article>
+    <article class="chorus">
+      <svg viewBox="0 0 120 108" class="crest" aria-hidden="true">
+        <use href="#halo"/>
+        <path fill="currentColor" d="M26 42 46 57 60 28 74 57 94 42 82 71Q60 65 38 71ZM39 75Q60 70 81 75L79 81Q60 77 41 81Z"/>
+        <use href="#star" transform="translate(60 55) scale(.75 1)" fill="#986022"/>
+        <g fill="currentColor"><use href="#star" transform="translate(60 23) scale(.44)"/><circle cx="26" cy="37" r="3"/><circle cx="94" cy="37" r="3"/></g>
+      </svg>
+      <h2>Gnostic Chorus</h2>
+      <p>Adds up to 10 levels (max Lv. 50) and instant bonus items.</p>
+      <button class="price" data-key="chorus"><svg aria-hidden="true"><use href="#gem"/></svg><span>5,000 Primogems</span></button>
+    </article>
+  </div>
+  <footer>Gnostic Chorus is optional and available once per period for 5,000 Primogems.</footer>
+  <noscript>Enable JavaScript to link your account and buy a pass.</noscript>
+</main>
+<dialog id="confirm" aria-labelledby="title">
+  <h2 id="title"></h2>
+  <p id="question"></p>
+  <p id="details"></p>
+  <div class="row"><button id="cancel" autofocus>Cancel</button><button id="pay">Confirm</button></div>
+</dialog>
+</body></html>

@@ -1,12 +1,15 @@
 package emu.grasscutter.game.battlepass;
 
 import static emu.grasscutter.net.proto.BattlePassUnlockStatusOuterClass.BattlePassUnlockStatus.*;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+
 import emu.grasscutter.GameConstants;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.BattlePassMissionData;
 import emu.grasscutter.data.excels.BattlePassRewardData;
 import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.data.excels.RewardData;
@@ -15,8 +18,10 @@ import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.inventory.InventoryAddResult;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.WatcherTriggerType;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.BattlePassAllDataNotifyOuterClass.BattlePassAllDataNotify;
 import emu.grasscutter.net.proto.BattlePassRewardTagOuterClass.BattlePassRewardTag;
 import emu.grasscutter.net.proto.BattlePassRewardTakeOptionOuterClass.BattlePassRewardTakeOption;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
@@ -24,12 +29,15 @@ import emu.grasscutter.net.proto.TakeBattlePassRewardReqOuterClass.TakeBattlePas
 import emu.grasscutter.net.proto.TakeBattlePassRewardRspOuterClass.TakeBattlePassRewardRsp;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.recv.HandlerTakeBattlePassRewardReq;
+
 import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
+
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(ServerResourceFixture.class)
 class BattlePassRewardClaimTest {
@@ -56,6 +64,7 @@ class BattlePassRewardClaimTest {
             var accepted = request(player, option, option);
             assertEquals(List.of(option), accepted.getTakeOptionListList());
             assertEquals(1, accepted.getItemListCount());
+            assertEquals(3, accepted.getItemList(0).getCount());
             assertEquals(1, player.pass.saves);
             assertEquals(2, player.inventory.attempts.size());
         });
@@ -64,13 +73,14 @@ class BattlePassRewardClaimTest {
     @Test
     void selectableRewardIsGrantedOnceAndAnInvalidRetryPreservesItsReceipt() throws Exception {
         var player = new RecordingPlayer();
-        player.pass.setPaid(true);
         player.inventory.accepts = true;
         withRewardData(() -> {
             var selection = option(SELECTABLE_REWARD, 1);
             var accepted = request(player, selection);
             assertEquals(List.of(selection), accepted.getTakeOptionListList());
             assertEquals(2, accepted.getItemListCount());
+            assertEquals(6, accepted.getItemList(0).getCount());
+            assertEquals(9, accepted.getItemList(1).getCount());
             var receipt = player.pass.getTakenRewards().get(SELECTABLE_REWARD);
             assertTrue(receipt.isPaid());
 
@@ -83,12 +93,11 @@ class BattlePassRewardClaimTest {
     }
 
     @Test
-    void selectableRewardsRequireEarnedLevelAndPaidTrackAndGrantAsOneBatch() throws Exception {
+    void hymnRewardsRequireEarnedLevelAndGrantAsOneBatch() throws Exception {
         var player = new RecordingPlayer();
         withRewardData(() -> {
             var selection = option(SELECTABLE_REWARD, 1);
-            assertEquals(0, request(player, selection).getItemListCount());
-            player.pass.setPaid(true);
+            assertTrue(player.pass.isPaid());
             player.pass.setLevel(LEVEL - 1);
             assertEquals(0, request(player, selection).getItemListCount());
             assertTrue(player.inventory.attempts.isEmpty());
@@ -121,6 +130,57 @@ class BattlePassRewardClaimTest {
     }
 
     @Test
+    void tripleRewardsExceptWeaponSpecialtyAndTalentBoxes() {
+        assertEquals(1, BattlePassCompatHelper.scaledCount(116002, 1));
+        assertEquals(180000, BattlePassCompatHelper.scaledCount(202, 60000));
+        assertEquals(2040, BattlePassCompatHelper.scaledCount(201, 680));
+        assertEquals(1, BattlePassCompatHelper.scaledCount(116018, 1));
+        assertEquals(1, BattlePassCompatHelper.scaledCount(116016, 1));
+        assertEquals(1, BattlePassCompatHelper.scaledCount(116017, 1));
+        assertThrows(
+                ArithmeticException.class,
+                () -> BattlePassCompatHelper.scaledCount(104003, Integer.MAX_VALUE));
+    }
+
+    @Test
+    void artifactLevelsGrantBonusOnceAndOnlyAfterInventoryAcceptance() throws Exception {
+        var player = new RecordingPlayer();
+        withRewardData(() -> {
+            var definition =
+                    new Gson()
+                            .fromJson(
+                                    """
+                                    {"id":40001,"scheduleId":6700,"addPoint":1200,"rewardId":888012,
+                                     "triggerConfig":{"triggerType":"TRIGGER_ANY_RANK_LEVEL_RELIQUARY_UPGRADE_LEVEL","paramList":["5"]},
+                                     "progress":30,"refreshType":"BATTLE_PASS_MISSION_REFRESH_SCHEDULE"}
+                                    """,
+                                    BattlePassMissionData.class);
+            definition.onLoad();
+            var missions = GameData.getBattlePassMissionDataMap();
+            var previous = missions.put(40001, definition);
+            try {
+                var system = new BattlePassSystem(null);
+                var trigger = WatcherTriggerType.TRIGGER_ANY_RELIQUARY_UPGRADE;
+                system.triggerMission(player, trigger, 4, 10);
+                assertFalse(player.pass.hasMission(40001));
+                system.triggerMission(player, trigger, 5, 20);
+                system.triggerMission(player, trigger, 5, 10);
+                player.pass.takeMissionPoint(List.of(40001));
+                assertEquals(LEVEL, player.pass.getLevel());
+                assertEquals(List.of(6, 9), player.inventory.lastCounts);
+                player.inventory.accepts = true;
+                player.pass.takeMissionPoint(List.of(40001));
+                player.pass.takeMissionPoint(List.of(40001));
+                assertEquals(2, player.inventory.attempts.size());
+                assertEquals(LEVEL + 1, player.pass.getLevel());
+                assertEquals(200, player.pass.getPoint());
+            } finally {
+                restore(missions, 40001, previous);
+            }
+        });
+    }
+
+    @Test
     void missionPointsStopAtMaximumLevelAndKeepRemainderBelowIt() {
         var pass = new RecordingPlayer().pass;
         int perLevel = GameConstants.BATTLE_PASS_POINT_PER_LEVEL;
@@ -138,6 +198,156 @@ class BattlePassRewardClaimTest {
         assertEquals(maxLevel, pass.getLevel());
         assertEquals(0, pass.getPoint());
     }
+
+    @Test
+    void lastFreeRewardRollsBothTracksAndRejectsReplays() throws Exception {
+        withRewardData(() -> withFullPlan(true, player -> {
+            var pass = player.pass;
+            int previous = pass.currentPeriod();
+            var last = option(NORMAL_REWARD, 0);
+            pass.getTakenRewards().remove(NORMAL_REWARD);
+            assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+            assertEquals(0, request(player, last).getItemListCount());
+            assertEquals(50, pass.getLevel());
+            assertEquals(100, pass.getTakenRewards().size());
+
+            player.inventory.accepts = true;
+            var result = request(player, last, last);
+            assertEquals(1, result.getTakeOptionListCount());
+            assertEquals(3, result.getItemList(0).getCount());
+            assertEquals(0, pass.getLevel());
+            assertEquals(0, pass.getCyclePoints());
+            assertEquals(0, pass.getPoint());
+            assertTrue(pass.getTakenRewards().isEmpty());
+            assertTrue(pass.currentPeriod() > previous);
+            assertEquals(PacketOpcodes.TakeBattlePassRewardRsp, player.packets.getFirst().getOpcode());
+            assertEquals(PacketOpcodes.BattlePassAllDataNotify, player.packets.get(1).getOpcode());
+            var fresh = BattlePassAllDataNotify.parseFrom(player.packets.get(1).getData()).getCurSchedule();
+            assertEquals(pass.currentPeriod(), fresh.getBeginTime());
+            assertEquals(30 * 86400, fresh.getEndTime() - fresh.getBeginTime() + 1);
+            assertEquals(1, fresh.getCurCycle().getCycleIdx());
+            assertEquals(0, fresh.getLevel());
+            assertEquals(BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_PAID, fresh.getUnlockStatus());
+            assertFalse(fresh.getIsExtraPaidRewardTaken());
+            assertEquals(0, fresh.getRewardTakenListCount());
+            assertEquals(0, request(player, last).getItemListCount());
+            assertEquals(2, player.inventory.attempts.size());
+        }));
+    }
+
+    @Test
+    void hymnWaitsForBonusAndChoiceThenReactivatesAutomatically() throws Exception {
+        withRewardData(() -> withFullPlan(true, player -> {
+            var pass = player.pass;
+            player.inventory.accepts = true;
+            int previous = pass.currentPeriod();
+            pass.setSelectedPlan(1, true);
+            pass.getTakenRewards().remove(SELECTABLE_REWARD);
+            var bonus = pass.getTakenRewards().remove(899999);
+            // An unrelated or duplicate receipt cannot substitute for a missing slot.
+            pass.getTakenRewards().put(899998, new BattlePassReward(50, 899998, true));
+            assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+            assertEquals(0, request(player, option(SELECTABLE_REWARD, 0)).getItemListCount());
+            assertEquals(50, pass.getLevel());
+            pass.getTakenRewards().put(899999, bonus);
+            assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+            var result = request(player, option(SELECTABLE_REWARD, 1));
+            assertEquals(2, result.getItemListCount());
+            assertEquals(0, pass.getLevel());
+            assertTrue(pass.isPaid());
+            assertFalse(pass.isChorus());
+            assertTrue(pass.isAutoUsePlan());
+            assertEquals(5000, pass.chorusPrice());
+            assertFalse(pass.purchaseChorus(5000, previous));
+        }));
+    }
+
+    @Test
+    void previousPlansCountButMissingRowsAndUnclaimedBonusesBlockRefresh() throws Exception {
+        withRewardData(() -> withFullPlan(true, player -> {
+            var pass = player.pass;
+            var rows = GameData.getBattlePassRewardDataMap();
+            var alternative = new Gson().fromJson("""
+                    {"indexId":2,"level":2,"freeRewardIdList":[950000],"paidRewardIdList":[950001,0]}
+                    """, BattlePassRewardData.class);
+            var original = rows.put(202, alternative);
+            try {
+                pass.getTakenRewards().remove(870002);
+                pass.getTakenRewards().put(950000, new BattlePassReward(2, 950000, false));
+                assertTrue(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+                assertEquals(BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_INVALID,
+                        BattlePassCompatHelper.rewardStatus(pass, 2, 870002));
+                var absent = rows.remove(113);
+                assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+                rows.put(113, absent);
+                var bonus = pass.getTakenRewards().remove(899999);
+                assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+                pass.setPlayer(player);
+                assertEquals(50, pass.getLevel());
+                pass.getTakenRewards().put(899999, bonus);
+                // A completed save from the old server refreshes at login exactly once.
+                pass.setPlayer(player);
+                assertEquals(0, pass.getLevel());
+                int start = pass.currentPeriod();
+                pass.setPlayer(player);
+                assertEquals(start, pass.currentPeriod());
+                var end = SafeBattlePassSchedule.build(pass, start + 30L * 86400 - 1);
+                assertTrue(List.of(5, 6).contains(end.getCurCycle().getCycleIdx()));
+                assertEquals(end.getEndTime(), end.getCurCycle().getEndTime());
+                assertEquals(end.getEndTime() + 1, pass.periodAt(end.getEndTime() + 1L));
+            } finally {
+                restore(rows, 202, original);
+            }
+        }));
+    }
+
+    private interface FullPlanCheck {
+        void run(RecordingPlayer player) throws Exception;
+    }
+
+    @Test
+    void existingFreeTrackClaimsSurviveLoginUntilHymnIsClaimed() throws Exception {
+        withRewardData(() -> withFullPlan(false, player -> {
+            var pass = player.pass;
+            int start = pass.currentPeriod();
+            pass.setPlayer(player);
+            assertTrue(pass.isPaid());
+            assertEquals(50, pass.getLevel());
+            assertEquals(50, pass.getTakenRewards().size());
+            assertFalse(BattlePassCompatHelper.allUnlockedRewardsClaimed(pass));
+            assertEquals(BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_PAID,
+                    BattlePassCompatHelper.rewardStatus(pass, LEVEL, SELECTABLE_REWARD));
+            assertEquals(start, pass.currentPeriod());
+        }));
+    }
+
+    private static void withFullPlan(boolean includeHymnReceipts, FullPlanCheck test) throws Exception {
+        var player = new RecordingPlayer();
+        var pass = player.pass;
+        pass.addPointsDirectly(20_000, true);
+        var gson = new Gson();
+        var rows = GameData.getBattlePassRewardDataMap();
+        var old = new ArrayList<BattlePassRewardData>();
+        try {
+            for (int i = 1; i <= 50; i++) {
+                int freeId = i == LEVEL ? NORMAL_REWARD : 870000 + i;
+                int paidId = i == LEVEL ? SELECTABLE_REWARD : 880000 + i;
+                int bonusId = i == 50 ? 899999 : 0;
+                var row = gson.fromJson("""
+                        {"indexId":1,"level":%d,"freeRewardIdList":[%d],"paidRewardIdList":[%d,%d]}
+                        """.formatted(i, freeId, paidId, bonusId), BattlePassRewardData.class);
+                old.add(rows.put(row.getId(), row));
+                pass.getTakenRewards().put(freeId, new BattlePassReward(i, freeId, false));
+                if (!includeHymnReceipts) continue;
+                pass.getTakenRewards().put(paidId, new BattlePassReward(i, paidId, true));
+                if (bonusId != 0) pass.getTakenRewards().put(bonusId, new BattlePassReward(i, bonusId, true));
+            }
+            test.run(player);
+        } finally {
+            for (int i = 0; i < old.size(); i++) restore(rows, 101 + i, old.get(i));
+        }
+    }
+
 
     private static BattlePassRewardTakeOption option(int id, int choice) {
         return BattlePassRewardTakeOption.newBuilder()
@@ -291,6 +501,7 @@ class BattlePassRewardClaimTest {
 
     private static final class RecordingInventory extends Inventory {
         final List<List<Integer>> attempts = new ArrayList<>();
+        List<Integer> lastCounts;
         boolean accepts;
 
         RecordingInventory(Player player) {
@@ -299,6 +510,7 @@ class BattlePassRewardClaimTest {
 
         @Override
         public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
+            lastCounts = items.stream().map(GameItem::getCount).toList();
             attempts.add(items.stream().map(GameItem::getItemId).toList());
             if (!accepts) {
                 return InventoryAddResult.rejected(items, InventoryAddResult.Status.CAPACITY_FULL);
