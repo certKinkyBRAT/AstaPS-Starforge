@@ -89,9 +89,14 @@ public final class GachaHandler implements Router {
 
         String template;
         try {
-            template = Files.readString(detailsTemplate);
+            var names = FileUtils.getBundledDataPath("gacha/weapon-names.json");
+            var characters = FileUtils.getBundledDataPath("gacha/character-names.json");
+            template =
+                    Files.readString(detailsTemplate)
+                            .replace("{{WEAPON_NAMES}}", Files.readString(names))
+                            .replace("{{CHARACTER_NAMES}}", Files.readString(characters));
         } catch (IOException e) {
-            Grasscutter.getLogger().warn("Failed to read data/gacha/details.html");
+            Grasscutter.getLogger().warn("Failed to read gacha details resources");
             ctx.status(500);
             return;
         }
@@ -120,11 +125,16 @@ public final class GachaHandler implements Router {
 
         var scheduleId = Integer.parseInt(scheduleIdStr);
         var manager = Grasscutter.getGameServer().getGachaSystem();
-        var banner = manager.getGachaBanners().get(scheduleId);
+        var player = Grasscutter.getGameServer().getPlayerByAccountId(account.getId());
+        var banner = manager.getActiveBanner(player, scheduleId);
         if (banner == null) {
             ctx.status(404).result("No banner with schedule id " + scheduleId);
             return;
         }
+
+        int featured = banner.getSelectedItemId();
+        template = template.replace("{{FEATURED_ITEM}}", Integer.toString(featured));
+        ctx.header("Cache-Control", "private, no-store");
 
         // Add 5-star items.
         var fiveStarItems = new LinkedHashSet<String>();

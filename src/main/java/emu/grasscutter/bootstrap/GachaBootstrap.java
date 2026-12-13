@@ -4,7 +4,6 @@
 package emu.grasscutter.bootstrap;
 
 import emu.grasscutter.Grasscutter;
-import emu.grasscutter.game.gacha.GachaEpitomizedCompanionHelper;
 import emu.grasscutter.game.gacha.GachaEpitomizedPrefabHelper;
 
 public final class GachaBootstrap {
@@ -27,7 +26,6 @@ public final class GachaBootstrap {
             }
             try {
                 GachaEpitomizedPrefabHelper.load();
-                GachaEpitomizedCompanionHelper.load();
                 LOADED = true;
                 Grasscutter.getLogger().info("GachaBootstrap: loaded epitomized tables");
             } catch (Throwable throwable) {

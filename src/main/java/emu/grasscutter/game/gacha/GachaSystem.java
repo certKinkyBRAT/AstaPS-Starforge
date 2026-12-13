@@ -30,6 +30,7 @@ import org.greenrobot.eventbus.Subscribe;
 public class GachaSystem extends BaseGameSystem {
     private static final int starglitterId = 221;
     private static final int stardustId = 222;
+    private static final int MASTERLESS_STELLA_FORTUNA = 104300;
     private final Int2ObjectMap<GachaBanner> gachaBanners;
     private WatchService watchService;
 
@@ -37,7 +38,6 @@ public class GachaSystem extends BaseGameSystem {
         super(server);
         this.gachaBanners = new Int2ObjectOpenHashMap<>();
         GachaEpitomizedPrefabHelper.load();
-        GachaEpitomizedCompanionHelper.load();
         this.load();
         this.startWatcher(server);
     }
@@ -189,7 +189,7 @@ public class GachaSystem extends BaseGameSystem {
      * The outcome of a single roll. {@code capturedRadiance} is set when a lost coinflip was turned
      * into the featured item by Capturing Radiance, which the client shows its own animation for.
      */
-    private record PullResult(int itemId, boolean capturedRadiance) {}
+    record PullResult(int itemId, boolean capturedRadiance) {}
 
     private synchronized PullResult doRarePull(
             int[] featured,
@@ -200,12 +200,26 @@ public class GachaSystem extends BaseGameSystem {
             PlayerGachaBannerInfo gachaInfo) {
         int itemId = 0;
         int wishItemId = rarity == 5 ? banner.reconcileEpitomizedPath(gachaInfo) : 0;
+        // An uncharted five-star ends a cancelled course. Lower rarities keep it pending.
+        if (rarity == 5 && wishItemId == 0) gachaInfo.clearPendingChronicleWish();
         boolean epitomized = wishItemId != 0;
         boolean pityEpitomized =
                 (gachaInfo.getFailedChosenItemPulls()
                         >= banner.getWishMaxProgress()); // Maximum fate points reached
-        boolean pityFeatured =
-                (gachaInfo.getFailedFeaturedItemPulls(rarity) >= 1); // Lost previous coinflip
+        if (epitomized && banner.getChosenChance5() >= 0) {
+            // Only the charted item wins. A loss grants a Fate Point and a same-type standard item.
+            gachaInfo.setFailedFeaturedItemPulls(5, 0);
+            if (!pityEpitomized && randomRange(1, 100) > banner.getChosenChance5()) {
+                int[] others = wishItemId < 10000 ? fallback1 : fallback2;
+                if (others.length > 0) {
+                    gachaInfo.addFailedChosenItemPulls(1);
+                    return new PullResult(getRandom(others), false);
+                }
+            }
+            gachaInfo.setFailedChosenItemPulls(0);
+            return new PullResult(wishItemId, false);
+        }
+        boolean pityFeatured = banner.isFeaturedGuaranteed(gachaInfo, rarity);
         boolean rollFeatured =
                 (this.randomRange(1, 100) <= banner.getEventChance(rarity)); // Won this coinflip
         boolean capturedRadiance = false;
@@ -252,7 +266,7 @@ public class GachaSystem extends BaseGameSystem {
         return new PullResult(itemId, captured);
     }
 
-    private synchronized PullResult doPull(
+    synchronized PullResult doPull(
             GachaBanner banner, PlayerGachaBannerInfo gachaInfo, BannerPools pools) {
         // Pre-increment all pity pools (yes this makes all calculations assume 1-indexed pity)
         gachaInfo.incPityAll();
@@ -288,14 +302,44 @@ public class GachaSystem extends BaseGameSystem {
         };
     }
 
+    /** Resolve the same player-specific schedule for the tab, its Details page and paid pulls. */
+    public synchronized GachaBanner getActiveBanner(Player player, int scheduleId) {
+        long now = System.currentTimeMillis() / 1000L;
+        var banner = gachaBanners.get(scheduleId);
+        if (banner == null || !banner.isActiveAt(now)) return null;
+        if (banner.getBannerType() != GachaBanner.BannerType.CHRONICLE) return banner;
+
+        int selected = GachaEpitomizedPrefabHelper.resolveChronicleWish(player);
+        if (selected == 0 || !banner.isValidEpitomizedWish(selected)) return banner;
+
+        // Reject a broken mapping before charging for a wish from the wrong pool.
+        boolean weapon = selected >= 10000;
+        int count = weapon ? 5 : 3;
+        int[] allowed = weapon ? banner.getFallbackItems4Pool2() : banner.getFallbackItems4Pool1();
+        int[] companions = GachaEpitomizedPrefabHelper.resolve(selected);
+        if (companions == null
+                || companions.length != count
+                || Arrays.stream(companions).distinct().count() != count
+                || Arrays.stream(companions).anyMatch(id -> !Utils.intInArray(id, allowed))) {
+            Grasscutter.getLogger().error("Invalid Chronicled Wish lineup for {}", selected);
+            return null;
+        }
+        var active = banner.withWishLineup(selected, companions);
+        if (active.getFallbackItems5Pool1().length + active.getFallbackItems5Pool2().length == 0) {
+            Grasscutter.getLogger().error("Empty Chronicled Wish loss pool for {}", selected);
+            return null;
+        }
+        return active;
+    }
+
     public synchronized void doPulls(Player player, int scheduleId, int times) {
         // Sanity check
         if (times != 10 && times != 1) {
             player.sendPacket(new PacketDoGachaRsp(Retcode.RET_GACHA_INVALID_TIMES));
             return;
         }
-        GachaBanner banner = this.getGachaBanners().get(scheduleId);
-        if (banner == null || !banner.isActiveAt(System.currentTimeMillis() / 1000L)) {
+        GachaBanner banner = getActiveBanner(player, scheduleId);
+        if (banner == null) {
             player.sendPacket(new PacketDoGachaRsp(Retcode.RET_GACHA_SCHEDULE_NOT_MATCH));
             return;
         }
@@ -318,12 +362,12 @@ public class GachaSystem extends BaseGameSystem {
                         new PlayerWishEvent.Pity(
                                 gachaInfo.getPity5(),
                                 gachaInfo.getPity4(),
-                                gachaInfo.getFailedFeaturedItemPulls(4) > 0,
+                                banner.isFeaturedGuaranteed(gachaInfo, 4),
                                 banner.hasEpitomized()
                                         ? wishItemId > 0
                                                 && gachaInfo.getFailedChosenItemPulls()
                                                         >= banner.getWishMaxProgress()
-                                        : gachaInfo.getFailedFeaturedItemPulls(5) > 0));
+                                        : banner.isFeaturedGuaranteed(gachaInfo, 5)));
         if (!event.call()) {
             player.sendPacket(new PacketDoGachaRsp(Retcode.RET_SVR_ERROR));
             return;
@@ -390,7 +434,7 @@ public class GachaSystem extends BaseGameSystem {
             GachaItem.Builder gachaItem = GachaItem.newBuilder();
             // Plays the Capturing Radiance animation on this card
             if (pull.capturedRadiance()) gachaItem.setIsFlashCard(true);
-            if (itemData.getRankLevel() == 5) anyGold = true; // 出金 -> 客户端播捕获明光
+            if (isFiveStar(itemData) && !banner.isWeaponFocusedPool()) anyGold = true;
             int addStardust = 0, addStarglitter = 0;
             boolean isTransferItem = false;
 
@@ -411,7 +455,7 @@ public class GachaSystem extends BaseGameSystem {
                     break;
                 default:
                     if (constellation >= 6) { // C6, give consolation starglitter
-                        addStarglitter = (itemData.getRankLevel() == 5) ? 25 : 5;
+                        addStarglitter = isFiveStar(itemData) ? 25 : 5;
                     } else { // C0-C5, give constellation item
                         if (banner.isRemoveC6FromPool()
                                 && constellation
@@ -419,7 +463,7 @@ public class GachaSystem extends BaseGameSystem {
                             // C7 in a 10pull
                             pools.removeFromAllPools(new int[] {itemId});
                         }
-                        addStarglitter = (itemData.getRankLevel() == 5) ? 10 : 2;
+                        addStarglitter = isFiveStar(itemData) ? 10 : 2;
                         // Cards from 4101 on are not 100 below their constellation item, so ask the
                         // owned avatar's skill depot, as ItemUseGainAvatar does when it hands it
                         // out.
@@ -459,7 +503,12 @@ public class GachaSystem extends BaseGameSystem {
             GameItem item = new GameItem(itemData);
             items.add(
                     new PlayerWishEvent.WishCompute(
-                            item, gachaItem, addStardust, addStarglitter, isTransferItem));
+                            item,
+                            gachaItem,
+                            addStardust,
+                            addStarglitter,
+                            isTransferItem,
+                            constellation >= 6));
         }
 
         // Call post-PlayerWishEvent.
@@ -472,7 +521,7 @@ public class GachaSystem extends BaseGameSystem {
             var gachaItem = compute.getGacha();
 
             gachaItem.setGachaItem(gameItem.toItemParam());
-            inventory.addItem(gameItem);
+            grantWishItem(inventory, compute, gameItem);
 
             stardust += compute.getAddStardust();
             starglitter += compute.getAddStarglitter();
@@ -517,6 +566,39 @@ public class GachaSystem extends BaseGameSystem {
         // Battle Pass trigger
         player.getBattlePassManager()
                 .triggerMission(WatcherTriggerType.TRIGGER_GACHA_NUM, 0, times);
+    }
+
+    private static boolean isFiveStar(ItemData item) {
+        // The special orange character card (Aloy) has rank 105 in 7.2.
+        return item.getRankLevel() == 5 || item.getRankLevel() == 105;
+    }
+
+    static void grantWishItem(
+            Inventory inventory, PlayerWishEvent.WishCompute compute, GameItem item) {
+        // The avatar card action rejects excess copies. Convert them here, after the wish
+        // event, using the projected level so a ten-pull can both reach and exceed C6.
+        if (!compute.isExcessCopy() || item.getItemId() != compute.getItem().getItemId()) {
+            inventory.addItem(item);
+            return;
+        }
+        if (!isFiveStar(item.getItemData())) return;
+
+        boolean first = inventory.getItemCountById(MASTERLESS_STELLA_FORTUNA) == 0;
+        if (!inventory.addItem(MASTERLESS_STELLA_FORTUNA, 1)) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "[Gacha] Could not grant Masterless Stella Fortuna for card {}",
+                            item.getItemId());
+            return;
+        }
+        compute.getGacha()
+                .addTransferItems(
+                        GachaTransferItem.newBuilder()
+                                .setItem(
+                                        ItemParam.newBuilder()
+                                                .setItemId(MASTERLESS_STELLA_FORTUNA)
+                                                .setCount(1))
+                                .setIsTransferItemNew(first));
     }
 
     static int projectedConstellation(
@@ -565,11 +647,6 @@ public class GachaSystem extends BaseGameSystem {
                         Grasscutter.getLogger()
                                 .info("Change detected with banners.json. Reloading gacha config");
                         this.load();
-                    } else if (changed.endsWith("GachaEpitomizedCompanions.json")) {
-                        Grasscutter.getLogger()
-                                .info(
-                                        "Change detected with GachaEpitomizedCompanions.json. Reloading epitomized companions");
-                        GachaEpitomizedCompanionHelper.load();
                     } else if (changed.endsWith("GachaEpitomizedPrefabMap.json")) {
                         Grasscutter.getLogger()
                                 .info(
@@ -593,26 +670,10 @@ public class GachaSystem extends BaseGameSystem {
     private synchronized GetGachaInfoRsp createProto(Player player) {
         GetGachaInfoRsp.Builder proto = GetGachaInfoRsp.newBuilder().setGachaRandom(12345);
 
-        long currentTime = System.currentTimeMillis() / 1000L;
-
-        int linkedCharWish = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
-        int linkedWeaponWish = GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player);
         var activeBanners = new ArrayList<GachaBanner>();
-        for (GachaBanner banner : getGachaBanners().values()) {
-            if (!banner.isActiveAt(currentTime)) {
-                Grasscutter.getLogger()
-                        .debug(
-                                "[Gacha] Banner {} (schedule {}) is outside its window {}-{}, skipping.",
-                                banner.getGachaType(),
-                                banner.getScheduleId(),
-                                banner.getBeginTime(),
-                                banner.getEndTime());
-                continue;
-            }
-            if (banner.getScheduleId() == 5099 && linkedCharWish <= 0
-                    || banner.getScheduleId() == 5098 && linkedWeaponWish <= 0) {
-                continue;
-            }
+        for (int scheduleId : gachaBanners.keySet()) {
+            var banner = getActiveBanner(player, scheduleId);
+            if (banner == null) continue;
             activeBanners.add(banner);
         }
         activeBanners.sort(Comparator.comparingInt(GachaBanner::getTabSortId).reversed());
@@ -634,7 +695,7 @@ public class GachaSystem extends BaseGameSystem {
         return createProto(player);
     }
 
-    private class BannerPools {
+    class BannerPools {
         public int[] rateUpItems4;
         public int[] rateUpItems5;
         public int[] fallbackItems4Pool1;
@@ -647,21 +708,6 @@ public class GachaSystem extends BaseGameSystem {
             int wishItemId = player.getGachaInfo().getBannerInfo(banner).getWishItemId();
             rateUpItems4 = GachaEpitomizedCompanionHelper.resolveRateUp4(banner, wishItemId);
             rateUpItems5 = banner.getRateUpItems5();
-            if (banner.getScheduleId() == 5099) {
-                int linkedWish = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
-                if (linkedWish > 0) {
-                    rateUpItems5 = new int[] {linkedWish};
-                    rateUpItems4 =
-                            GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(
-                                    linkedWish, banner.getRateUpItems4());
-                }
-            } else if (banner.getScheduleId() == 5098) {
-                int linkedWish = GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player);
-                if (linkedWish > 0) {
-                    rateUpItems5 = new int[] {linkedWish};
-                }
-                rateUpItems4 = GachaEpitomizedCompanionHelper.resolveRateUp4(banner, wishItemId);
-            }
             fallbackItems4Pool1 = banner.getFallbackItems4Pool1();
             fallbackItems4Pool2 = banner.getFallbackItems4Pool2();
             fallbackItems5Pool1 = banner.getFallbackItems5Pool1();

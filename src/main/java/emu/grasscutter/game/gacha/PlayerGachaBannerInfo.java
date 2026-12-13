@@ -18,6 +18,31 @@ public class PlayerGachaBannerInfo {
     @Getter @Setter private int failedChosenItemPulls = 0;
     @Getter @Setter private int wishItemId = 0;
 
+    // The client normally sends cancel, refresh, then select. Remember the item that
+    // earned a Fate Point without reporting an active course during that gap.
+    private int pendingChronicleWishId;
+
+    /** Apply a validated selection without affecting either pull counter. */
+    public boolean changeWishItem(GachaBanner banner, int next) {
+        if (next == wishItemId) return false;
+
+        int previous = wishItemId == 0 ? pendingChronicleWishId : wishItemId;
+        boolean guaranteed =
+                banner.getBannerType() == GachaBanner.BannerType.CHRONICLE
+                        && previous > 0
+                        && banner.isValidEpitomizedWish(previous)
+                        && (wishItemId == 0 || failedChosenItemPulls > 0);
+        pendingChronicleWishId = guaranteed && next == 0 ? previous : 0;
+        failedChosenItemPulls =
+                guaranteed && next > 0 && (previous < 10000) == (next < 10000) ? 1 : 0;
+        wishItemId = next;
+        return true;
+    }
+
+    void clearPendingChronicleWish() {
+        pendingChronicleWishId = 0;
+    }
+
     // How many 50/50s were lost in a row, used by Capturing Radiance. The guaranteed pull that
     // follows a lost coinflip is not a coinflip itself, so it leaves this counter untouched.
     @Getter @Setter private int consecutiveFeaturedLosses = 0;

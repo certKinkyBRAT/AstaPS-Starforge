@@ -20,7 +20,7 @@
         }
 
         .content {
-            padding: 3rem 0;
+            padding: 1.25rem 0;
         }
 
         .container {
@@ -30,6 +30,29 @@
 
         h2 {
             font-size: 20px;
+        }
+
+        #featured {
+            margin-bottom: 2rem;
+            padding: 1rem 1.25rem;
+            border-left: 4px solid #b38237;
+            background: #fffaf0;
+            color: #493c2e;
+        }
+
+        #featured strong { font-size: 1.25rem; }
+        #companions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: .5rem;
+            margin-top: .6rem;
+        }
+        #companions span {
+            color: #563378;
+            background: #f0e8f8;
+            border-radius: .3rem;
+            padding: .35rem .65rem;
+            font-weight: 600;
         }
 
         h3 {
@@ -42,16 +65,20 @@
 <body>
 <div class="content">
     <div class="container">
-        <h2 class="mb-5">{{TITLE}}</h2>
+        <h2 class="mb-3">{{TITLE}}</h2>
+
+        <section id="featured" hidden>
+            <strong id="featured-item"></strong>
+            <div id="companions"></div>
+        </section>
+        <h3 class="">{{AVAILABLE_FOUR_STARS}}</h3>
+        <hr/>
+        <ul id="4-star-list">
+        </ul>
 
         <h3 class="">{{AVAILABLE_FIVE_STARS}}</h3>
         <hr/>
         <ul id="5-star-list">
-        </ul>
-
-        <h3 class="">{{AVAILABLE_FOUR_STARS}}</h3>
-        <hr/>
-        <ul id="4-star-list">
         </ul>
 
         <h3 class="">{{AVAILABLE_THREE_STARS}}</h3>
@@ -86,27 +113,15 @@
 </footer>
 
 <script>
-    var fiveStarItems = {
-    {
-        FIVE_STARS
-    }
-    }
-
-    var fourStarItems = {
-    {
-        FOUR_STARS
-    }
-    }
-
-    var threeStarItems = {
-    {
-        THREE_STARS
-    }
-    }
-
+    var fiveStarItems = {{FIVE_STARS}};
+    var fourStarItems = {{FOUR_STARS}};
+    var threeStarItems = {{THREE_STARS}};
+    var featured = {{FEATURED_ITEM}};
+    var itemNames = Object.assign({}, {{WEAPON_NAMES}}, {{CHARACTER_NAMES}});
     var lang = "{{LANGUAGE}}".toLowerCase();
 
     function getNameForId(itemId) {
+        if (typeof mappings === "undefined") return String(itemId);
         if (mappings[lang] != null && mappings[lang][itemId] != null) {
             return mappings[lang][itemId][0];
         } else if (mappings["en-us"] != null && mappings["en-us"][itemId] != null) {
@@ -116,25 +131,39 @@
         return itemId.toString();
     }
 
-    fiveStarList = document.getElementById("5-star-list");
-    fourStarList = document.getElementById("4-star-list");
-    threeStarList = document.getElementById("3-star-list");
+    function nameForDisplay(itemId) {
+        var label = getNameForId(itemId);
+        // Some 7.2 mappings contain an internal icon name and a missing translation marker.
+        if (itemNames[itemId] && (lang.startsWith("en") || label.includes("[N/A]") || label === String(itemId))) {
+            return itemNames[itemId];
+        }
+        return label.replace(/ \(\[N\/A\] \d+\)$/, "");
+    }
 
-    fiveStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        fiveStarList.appendChild(entry);
-    });
-    fourStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        fourStarList.appendChild(entry);
-    });
-    threeStarItems.forEach(element => {
-        var entry = document.createElement("li");
-        entry.innerHTML = getNameForId(element);
-        threeStarList.appendChild(entry);
-    });
+    if (featured) {
+        document.getElementById("featured-item").textContent = "★★★★★  " + nameForDisplay(featured);
+        var companions = document.getElementById("companions");
+        fourStarItems.forEach(function (id) {
+            var badge = document.createElement("span");
+            badge.textContent = "★★★★  " + nameForDisplay(id);
+            companions.appendChild(badge);
+        });
+        document.getElementById("featured").hidden = false;
+    }
+
+    function showItems(id, items) {
+        var list = document.getElementById(id);
+        items.forEach(function (item) {
+            var entry = document.createElement("li");
+            entry.textContent = nameForDisplay(item);
+            if (item === featured) entry.style.fontWeight = "bold";
+            list.appendChild(entry);
+        });
+    }
+
+    showItems("5-star-list", fiveStarItems);
+    showItems("4-star-list", fourStarItems);
+    showItems("3-star-list", threeStarItems);
 </script>
 </body>
 </html>

@@ -22,27 +22,14 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.inventory.MaterialType;
-import emu.grasscutter.utils.FileUtils;
-import emu.grasscutter.utils.JsonUtils;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap;
 import it.unimi.dsi.fastutil.ints.IntArrayList;
 import it.unimi.dsi.fastutil.ints.IntArrays;
-import java.nio.file.Files;
-import java.nio.file.LinkOption;
-import java.nio.file.Path;
-import java.util.List;
 import java.util.concurrent.ThreadLocalRandom;
 
 public class GachaEpitomizedCompanionHelper {
     private static final int[] EMPTY = new int[0];
     private static int[] allFourStarChars = EMPTY;
     private static int[] allFourStarWeapons = EMPTY;
-    private static final Int2ObjectMap<int[]> characterCompanions = new Int2ObjectOpenHashMap();
-
-    public static synchronized void load() {
-        GachaEpitomizedCompanionHelper.loadCharacterCompanions();
-    }
 
     /**
      * Builds the item-derived 4-star pools.
@@ -70,33 +57,6 @@ public class GachaEpitomizedCompanionHelper {
     public static int[] getAllFourStarWeapons() {
         GachaEpitomizedCompanionHelper.ensurePoolsBuilt();
         return allFourStarWeapons;
-    }
-
-    private static void loadCharacterCompanions() {
-        characterCompanions.clear();
-        try {
-            Path path = FileUtils.getDataPathTsjJsonTsv((String) "GachaEpitomizedCompanions");
-            if (path == null || !Files.exists(path, new LinkOption[0])) {
-                return;
-            }
-            CompanionsFile file =
-                    (CompanionsFile) JsonUtils.loadToClass((Path) path, CompanionsFile.class);
-            if (file == null || file.characterCompanions == null) {
-                return;
-            }
-            for (CharacterCompanionEntry entry : file.characterCompanions) {
-                if (entry.itemId <= 0 || entry.rateUp4 == null || entry.rateUp4.length <= 0)
-                    continue;
-                characterCompanions.put(entry.itemId, entry.rateUp4);
-            }
-            Grasscutter.getLogger()
-                    .debug(
-                            "Loaded {} character 4-star companion mappings.",
-                            (Object) characterCompanions.size());
-        } catch (Exception ex) {
-            Grasscutter.getLogger()
-                    .warn("Failed to load GachaEpitomizedCompanions.json", (Throwable) ex);
-        }
     }
 
     private static void rebuildGlobalPools() {
@@ -144,32 +104,7 @@ public class GachaEpitomizedCompanionHelper {
         }
     }
 
-    public static int[] resolveCharacterRateUp4(int wishItemId, int[] bannerFallback) {
-        if (wishItemId > 0) {
-            int[] mapped = (int[]) characterCompanions.get(wishItemId);
-            if (mapped != null && mapped.length > 0) {
-                return mapped;
-            }
-            GachaEpitomizedPrefabHelper.Skin skin = GachaEpitomizedPrefabHelper.resolve(wishItemId);
-            if (skin != null && skin.getDisplayItemIds().length > 0) {
-                return skin.getDisplayItemIds();
-            }
-        }
-        if (bannerFallback != null && bannerFallback.length > 0) {
-            return bannerFallback;
-        }
-        return EMPTY;
-    }
-
     public static int[] resolveRateUp4(GachaBanner banner, int wishItemId) {
-        if (banner.getScheduleId() == 5099 && wishItemId > 0) {
-            return GachaEpitomizedCompanionHelper.resolveCharacterRateUp4(
-                    wishItemId, banner.getRateUpItems4());
-        }
-        if (banner.getScheduleId() == 5098) {
-            GachaEpitomizedCompanionHelper.ensurePoolsBuilt();
-            return allFourStarWeapons.length > 0 ? allFourStarWeapons : banner.getRateUpItems4();
-        }
         if (!banner.hasEpitomized()) {
             if (banner.getRateUpItems4().length > 0) {
                 return banner.getRateUpItems4();
@@ -212,18 +147,5 @@ public class GachaEpitomizedCompanionHelper {
         System.arraycopy(shuffled, 0, sample, 0, count);
         IntArrays.quickSort((int[]) sample);
         return sample;
-    }
-
-    private static final class CompanionsFile {
-        private List<CharacterCompanionEntry> characterCompanions;
-
-        private CompanionsFile() {}
-    }
-
-    private static final class CharacterCompanionEntry {
-        private int itemId;
-        private int[] rateUp4;
-
-        private CharacterCompanionEntry() {}
     }
 }

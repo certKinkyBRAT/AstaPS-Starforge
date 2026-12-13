@@ -55,5 +55,6 @@ public final class PlayerWishEvent extends PlayerEvent implements Cancellable {
         private final int addStardust;
         private final int addStarglitter;
         private final boolean isTransferItem;
+        private final boolean excessCopy;
     }
 }
