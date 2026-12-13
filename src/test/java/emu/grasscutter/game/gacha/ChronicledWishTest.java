@@ -71,7 +71,7 @@ class ChronicledWishTest {
             }
             assertEquals(0, pools.fallbackItems4Pool1.length + pools.fallbackItems4Pool2.length);
             assertEquals(100, banner.getEventChance(4));
-            assertEquals(50, banner.getEventChance(5));
+            assertEquals(10, banner.getEventChance(5));
             assertEquals(10000, banner.getWeight(5, 50));
             assertEquals(223, banner.getCost(10).getId());
             assertEquals(10, banner.getCost(10).getCount());
@@ -97,6 +97,41 @@ class ChronicledWishTest {
         }
         assertEquals(11501, path.getWishItemId());
         assertEquals(1, path.getFailedChosenItemPulls());
+    }
+
+    @Test
+    void onlyTenOfTheHundredUnguaranteedRollsWinEvenAfterRepeatedLosses() {
+        class ControlledRoll extends GachaSystem {
+            int roll;
+
+            ControlledRoll() {
+                super(null);
+            }
+
+            @Override
+            public int randomRange(int min, int max) {
+                return min == 1 && max == 100 ? roll : min;
+            }
+        }
+
+        var system = new ControlledRoll();
+        var player = player();
+        player.getGachaInfo().getChronicleBanner().setWishItemId(1002);
+        var banner = system.getActiveBanner(player, 5099);
+        var pools = system.new BannerPools(banner, player);
+        for (int roll = 1; roll <= 100; roll++) {
+            system.roll = roll;
+            var state = new PlayerGachaBannerInfo();
+            state.setConsecutiveFeaturedLosses(4);
+            state.setPity5(49);
+            var result = system.doPull(banner, state, pools);
+            assertEquals(roll <= 10, result.itemId() == 1002);
+            assertFalse(result.capturedRadiance());
+            if (roll > 10) {
+                state.setPity5(49);
+                assertEquals(1002, system.doPull(banner, state, pools).itemId());
+            }
+        }
     }
 
     @Test
