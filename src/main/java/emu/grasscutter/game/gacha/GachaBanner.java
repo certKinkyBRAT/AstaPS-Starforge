@@ -160,10 +160,7 @@ public class GachaBanner implements Cloneable {
                         default ->
                                 EMPTY_POOL; // Capturing Radiance only exists on character banners
                     };
-        // Linked tabs display the actual five-star loss counter, not the selector's path.
-        if (isChronicleLinkedBanner()) {
-            this.wishMaxProgress = Math.max(1, featuredGuaranteeAfterLosses5);
-        } else if (bannerType == BannerType.WEAPON || bannerType == BannerType.CHRONICLE) {
+        if (bannerType == BannerType.WEAPON || bannerType == BannerType.CHRONICLE) {
             this.wishMaxProgress = 1;
         }
         this.applyFallback4PoolRouting();
@@ -202,13 +199,12 @@ public class GachaBanner implements Cloneable {
     }
 
     public boolean isWeaponFocusedPool() {
-        return scheduleId == 5098
-                || "CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)
+        return "CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)
                 || bannerType == BannerType.WEAPON;
     }
 
     public boolean isCharacterFocusedPool() {
-        if (scheduleId == 5099) return true;
+        if (isChronicleLinkedBanner()) return true;
         if ("CHRONICLE".equalsIgnoreCase(pityGroup)
                 && !"CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)) return true;
         return bannerType == BannerType.CHARACTER
@@ -217,7 +213,7 @@ public class GachaBanner implements Cloneable {
     }
 
     public boolean isChronicleLinkedBanner() {
-        return scheduleId == 5098 || scheduleId == 5099;
+        return scheduleId == GachaEpitomizedPrefabHelper.LINKED_CHARACTER_SCHEDULE_ID;
     }
 
     public boolean isChronicleMixedBanner() {
@@ -234,8 +230,7 @@ public class GachaBanner implements Cloneable {
 
     public boolean isValidEpitomizedWish(int itemId) {
         if (itemId <= 0) return false;
-        if (scheduleId == 5098) return itemId >= 10000;
-        if (scheduleId == 5099) return itemId < 10000;
+        if (isChronicleLinkedBanner()) return false;
         if (isCharacterEpitomizedPool() && itemId > 10000) return false;
         if (isWeaponEpitomizedPool() && itemId > 0 && itemId < 10000) return false;
         for (int candidate : resolveEpitomizedPathItems()) {
@@ -285,7 +280,6 @@ public class GachaBanner implements Cloneable {
             case 5002 -> 9000;
             case 5003 -> 8000;
             case 5099 -> 7000;
-            case 5098 -> 6000;
             case 1 -> 5000;
             default -> sortId;
         };
@@ -379,7 +373,7 @@ public class GachaBanner implements Cloneable {
     }
 
     /** Personalize the template without changing another player's lineup or the selector. */
-    GachaBanner forSelection(int selected, int[] companions, GachaBanner selector) {
+    GachaBanner forSelection(int selected, GachaEpitomizedPrefabHelper.Skin skin, GachaBanner selector) {
         GachaBanner banner;
         try {
             // Shared configuration arrays are read-only. Replace both featured arrays below.
@@ -388,22 +382,18 @@ public class GachaBanner implements Cloneable {
             throw new AssertionError(impossible);
         }
         banner.rateUpItems5 = new int[] {selected};
-        banner.rateUpItems4 = companions.clone();
-        boolean weapon = isWeaponFocusedPool();
+        banner.rateUpItems4 = skin.getDisplayItemIds().clone();
         int[] offBanner =
                 Arrays.stream(selector.resolveEpitomizedPathItems())
-                        .filter(id -> id > 0 && (id >= 10000) == weapon && id != selected)
+                        .filter(id -> id > 0 && id < 10000 && id != selected)
                         .toArray();
-        banner.fallbackItems5Pool1 = weapon ? EMPTY_POOL : offBanner;
-        banner.fallbackItems5Pool2 = weapon ? offBanner : EMPTY_POOL;
+        banner.fallbackItems5Pool1 = offBanner;
+        banner.fallbackItems5Pool2 = EMPTY_POOL;
         if (offBanner.length == 0) banner.eventChance5 = 100;
-        var skin = GachaEpitomizedPrefabHelper.resolve(selected);
-        if (skin != null) {
-            banner.prefabPath = skin.getPrefabPath();
-            banner.previewPrefabPath = skin.getPreviewPrefabPath();
-            if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
-                banner.titlePath = skin.getTitlePath();
-            }
+        banner.prefabPath = skin.getPrefabPath();
+        banner.previewPrefabPath = skin.getPreviewPrefabPath();
+        if (skin.getTitlePath() != null && !skin.getTitlePath().isEmpty()) {
+            banner.titlePath = skin.getTitlePath();
         }
         return banner;
     }
@@ -411,10 +401,6 @@ public class GachaBanner implements Cloneable {
     /** The selection belongs to Chronicled Wish. The linked tab owns its guarantee. */
     public int getLinkedWishItemId() {
         return isChronicleLinkedBanner() && rateUpItems5.length == 1 ? rateUpItems5[0] : 0;
-    }
-
-    public int getLinkedWishProgress(PlayerGachaBannerInfo state) {
-        return Math.min(state.getFailedFeaturedItemPulls(5), getWishMaxProgress());
     }
 
     public GachaInfo toProto(Player player) {
@@ -483,11 +469,7 @@ public class GachaBanner implements Cloneable {
                         // with only one set the Epitomized Path button did nothing, so both are.
                         .setHMOJLEMLHDK(true);
 
-        if (getLinkedWishItemId() > 0) {
-            info.setWishItemId(getLinkedWishItemId())
-                    .setWishProgress(getLinkedWishProgress(gachaInfo))
-                    .setWishMaxProgress(getWishMaxProgress());
-        } else if (hasEpitomized()) {
+        if (hasEpitomized()) {
             info.setWishItemId(wishItemId)
                     .setWishProgress(wishItemId > 0 ? gachaInfo.getFailedChosenItemPulls() : 0)
                     .setWishMaxProgress(this.getWishMaxProgress());
@@ -509,7 +491,7 @@ public class GachaBanner implements Cloneable {
             info.addGachaUpInfoList(upInfo);
         }
 
-        if (this.hasEpitomized() && !this.isChronicleLinkedBanner()) {
+        if (this.hasEpitomized()) {
             for (int id : this.resolveEpitomizedPathItems()) {
                 info.addDisplayChronicle5ItemList(id);
                 info.addDisplayUp5ItemList(id);
@@ -517,7 +499,7 @@ public class GachaBanner implements Cloneable {
         }
 
         int[] displayRateUp4 =
-                this.hasEpitomized() && !this.isChronicleLinkedBanner()
+                this.hasEpitomized()
                         ? GachaEpitomizedCompanionHelper.resolveRateUp4(this, wishItemId)
                         : this.getRateUpItems4();
         if (displayRateUp4.length > 0) {

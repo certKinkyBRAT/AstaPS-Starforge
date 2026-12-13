@@ -12,8 +12,7 @@ import java.util.List;
 
 public class GachaEpitomizedPrefabHelper {
     public static final int LINKED_CHARACTER_SCHEDULE_ID = 5099;
-    public static final int LINKED_WEAPON_SCHEDULE_ID = 5098;
-    private static final Int2ObjectMap<Skin> SKINS = new Int2ObjectOpenHashMap<Skin>();
+    private static volatile Int2ObjectMap<Skin> skins = new Int2ObjectOpenHashMap<>();
 
     public static int resolveChronicleCharacterWish(Player player) {
         if (player == null || player.getGachaInfo() == null) {
@@ -23,17 +22,8 @@ public class GachaEpitomizedPrefabHelper {
         return wish > 0 && wish < 10000 ? wish : 0;
     }
 
-    public static int resolveChronicleWeaponWish(Player player) {
-        if (player == null || player.getGachaInfo() == null) {
-            return 0;
-        }
-        // The mixed selector alone controls visibility, including cancellation and category changes.
-        int wish = player.getGachaInfo().getChronicleBanner().getWishItemId();
-        return wish >= 10000 ? wish : 0;
-    }
-
     public static synchronized void load() {
-        SKINS.clear();
+        var mappings = new Int2ObjectOpenHashMap<Skin>();
         try {
             List<PrefabEntry> entries =
                     DataLoader.loadTableToList("GachaEpitomizedPrefabMap", PrefabEntry.class);
@@ -51,19 +41,19 @@ public class GachaEpitomizedPrefabHelper {
                     preview = "UI_Tab_" + entry.prefabPath;
                 }
                 int[] display = entry.displayItemIds == null ? new int[] {} : entry.displayItemIds;
-                SKINS.put(
+                mappings.put(
                         entry.itemId,
                         new Skin(entry.prefabPath, (String) preview, entry.titlePath, display));
             }
-            Grasscutter.getLogger()
-                    .debug("Loaded {} epitomized banner skins.", (Object) SKINS.size());
+            skins = mappings;
+            Grasscutter.getLogger().debug("Loaded {} character banner lineups.", skins.size());
         } catch (Exception ex) {
             Grasscutter.getLogger().warn("Failed to load GachaEpitomizedPrefabMap.json", ex);
         }
     }
 
     public static Skin resolve(int itemId) {
-        return (Skin) SKINS.get(itemId);
+        return skins.get(itemId);
     }
 
     public static final class PrefabEntry {

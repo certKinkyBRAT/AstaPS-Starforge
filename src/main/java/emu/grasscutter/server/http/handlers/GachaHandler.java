@@ -133,14 +133,7 @@ public final class GachaHandler implements Router {
         }
 
         int featured = banner.getLinkedWishItemId();
-        int points =
-                featured == 0
-                        ? 0
-                        : banner.getLinkedWishProgress(player.getGachaInfo().getBannerInfo(banner));
-        template =
-                template.replace("{{FEATURED_ITEM}}", Integer.toString(featured))
-                        .replace("{{FATE_POINTS}}", Integer.toString(points))
-                        .replace("{{FATE_LIMIT}}", Integer.toString(banner.getWishMaxProgress()));
+        template = template.replace("{{FEATURED_ITEM}}", Integer.toString(featured));
         ctx.header("Cache-Control", "private, no-store");
 
         // Add 5-star items.

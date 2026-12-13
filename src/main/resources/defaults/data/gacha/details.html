@@ -40,27 +40,6 @@
             color: #493c2e;
         }
 
-        #path {
-            display: flex;
-            align-items: center;
-            flex-wrap: wrap;
-            gap: .7rem;
-            padding-top: .75rem;
-            margin-top: .8rem;
-            border-top: 1px solid #e5d5b9;
-        }
-        #path-label { font-weight: 600; color: #715122; }
-        #points { display: inline-flex; gap: .55rem; padding: 0 .25rem; }
-        #points span {
-            width: .7rem;
-            height: .7rem;
-            transform: rotate(45deg);
-            border: 1px solid #9f793e;
-        }
-        #points .filled { background: #bb8634; box-shadow: inset 0 0 0 1px #fffaf0; }
-        #path-status { margin-top: .45rem; }
-        #path-status.ready { color: #276553; font-weight: 600; }
-
         #featured strong { font-size: 1.25rem; }
         #companions { color: #694b86; margin-top: .4rem; }
 
@@ -79,12 +58,6 @@
         <section id="featured" hidden>
             <strong id="featured-item"></strong>
             <div id="companions"></div>
-            <div id="path">
-                <span id="path-label">Epitomized Path</span>
-                <span id="points" aria-hidden="true"></span>
-                <span>Fate Points {{FATE_POINTS}} / {{FATE_LIMIT}}</span>
-            </div>
-            <div id="path-status"></div>
         </section>
         <h3 class="">{{AVAILABLE_FIVE_STARS}}</h3>
         <hr/>
@@ -133,8 +106,6 @@
     var threeStarItems = {{THREE_STARS}};
     var featured = {{FEATURED_ITEM}};
     var itemNames = Object.assign({}, {{WEAPON_NAMES}}, {{CHARACTER_NAMES}});
-    var fatePoints = {{FATE_POINTS}};
-    var fateLimit = {{FATE_LIMIT}};
     var lang = "{{LANGUAGE}}".toLowerCase();
 
     function getNameForId(itemId) {
@@ -159,20 +130,6 @@
     if (featured) {
         document.getElementById("featured-item").textContent = "★★★★★  " + nameForDisplay(featured);
         document.getElementById("companions").textContent = "★★★★  " + fourStarItems.map(nameForDisplay).join("  ·  ");
-        for (var i = 0; i < fateLimit; i++) {
-            var point = document.createElement("span");
-            if (i < fatePoints) point.className = "filled";
-            document.getElementById("points").appendChild(point);
-        }
-        var statusLine = document.getElementById("path-status");
-        if (fatePoints >= fateLimit) {
-            statusLine.className = "ready";
-            statusLine.textContent = "Your next 5-star is guaranteed to be " + nameForDisplay(featured) + ".";
-        } else {
-            statusLine.textContent = "Each off-banner 5-star gives 1 Fate Point. At " + fateLimit +
-                (fateLimit === 1 ? " point" : " points") + ", your next 5-star is guaranteed to be " +
-                nameForDisplay(featured) + ".";
-        }
         document.getElementById("featured").hidden = false;
     }
 

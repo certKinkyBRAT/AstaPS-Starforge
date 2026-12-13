@@ -38,7 +38,6 @@ public class GachaSystem extends BaseGameSystem {
         super(server);
         this.gachaBanners = new Int2ObjectOpenHashMap<>();
         GachaEpitomizedPrefabHelper.load();
-        GachaEpitomizedCompanionHelper.load();
         this.load();
         this.startWatcher(server);
     }
@@ -295,25 +294,22 @@ public class GachaSystem extends BaseGameSystem {
         if (banner == null || !banner.isActiveAt(now)) return null;
         if (!banner.isChronicleLinkedBanner()) return banner;
 
-        boolean weapon = banner.isWeaponFocusedPool();
-        int selected =
-                weapon
-                        ? GachaEpitomizedPrefabHelper.resolveChronicleWeaponWish(player)
-                        : GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
+        int selected = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
         if (selected == 0) return null;
-        int[] companions = GachaEpitomizedCompanionHelper.resolveLinkedRateUp4(selected);
-        if (companions.length != (weapon ? 5 : 3)) return null;
+        var skin = GachaEpitomizedPrefabHelper.resolve(selected);
+        if (skin == null || skin.getDisplayItemIds().length != 3) return null;
+        int[] companions = skin.getDisplayItemIds();
+        if (Arrays.stream(companions).distinct().count() != 3) return null;
         for (var source : gachaBanners.values()) {
             if (source.getBannerType() == GachaBanner.BannerType.CHRONICLE
                     && source.hasEpitomized()
                     && source.isActiveAt(now)
                     && source.isValidEpitomizedWish(selected)) {
-                int[] allowed =
-                        weapon ? source.getFallbackItems4Pool2() : source.getFallbackItems4Pool1();
+                int[] allowed = source.getFallbackItems4Pool1();
                 for (int id : companions) {
                     if (!Utils.intInArray(id, allowed)) return null;
                 }
-                return banner.forSelection(selected, companions, source);
+                return banner.forSelection(selected, skin, source);
             }
         }
         return null;
@@ -634,11 +630,6 @@ public class GachaSystem extends BaseGameSystem {
                         Grasscutter.getLogger()
                                 .info("Change detected with banners.json. Reloading gacha config");
                         this.load();
-                    } else if (changed.endsWith("GachaEpitomizedCompanions.json")) {
-                        Grasscutter.getLogger()
-                                .info(
-                                        "Change detected with GachaEpitomizedCompanions.json. Reloading epitomized companions");
-                        GachaEpitomizedCompanionHelper.load();
                     } else if (changed.endsWith("GachaEpitomizedPrefabMap.json")) {
                         Grasscutter.getLogger()
                                 .info(

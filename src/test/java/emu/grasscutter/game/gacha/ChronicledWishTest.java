@@ -49,8 +49,8 @@ class ChronicledWishTest {
             var tab = tabs.getGachaInfoList(1);
             assertEquals(5099, tab.getScheduleId());
             assertEquals(301, tab.getGachaType());
-            assertEquals(card, tab.getWishItemId());
-            assertEquals(2, tab.getWishMaxProgress());
+            assertEquals(0, tab.getWishItemId());
+            assertEquals(0, tab.getWishMaxProgress());
             assertEquals(0, tab.getWishProgress());
             assertEquals(List.of(card), tab.getDisplayUp5ItemListList());
             assertEquals(3, tab.getDisplayUp4ItemListList().stream().distinct().count());
@@ -68,6 +68,8 @@ class ChronicledWishTest {
                     pools.fallbackItems5Pool1);
             assertEquals(0, pools.fallbackItems5Pool2.length);
             assertEquals(3, pools.rateUpItems4.length);
+            assertArrayEquals(
+                    GachaEpitomizedPrefabHelper.resolve(card).getDisplayItemIds(), pools.rateUpItems4);
             assertEquals(
                     tab.getDisplayUp4ItemListList(),
                     Arrays.stream(pools.rateUpItems4).boxed().toList());
@@ -86,21 +88,30 @@ class ChronicledWishTest {
     }
 
     @Test
+    void furinaUsesHerVersion61LineupInsteadOfHerDebutLineup() {
+        var system = new GachaSystem(null);
+        var player = player();
+        player.getGachaInfo().getChronicleBanner().setWishItemId(1089);
+        var tab = system.toProto(player).getGachaInfoList(1);
+        assertEquals("GachaShowPanel_A260", tab.getGachaPrefabPath());
+        assertEquals(List.of(1025, 1067, 1077), tab.getDisplayUp4ItemListList());
+    }
+
+    @Test
     void cancellingOrChoosingAWeaponHidesTheTabWithoutStealingWeaponFate() {
         var system = new GachaSystem(null);
         var player = player();
         var path = player.getGachaInfo().getChronicleBanner();
         path.setWishItemId(1046);
         assertArrayEquals(
-                new int[] {1065, 1025, 1097},
+                new int[] {1097, 1025, 1065},
                 system.getActiveBanner(player, 5099).getRateUpItems4());
         for (int id : new int[] {0, 1025, 11501}) {
             path.setWishItemId(id);
             path.setFailedChosenItemPulls(1);
             assertNull(system.getActiveBanner(player, 5099));
             var tabs = system.toProto(player);
-            assertEquals(id == 11501 ? 2 : 1, tabs.getGachaInfoListCount());
-            if (id == 11501) assertEquals(5098, tabs.getGachaInfoList(1).getScheduleId());
+            assertEquals(1, tabs.getGachaInfoListCount());
         }
         assertEquals(11501, path.getWishItemId());
         assertEquals(1, path.getFailedChosenItemPulls());
@@ -162,16 +173,16 @@ class ChronicledWishTest {
         var banner = system.getActiveBanner(player, 5099);
         var state = player.getGachaInfo().getBannerInfo(banner);
         assertNotSame(path, state);
-        assertPath(system, player, 1002, 0);
+        assertInternalGuarantee(system, player, 1002, 0);
         state.setPity5(49);
         var offBanner = system.doPull(banner, state, system.new BannerPools(banner, player));
         assertNotEquals(1002, offBanner.itemId());
         assertTrue(offBanner.itemId() < 10000);
         assertEquals(1, state.getFailedFeaturedItemPulls(5));
         assertFalse(banner.isFeaturedGuaranteed(state, 5));
-        assertPath(system, player, 1002, 1);
+        assertInternalGuarantee(system, player, 1002, 1);
         path.setWishItemId(1046);
-        assertPath(system, player, 1046, 1);
+        assertInternalGuarantee(system, player, 1046, 1);
         banner = system.getActiveBanner(player, 5099);
         assertSame(state, player.getGachaInfo().getBannerInfo(banner));
         state.setPity5(49);
@@ -179,9 +190,9 @@ class ChronicledWishTest {
                 1046,
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
         assertEquals(2, state.getFailedFeaturedItemPulls(5));
-        assertPath(system, player, 1046, 2);
+        assertInternalGuarantee(system, player, 1046, 2);
         path.setWishItemId(4150);
-        assertPath(system, player, 4150, 2);
+        assertInternalGuarantee(system, player, 4150, 2);
         banner = system.getActiveBanner(player, 5099);
         assertTrue(banner.isFeaturedGuaranteed(state, 5));
         state.setPity5(49);
@@ -190,23 +201,25 @@ class ChronicledWishTest {
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
         assertEquals(0, state.getFailedFeaturedItemPulls(5));
         assertFalse(banner.isFeaturedGuaranteed(state, 5));
-        assertPath(system, player, 4150, 0);
+        assertInternalGuarantee(system, player, 4150, 0);
     }
 
-    private static void assertPath(GachaSystem system, Player player, int selected, int points)
+    private static void assertInternalGuarantee(GachaSystem system, Player player, int selected, int points)
             throws Exception {
         var tab = system.toProto(player).getGachaInfoList(1);
-        assertEquals(selected, tab.getWishItemId());
-        assertEquals(points, tab.getWishProgress());
-        assertEquals(2, tab.getWishMaxProgress());
+        assertEquals(0, tab.getWishItemId());
+        assertEquals(0, tab.getWishProgress());
+        assertEquals(0, tab.getWishMaxProgress());
         var banner = system.getActiveBanner(player, 5099);
         var state = player.getGachaInfo().getBannerInfo(banner);
         var packet = new PacketDoGachaRsp(banner, List.of(), state, true);
         var rsp = DoGachaRsp.parseFrom(packet.getData());
-        assertTrue(rsp.getIsEpitomized());
-        assertEquals(selected, rsp.getWishItemId());
-        assertEquals(points, rsp.getWishProgress());
-        assertEquals(2, rsp.getWishMaxProgress());
+        assertEquals(selected, tab.getDisplayUp5ItemList(0));
+        assertEquals(points, state.getFailedFeaturedItemPulls(5));
+        assertFalse(rsp.getIsEpitomized());
+        assertEquals(0, rsp.getWishItemId());
+        assertEquals(0, rsp.getWishProgress());
+        assertEquals(0, rsp.getWishMaxProgress());
     }
 
     @Test
