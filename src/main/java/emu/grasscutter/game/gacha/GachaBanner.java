@@ -416,6 +416,10 @@ public class GachaBanner implements Cloneable {
                 : 0;
     }
 
+    public int getLinkedWeaponProgress(PlayerGachaBannerInfo state) {
+        return Math.min(state.getFailedFeaturedItemPulls(5), getWishMaxProgress());
+    }
+
     public GachaInfo toProto(Player player) {
         // TODO: use other Nonce/key insteadof session key to ensure the overall security for the
         // player
@@ -484,7 +488,7 @@ public class GachaBanner implements Cloneable {
 
         if (getLinkedWeaponId() > 0) {
             info.setWishItemId(getLinkedWeaponId())
-                    .setWishProgress(gachaInfo.getFailedFeaturedItemPulls(5))
+                    .setWishProgress(getLinkedWeaponProgress(gachaInfo))
                     .setWishMaxProgress(getWishMaxProgress());
         } else if (hasEpitomized()) {
             info.setWishItemId(wishItemId)

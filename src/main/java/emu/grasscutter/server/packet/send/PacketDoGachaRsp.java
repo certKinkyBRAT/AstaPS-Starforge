@@ -43,7 +43,7 @@ public class PacketDoGachaRsp extends BasePacket {
         if (banner.getLinkedWeaponId() > 0) {
             rsp.setIsEpitomized(true)
                     .setWishItemId(banner.getLinkedWeaponId())
-                    .setWishProgress(gachaInfo.getFailedFeaturedItemPulls(5))
+                    .setWishProgress(banner.getLinkedWeaponProgress(gachaInfo))
                     .setWishMaxProgress(banner.getWishMaxProgress());
         } else if (banner.hasEpitomized()) {
             int wishItemId = banner.sanitizeWishItemId(gachaInfo.getWishItemId());

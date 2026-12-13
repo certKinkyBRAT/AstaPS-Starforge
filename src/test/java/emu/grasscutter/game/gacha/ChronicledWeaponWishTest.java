@@ -38,7 +38,7 @@ class ChronicledWeaponWishTest {
             assertEquals(5098, tab.getScheduleId());
             assertEquals(302, tab.getGachaType());
             assertEquals(id, tab.getWishItemId());
-            assertEquals(2, tab.getWishMaxProgress());
+            assertEquals(1, tab.getWishMaxProgress());
             assertEquals(0, tab.getWishProgress());
             assertEquals(1, path.getFailedChosenItemPulls());
             assertEquals(id, path.getWishItemId());
@@ -71,8 +71,8 @@ class ChronicledWeaponWishTest {
                     shown, system.toProto(player).getGachaInfoList(1).getDisplayUp4ItemListList());
             assertEquals(100, banner.getEventChance(4));
             assertEquals(30, banner.getEventChance(5));
-            assertEquals(1, banner.getWeight(5, 39));
-            assertEquals(10000, banner.getWeight(5, 40));
+            assertEquals(1, banner.getWeight(5, 49));
+            assertEquals(10000, banner.getWeight(5, 50));
             assertEquals(223, banner.getCost(10).getId());
             assertEquals(10, banner.getCost(10).getCount());
         }
@@ -100,7 +100,7 @@ class ChronicledWeaponWishTest {
     }
 
     @Test
-    void bothThirtyPercentRollsAndTheGuaranteeUseTheCurrentWeapon() throws Exception {
+    void oneLossGuaranteesTheCurrentWeaponEvenAfterSwitching() throws Exception {
         class ControlledRoll extends GachaSystem {
             int roll;
 
@@ -128,17 +128,20 @@ class ChronicledWeaponWishTest {
             for (int roll = 1; roll <= 100; roll++) {
                 system.roll = roll;
                 state.setFailedFeaturedItemPulls(5, losses);
-                state.setPity5(39);
+                state.setPity5(49);
                 var result = system.doPull(banner, state, pools);
-                boolean won = losses == 2 || roll <= 30;
+                boolean won = losses >= 1 || roll <= 30;
                 assertEquals(won, result.itemId() == 11522);
                 assertFalse(result.capturedRadiance());
                 assertEquals(won ? 0 : losses + 1, state.getFailedFeaturedItemPulls(5));
                 assertEquals(0, state.getPity5());
             }
         }
+        // A previously saved two-loss streak must also display a full one-point guarantee.
         state.setFailedFeaturedItemPulls(5, 2);
-        state.setPity5(39);
+        assertEquals(1, system.toProto(player).getGachaInfoList(1).getWishProgress());
+        state.setFailedFeaturedItemPulls(5, 1);
+        state.setPity5(49);
         path.setWishItemId(1046);
         var character = system.getActiveBanner(player, 5099);
         assertEquals(0, info.getBannerInfo(character).getPity5());
@@ -146,15 +149,15 @@ class ChronicledWeaponWishTest {
         path.setWishItemId(14525);
         banner = system.getActiveBanner(player, 5098);
         assertSame(state, info.getBannerInfo(banner));
-        assertEquals(39, state.getPity5());
-        assertEquals(2, system.toProto(player).getGachaInfoList(1).getWishProgress());
+        assertEquals(49, state.getPity5());
+        assertEquals(1, system.toProto(player).getGachaInfoList(1).getWishProgress());
         assertEquals(
                 14525,
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
         var packet = new PacketDoGachaRsp(banner, List.of(), state, false);
         var rsp = DoGachaRsp.parseFrom(packet.getData());
         assertEquals(14525, rsp.getWishItemId());
-        assertEquals(2, rsp.getWishMaxProgress());
+        assertEquals(1, rsp.getWishMaxProgress());
         assertEquals(0, rsp.getWishProgress());
         assertEquals(0, state.getFailedFeaturedItemPulls(5));
     }
