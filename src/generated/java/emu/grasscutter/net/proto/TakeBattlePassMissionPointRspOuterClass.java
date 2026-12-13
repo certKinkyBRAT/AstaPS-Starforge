@@ -669,7 +669,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
 
   private static final com.google.protobuf.Descriptors.Descriptor
     internal_static_TakeBattlePassMissionPointRsp_descriptor;
-  private static final
+  private static final 
     com.google.protobuf.GeneratedMessage.FieldAccessorTable
       internal_static_TakeBattlePassMissionPointRsp_fieldAccessorTable;
 
