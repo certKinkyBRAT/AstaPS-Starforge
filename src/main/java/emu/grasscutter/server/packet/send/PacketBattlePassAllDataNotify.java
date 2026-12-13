@@ -11,8 +11,12 @@ public class PacketBattlePassAllDataNotify extends BasePacket {
 
         var proto = BattlePassAllDataNotify.newBuilder();
 
+        var schedule = player.getBattlePassManager().getScheduleProto();
         proto.setHaveCurSchedule(true)
-                .setCurSchedule(player.getBattlePassManager().getScheduleProto());
+                .setCurSchedule(schedule)
+                .setBattlePassPlan(player.getBattlePassManager().getSelectedPlan())
+                .setHBHFBAGFADF(player.getBattlePassManager().isAutoUsePlan())
+                .setIsViewed(schedule.getIsViewed());
 
         for (var missionData : GameData.getBattlePassMissionDataMap().values()) {
             // Dont send invalid refresh types

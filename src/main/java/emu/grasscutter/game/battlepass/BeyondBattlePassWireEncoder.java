@@ -8,6 +8,7 @@ import emu.grasscutter.net.proto.BeyondBattlePassMission._BeyondBattlePassMissio
 import emu.grasscutter.net.proto.BeyondBattlePassMissionUpdateNotify._BeyondBattlePassMissionUpdateNotify;
 import emu.grasscutter.net.proto.BeyondBattlePassProduct._BeyondBattlePassProduct;
 import emu.grasscutter.net.proto.BeyondBattlePassSchedule._BeyondBattlePassSchedule;
+
 import java.util.Collection;
 
 /**
@@ -15,8 +16,6 @@ import java.util.Collection;
  * numbers from an older client; 7.1 names every field, so the generated classes are used.
  */
 public final class BeyondBattlePassWireEncoder {
-    public static final int FIXED_BEGIN = 1785528000;
-    public static final int FIXED_END = 1795982399;
     private static final int SCHEDULE_ID = 6700;
 
     private BeyondBattlePassWireEncoder() {}
@@ -60,6 +59,9 @@ public final class BeyondBattlePassWireEncoder {
     }
 
     private static _BeyondBattlePassSchedule schedule(BattlePassManager battlePassManager) {
+        long now = java.time.Instant.now().getEpochSecond();
+        int begin = battlePassManager == null
+                ? SafeBattlePassSchedule.beginTime(now) : battlePassManager.periodAt(now);
         int level = battlePassManager != null ? battlePassManager.getLevel() : 0;
         int point = battlePassManager != null ? battlePassManager.getPoint() : 0;
         boolean paid = battlePassManager != null && battlePassManager.isPaid();
@@ -70,8 +72,8 @@ public final class BeyondBattlePassWireEncoder {
                 .setUnlockStatusValue(paid ? 2 : 1)
                 .setGOKJFDPPOHF(SCHEDULE_ID)
                 .setLevel(level)
-                .setBeginTime(BattlePassCompatHelper.beginTime())
-                .setEndTime(BattlePassCompatHelper.endTime())
+                .setBeginTime(begin)
+                .setEndTime(SafeBattlePassSchedule.endForStart(begin))
                 .setScheduleId(SCHEDULE_ID)
                 .setProductInfo(product())
                 .build();

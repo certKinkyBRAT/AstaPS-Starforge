@@ -11,32 +11,26 @@ import emu.grasscutter.server.packet.send.PacketBeyondBattlePassMissionUpdateNot
 import java.util.*;
 
 public class BattlePassSystem extends BaseGameSystem {
-    private final Map<WatcherTriggerType, List<BattlePassMissionData>> cachedTriggers;
+    // GameServer is constructed before ResourceLoader.loadAll(). Index the definitions
+    // on first use, and never retain an empty index during early startup.
+    private volatile Map<WatcherTriggerType, List<BattlePassMissionData>> cachedTriggers;
 
-    // BP Mission manager for the server, contains cached triggers so we dont have to load it for
-    // each
-    // player
     public BattlePassSystem(GameServer server) {
         super(server);
-
-        this.cachedTriggers = new HashMap<>();
-
-        for (BattlePassMissionData missionData : GameData.getBattlePassMissionDataMap().values()) {
-            var trigger = missionData.getTriggerType();
-            if (missionData.isValidRefreshType() && trigger != WatcherTriggerType.TRIGGER_NONE) {
-                List<BattlePassMissionData> triggerList =
-                        getTriggers().computeIfAbsent(trigger, e -> new ArrayList<>());
-                triggerList.add(missionData);
-            }
-        }
-    }
-
-    public GameServer getServer() {
-        return server;
     }
 
     private Map<WatcherTriggerType, List<BattlePassMissionData>> getTriggers() {
-        return cachedTriggers;
+        var index = cachedTriggers;
+        if (index != null) return index;
+        index = new EnumMap<>(WatcherTriggerType.class);
+        for (var data : GameData.getBattlePassMissionDataMap().values()) {
+            var trigger = data.getTriggerType();
+            if (data.isValidRefreshType() && trigger != WatcherTriggerType.TRIGGER_NONE) {
+                index.computeIfAbsent(trigger, ignored -> new ArrayList<>()).add(data);
+            }
+        }
+        if (!index.isEmpty()) cachedTriggers = index;
+        return index;
     }
 
     public void triggerMission(Player player, WatcherTriggerType triggerType) {
@@ -45,10 +39,13 @@ public class BattlePassSystem extends BaseGameSystem {
 
     public void triggerMission(
             Player player, WatcherTriggerType triggerType, int param, int progress) {
+        if (progress <= 0 || player == null || player.getBattlePassManager() == null) return;
         List<BattlePassMissionData> triggerList = getTriggers().get(triggerType);
 
         if (triggerList == null || triggerList.isEmpty()) return;
 
+        var pass = player.getBattlePassManager();
+        var updated = new ArrayList<BattlePassMission>();
         for (BattlePassMissionData data : triggerList) {
             // Skip params check if param == 0
             if (param != 0
@@ -57,30 +54,27 @@ public class BattlePassSystem extends BaseGameSystem {
             }
 
             // Get mission from player, if it doesnt exist, then we make one
-            BattlePassMission mission = player.getBattlePassManager().loadMissionById(data.getId());
+            BattlePassMission mission = pass.loadMissionById(data.getId());
 
-            if (mission.isFinshed()) continue;
-
-            // Add progress
-            mission.addProgress(progress, data.getProgress());
-
-            if (mission.getProgress() >= data.getProgress()) {
-                mission.setStatus(BattlePassMissionStatus.MISSION_STATUS_FINISHED);
-
-                new PlayerFinishBattlePassMission(player, mission).call();
+            boolean finished;
+            synchronized (mission) {
+                if (mission.isFinished()) continue;
+                mission.addProgress(progress, data.getProgress());
+                finished = mission.getProgress() >= data.getProgress();
+                if (finished) mission.setStatus(BattlePassMissionStatus.MISSION_STATUS_FINISHED);
             }
+            if (finished) new PlayerFinishBattlePassMission(player, mission).call();
 
-            // Save to db
-            player.getBattlePassManager().save();
+            updated.add(mission);
+        }
+        if (updated.isEmpty()) return;
 
-            // Packet
-            player.sendPacket(new PacketBattlePassMissionUpdateNotify(mission));
-            try {
-                player.sendPacket(new PacketBeyondBattlePassMissionUpdateNotify(mission));
-            } catch (Throwable ignored) {
-                // Beyond battle-pass data is a compatibility extension; the normal BP packet is
-                // authoritative.
-            }
+        pass.save();
+        player.sendPacket(new PacketBattlePassMissionUpdateNotify(updated));
+        try {
+            player.sendPacket(new PacketBeyondBattlePassMissionUpdateNotify(updated));
+        } catch (RuntimeException ignored) {
+            // Beyond is optional. The normal BP notification is authoritative.
         }
     }
 }

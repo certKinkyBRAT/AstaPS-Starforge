@@ -305,6 +305,13 @@ public class InventorySystem extends BaseGameSystem {
         player.sendPacket(new PacketStoreItemChangeNotify(relic));
         player.sendPacket(
                 new PacketReliquaryUpgradeRsp(relic, rate, oldLevel, oldAppendPropIdList));
+        if (level > oldLevel && player.getBattlePassManager() != null) {
+            player.getBattlePassManager()
+                    .triggerMission(
+                            WatcherTriggerType.TRIGGER_ANY_RELIQUARY_UPGRADE,
+                            relic.getItemData().getRankLevel(),
+                            level - oldLevel);
+        }
         // Artifact levels are stored one-based, so +20 is level 21.
         if (relic.getItemData().getRankLevel() == 5 && level == 21 && oldLevel < level) {
             new ReliquarySystem(player, 0).sendReforgeState();

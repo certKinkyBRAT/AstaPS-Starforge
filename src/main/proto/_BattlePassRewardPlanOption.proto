@@ -3,7 +3,8 @@ syntax = "proto3";
 option java_package = "emu.grasscutter.net.proto";
 
 message _BattlePassRewardPlanOption {
-  uint32 FBHFDJJIDBD = 20000;
+  // OSRELWin7.2.0 ELCCAAKNDHC, one tier per ten levels.
+  uint32 tier_id = 7;
   uint32 _battle_pass_plan = 11;
-  bool ENGHPDCKACD = 20001;
+  bool ENGHPDCKACD = 3;
 }

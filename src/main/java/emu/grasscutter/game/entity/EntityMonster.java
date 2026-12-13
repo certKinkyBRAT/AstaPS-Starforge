@@ -737,14 +737,16 @@ public class EntityMonster extends GameEntity {
             commissionDeathReported = true;
             host.getDailyTaskManager().onMonsterDeath(scene, getGroupId(), getPosition());
         }
-        // Battle Pass trigger
-        scene.getPlayers()
-                .forEach(p ->
-                        p.getBattlePassManager()
-                                .triggerMission(
-                                        WatcherTriggerType.TRIGGER_MONSTER_DIE,
-                                        this.getMonsterId(),
-                                        1));
+        // The open-world Wolf of the North uses a scene group instead of a
+        // weekly boss dungeon. Mission 73020 identifies this group/config pair.
+        for (var member : scene.getPlayers()) {
+            var pass = member.getBattlePassManager();
+            if (pass == null) continue;
+            pass.triggerMission(WatcherTriggerType.TRIGGER_MONSTER_DIE, getMonsterId(), 1);
+            if (getGroupId() == 133002259 && getConfigId() == 954) {
+                pass.triggerMission(WatcherTriggerType.TRIGGER_WEEKLY_BOSS_KILL);
+            }
+        }
 
         scene.getPlayers()
                 .forEach(p ->

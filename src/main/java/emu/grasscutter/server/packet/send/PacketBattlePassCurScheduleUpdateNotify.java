@@ -11,9 +11,12 @@ public class PacketBattlePassCurScheduleUpdateNotify extends BasePacket {
 
         var proto = BattlePassCurScheduleUpdateNotify.newBuilder();
 
+        var schedule = player.getBattlePassManager().getScheduleProto();
         proto.setHaveCurSchedule(true)
-                .setCurSchedule(player.getBattlePassManager().getScheduleProto())
-                .build();
+                .setCurSchedule(schedule)
+                .setBattlePassPlan(player.getBattlePassManager().getSelectedPlan())
+                .setHBHFBAGFADF(player.getBattlePassManager().isAutoUsePlan())
+                .setIsViewed(schedule.getIsViewed());
 
         setData(proto.build());
     }

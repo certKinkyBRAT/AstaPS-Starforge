@@ -8,8 +8,8 @@ import emu.grasscutter.game.props.BattlePassMissionStatus;
 @Entity
 public class BattlePassMission {
     private int id;
-    private int progress;
-    private BattlePassMissionStatus status;
+    private volatile int progress;
+    private volatile BattlePassMissionStatus status;
 
     @Transient private BattlePassMissionData data;
 
@@ -40,7 +40,7 @@ public class BattlePassMission {
     }
 
     public void addProgress(int addProgress, int maxProgress) {
-        this.progress = Math.min(addProgress + this.progress, maxProgress);
+        this.progress = (int) Math.min((long) addProgress + this.progress, maxProgress);
     }
 
     public BattlePassMissionStatus getStatus() {
@@ -52,7 +52,7 @@ public class BattlePassMission {
         this.status = status;
     }
 
-    public boolean isFinshed() {
+    public boolean isFinished() {
         return getStatus().getValue() >= 2;
     }
 

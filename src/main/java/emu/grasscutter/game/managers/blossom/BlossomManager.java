@@ -16,6 +16,7 @@ import emu.grasscutter.game.managers.blossom.BlossomGraph.CityGraph;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.props.WatcherTriggerType;
 import emu.grasscutter.game.reward.RewardClaimFlow;
 import emu.grasscutter.game.reward.RewardConfiguration;
 import emu.grasscutter.game.world.*;
@@ -472,6 +473,13 @@ public class BlossomManager {
                         .getHost()
                         .setBlossomRewardReady(
                                 refreshId(activity.source()), activity.blossom().slot);
+                for (var member : scene.getPlayers()) {
+                    var pass = member.getBattlePassManager();
+                    if (pass != null) {
+                        pass.triggerMission(WatcherTriggerType.TRIGGER_FINISH_BLOSSOM_PROGRESS,
+                                refreshId(activity.source()), 1);
+                    }
+                }
                 Grasscutter.getLogger()
                         .info(
                                 "Ley-line completed scene={} group={} kills={}/{}",

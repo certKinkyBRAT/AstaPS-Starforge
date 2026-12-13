@@ -1249,6 +1249,8 @@ public class TowerManager extends BasePlayerManager {
 
         Map<Integer, TowerLevelRecord> recordMap = this.getRecordMap();
         int currentFloorId = getTowerData().currentFloorId;
+        int previousStars = recordMap.containsKey(currentFloorId)
+                ? recordMap.get(currentFloorId).getLevelStars(getCurrentLevelId()) : 0;
         if (!recordMap.containsKey(currentFloorId)) {
             recordMap.put(
                     currentFloorId,
@@ -1261,6 +1263,12 @@ public class TowerManager extends BasePlayerManager {
             if (!prevRecord.hasPassedLevel(levelId) || stars > prevStars) {
                 recordMap.put(currentFloorId, prevRecord.setLevelStars(levelId, stars));
             }
+        }
+
+        int earned = recordMap.get(currentFloorId).getLevelStars(getCurrentLevelId()) - previousStars;
+        if (earned > 0 && player.getBattlePassManager() != null) {
+            player.getBattlePassManager().triggerMission(
+                    emu.grasscutter.game.props.WatcherTriggerType.TRIGGER_TOWER_STARS_NUM, 0, earned);
         }
 
         if (player.getScene() != null && (getCurrentLevel() < LEVELS_PER_FLOOR || hasNextFloor())) {

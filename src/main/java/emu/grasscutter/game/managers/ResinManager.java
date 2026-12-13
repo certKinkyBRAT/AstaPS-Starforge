@@ -61,6 +61,13 @@ public class ResinManager extends BasePlayerManager {
             int spent = currentResin - newResin;
             if (battlePass != null && spent > 0) {
                 battlePass.triggerMission(WatcherTriggerType.TRIGGER_COST_MATERIAL, 106, spent);
+                var scene = player.getScene();
+                if (scene != null && scene.getDungeonSettleListeners() != null
+                        && scene.getDungeonSettleListeners().stream().anyMatch(
+                                emu.grasscutter.game.activity.leylinechallenge.LeyLineChallengeSettleListener.class::isInstance)) {
+                    battlePass.triggerMission(
+                            WatcherTriggerType.TRIGGER_LEY_LINE_CHALLENGE_CONSUME_RESIN, 0, spent);
+                }
             }
         } catch (RuntimeException e) {
             emu.grasscutter.Grasscutter.getLogger()

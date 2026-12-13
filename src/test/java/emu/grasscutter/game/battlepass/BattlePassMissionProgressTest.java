@@ -1,0 +1,145 @@
+package emu.grasscutter.game.battlepass;
+
+import static emu.grasscutter.game.props.BattlePassMissionStatus.*;
+import static emu.grasscutter.game.props.WatcherTriggerType.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.BattlePassMissionData;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.WatcherTriggerType;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.BattlePassAllDataNotifyOuterClass.BattlePassAllDataNotify;
+import emu.grasscutter.net.proto.BattlePassMissionUpdateNotifyOuterClass.BattlePassMissionUpdateNotify;
+import emu.grasscutter.net.proto.TakeBattlePassMissionPointReqOuterClass.TakeBattlePassMissionPointReq;
+import emu.grasscutter.net.proto.TakeBattlePassMissionPointRspOuterClass.TakeBattlePassMissionPointRsp;
+import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.recv.HandlerTakeBattlePassMissionPointReq;
+import emu.grasscutter.server.packet.send.PacketBattlePassAllDataNotify;
+import emu.grasscutter.utils.JsonUtils;
+import java.util.*;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+@ExtendWith(ServerResourceFixture.class)
+class BattlePassMissionProgressTest {
+    private final Map<Integer, BattlePassMissionData> originals = new HashMap<>();
+    private final BattlePassSystem system = new BattlePassSystem(null);
+    private final List<BasePacket> packets = new ArrayList<>();
+    private final Player player = new Player() {
+        final BattlePassManager pass = new BattlePassManager(this) {
+            @Override public void save() {}
+            @Override public void triggerMission(WatcherTriggerType type, int param, int count) {
+                system.triggerMission(player, type, param, count);
+            }
+        };
+
+        @Override public BattlePassManager getBattlePassManager() { return pass; }
+        @Override public void sendPacket(BasePacket packet) { packets.add(packet); }
+    };
+    private final BattlePassManager pass = player.getBattlePassManager();
+
+    private void define(int id, String type, int goal, String parameter, boolean weekly) {
+        var data = JsonUtils.decode("""
+                {"id":%d,"progress":%d,"addPoint":450,
+                 "refreshType":"BATTLE_PASS_MISSION_REFRESH_%s",
+                 "triggerConfig":{"triggerType":"%s","paramList":["%s","","",""]}}
+                """.formatted(id, goal, weekly ? "CYCLE_CROSS_SCHEDULE" : "DAILY", type, parameter),
+                BattlePassMissionData.class);
+        data.onLoad();
+        originals.put(id, GameData.getBattlePassMissionDataMap().put(id, data));
+    }
+
+    @AfterEach
+    void restore() {
+        var definitions = GameData.getBattlePassMissionDataMap();
+        originals.forEach((id, previous) -> {
+            if (previous == null) definitions.remove(id.intValue());
+            else definitions.put(id.intValue(), previous);
+        });
+    }
+
+    private List<Integer> claim(int... ids) throws Exception {
+        var replies = new ArrayList<BasePacket>();
+        var session = new GameSession(null) {
+            @Override public Player getPlayer() { return BattlePassMissionProgressTest.this.player; }
+            @Override public void send(BasePacket packet) { replies.add(packet); }
+        };
+        var req = TakeBattlePassMissionPointReq.newBuilder();
+        for (int id : ids) req.addMissionIdList(id);
+        new HandlerTakeBattlePassMissionPointReq().handle(session, new byte[0], req.build().toByteArray());
+        return TakeBattlePassMissionPointRsp.parseFrom(replies.getFirst().getData()).getMissionIdListList();
+    }
+
+    @Test
+    void startupBeforeResourcesStillCreditsLoginAndRecoveredDailyCommissions() throws Exception {
+        define(72001, "TRIGGER_LOGIN", 1, "", false);
+        define(72002, "TRIGGER_DAILY_TASK", 4, "", false);
+        system.triggerMission(player, TRIGGER_LOGIN);
+        pass.syncDailyCommissions(3);
+        pass.syncDailyCommissions(3);
+        assertEquals(3, pass.loadMissionById(72002).getProgress());
+        system.triggerMission(player, TRIGGER_DAILY_TASK);
+        assertEquals(List.of(72001, 72002), claim(72001, 72002));
+        pass.syncDailyCommissions(4);
+        system.triggerMission(player, TRIGGER_LOGIN);
+        assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(72001).getStatus());
+        assertEquals(List.of(), claim(72001, 72002));
+        assertEquals(900, pass.getCyclePoints());
+    }
+
+    @Test
+    void repeatableResourceDomainsCountOnCompletion() {
+        assertTrue(emu.grasscutter.game.dungeons.enums.DungeonType.DUNGEON_DAILY_FIGHT
+                .isCountsToBattlepass());
+        define(73008, "TRIGGER_FINISH_DUNGEON", 10, "", true);
+        for (int i = 0; i < 10; i++) system.triggerMission(player, TRIGGER_FINISH_DUNGEON);
+        assertEquals(MISSION_STATUS_FINISHED, pass.loadMissionById(73008).getStatus());
+    }
+
+    @Test
+    void weeklyResetsOnlyAfterSuccessfulClaimAndCanBeEarnedAgain() throws Exception {
+        define(73006, "TRIGGER_CONSUME_RESIN", 1200, "", true);
+        define(73007, "TRIGGER_COST_MATERIAL", 500000, "202", true);
+        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
+        system.triggerMission(player, TRIGGER_COST_MATERIAL, 202, 250000);
+        var weekly = pass.loadMissionById(73006);
+        assertEquals(MISSION_STATUS_FINISHED, weekly.getStatus());
+        assertEquals(List.of(), claim(73007));
+        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 100);
+        assertEquals(1200, weekly.getProgress());
+        assertEquals(List.of(73006), claim(73006, 73006));
+        assertEquals(MISSION_STATUS_UNFINISHED, weekly.getStatus());
+        assertEquals(0, weekly.getProgress());
+        assertEquals(250000, pass.loadMissionById(73007).getProgress());
+        var last = packets.stream().filter(p -> p.getOpcode() == PacketOpcodes.BattlePassMissionUpdateNotify)
+                .reduce((a, b) -> b).orElseThrow();
+        var update = BattlePassMissionUpdateNotify.parseFrom(last.getData()).getMissionList(0);
+        assertEquals(73006, update.getMissionId());
+        assertEquals(0, update.getCurProgress());
+        assertEquals(1, update.getMissionStatusValue());
+        assertEquals(List.of(), claim(73006));
+        system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
+        assertEquals(List.of(73006), claim(73006));
+        assertEquals(900, pass.getCyclePoints());
+    }
+
+    @Test
+    void removedMissionsCannotAppearProgressOrPayFromAnOldSave() throws Exception {
+        var blocked = List.of(73017, 73018, 73019, 73021);
+        for (int id : blocked) define(id, "TRIGGER_DO_COOK", 1, "1", true);
+        define(73010, "TRIGGER_DO_COOK", 20, "1", true);
+        system.triggerMission(player, TRIGGER_DO_COOK, 1, 4);
+        assertEquals(4, pass.loadMissionById(73010).getProgress());
+        for (int id : blocked) {
+            assertFalse(pass.hasMission(id));
+            pass.loadMissionById(id).setStatus(MISSION_STATUS_FINISHED);
+        }
+        assertTrue(claim(73017, 73018, 73019, 73021).isEmpty());
+        var visible = BattlePassAllDataNotify.parseFrom(new PacketBattlePassAllDataNotify(player).getData());
+        assertTrue(visible.getMissionListList().stream().noneMatch(m -> blocked.contains(m.getMissionId())));
+        assertEquals(0, pass.getCyclePoints());
+    }
+}

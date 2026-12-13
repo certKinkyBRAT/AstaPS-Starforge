@@ -916,7 +916,13 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     public boolean setMora(int mora) {
-        return this.setProperty(PlayerProperty.PROP_PLAYER_SCOIN, mora);
+        int before = getMora();
+        if (!this.setProperty(PlayerProperty.PROP_PLAYER_SCOIN, mora)) return false;
+        int spent = before - getMora();
+        if (spent > 0 && getBattlePassManager() != null) {
+            getBattlePassManager().triggerMission(WatcherTriggerType.TRIGGER_COST_MATERIAL, 202, spent);
+        }
+        return true;
     }
 
     public int getCrystals() {
@@ -2078,6 +2084,7 @@ public class Player implements PlayerHook, FieldFetch {
         // waits on it, so skipping here would silently cost the player a day of commissions.
         this.loadDailyTaskManager();
         this.dailyTaskManager.onPlayerLogin();
+        this.getBattlePassManager().syncDailyCommissions(this.dailyTaskManager.getFinishedCount());
 
         // The client is told nothing about these on its own - they exist only as a forged notify,
         // so a relog has to re-assert them or the quests come back unfinished.

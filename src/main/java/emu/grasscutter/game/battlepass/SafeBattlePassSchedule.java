@@ -6,13 +6,34 @@ import emu.grasscutter.net.proto.BattlePassRewardPlanOption._BattlePassRewardPla
 import emu.grasscutter.net.proto.BattlePassScheduleOuterClass.BattlePassSchedule;
 import emu.grasscutter.net.proto.BattlePassUnlockStatusOuterClass.BattlePassUnlockStatus;
 import emu.grasscutter.utils.GameDay;
+
 import java.time.Instant;
 
 /** Builds the compatibility schedule with generated protobuf classes only. */
 public final class SafeBattlePassSchedule {
     public static final int SCHEDULE_ID = 6700;
-    public static final int BEGIN_TIME = 1785528000;
-    public static final int END_TIME = 1795982399;
+    private static final int WEEK = 7 * 86400;
+    private static final int PERIOD = 30 * 86400;
+    // Keep the shared pass start used by existing purchases (2026-11-30 04:00 UTC+8).
+    private static final long ANCHOR = 1795982400L;
+
+    static int beginTime(long now) {
+        return beginTime(now, 0);
+    }
+
+    static int beginTime(long now, int personalStart) {
+        long anchor = personalStart == 0 ? ANCHOR : personalStart;
+        if (personalStart > 0 && now < anchor) return personalStart;
+        return (int) (now - Math.floorMod(now - anchor, PERIOD));
+    }
+
+    static int endTime(long now) {
+        return endForStart(beginTime(now));
+    }
+
+    static int endForStart(int begin) {
+        return begin + PERIOD - 1;
+    }
 
     private SafeBattlePassSchedule() {}
 
@@ -26,16 +47,16 @@ public final class SafeBattlePassSchedule {
         int cyclePoints = battlePassManager != null ? battlePassManager.getCyclePoints() : 0;
         boolean paid = battlePassManager != null && battlePassManager.isPaid();
         int plan =
-                battlePassManager != null && battlePassManager.getPlayer() != null
-                        ? Math.max(
-                                1,
-                                BattlePassCompatHelper.getSelectedPlan(
-                                        battlePassManager.getPlayer()))
-                        : 1;
+                battlePassManager == null
+                        ? BattlePassCompatHelper.DEFAULT_PLAN
+                        : battlePassManager.getSelectedPlan();
 
-        long activeTime = Math.clamp(now, BEGIN_TIME, END_TIME);
-        int cycleStart = (int) Math.max(BEGIN_TIME, GameDay.weeklyResetTime(activeTime));
-        int cycleEnd = (int) Math.min(END_TIME, GameDay.nextWeeklyResetTime(activeTime) - 1);
+        int begin = battlePassManager == null ? beginTime(now) : battlePassManager.periodAt(now);
+        int end = endForStart(begin);
+        int cycleStart = Math.max(begin, (int) GameDay.weeklyResetTime(now));
+        int cycleEnd = Math.min(end, (int) GameDay.nextWeeklyResetTime(now) - 1);
+        // Thirty days span five or six game weeks, including partial weeks at either end.
+        int cycle = 1 + (int) ((cycleStart - GameDay.weeklyResetTime(begin)) / WEEK);
 
         BattlePassProduct product =
                 BattlePassProduct.newBuilder()
@@ -49,32 +70,32 @@ public final class SafeBattlePassSchedule {
                 BattlePassSchedule.newBuilder()
                         .setProductInfo(product)
                         .setIsViewed(true)
+                        .setIsExtraPaidRewardTaken(paid && battlePassManager.isChorus())
                         .setUnlockStatus(
                                 paid
                                         ? BattlePassUnlockStatus
                                                 .BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_PAID
                                         : BattlePassUnlockStatus
                                                 .BattlePassUnlockStatus_BATTLE_PASS_UNLOCK_FREE)
-                        .setEndTime(END_TIME)
+                        .setEndTime(end)
                         .setCurCycle(
                                 BattlePassCycle.newBuilder()
                                         .setBeginTime(cycleStart)
                                         .setEndTime(cycleEnd)
-                                        .setCycleIdx(1)
+                                        .setCycleIdx(cycle)
                                         .build())
                         .setScheduleId(SCHEDULE_ID)
-                        .setBeginTime(BEGIN_TIME)
+                        .setBeginTime(begin)
                         .setLevel(level)
                         .setPaidPlatformFlags(paid ? 3 : 0)
                         .setCurCyclePoints(cyclePoints)
                         .setPoint(point);
 
-        for (int i = 1; i <= 5; i++) {
+        for (int i = 1; i <= BattlePassCompatHelper.PLAN_SEGMENT_COUNT; i++) {
             builder.addRewardPlanOptionList(
                     _BattlePassRewardPlanOption.newBuilder()
                             .setBattlePassPlan(plan)
-                            .setFBHFDJJIDBD(i)
-                            .setENGHPDCKACD(false)
+                            .setTierId(i)
                             .build());
         }
 
