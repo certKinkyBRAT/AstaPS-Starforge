@@ -205,11 +205,10 @@ public class GachaSystem extends BaseGameSystem {
                 (gachaInfo.getFailedChosenItemPulls()
                         >= banner.getWishMaxProgress()); // Maximum fate points reached
         if (epitomized && banner.getChosenChance5() >= 0) {
-            // The featured list is the entire Chronicled Wish catalog. Only the charted
-            // item wins the direct roll. Its Fate Point is the sole guarantee here.
+            // Only the charted item wins. A loss grants a Fate Point and a same-type standard item.
             gachaInfo.setFailedFeaturedItemPulls(5, 0);
             if (!pityEpitomized && randomRange(1, 100) > banner.getChosenChance5()) {
-                int[] others = Arrays.stream(featured).filter(id -> id != wishItemId).toArray();
+                int[] others = wishItemId < 10000 ? fallback1 : fallback2;
                 if (others.length > 0) {
                     gachaInfo.addFailedChosenItemPulls(1);
                     return new PullResult(getRandom(others), false);
@@ -308,20 +307,27 @@ public class GachaSystem extends BaseGameSystem {
         if (banner == null || !banner.isActiveAt(now)) return null;
         if (banner.getBannerType() != GachaBanner.BannerType.CHRONICLE) return banner;
 
-        int selected = GachaEpitomizedPrefabHelper.resolveChronicleCharacterWish(player);
+        int selected = GachaEpitomizedPrefabHelper.resolveChronicleWish(player);
         if (selected == 0 || !banner.isValidEpitomizedWish(selected)) return banner;
 
         // Reject a broken mapping before charging for a wish from the wrong pool.
+        boolean weapon = selected >= 10000;
+        int count = weapon ? 5 : 3;
+        int[] allowed = weapon ? banner.getFallbackItems4Pool2() : banner.getFallbackItems4Pool1();
         int[] companions = GachaEpitomizedPrefabHelper.resolve(selected);
         if (companions == null
-                || companions.length != 3
-                || Arrays.stream(companions).distinct().count() != 3
-                || Arrays.stream(companions)
-                        .anyMatch(id -> !Utils.intInArray(id, banner.getFallbackItems4Pool1()))) {
+                || companions.length != count
+                || Arrays.stream(companions).distinct().count() != count
+                || Arrays.stream(companions).anyMatch(id -> !Utils.intInArray(id, allowed))) {
             Grasscutter.getLogger().error("Invalid Chronicled Wish lineup for {}", selected);
             return null;
         }
-        return banner.withCharacterLineup(selected, companions);
+        var active = banner.withWishLineup(selected, companions);
+        if (active.getFallbackItems5Pool1().length + active.getFallbackItems5Pool2().length == 0) {
+            Grasscutter.getLogger().error("Empty Chronicled Wish loss pool for {}", selected);
+            return null;
+        }
+        return active;
     }
 
     public synchronized void doPulls(Player player, int scheduleId, int times) {

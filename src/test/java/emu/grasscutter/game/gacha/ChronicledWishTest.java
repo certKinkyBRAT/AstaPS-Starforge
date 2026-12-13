@@ -57,13 +57,13 @@ class ChronicledWishTest {
             assertEquals(card, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
-            assertTrue(tab.getGachaProbUrl().endsWith("&character=" + card));
+            assertTrue(tab.getGachaProbUrl().endsWith("&item=" + card));
             var banner = system.getActiveBanner(player, 6666);
             assertSame(path, player.getGachaInfo().getBannerInfo(banner));
             assertEquals(37, path.getPity5());
-            assertEquals(card, banner.getSelectedCharacterId());
+            assertEquals(card, banner.getSelectedItemId());
             var pools = system.new BannerPools(banner, player);
-            assertArrayEquals(template.getRateUpItems5(), pools.rateUpItems5);
+            assertArrayEquals(new int[] {card}, pools.rateUpItems5);
             assertEquals(3, Arrays.stream(pools.rateUpItems4).distinct().count());
             assertArrayEquals(GachaEpitomizedPrefabHelper.resolve(card), pools.rateUpItems4);
             var ids = Arrays.stream(pools.rateUpItems4).boxed().toList();
@@ -93,18 +93,25 @@ class ChronicledWishTest {
         assertArrayEquals(
                 new int[] {1043, 1045, 1072}, system.getActiveBanner(first, 6666).getRateUpItems4());
         var template = system.getGachaBanners().get(6666);
-        for (int id : new int[] {0, 11501, 1025}) {
+        path.setWishItemId(11501);
+        var weapon = system.getActiveBanner(first, 6666);
+        assertArrayEquals(
+                new int[] {11402, 12402, 13407, 14402, 15402}, weapon.getRateUpItems4());
+        assertEquals(
+                List.of(1097, 1025, 1065),
+                system.toProto(second).getGachaInfoList(0).getDisplayUp4ItemListList());
+        for (int id : new int[] {0, 1025}) {
             path.setWishItemId(id);
             var banner = system.getActiveBanner(first, 6666);
             assertSame(template, banner);
-            assertEquals(0, banner.getSelectedCharacterId());
+            assertEquals(0, banner.getSelectedItemId());
             var pools = system.new BannerPools(banner, first);
             assertEquals(0, pools.rateUpItems4.length);
             assertTrue(pools.fallbackItems4Pool1.length > 3);
             assertTrue(pools.fallbackItems4Pool2.length > 0);
             var tab = system.toProto(first).getGachaInfoList(0);
             assertEquals(0, tab.getDisplayUp4ItemListCount());
-            assertFalse(tab.getGachaProbUrl().contains("&character="));
+            assertFalse(tab.getGachaProbUrl().contains("&item="));
             assertEquals(
                     List.of(1097, 1025, 1065),
                     system.toProto(second).getGachaInfoList(0).getDisplayUp4ItemListList());
@@ -129,10 +136,20 @@ class ChronicledWishTest {
         var system = new ControlledRoll();
         var player = player();
         var path = player.getGachaInfo().getChronicleBanner();
-        for (int chosen : new int[] {1002, 4150, 11501, 15516}) {
+        int[] standardCharacters = {1003, 1016, 1035, 1041, 1042, 1069, 1079, 4109};
+        int[] standardWeapons = {11501, 11502, 12501, 12502, 13502, 13505, 14501, 14502, 15501, 15502};
+        for (int chosen : system.getGachaBanners().get(6666).getRateUpItems5()) {
             path.setWishItemId(chosen);
             var banner = system.getActiveBanner(player, 6666);
             var pools = system.new BannerPools(banner, player);
+            boolean weapon = chosen >= 10000;
+            var standard = weapon ? standardWeapons : standardCharacters;
+            int[] losses = Arrays.stream(standard).filter(id -> id != chosen).toArray();
+            assertArrayEquals(new int[] {chosen}, pools.rateUpItems5);
+            assertArrayEquals(losses, weapon ? pools.fallbackItems5Pool2 : pools.fallbackItems5Pool1);
+            assertEquals(0, (weapon ? pools.fallbackItems5Pool1 : pools.fallbackItems5Pool2).length);
+            assertArrayEquals(pools.fallbackItems5Pool1, banner.getFallbackItems5Pool1());
+            assertArrayEquals(pools.fallbackItems5Pool2, banner.getFallbackItems5Pool2());
             for (int roll = 1; roll <= 100; roll++) {
                 system.roll = roll;
                 path.setPity5(49);
@@ -142,6 +159,7 @@ class ChronicledWishTest {
                 assertEquals(0, path.getPity5());
                 assertEquals(roll > 30 ? 1 : 0, path.getFailedChosenItemPulls());
                 if (roll > 30) {
+                    assertTrue(Arrays.stream(losses).anyMatch(id -> id == result.itemId()));
                     var packet = new PacketDoGachaRsp(banner, List.of(), path, true);
                     var rsp = DoGachaRsp.parseFrom(packet.getData());
                     assertTrue(rsp.getIsEpitomized());

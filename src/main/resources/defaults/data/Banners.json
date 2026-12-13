@@ -5,6 +5,8 @@
     "op_gacha_Type": 5001,
     "scheduleId": 6666,
     "chosenChance5": 30,
+    "fallbackItems5Pool1": [1003, 1016, 1035, 1041, 1042, 1069, 1079, 4109],
+    "fallbackItems5Pool2": [11501, 11502, 12501, 12502, 13502, 13505, 14501, 14502, 15501, 15502],
     "prefabPath": "GachaShowPanel_N?5",
     "previewPrefabPath": "UI_Tab_GachaShowPanel_N5",
     "titlePath": "UI_GACHA_SHOW_PANEL_B001_TITLE",

@@ -13,18 +13,16 @@ import java.util.List;
 public class GachaEpitomizedPrefabHelper {
     private static volatile Int2ObjectMap<int[]> lineups = new Int2ObjectOpenHashMap<>();
 
-    public static int resolveChronicleCharacterWish(Player player) {
+    public static int resolveChronicleWish(Player player) {
         if (player == null || player.getGachaInfo() == null) {
             return 0;
         }
-        int wish = player.getGachaInfo().getChronicleBanner().getWishItemId();
-        return wish > 0 && wish < 10000 ? wish : 0;
+        return player.getGachaInfo().getChronicleBanner().getWishItemId();
     }
 
     public static synchronized void load() {
         try {
-            // The original event panel identifiers in this table document which run supplied
-            // each trio. The client always uses the Chronicled Wish panel for selection.
+            // Character and weapon selections use the same Chronicled Wish panel.
             List<PrefabEntry> entries =
                     DataLoader.loadTableToList("GachaEpitomizedPrefabMap", PrefabEntry.class);
             if (entries == null || entries.isEmpty()) {

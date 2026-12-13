@@ -38,8 +38,24 @@ class ChronicledWeaponWishTest {
             assertEquals(id, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
+            assertEquals(146, tab.getDisplayChronicle5ItemListCount());
+            assertTrue(tab.getGachaProbUrl().endsWith("&item=" + id));
+            var banner = system.getActiveBanner(player, 6666);
+            var pools = system.new BannerPools(banner, player);
+            assertEquals(id, banner.getSelectedItemId());
+            assertEquals(100, banner.getEventChance(4));
+            assertEquals(5, pools.rateUpItems4.length);
+            assertArrayEquals(GachaEpitomizedPrefabHelper.resolve(id), pools.rateUpItems4);
+            assertEquals(5, Arrays.stream(pools.rateUpItems4).map(i -> i / 1000).distinct().count());
+            assertEquals(0, pools.fallbackItems4Pool1.length + pools.fallbackItems4Pool2.length);
+            var ids = Arrays.stream(pools.rateUpItems4).boxed().toList();
+            assertEquals(ids, tab.getDisplayUp4ItemListList());
+            assertEquals(2, tab.getGachaUpInfoList(1).getItemParentType());
+            assertEquals(ids, tab.getGachaUpInfoList(1).getItemIdListList());
+            assertEquals(1, banner.getWeight(5, 49));
+            assertEquals(10000, banner.getWeight(5, 50));
             path.setPity5(49);
-            var result = system.doPull(selector, path, system.new BannerPools(selector, player));
+            var result = system.doPull(banner, path, pools);
             assertEquals(id, result.itemId());
             assertEquals(0, path.getFailedChosenItemPulls());
         }

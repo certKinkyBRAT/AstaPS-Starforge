@@ -63,7 +63,7 @@ public class GachaBanner implements Cloneable {
         11301, 11302, 11306, 12301, 12302, 12305, 13303, 14301, 14302, 14304, 15301, 15302, 15304
     };
 
-    @Getter private transient int selectedCharacterId;
+    @Getter private transient int selectedItemId;
     @Getter private int[] fallbackItems4Pool1 = DEFAULT_FALLBACK_ITEMS_4_POOL_1;
     @Getter private int[] fallbackItems4Pool2 = DEFAULT_FALLBACK_ITEMS_4_POOL_2;
     // Different banner types have different defaults, see above for default values and the enum for
@@ -200,12 +200,13 @@ public class GachaBanner implements Cloneable {
     }
 
     public boolean isWeaponFocusedPool() {
+        if (selectedItemId != 0) return selectedItemId >= 10000;
         return "CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)
                 || bannerType == BannerType.WEAPON;
     }
 
     public boolean isCharacterFocusedPool() {
-        if (selectedCharacterId != 0) return true;
+        if (selectedItemId != 0) return selectedItemId < 10000;
         if ("CHRONICLE".equalsIgnoreCase(pityGroup)
                 && !"CHRONICLE_WEAPON".equalsIgnoreCase(pityGroup)) return true;
         return bannerType == BannerType.CHARACTER
@@ -302,8 +303,8 @@ public class GachaBanner implements Cloneable {
     }
 
     public void ensureFallback4Pools() {
-        // Rebuilding fallback pools must not add any characters to a selected trio.
-        if (selectedCharacterId != 0) return;
+        // A charted wish drops only its displayed four-stars.
+        if (selectedItemId != 0) return;
         this.applyFallback4PoolRouting();
         if (this.isWeaponFocusedPool()) {
             if (this.fallbackItems4Pool2 == null || this.fallbackItems4Pool2.length == 0) {
@@ -368,10 +369,18 @@ public class GachaBanner implements Cloneable {
     }
 
     /** Keep the Chronicled Wish selector, five-star catalog and pity on the same schedule. */
-    GachaBanner withCharacterLineup(int selected, int[] companions) {
+    GachaBanner withWishLineup(int selected, int[] companions) {
         try {
             var banner = (GachaBanner) super.clone();
-            banner.selectedCharacterId = selected;
+            // Keep all choices available in the selector, but expose only actual drops to
+            // the roll code and Details. A standard selection cannot also be a loss.
+            banner.epitomizedItems5 = resolveEpitomizedPathItems();
+            banner.selectedItemId = selected;
+            banner.rateUpItems5 = new int[] {selected};
+            banner.fallbackItems5Pool1 =
+                    selected < 10000 ? Utils.setSubtract(fallbackItems5Pool1, banner.rateUpItems5) : EMPTY_POOL;
+            banner.fallbackItems5Pool2 =
+                    selected >= 10000 ? Utils.setSubtract(fallbackItems5Pool2, banner.rateUpItems5) : EMPTY_POOL;
             banner.rateUpItems4 = companions.clone();
             banner.eventChance4 = 100;
             banner.fallbackItems4Pool1 = EMPTY_POOL;
@@ -409,7 +418,7 @@ public class GachaBanner implements Cloneable {
                         + sessionKey
                         + "&scheduleId="
                         + scheduleId
-                        + (selectedCharacterId == 0 ? "" : "&character=" + selectedCharacterId);
+                        + (selectedItemId == 0 ? "" : "&item=" + selectedItemId);
 
         // Grasscutter.getLogger().info("record = " + record);
         PlayerGachaBannerInfo gachaInfo = player.getGachaInfo().getBannerInfo(this);
