@@ -74,6 +74,8 @@ public class GachaBanner implements Cloneable {
     private int[][] weights5;
     private int eventChance4 = -1; // Chance to win a featured event item
     private int eventChance5 = -1; // Chance to win a featured event item
+    // Optional direct chance for a charted five-star, separate from the uncharted pool odds.
+    @Getter private int chosenChance5 = -1;
     private int featuredGuaranteeAfterLosses5 = 1;
     private int[] capturingRadianceChances = null; // Defaults to the banner type, see onLoad()
     //

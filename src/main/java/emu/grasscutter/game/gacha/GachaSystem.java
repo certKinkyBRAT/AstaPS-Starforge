@@ -204,6 +204,20 @@ public class GachaSystem extends BaseGameSystem {
         boolean pityEpitomized =
                 (gachaInfo.getFailedChosenItemPulls()
                         >= banner.getWishMaxProgress()); // Maximum fate points reached
+        if (epitomized && banner.getChosenChance5() >= 0) {
+            // The featured list is the entire Chronicled Wish catalog. Only the charted
+            // item wins the direct roll. Its Fate Point is the sole guarantee here.
+            gachaInfo.setFailedFeaturedItemPulls(5, 0);
+            if (!pityEpitomized && randomRange(1, 100) > banner.getChosenChance5()) {
+                int[] others = Arrays.stream(featured).filter(id -> id != wishItemId).toArray();
+                if (others.length > 0) {
+                    gachaInfo.addFailedChosenItemPulls(1);
+                    return new PullResult(getRandom(others), false);
+                }
+            }
+            gachaInfo.setFailedChosenItemPulls(0);
+            return new PullResult(wishItemId, false);
+        }
         boolean pityFeatured = banner.isFeaturedGuaranteed(gachaInfo, rarity);
         boolean rollFeatured =
                 (this.randomRange(1, 100) <= banner.getEventChance(rarity)); // Won this coinflip

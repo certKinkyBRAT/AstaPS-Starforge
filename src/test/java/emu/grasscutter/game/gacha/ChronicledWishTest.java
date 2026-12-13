@@ -118,7 +118,7 @@ class ChronicledWishTest {
     }
 
     @Test
-    void firstAndSecondFiveStarsEachHaveThirtyPercentChanceAndEitherWinResetsLosses() {
+    void bothBannersRollThirtyPercentForTheSelectionThenGuaranteeAfterOneLoss() {
         class ControlledRoll extends GachaSystem {
             int roll;
 
@@ -134,32 +134,46 @@ class ChronicledWishTest {
 
         var system = new ControlledRoll();
         var player = player();
-        player.getGachaInfo().getChronicleBanner().setWishItemId(1002);
-        var banner = system.getActiveBanner(player, 5099);
-        var pools = system.new BannerPools(banner, player);
-        for (int roll = 1; roll <= 100; roll++) {
-            system.roll = roll;
-            for (int losses = 0; losses < 2; losses++) {
-                var state = new PlayerGachaBannerInfo();
-                state.setFailedFeaturedItemPulls(5, losses);
-                state.setConsecutiveFeaturedLosses(4);
-                state.setPity5(49);
-                var result = system.doPull(banner, state, pools);
-                assertEquals(roll <= 30, result.itemId() == 1002);
-                assertFalse(result.capturedRadiance());
-                assertEquals(roll <= 30 ? 0 : losses + 1, state.getFailedFeaturedItemPulls(5));
-                assertEquals(losses == 1 && roll > 30, banner.isFeaturedGuaranteed(state, 5));
-                if (banner.isFeaturedGuaranteed(state, 5)) {
+        var chronicle = system.getActiveBanner(player, 6666);
+        var path = player.getGachaInfo().getChronicleBanner();
+        for (int chosen : new int[] {1002, 4150, 11501, 15516}) {
+            path.setWishItemId(chosen);
+            for (int schedule : new int[] {6666, 5099}) {
+                if (schedule == 5099 && chosen >= 10000) continue;
+                var banner = system.getActiveBanner(player, schedule);
+                var pools = system.new BannerPools(banner, player);
+                var state = player.getGachaInfo().getBannerInfo(banner);
+                assertEquals(10000, banner.getWeight(5, 50));
+                for (int roll = 1; roll <= 100; roll++) {
+                    system.roll = roll;
+                    state.setConsecutiveFeaturedLosses(4);
                     state.setPity5(49);
-                    assertEquals(1002, system.doPull(banner, state, pools).itemId());
-                    assertEquals(0, state.getFailedFeaturedItemPulls(5));
+                    var result = system.doPull(banner, state, pools);
+                    assertEquals(roll <= 30, result.itemId() == chosen);
+                    assertFalse(result.capturedRadiance());
+                    assertEquals(0, state.getPity5());
+                    assertEquals(
+                            roll > 30 && banner == chronicle ? 1 : 0,
+                            state.getFailedChosenItemPulls());
+                    assertEquals(
+                            roll > 30 && banner != chronicle ? 1 : 0,
+                            state.getFailedFeaturedItemPulls(5));
+                    if (roll > 30) {
+                        assertTrue(
+                                Arrays.stream(chronicle.getRateUpItems5())
+                                        .anyMatch(id -> id == result.itemId()));
+                        state.setPity5(49);
+                        assertEquals(chosen, system.doPull(banner, state, pools).itemId());
+                        assertEquals(0, state.getFailedFeaturedItemPulls(5));
+                        assertEquals(0, state.getFailedChosenItemPulls());
+                    }
                 }
             }
         }
     }
 
     @Test
-    void twoLossesGuaranteeTheThirdFiveStarEvenAfterSwitching() throws Exception {
+    void oneLossGuaranteesTheNextCharacterEvenAfterSwitching() throws Exception {
         var system =
                 new GachaSystem(null) {
                     @Override
@@ -179,29 +193,27 @@ class ChronicledWishTest {
         assertNotEquals(1002, offBanner.itemId());
         assertTrue(offBanner.itemId() < 10000);
         assertEquals(1, state.getFailedFeaturedItemPulls(5));
-        assertFalse(banner.isFeaturedGuaranteed(state, 5));
+        assertTrue(banner.isFeaturedGuaranteed(state, 5));
         assertInternalGuarantee(system, player, 1002, 1);
         path.setWishItemId(1046);
         assertInternalGuarantee(system, player, 1046, 1);
         banner = system.getActiveBanner(player, 5099);
         assertSame(state, player.getGachaInfo().getBannerInfo(banner));
-        state.setPity5(49);
-        assertNotEquals(
-                1046,
-                system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
-        assertEquals(2, state.getFailedFeaturedItemPulls(5));
-        assertInternalGuarantee(system, player, 1046, 2);
-        path.setWishItemId(4150);
-        assertInternalGuarantee(system, player, 4150, 2);
-        banner = system.getActiveBanner(player, 5099);
         assertTrue(banner.isFeaturedGuaranteed(state, 5));
         state.setPity5(49);
         assertEquals(
-                4150,
+                1046,
                 system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
-        assertEquals(0, state.getFailedFeaturedItemPulls(5));
         assertFalse(banner.isFeaturedGuaranteed(state, 5));
-        assertInternalGuarantee(system, player, 4150, 0);
+        assertInternalGuarantee(system, player, 1046, 0);
+
+        // A saved counter from the previous two-loss rule must still pay out exactly once.
+        state.setFailedFeaturedItemPulls(5, 2);
+        state.setPity5(49);
+        assertEquals(
+                1046,
+                system.doPull(banner, state, system.new BannerPools(banner, player)).itemId());
+        assertInternalGuarantee(system, player, 1046, 0);
     }
 
     private static void assertInternalGuarantee(GachaSystem system, Player player, int selected, int points)
@@ -220,6 +232,36 @@ class ChronicledWishTest {
         assertEquals(0, rsp.getWishItemId());
         assertEquals(0, rsp.getWishProgress());
         assertEquals(0, rsp.getWishMaxProgress());
+    }
+
+    @Test
+    void aChronicleLossAndACharacterLossEachPayOutOnTheirOwnBanner() {
+        var system =
+                new GachaSystem(null) {
+                    @Override
+                    public int randomRange(int min, int max) {
+                        return max;
+                    }
+                };
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        path.setWishItemId(1002);
+        var chronicle = system.getActiveBanner(player, 6666);
+        var character = system.getActiveBanner(player, 5099);
+        var state = player.getGachaInfo().getBannerInfo(character);
+        var mixed = system.new BannerPools(chronicle, player);
+        var chars = system.new BannerPools(character, player);
+        state.setPity5(49);
+        path.setPity5(49);
+        assertNotEquals(1002, system.doPull(chronicle, path, mixed).itemId());
+        assertEquals(49, state.getPity5());
+        assertNotEquals(1002, system.doPull(character, state, chars).itemId());
+        assertEquals(1, system.toProto(player).getGachaInfoList(0).getWishProgress());
+        path.setPity5(49);
+        assertEquals(1002, system.doPull(chronicle, path, mixed).itemId());
+        assertEquals(0, system.toProto(player).getGachaInfoList(0).getWishProgress());
+        state.setPity5(49);
+        assertEquals(1002, system.doPull(character, state, chars).itemId());
     }
 
     @Test
