@@ -313,6 +313,42 @@ public final class TowerScheduleAvailabilityTest {
     }
 
     @Test
+    void trialKeepsNormalProgressAndRepeatsOnlyThePlayableTestLineup() throws Exception {
+        var system = system(schedule("schedules"));
+        var test = schedule("schedules", 125, SCHEDULE_FLOORS);
+        GameData.getTowerScheduleDataMap().put(125, test);
+        markFixtureScenesScripted(system);
+        var player = player(system);
+        var normal = player.getTowerData();
+        normal.lastScheduleId = SCHEDULE_ID;
+        normal.currentFloorId = 2009;
+        normal.currentLevel = 2;
+        GAME_OPTIONS.tower.rotate = true;
+        GAME_OPTIONS.tower.resetOnFullClear = true;
+        int previous = GAME_OPTIONS.tower.trialScheduleId;
+        try {
+            GAME_OPTIONS.tower.trialScheduleId = 125;
+            var trial = player.getTowerData();
+            assertNotSame(normal, trial);
+            assertEquals(0, trial.currentFloorId);
+            var now = new Date();
+            assertSame(test, system.getPlayerSchedule(trial, now));
+            assertSame(test, system.getNextPersonalSchedule(test));
+            assertTrue(system.rotationPeriod(now) > 0);
+            assertTrue(TowerSystem.hasResetDeadline());
+            trial.currentFloorId = 2011;
+            assertSame(trial, player.getTowerData());
+            GAME_OPTIONS.tower.trialScheduleId = 9999;
+            assertNull(system.getCurrentTowerScheduleData());
+        } finally {
+            GAME_OPTIONS.tower.trialScheduleId = previous;
+        }
+        assertSame(normal, player.getTowerData());
+        assertEquals(2009, normal.currentFloorId);
+        assertEquals(2, normal.currentLevel);
+    }
+
+    @Test
     void dailyPoolExcludesIncompleteRotationsAndAppliesLimitAfterFiltering() throws Exception {
         var system = system(schedule("schedules"));
         var complete = schedule("schedules", 46, SCHEDULE_FLOORS);

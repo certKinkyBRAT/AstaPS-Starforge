@@ -244,7 +244,8 @@ public class TowerSystem extends BaseGameSystem {
 
     /** Whether the rotation moves on its own, rather than staying on the newest playable one. */
     private static boolean isRotating() {
-        return GAME_OPTIONS.tower.scheduleId <= 0 && GAME_OPTIONS.tower.rotate;
+        return GAME_OPTIONS.tower.rotate
+                && (GAME_OPTIONS.tower.trialScheduleId > 0 || GAME_OPTIONS.tower.scheduleId <= 0);
     }
 
     public static boolean isCompletionResetEnabled() {
@@ -256,6 +257,7 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getPlayerSchedule(TowerData data, Date now) {
+        if (GAME_OPTIONS.tower.trialScheduleId > 0) return getCurrentTowerScheduleData(now);
         long period = rotationPeriod(now);
         if (isCompletionResetEnabled()
                 && GAME_OPTIONS.tower.scheduleId <= 0
@@ -269,7 +271,8 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getNextPersonalSchedule(TowerScheduleData current) {
-        if (GAME_OPTIONS.tower.scheduleId > 0) return current;
+        if (GAME_OPTIONS.tower.trialScheduleId > 0 || GAME_OPTIONS.tower.scheduleId > 0)
+            return current;
         var pool = getRotationPool();
         if (pool.isEmpty()) return current;
         int next = (pool.indexOf(current.getScheduleId()) + 1) % pool.size();
@@ -317,6 +320,12 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getCurrentTowerScheduleData(Date now) {
+        int trial = GAME_OPTIONS.tower.trialScheduleId;
+        if (trial > 0) {
+            return getPlayableSchedules().contains(trial)
+                    ? GameData.getTowerScheduleDataMap().get(trial)
+                    : null;
+        }
         // A pinned id is served as asked, playable or not - that is what pinning is for.
         int pinned = GAME_OPTIONS.tower.scheduleId;
         if (pinned > 0) {

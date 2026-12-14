@@ -591,6 +591,9 @@ public class ConfigContainer {
             /** How many of the newest playable rotations to cycle through. 0 uses every one. */
             public int rotationPool = 12;
 
+            /** Optional playtest. Uses separate progress and repeats this schedule at each reset. */
+            public int trialScheduleId = 0;
+
             /** Hand floors 1-8 over already cleared. Off plays the corridor for real. */
             public boolean skipEntranceFloors = true;
         }
