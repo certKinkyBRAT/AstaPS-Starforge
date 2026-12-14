@@ -122,12 +122,17 @@ class TowerScheduleWindowTest {
     }
 
     @Test
-    void rotationAdvancesAtTheTopOfEveryHour() {
+    void rotationAdvancesOnlyAtFourInTheMorning() {
         GAME_OPTIONS.tower.rotate = true;
         configureWindow(date(2022, 6, 1, 0, 0), date(2030, 6, 30, 0, 0));
-
-        assertWindow(date(2026, 10, 7, 12, 59), date(2026, 10, 7, 12, 0), date(2026, 10, 7, 13, 0));
-        assertWindow(date(2026, 10, 7, 13, 0), date(2026, 10, 7, 13, 0), date(2026, 10, 7, 14, 0));
+        Date start = date(2026, 10, 7, 4, 0);
+        Date end = date(2026, 10, 8, 4, 0);
+        for (var now : java.util.List.of(start, date(2026, 10, 7, 13, 0), date(2026, 10, 8, 3, 59))) {
+            assertWindow(now, start, end);
+            assertEquals(start.getTime(), tower.rotationPeriod(now));
+        }
+        assertWindow(end, end, date(2026, 10, 9, 4, 0));
+        assertEquals(end.getTime(), tower.rotationPeriod(end));
     }
 
     @Test

@@ -7,9 +7,9 @@ import "ItemParam.proto";
 message TowerLevelEndNotify {
   repeated ItemParam reward_item_list = 1;
   repeated uint32 finished_star_cond_list = 4;
-  // 7.2 export name: FNFDDNJFDKA. Semantic assignment is pending a client capture.
-  uint32 continue_state = 5;
+  // 7.2 export name: FNFDDNJFDKA. Destination floor config ID, zero for another chamber.
+  uint32 next_floor_id = 5;
   bool is_success = 11;
-  // 7.2 export name: CPAAMDPKEEG.
-  uint32 next_floor_id = 10;
+  // 7.2 export name: CPAAMDPKEEG. 0 = stop, 1 = next chamber, 2 = next floor.
+  uint32 continue_state = 10;
 }

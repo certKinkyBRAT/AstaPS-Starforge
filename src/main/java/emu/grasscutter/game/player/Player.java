@@ -283,6 +283,7 @@ public class Player implements PlayerHook, FieldFetch {
     private PlayerProfile playerProfile;
     @Getter private TeamManager teamManager;
     private TowerData towerData;
+    private TowerData trialTowerData;
     @Getter private PlayerGachaInfo gachaInfo;
     private PlayerCollectionRecords collectionRecordStore;
     @Getter private ArrayList<ShopLimit> shopLimit;
@@ -1000,6 +1001,10 @@ public class Player implements PlayerHook, FieldFetch {
     }
 
     public TowerData getTowerData() {
+        if (GAME_OPTIONS.tower.trialScheduleId > 0) {
+            if (trialTowerData == null) trialTowerData = new TowerData();
+            return trialTowerData;
+        }
         if (towerData == null) {
 
             towerData = new TowerData();

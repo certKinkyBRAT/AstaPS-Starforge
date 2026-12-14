@@ -10,7 +10,6 @@ import emu.grasscutter.scripts.data.SceneGroup;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.utils.FileUtils;
 import java.nio.file.Files;
-import java.time.temporal.ChronoUnit;
 import java.time.ZoneId;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -174,7 +173,7 @@ public class TowerSystem extends BaseGameSystem {
         return playableSchedules;
     }
 
-    /** A positive pool caps the hourly cycle at the newest playable schedules. */
+    /** A positive pool caps the daily cycle at the newest playable schedules. */
     private synchronized List<Integer> getRotationPool() {
         var playable = getPlayableSchedules();
         if (playable.isEmpty()) return List.of();
@@ -239,21 +238,14 @@ public class TowerSystem extends BaseGameSystem {
         return calendar;
     }
 
-    private static Date hourlyStart(Date now) {
-        return Date.from(
-                now.toInstant()
-                        .atZone(ZoneId.systemDefault())
-                        .truncatedTo(ChronoUnit.HOURS)
-                        .toInstant());
-    }
-
     long rotationPeriod(Date now) {
-        return isRotating() ? hourlyStart(now).getTime() : 0;
+        return isRotating() ? periodStart(now).getTimeInMillis() : 0;
     }
 
     /** Whether the rotation moves on its own, rather than staying on the newest playable one. */
     private static boolean isRotating() {
-        return GAME_OPTIONS.tower.scheduleId <= 0 && GAME_OPTIONS.tower.rotate;
+        return GAME_OPTIONS.tower.rotate
+                && (GAME_OPTIONS.tower.trialScheduleId > 0 || GAME_OPTIONS.tower.scheduleId <= 0);
     }
 
     public static boolean isCompletionResetEnabled() {
@@ -265,6 +257,7 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getPlayerSchedule(TowerData data, Date now) {
+        if (GAME_OPTIONS.tower.trialScheduleId > 0) return getCurrentTowerScheduleData(now);
         long period = rotationPeriod(now);
         if (isCompletionResetEnabled()
                 && GAME_OPTIONS.tower.scheduleId <= 0
@@ -278,7 +271,8 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getNextPersonalSchedule(TowerScheduleData current) {
-        if (GAME_OPTIONS.tower.scheduleId > 0) return current;
+        if (GAME_OPTIONS.tower.trialScheduleId > 0 || GAME_OPTIONS.tower.scheduleId > 0)
+            return current;
         var pool = getRotationPool();
         if (pool.isEmpty()) return current;
         int next = (pool.indexOf(current.getScheduleId()) + 1) % pool.size();
@@ -293,9 +287,8 @@ public class TowerSystem extends BaseGameSystem {
 
     ScheduleWindow getScheduleWindow(Date now) {
         if (isRotating()) {
-            var start = hourlyStart(now);
-            return new ScheduleWindow(
-                    start, Date.from(start.toInstant().plus(1, ChronoUnit.HOURS)));
+            var start = periodStart(now);
+            return new ScheduleWindow(start.getTime(), periodEnd(start).getTime());
         }
         if (towerScheduleConfig != null) {
             var start = towerScheduleConfig.getScheduleStartTime();
@@ -327,6 +320,12 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getCurrentTowerScheduleData(Date now) {
+        int trial = GAME_OPTIONS.tower.trialScheduleId;
+        if (trial > 0) {
+            return getPlayableSchedules().contains(trial)
+                    ? GameData.getTowerScheduleDataMap().get(trial)
+                    : null;
+        }
         // A pinned id is served as asked, playable or not - that is what pinning is for.
         int pinned = GAME_OPTIONS.tower.scheduleId;
         if (pinned > 0) {
@@ -337,8 +336,10 @@ public class TowerSystem extends BaseGameSystem {
         if (isRotating()) {
             var pool = getRotationPool();
             if (!pool.isEmpty()) {
-                int index =
-                        Math.floorMod(Math.floorDiv(rotationPeriod(now), 3_600_000L), pool.size());
+                // Select by the local calendar day, including on daylight-saving transitions.
+                long day = periodStart(now).toInstant().atZone(ZoneId.systemDefault())
+                        .toLocalDate().toEpochDay();
+                int index = Math.floorMod(day, pool.size());
                 return GameData.getTowerScheduleDataMap().get(pool.get(index).intValue());
             }
         } else {

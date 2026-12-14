@@ -1,10 +1,15 @@
 package emu.grasscutter.game.tower;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.RewardData;
 import emu.grasscutter.data.excels.tower.TowerFloorData;
 import emu.grasscutter.data.excels.tower.TowerLevelData;
 import emu.grasscutter.data.excels.tower.TowerRewardData;
 import emu.grasscutter.data.excels.tower.TowerScheduleData;
+import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
+import emu.grasscutter.game.systems.ReliquaryDustSystem;
+import java.util.LinkedHashMap;
+import java.util.Map;
 
 /**
  * Resolves Spiral Abyss rewards from the rotation's reward group, falling back to the floor and
@@ -12,6 +17,27 @@ import emu.grasscutter.data.excels.tower.TowerScheduleData;
  */
 public final class TowerRewards {
     private TowerRewards() {}
+
+    // The 7.2 reward groups rotate through several editions of the same artifact boxes.
+    static boolean isReliquary(int itemId) {
+        return itemId >= 117001 && itemId <= 117031;
+    }
+
+    /** Shared by normal first clears and schedule skips. Fixed floor bonuses never scale. */
+    public static Map<Integer, Integer> chamberItems(
+            RewardData reward, TowerLevelData level, int multiplier) {
+        var items = new LinkedHashMap<Integer, Integer>();
+        for (var param : reward.getRewardItemList()) {
+            if (param == null || param.getId() <= 0 || param.getCount() <= 0
+                    || isReliquary(param.getId())) continue;
+            items.merge(param.getId(), Math.multiplyExact(param.getCount(), multiplier), Math::addExact);
+        }
+        if (level.getLevelIndex() == 3) {
+            items.put(ReliquaryDustSystem.DUST_ITEM_ID, 2);
+            items.put(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, 2);
+        }
+        return items;
+    }
 
     private static TowerRewardData groupRow(TowerScheduleData schedule, TowerFloorData floor) {
         if (schedule == null || floor == null || schedule.getRewardGroup() <= 0) return null;

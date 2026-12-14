@@ -8,17 +8,29 @@ import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
+import emu.grasscutter.data.excels.dungeon.DungeonChallengeConfigData;
+import emu.grasscutter.game.dungeons.challenge.factory.KillAndGuardChallengeFactoryHandler;
+import emu.grasscutter.game.dungeons.challenge.factory.KillMonsterTimeChallengeFactoryHandler;
+import emu.grasscutter.scripts.SceneScriptManager;
+import emu.grasscutter.scripts.data.SceneGroup;
 import emu.grasscutter.data.excels.tower.TowerFloorData;
 import emu.grasscutter.data.excels.tower.TowerLevelData;
 import emu.grasscutter.data.excels.tower.TowerScheduleData;
-import emu.grasscutter.game.dungeons.DungeonEndStats;
+import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.TowerDungeonSettleListener;
 import emu.grasscutter.game.dungeons.dungeon_results.BaseDungeonResult.DungeonEndReason;
-import emu.grasscutter.game.dungeons.dungeon_results.TowerResult;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.inventory.InventoryAddResult;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.world.TestWorld;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.DungeonSettleNotifyOuterClass.DungeonSettleNotify;
+import emu.grasscutter.net.proto.TowerCurLevelRecordChangeNotifyOuterClass.TowerCurLevelRecordChangeNotify;
+import emu.grasscutter.server.packet.send.PacketDungeonSettleNotify;
+import emu.grasscutter.server.packet.send.PacketTowerCurLevelRecordChangeNotify;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.TowerAllDataRspOuterClass.TowerAllDataRsp;
 import emu.grasscutter.net.proto.TowerFloorRecordOuterClass.TowerFloorRecord;
@@ -281,7 +293,7 @@ public final class TowerScheduleAvailabilityTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void repeatedRotationResetsMoonProgressOncePerHour(boolean completionReset) throws Exception {
+    void repeatedRotationResetsMoonProgressOncePerDay(boolean completionReset) throws Exception {
         GAME_OPTIONS.tower.resetOnFullClear = completionReset;
         var system = system(schedule("schedules"));
         markFixtureScenesScripted(system);
@@ -292,7 +304,7 @@ public final class TowerScheduleAvailabilityTest {
         var manager = new TowerManager(player);
         var data = player.getTowerData();
         data.lastScheduleId = SCHEDULE_ID;
-        data.lastRotationPeriod = system.rotationPeriod(new Date()) - 3_600_000L;
+        data.lastRotationPeriod = system.rotationPeriod(new Date()) - 86_400_000L;
         data.recordMap = new HashMap<>();
         data.recordMap.put(2009, new TowerLevelRecord(2009).setLevelStars(901, 3));
         assertEquals(0, manager.getRecordMap().get(2009).getStarCount());
@@ -301,7 +313,43 @@ public final class TowerScheduleAvailabilityTest {
     }
 
     @Test
-    void hourlyPoolExcludesIncompleteRotationsAndAppliesLimitAfterFiltering() throws Exception {
+    void trialKeepsNormalProgressAndRepeatsOnlyThePlayableTestLineup() throws Exception {
+        var system = system(schedule("schedules"));
+        var test = schedule("schedules", 125, SCHEDULE_FLOORS);
+        GameData.getTowerScheduleDataMap().put(125, test);
+        markFixtureScenesScripted(system);
+        var player = player(system);
+        var normal = player.getTowerData();
+        normal.lastScheduleId = SCHEDULE_ID;
+        normal.currentFloorId = 2009;
+        normal.currentLevel = 2;
+        GAME_OPTIONS.tower.rotate = true;
+        GAME_OPTIONS.tower.resetOnFullClear = true;
+        int previous = GAME_OPTIONS.tower.trialScheduleId;
+        try {
+            GAME_OPTIONS.tower.trialScheduleId = 125;
+            var trial = player.getTowerData();
+            assertNotSame(normal, trial);
+            assertEquals(0, trial.currentFloorId);
+            var now = new Date();
+            assertSame(test, system.getPlayerSchedule(trial, now));
+            assertSame(test, system.getNextPersonalSchedule(test));
+            assertTrue(system.rotationPeriod(now) > 0);
+            assertTrue(TowerSystem.hasResetDeadline());
+            trial.currentFloorId = 2011;
+            assertSame(trial, player.getTowerData());
+            GAME_OPTIONS.tower.trialScheduleId = 9999;
+            assertNull(system.getCurrentTowerScheduleData());
+        } finally {
+            GAME_OPTIONS.tower.trialScheduleId = previous;
+        }
+        assertSame(normal, player.getTowerData());
+        assertEquals(2009, normal.currentFloorId);
+        assertEquals(2, normal.currentLevel);
+    }
+
+    @Test
+    void dailyPoolExcludesIncompleteRotationsAndAppliesLimitAfterFiltering() throws Exception {
         var system = system(schedule("schedules"));
         var complete = schedule("schedules", 46, SCHEDULE_FLOORS);
         var incomplete = schedule("schedules", 47, List.of(2009, 2010, 2011, 2013));
@@ -320,7 +368,7 @@ public final class TowerScheduleAvailabilityTest {
         GAME_OPTIONS.tower.rotationPool = 0;
         int today = system.getCurrentTowerScheduleData(Date.from(day)).getScheduleId();
         int tomorrow =
-                system.getCurrentTowerScheduleData(Date.from(day.plusSeconds(3_600)))
+                system.getCurrentTowerScheduleData(Date.from(day.plusSeconds(86_400)))
                         .getScheduleId();
         assertEquals(46, today);
         assertEquals(today, tomorrow, "identical chamber scenes are one lineup");
@@ -408,76 +456,236 @@ public final class TowerScheduleAvailabilityTest {
         assertFalse(data.resumeAbyssOnLogin);
     }
 
+    private RecordingPlayer inTower(int floor) throws Exception {
+        var player = player(system(schedule("schedules")));
+        player.packets = new java.util.ArrayList<>();
+        var scene = new TestWorld.TestScene(TestWorld.create(player), 5000 + floor, SceneType.SCENE_DUNGEON) {
+            @Override
+            public void broadcastPacket(BasePacket packet) {
+                player.sendPacket(packet);
+            }
+        };
+        player.setScene(scene);
+        scene.getPlayers().add(player);
+        var dungeon = new DungeonManager(scene, GameData.getDungeonDataMap().get(4000 + floor));
+        dungeon.setTowerDungeon(true);
+        scene.setDungeonManager(dungeon);
+        field(GameServer.class, "scheduler").set(player.server,
+                new emu.grasscutter.server.scheduler.ServerTaskScheduler());
+        var tower = new TowerManager(player);
+        field(Player.class, "towerManager").set(player, tower);
+        player.getTowerData().lastScheduleId = SCHEDULE_ID;
+        tower.applyFloorStart(2000 + floor);
+        return player;
+    }
+
+    @Test
+    void lowerHalfIsBoundBeforeReplacingTheParty() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = 2;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 0);
+        player.packets.clear();
+
+        tower.publishHalfBeforeTeamChange(1);
+
+        var snapshot = assertInstanceOf(PacketTowerAllDataRsp.class, player.packets.get(0));
+        var change = assertInstanceOf(PacketTowerCurLevelRecordChangeNotify.class, player.packets.get(1));
+        var record = TowerAllDataRsp.parseFrom(snapshot.getData()).getCurLevelRecord();
+        assertEquals(2009, record.getCurFloorId());
+        assertEquals(3, record.getCurLevelIndex());
+        assertFalse(record.getIsUpperPart());
+        assertEquals(record, TowerCurLevelRecordChangeNotify.parseFrom(change.getData()).getCurLevelRecord());
+        assertEquals(1, player.getTowerData().abyssTempTeamIndex);
+    }
+
+    @Test
+    void loadedChamberAndHalfMatchTheMenuBeforeCombatAndAfterTeamChanges() throws Exception {
+        var player = inTower(12);
+        var tower = player.getTowerManager();
+        var teams = List.of(List.of(11L), List.of(22L));
+        for (int half : List.of(0, 1, 0)) {
+            player.getTowerData().currentLevel = 1;
+            tower.rememberAbyssTeams(teams, half);
+            player.packets.clear();
+            tower.refreshChamberHud();
+            var packet = assertInstanceOf(PacketTowerCurLevelRecordChangeNotify.class,
+                    player.packets.getFirst());
+            var record = TowerCurLevelRecordChangeNotify.parseFrom(packet.getData()).getCurLevelRecord();
+            assertEquals(2012, record.getCurFloorId());
+            assertEquals(2, record.getCurLevelIndex());
+            assertEquals(half == 0, record.getIsUpperPart());
+            assertEquals(record, tower.getChamberRecordForMenu());
+        }
+        player.packets.clear();
+        player.getScene().getDungeonManager().endDungeon(DungeonEndReason.QUIT);
+        tower.refreshChamberHud();
+        assertTrue(player.packets.isEmpty());
+    }
+
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
-        "false,false",
-        "false,true",
-        "true,false",
-        "true,true"
+        "9,1,true", "9,2,true", "9,3,true", "12,3,true", "12,2,false", "11,3,false"
     })
-    void completedRoomAdvancesUnlessThePlayerLeaves(boolean floorCleared, boolean exit)
-            throws Exception {
-        var system = system(schedule("schedules"));
-        var player = player(system);
-        var scheduler = new emu.grasscutter.server.scheduler.ServerTaskScheduler();
-        field(GameServer.class, "scheduler").set(player.server, scheduler);
-        var scene = allocate(emu.grasscutter.game.world.Scene.class);
-        field(Player.class, "scene").set(player, scene);
-        var completed = allocate(emu.grasscutter.game.dungeons.DungeonManager.class);
-        field(completed.getClass(), "ended")
-                .set(completed, new java.util.concurrent.atomic.AtomicBoolean(true));
-        completed.setTowerDungeon(true);
-        scene.setDungeonManager(completed);
-        var data = player.getTowerData();
-        data.lastScheduleId = SCHEDULE_ID;
-        data.currentFloorId = 2009;
-        data.currentLevel = floorCleared ? 3 : 2;
-        data.chamberCheckpoint = !floorCleared;
+    void retryTargetsTheDisplayedChamberAndPreservesTheBestClear(
+            int floor, int chamber, boolean settled) throws Exception {
+        var player = inTower(floor);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 1);
+        int level = tower.getCurrentLevelId();
+        var record = tower.getRecordMap().computeIfAbsent(2000 + floor, TowerLevelRecord::new);
+        record.setLevelStars(level, 3);
+        if (settled) {
+            tower.notifyCurLevelRecordChangeWhenDone(2);
+            assertFalse(tower.isChamberRetry(false));
+            tower.recordResultChoice(false, true);
+        }
+        boolean retry = tower.isChamberRetry(!settled);
+        assertTrue(retry);
+        assertEquals(level, tower.prepareRequestedLevel(retry).getId());
+        assertEquals(chamber, tower.getCurrentLevel());
+        assertEquals(2000 + floor, tower.getCurrentFloorId());
+        assertEquals(3, record.getLevelStars(level));
+        assertTrue(record.hasPassedLevel(level));
+    }
+
+    @Test
+    void resultChoiceOnlyAffectsTheCurrentSettlement() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var session = new emu.grasscutter.server.game.GameSession(null);
+        session.setPlayer(player);
+        var handler = new emu.grasscutter.server.packet.recv.HandlerTowerResultChoiceNotify();
+        byte[] retry = {0x18, 1};
+        handler.handle(session, null, retry);
+        assertFalse(tower.isChamberRetry(false));
+        tower.notifyCurLevelRecordChangeWhenDone(2);
+        assertFalse(tower.isChamberRetry(false));
+        handler.handle(session, null, new byte[] {0x60, 1});
+        assertTrue(tower.isChamberRetry(false));
+        handler.handle(session, null, new byte[0]);
+        assertFalse(tower.isChamberRetry(false));
+        handler.handle(session, null, retry);
+        assertTrue(tower.isChamberRetry(false));
+        assertEquals(2, tower.getCurrentLevel(), "the choice alone must not transfer");
+        tower.leaveChamber();
+        assertFalse(tower.isChamberRetry(false));
+        assertEquals(2, tower.prepareRequestedLevel(false).getLevelIndex());
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "9,1,true,1,0", "9,2,true,1,0", "9,3,true,2,2010",
+        "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
+    })
+    void sendsOneNativeResultAndWaitsForThePlayer(
+            int floor, int chamber, boolean won, int action, int nextFloor) throws Exception {
+        var player = inTower(floor);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 1);
+        // A repeat clear must still show success, without another inventory grant.
+        var record = tower.getRecordMap().computeIfAbsent(2000 + floor, TowerLevelRecord::new);
+        for (int i = 1; i <= chamber; i++) record.setLevelStars(floor * 100 + i, 3);
         var entered = new java.util.ArrayList<Integer>();
-        var manager =
-                new TowerManager(player) {
-                    @Override
-                    public boolean enterLevel(int point, boolean restart) {
-                        entered.add(getCurrentLevel());
-                        return true;
-                    }
-                };
-        manager.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 0);
-        manager.scheduleNextChamber(completed);
-        if (exit) manager.leaveChamber();
-        for (int tick = 0; tick <= (floorCleared ? 30_000 : 5_000); tick++) scheduler.runTasks();
-        assertEquals(exit ? List.of() : List.of(floorCleared ? 4 : 3), entered);
+        tower = new TowerManager(player) {
+            @Override
+            public boolean enterLevel(int point, boolean restart) {
+                entered.add(getCurrentLevel());
+                return true;
+            }
+
+            @Override
+            public int getCurLevelStars() {
+                return won ? 3 : 0;
+            }
+        };
+        field(Player.class, "towerManager").set(player, tower);
+        var scene = player.getScene();
+        scene.addDungeonSettleObserver(new TowerDungeonSettleListener());
+        var result = won ? DungeonEndReason.COMPLETED : DungeonEndReason.FAILED;
+        scene.getDungeonManager().endDungeon(result);
+        scene.getDungeonManager().endDungeon(result);
+        var results = player.packets.stream().filter(PacketDungeonSettleNotify.class::isInstance).toList();
+        assertEquals(1, results.size());
+        var settle = DungeonSettleNotify.parseFrom(results.getFirst().getData());
+        assertEquals(4000 + floor, settle.getDungeonId());
+        assertEquals(won, settle.getIsSuccess());
+        assertEquals(won, settle.hasTowerLevelEndNotify());
+        if (won) {
+            var detail = settle.getTowerLevelEndNotify();
+            assertTrue(detail.getIsSuccess());
+            assertEquals(action, detail.getContinueState());
+            assertEquals(nextFloor, detail.getNextFloorId());
+            // Check the wire tags independently of our generated getter names.
+            var fields = com.google.protobuf.UnknownFieldSet.parseFrom(detail.toByteArray());
+            assertEquals(nextFloor == 0 ? List.of() : List.of((long) nextFloor),
+                    fields.getField(5).getVarintList());
+            assertEquals(action == 0 ? List.of() : List.of((long) action),
+                    fields.getField(10).getVarintList());
+            assertEquals(List.of(1, 2, 3), detail.getFinishedStarCondListList());
+            assertEquals(chamber, tower.getChamberRecordForMenu().getCurLevelIndex());
+        }
+        for (int tick = 0; tick < 31_000; tick++) player.server.getScheduler().runTasks();
+        assertTrue(entered.isEmpty());
+        assertSame(scene, player.getScene());
+        if (won) {
+            var destination = tower.prepareRequestedLevel(false);
+            if (action == 0) {
+                assertNull(destination);
+            } else {
+                assertNotNull(destination);
+                assertEquals(action == 1 ? 2000 + floor : nextFloor, tower.getCurrentFloorId());
+                assertEquals(action == 1 ? chamber + 1 : 1, destination.getLevelIndex());
+                assertEquals(action == 1 ? 4000 + floor : 4000 + floor + 1, destination.getDungeonId());
+            }
+        }
     }
 
     @Test
-    void chamberClearAndLastChamberAdvertiseDifferentContinueActions() throws Exception {
-        var dungeon = GameData.getDungeonDataMap().get(4009);
-        var stats = new DungeonEndStats(10, 120, 0, DungeonEndReason.COMPLETED);
-        var packet =
-                new TowerResult(dungeon, stats, null, 3, true, true, 2010, List.of())
-                        .toLevelEndPacket();
-        assertEquals(9862, packet.getOpcode());
-        var nextChamber =
-                emu.grasscutter.net.proto.TowerLevelEndNotifyOuterClass.TowerLevelEndNotify
-                        .parseFrom(packet.getData());
-        assertTrue(nextChamber.getIsSuccess());
-        assertEquals(1, nextChamber.getContinueState());
-        assertEquals(0, nextChamber.getNextFloorId());
-        assertEquals(List.of(1, 2, 3), nextChamber.getFinishedStarCondListList());
-
-        var nextFloor =
-                new TowerResult(dungeon, stats, null, 3, false, true, 2010, List.of())
-                        .toLevelEndPacket();
-        assertEquals(9862, nextFloor.getOpcode());
-        var nextFloorResult =
-                emu.grasscutter.net.proto.TowerLevelEndNotifyOuterClass.TowerLevelEndNotify
-                        .parseFrom(nextFloor.getData());
-        assertEquals(2, nextFloorResult.getContinueState());
-        assertEquals(2010, nextFloorResult.getNextFloorId());
+    @SuppressWarnings("unchecked")
+    void waveCountsAndObjectivesComeFromTheChamberScripts() throws Exception {
+        isolate(GameData.getDungeonChallengeConfigDataMap());
+        GameData.getDungeonChallengeConfigDataMap().put(197, JsonUtils.decode(
+                "{id:197,challengeType:'CHALLENGE_KILL_COUNT_IN_TIME'}", DungeonChallengeConfigData.class));
+        var scene = inTower(9).getScene();
+        var group = SceneGroup.of(233737003);
+        var groups = (Map<Integer, SceneGroup>) field(SceneScriptManager.class, "sceneGroups")
+                .get(scene.getScriptManager());
+        groups.put(group.id, group);
+        for (int count : List.of(18, 15, 16, 7, 10, 3)) {
+            var timed = new KillMonsterTimeChallengeFactoryHandler()
+                    .build(1, 197, 600, group.id, count, 0, scene, group);
+            assertEquals(count, timed.getGoal());
+            assertEquals(List.of(count, 600), timed.getParamList());
+            assertEquals(2, timed.getChallengeTriggers().size());
+        }
+        scene.getPlayers().getFirst().getTowerManager().applyFloorStart(2011);
+        var defense = new KillAndGuardChallengeFactoryHandler()
+                .build(2, 188, group.id, 4, 3024, 0, scene, group);
+        assertEquals(4, defense.getGoal());
+        assertEquals(List.of(4, 3024), defense.getParamList());
+        assertEquals(2, defense.getChallengeTriggers().size());
     }
 
     @Test
-    void refreshesTheMenuDeadlineOnlyOncePerHour() throws Exception {
+    void floorUnlockNeedsAllChambersAndSixBestStars() throws Exception {
+        var tower = inTower(9).getTowerManager();
+        var record = tower.getRecordMap().get(2009);
+        record.setLevelStars(901, 3).setLevelStars(902, 3);
+        assertEquals(0, tower.getNextFloorId());
+        record.setLevelStars(902, 2).setLevelStars(903, 0);
+        assertEquals(0, tower.getNextFloorId());
+        record.setLevelStars(902, 3);
+        var menu = PacketTowerAllDataRsp.toFloorProto(record);
+        assertEquals(3, menu.getPassedLevelRecordListCount());
+        assertEquals(0, menu.getPassedLevelMapOrThrow(903));
+        assertEquals(2010, tower.getNextFloorId());
+    }
+
+    @Test
+    void refreshesTheMenuDeadlineOnlyOncePerDay() throws Exception {
         GAME_OPTIONS.tower.scheduleId = 0;
         GAME_OPTIONS.tower.rotate = true;
         var schedule = schedule("schedules");
@@ -498,16 +706,16 @@ public final class TowerScheduleAvailabilityTest {
 
         manager.refreshScheduleBrief(end);
         assertEquals(2, player.briefCount);
-        assertEquals(List.of(end / 1000 + 3600), player.briefFields.get(7));
+        assertEquals(List.of(system.getScheduleWindow(new Date(end)).endTime().getTime() / 1000), player.briefFields.get(7));
         assertEquals(List.of(end / 1000), player.briefFields.get(4));
     }
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void completionResetRequiresAll36StarsAndOnlyResetsTheClearingPlayer(boolean hourly)
+    void completionResetRequiresAll36StarsAndOnlyResetsTheClearingPlayer(boolean daily)
             throws Exception {
         GAME_OPTIONS.tower.resetOnFullClear = true;
-        GAME_OPTIONS.tower.rotate = hourly;
+        GAME_OPTIONS.tower.rotate = daily;
         GAME_OPTIONS.tower.scheduleId = 0;
         var system = system(schedule("schedules"));
         markFixtureScenesScripted(system);
@@ -538,7 +746,7 @@ public final class TowerScheduleAvailabilityTest {
             }
         };
         long period = system.rotationPeriod(new Date());
-        assertEquals(hourly, period != 0);
+        assertEquals(daily, period != 0);
         var records = winner.getRecordMap();
         var otherRecords = otherPlayer.getRecordMap();
         otherRecords.get(2009).setLevelStars(901, 2);
@@ -572,12 +780,12 @@ public final class TowerScheduleAvailabilityTest {
 
         var response =
                 TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, winner).getData());
-        assertEquals(hourly, response.getNextScheduleChangeTime() > Instant.now().getEpochSecond());
+        assertEquals(daily, response.getNextScheduleChangeTime() > Instant.now().getEpochSecond());
         assertEquals(period, winner.getTowerData().lastRotationPeriod);
     }
 
     @Test
-    void personalScheduleExpiresAtTheNextHourlyReset() throws Exception {
+    void personalScheduleExpiresAtTheNextDailyReset() throws Exception {
         GAME_OPTIONS.tower.scheduleId = 0;
         GAME_OPTIONS.tower.rotate = true;
         GAME_OPTIONS.tower.resetOnFullClear = true;
@@ -592,8 +800,8 @@ public final class TowerScheduleAvailabilityTest {
         var data = new TowerData();
         data.lastScheduleId = personal.getScheduleId();
         data.lastRotationPeriod = period;
-        assertSame(personal, system.getPlayerSchedule(data, new Date(period + 3_599_999)));
-        assertSame(global, system.getPlayerSchedule(data, new Date(period + 3_600_000)));
+        assertSame(personal, system.getPlayerSchedule(data, new Date(period + 86_399_999)));
+        assertSame(global, system.getPlayerSchedule(data, new Date(period + 86_400_000)));
     }
 
     private static TowerScheduleData schedule(String key) {
@@ -665,12 +873,15 @@ public final class TowerScheduleAvailabilityTest {
         @Override
         public void dropMessage(Object message) {}
 
+        private List<BasePacket> packets;
         private int briefCount;
         private Map<Integer, List<Object>> briefFields;
 
         @Override
         public void sendPacket(emu.grasscutter.net.packet.BasePacket packet) {
-            if (packet instanceof emu.grasscutter.server.packet.send.PacketTowerBriefDataNotify) {
+            if (packets != null) {
+                packets.add(packet);
+            } else if (packet instanceof emu.grasscutter.server.packet.send.PacketTowerBriefDataNotify) {
                 briefCount++;
                 briefFields = emu.grasscutter.utils.ProtoWire.parse(packet.getData());
             } else {

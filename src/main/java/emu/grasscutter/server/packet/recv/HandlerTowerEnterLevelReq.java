@@ -16,6 +16,10 @@ public class HandlerTowerEnterLevelReq extends PacketHandler {
         var tower = player.getTowerManager();
         if (!TowerAbyssFix.isInTowerDungeon(player)) TowerAbyssFix.rememberEntry(player);
         TowerAbyssFix.rememberEnterPoint(player, enterPoint);
-        tower.enterLevel(enterPoint, req.getIsRestartFloor());
+        if (!tower.enterLevel(enterPoint, req.getIsRestartFloor())) {
+            emu.grasscutter.Grasscutter.getLogger().warn(
+                    "Tower entry rejected uid={} floor={} restartFloor={}",
+                    player.getUid(), tower.getCurrentFloorId(), req.getIsRestartFloor());
+        }
     }
 }

@@ -103,7 +103,7 @@ public class WorldChallenge {
         getScene().broadcastPacket(new PacketDungeonChallengeBeginNotify(this));
         challengeTriggers.forEach(t -> t.onBegin(this));
         if (dungeonManager != null && dungeonManager.isTowerDungeon() && towerManager != null) {
-            towerManager.refreshSecondHalfHud();
+            towerManager.refreshChamberHud();
         }
     }
 

@@ -39,7 +39,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         }
 
         // Mid-half (upper done, lower pending): stage is set to 1. Do not settle the chamber yet.
-        if (scene.getLoadedGroups().stream()
+        if (endReason == DungeonEndReason.COMPLETED && scene.getLoadedGroups().stream()
                 .anyMatch(g -> {
                     var variables = scene.getScriptManager().getVariables(g.id);
                     return variables != null
@@ -58,10 +58,10 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         var levelId = towerManager.getCurrentLevelId();
         var stars = towerManager.getCurLevelStars();
         var hasNextLevel = towerManager.getCurrentLevel() < 3;
-        var canJump = !hasNextLevel && towerManager.hasNextFloor();
-        var nextFloorId = canJump ? towerManager.getNextFloorId() : 0;
+        int nextFloorId = 0;
         var challenge = scene.getChallenge();
-        var finishedTime = challenge != null ? challenge.getFinishedTime() : 0;
+        int finishedTime = towerManager.getFirstHalfSeconds()
+                + (challenge != null ? Math.max(0, challenge.getFinishedTime()) : 0);
         var dungeonStats =
                 new DungeonEndStats(scene.getKilledMonsterCount(), finishedTime, 0, endReason);
 
@@ -69,6 +69,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         if (endReason == DungeonEndReason.COMPLETED) {
             rewards = grantFirstPassRewards(towerManager, levelId);
             towerManager.notifyCurLevelRecordChangeWhenDone(stars);
+            if (!hasNextLevel) nextFloorId = towerManager.getNextFloorId();
             var floorRecord = towerManager.getRecordMap().get(floorId);
             scene.broadcastPacket(
                     new PacketTowerFloorRecordChangeNotify(
@@ -86,7 +87,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
                                 challenge,
                                 stars,
                                 hasNextLevel,
-                                canJump,
+                                nextFloorId > 0,
                                 nextFloorId,
                                 rewards)
                         : new BaseDungeonResult(dungeonData, dungeonStats);
@@ -103,25 +104,18 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
                         stars,
                         hasNextLevel,
                         nextFloorId);
-        if (result instanceof TowerResult clearedChamber) {
-            if (nextFloorId > 0) {
-                emu.grasscutter.game.tower.TowerAbyssFix.enableNextFloorKey(scene);
-                scene.broadcastPacket(
-                        new PacketTowerFloorRecordChangeNotify(
-                                nextFloorId,
-                                0,
-                                towerManager.canEnterScheduleFloor(),
-                                towerManager.getRecordMap().get(nextFloorId)));
-            }
-            if (hasNextLevel || nextFloorId > 0) {
-                scene.broadcastPacket(clearedChamber.toLevelEndPacket());
-                towerManager.scheduleNextChamber(dungeonManager);
-            } else {
-                scene.broadcastPacket(new PacketDungeonSettleNotify(result));
-            }
-        } else {
-            scene.broadcastPacket(new PacketDungeonSettleNotify(result));
+        if (nextFloorId > 0) {
+            var next = towerManager.getRecordMap().get(nextFloorId);
+            scene.broadcastPacket(new PacketTowerFloorRecordChangeNotify(
+                    nextFloorId, next.getStarCount(), towerManager.canEnterScheduleFloor(), next));
         }
+
+        // The results screen owns Continue / Leave for Now. Wait for TowerEnterLevelReq.
+        var settle = result.getProto()
+                .setUseTime(finishedTime)
+                .setCreatePlayerUid(player.getUid())
+                .addPlayerUidList(player.getUid());
+        scene.broadcastPacket(new PacketDungeonSettleNotify(settle));
     }
 
     /** First-clear chamber loot from the rotation reward group, with a chamber-row fallback. */
@@ -166,20 +160,17 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         }
 
         List<GameItem> items = new ArrayList<>();
-        for (var param : reward.getRewardItemList()) {
-            if (param == null || param.getId() <= 0 || param.getCount() <= 0) continue;
-            try {
-                items.addAll(
-                        InventoryGrantBuilder.create(
-                                GameData.getItemDataMap().get(param.getId()),
-                                Math.multiplyExact(param.getCount(), 20),
-                                1));
-            } catch (IllegalArgumentException | ArithmeticException invalidReward) {
-                record.setChamberRewardPending(levelId, true);
-                return List.of();
-            }
+        try {
+            TowerRewards.chamberItems(reward, levelData, 20).forEach((id, count) ->
+                    items.addAll(InventoryGrantBuilder.create(
+                            GameData.getItemDataMap().get(id.intValue()), count, 1)));
+        } catch (IllegalArgumentException | ArithmeticException invalidReward) {
+            record.setChamberRewardPending(levelId, true);
+            return List.of();
         }
-        if (!items.isEmpty()) {
+        if (items.isEmpty()) {
+            record.setChamberRewardPending(levelId, false);
+        } else {
             var grant =
                     towerManager
                             .getPlayer()

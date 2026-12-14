@@ -1096,6 +1096,10 @@ public final class PacketOpcodes {
     // public static final int MLNGJJBBBMG = 9069;
     // Party Setup "+" uses the 7.2 request/reply pair 29601/28148 (LunaGC_7.2.0 a19a39f2).
     public static final int AddBackupAvatarTeamReq = 29601; // 7.1: 2419
+    // 7.2 HKFIHLKLEMF captured from the challenge picker. CELMHCFOEEF is the
+    // inferred response with a return code and matching avatar GUID list.
+    public static final int SavePartyPresetReq = 26362;
+    public static final int SavePartyPresetRsp = 27059;
     // public static final int JLGHHJBDLMD = 8258;
     public static final int LunaRiteSacrificeRsp = 0; // 7.2 CmdId unknown (7.1: 25613)
     public static final int CanUseSkillNotify = 3222; // 7.1: 918
@@ -2446,6 +2450,7 @@ public final class PacketOpcodes {
     public static final int GadgetPlayStopNotify = 25600; // 7.1: 25650
     // public static final int GHKFILOEEOE = 7609;
     public static final int TowerEnterLevelReq = 24552; // 7.1: 21373
+    public static final int TowerResultChoiceNotify = 21034; // 7.2 MNGALOLEAEJ, precedes entry
     public static final int _BeyondHallChangeAuthModeNotify = 29869; // 7.1: 4532
     public static final int _MonsterChessV2RoundSettleNotify = 6818; // 7.1: 20837
     public static final int _LanV6RemoveCardRsp = 0; // 7.2 CmdId unknown (7.1: 3395)

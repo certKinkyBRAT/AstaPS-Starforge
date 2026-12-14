@@ -126,6 +126,58 @@ final class DungeonAndChallengeLifecycleTest {
     }
 
     @Test
+    void towerMonolithTakesDamageOnlyDuringDefenseAndKeepsHpBetweenTeams() throws Exception {
+        int id = 70350450;
+        var name = "SceneObj_Gear_Operator_Mamolu_Entity";
+        var gadgets = GameData.getGadgetDataMap();
+        var configs = GameData.getGadgetConfigData();
+        var oldData = gadgets.put(id, JsonUtils.decode(
+                "{id:70350450,type:'Gadget',jsonName:'" + name + "'}", GadgetData.class));
+        var oldConfig = configs.put(name, JsonUtils.decode(
+                "{combat:{property:{HP:5000,isInvincible:true}}}",
+                emu.grasscutter.data.binout.config.ConfigEntityGadget.class));
+        try {
+            var group = SceneGroup.of(233745003);
+            var outside = new EntityGadget(scene, id, new Position());
+            assertEquals(Float.POSITIVE_INFINITY, outside.getFightProperty(FIGHT_PROP_CUR_HP));
+            var manager = new DungeonManager(scene,
+                    JsonUtils.decode("{id:3105,type:'DUNGEON_TOWER'}", DungeonData.class));
+            manager.setTowerDungeon(true);
+            scene.setDungeonManager(manager);
+            var guard = new EntityGadget(scene, id, new Position());
+            guard.setConfigId(3024);
+            guard.setGroupId(group.id);
+            scene.getEntities().put(guard.getId(), guard);
+            float max = guard.getFightProperty(FIGHT_PROP_MAX_HP);
+            assertTrue(max > 0 && Float.isFinite(max));
+            guard.damage(max);
+            assertEquals(max, guard.getFightProperty(FIGHT_PROP_CUR_HP));
+
+            var first = challenge(group, 188, 1, 0, List.of(new GuardTrigger(3024)));
+            first.start();
+            guard.damage(max / 2);
+            assertEquals(50, first.getGuardEntityHpPercent());
+            var update = scene.sent.stream().filter(PacketChallengeDataNotify.class::isInstance)
+                    .toList().getLast();
+            assertEquals(50, ChallengeDataNotify.parseFrom(update.getData()).getValue());
+            first.finishSuccessQuiet();
+            guard.damage(max);
+            var second = challenge(group, 188, 2, 0, List.of(new GuardTrigger(3024)));
+            second.start();
+            assertEquals(50, second.getGuardEntityHpPercent());
+            guard.damage(max);
+            assertFalse(second.inProgress());
+            assertFalse(second.isSuccess());
+            assertEquals(0, second.getGuardEntityHpPercent());
+        } finally {
+            if (oldData == null) gadgets.remove(id);
+            else gadgets.put(id, oldData);
+            if (oldConfig == null) configs.remove(name);
+            else configs.put(name, oldConfig);
+        }
+    }
+
+    @Test
     void aLivingGuardTargetNeverReportsZeroPercent() {
         int gadgetId = 992093;
         var gadgets = GameData.getGadgetDataMap();
