@@ -22,7 +22,11 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
             float healAmount,
             float realHealAmount,
             String healTag) {
-        super(PacketOpcodes.CombatInvocationsNotify, true);
+        super(PacketOpcodes.CombatInvocationsNotify);
+        // Keep the same ordering as other combat entries, including when the client
+        // reads the sequence from the packet header instead of the combat body.
+        int sequence = CombatSequence.next();
+        buildHeader(sequence);
 
         var healed =
                 EvtBeingHealedNotify.newBuilder()
@@ -42,7 +46,7 @@ public class PacketEvtBeingHealedNotify extends BasePacket {
 
         CombatInvocationsNotify proto =
                 CombatInvocationsNotify.newBuilder()
-                        .setClientSequenceId(CombatSequence.next())
+                        .setClientSequenceId(sequence)
                         .addInvokeList(entry)
                         .build();
 

@@ -25,6 +25,7 @@ import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropChangeReasonNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketEvtBeingHealedNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.Utils;
 import it.unimi.dsi.fastutil.ints.Int2LongMap;
@@ -530,6 +531,11 @@ public final class ClorindeBoLUtil {
 
         boolean mute = action != null && action.muteHealEffect;
         float realHp = healAmount > 0.5f ? avatar.heal(healAmount, mute) : 0f;
+        // Only the excess after paying down Bond of Life is restored HP.
+        if (!mute && realHp > 0f && avatar.getScene() != null) {
+            avatar.getScene().broadcastPacket(new PacketEvtBeingHealedNotify(
+                    avatar, avatar, healAmount, realHp, "Clorinde_ElementalArt_Heal"));
+        }
         float bolAfter = avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP_DEBTS);
         if (bolAfter > 0.5f && healAmount + 0.5f >= bol) {
             bolAfter = 0f;

@@ -7,6 +7,7 @@ import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.ability.ArlecchinoBoLUtil;
 import emu.grasscutter.game.ability.ArlecchinoBurstBoL;
 import emu.grasscutter.game.ability.ClorindeBoLUtil;
+import emu.grasscutter.game.ability.QiqiEHealHelper;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.server.packet.send.PacketEvtBeingHealedNotify;
@@ -20,6 +21,7 @@ public final class ActionHealHP extends AbilityActionHandler {
             AbilityModifierAction action,
             ByteString abilityData,
             GameEntity target) {
+        if (QiqiEHealHelper.isHeraldPulse(ability.getData(), action)) return true;
         GameEntity healTarget = resolveHealTarget(ability, action, target);
         if (healTarget == null) return false;
         if (ClorindeBoLUtil.handleHealHp(ability, action, healTarget)) return true;

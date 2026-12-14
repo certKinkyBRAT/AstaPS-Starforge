@@ -209,7 +209,7 @@ public class EntityAvatar extends GameEntity {
                                     mute
                                             ? PropChangeReason.PropChangeReason_PROP_CHANGE_NONE
                                             : PropChangeReason.PropChangeReason_PROP_CHANGE_ABILITY,
-                                    ChangHpReason.ChangHpReason_CHANGE_HP_SUB_ABILITY));
+                                    ChangHpReason.ChangHpReason_CHANGE_HP_ADD_ABILITY));
         }
 
         return healed;
