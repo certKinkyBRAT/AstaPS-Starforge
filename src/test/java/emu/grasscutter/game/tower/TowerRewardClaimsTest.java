@@ -28,6 +28,7 @@ final class TowerRewardClaimsTest {
     private final Map<Integer, RewardData> oldRewards = new HashMap<>();
     private final Map<Integer, TowerRewardData> oldGroupRows = new HashMap<>();
     private ItemData oldPrimogem;
+    private final Map<Integer, ItemData> oldMaterials = new HashMap<>();
     private TestPlayer player;
     private TestTower manager;
     private TowerLevelRecord record;
@@ -39,6 +40,10 @@ final class TowerRewardClaimsTest {
                         .put(
                                 201,
                                 json("{\"id\":201,\"itemType\":\"ITEM_VIRTUAL\"}", ItemData.class));
+        for (int id : List.of(105005, 105006)) {
+            oldMaterials.put(id, GameData.getItemDataMap().put(id,
+                    json("{\"id\":" + id + ",\"itemType\":\"ITEM_MATERIAL\"}", ItemData.class)));
+        }
         oldFloors.putAll(GameData.getTowerFloorDataMap());
         oldLevels.putAll(GameData.getTowerLevelDataMap());
         oldRewards.putAll(GameData.getRewardDataMap());
@@ -114,6 +119,10 @@ final class TowerRewardClaimsTest {
         GameData.getTowerRewardDataMap().clear();
         GameData.getTowerRewardDataMap().putAll(oldGroupRows);
         oldGroupRows.clear();
+        oldMaterials.forEach((id, item) -> {
+            if (item == null) GameData.getItemDataMap().remove(id.intValue());
+            else GameData.getItemDataMap().put(id.intValue(), item);
+        });
         if (oldPrimogem == null) GameData.getItemDataMap().remove(201);
         else GameData.getItemDataMap().put(201, oldPrimogem);
         GameData.getTowerFloorDataMap().clear();
@@ -233,13 +242,48 @@ final class TowerRewardClaimsTest {
     }
 
     @Test
-    void skippedFloorLootUsesAllRotationRooms() throws Exception {
+    void finalChamberPaysTwoEachEvenAtZeroStarsAndRetriesOnlyOnce() throws Exception {
+        var method = TowerDungeonSettleListener.class.getDeclaredMethod(
+                "grantFirstPassRewards", TowerManager.class, int.class);
+        method.setAccessible(true);
+        GameData.getRewardDataMap().get(626303).rewardItemList = List.of(
+                new ItemParamData(201, 3), new ItemParamData(117003, 1),
+                new ItemParamData(117031, 1));
+        player.inventory.allowGrant = false;
+        method.invoke(null, manager, 132);
+        record.setLevelStars(132, 0);
+        assertTrue(record.isChamberRewardPending(132));
+        assertEquals(0, player.inventory.total());
+
+        player.inventory.allowGrant = true;
+        method.invoke(null, manager, 132);
+        assertFalse(record.isChamberRewardPending(132));
+        assertTrue(((List<?>) method.invoke(null, manager, 132)).isEmpty());
+        assertEquals(Map.of(201, 60, 105005, 2, 105006, 2),
+                player.inventory.grants.stream().collect(java.util.stream.Collectors.toMap(
+                        GameItem::getItemId, GameItem::getCount)));
+    }
+
+    @Test
+    void reliquariesAreRemovedFromStarAndSkipRewards() throws Exception {
+        for (int id : List.of(610009, 626301)) {
+            GameData.getRewardDataMap().get(id).rewardItemList = List.of(
+                    new ItemParamData(201, 1), new ItemParamData(117001, 1),
+                    new ItemParamData(117030, 1));
+        }
+        record.setLevelStars(130, 3);
+        assertTrue(manager.claimFloorStarReward(1044));
+        assertEquals(20, player.inventory.total());
+        assertEquals(Map.of(201, 6, 105005, 2, 105006, 2), skippedFloorLoot());
+    }
+
+    private Map<Integer, Integer> skippedFloorLoot() throws Exception {
         var method =
                 TowerManager.class.getDeclaredMethod("mergeFirstPassRewards", int.class, Map.class);
         method.setAccessible(true);
         Map<Integer, Integer> grants = new HashMap<>();
         method.invoke(manager, 1044, grants);
-        assertEquals(Map.of(201, 6), grants);
+        return grants;
     }
 
     private static <T> T json(String value, Class<T> type) {

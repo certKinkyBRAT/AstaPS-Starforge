@@ -3,9 +3,12 @@ package emu.grasscutter.game.entity;
 import static emu.grasscutter.scripts.constants.EventType.EVENT_SPECIFIC_GADGET_HP_CHANGE;
 
 import emu.grasscutter.data.binout.config.ConfigEntityGadget;
+import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.*;
+import emu.grasscutter.net.proto.ChangHpReasonOuterClass.ChangHpReason;
+import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
 import emu.grasscutter.net.proto.SceneEntityAiInfoOuterClass.SceneEntityAiInfo;
 import emu.grasscutter.scripts.data.ScriptArgs;
 import emu.grasscutter.server.event.entity.EntityDamageEvent;
@@ -93,6 +96,29 @@ public abstract class EntityBaseGadget extends GameEntity {
         }
     }
 
+    private boolean isTowerMonolith() {
+        // These two Mamolu variants share the invincible overworld gadget template.
+        if (getGadgetId() != 70350450 && getGadgetId() != 70350035) return false;
+        var dungeon = getScene().getDungeonManager();
+        return dungeon != null && dungeon.isTowerDungeon();
+    }
+
+    @Override
+    public void damage(float amount, int killerId, ElementType attackType,
+            PropChangeReason propChangeReason, ChangHpReason changeHpReason) {
+        if (isTowerMonolith()) {
+            var challenge = getScene().getChallenge();
+            if (challenge == null || !challenge.inProgress() || challenge.getGuardEntity() != this)
+                return;
+            var attacker = getScene().getEntityById(killerId);
+            if (attacker instanceof EntityClientGadget projectile) {
+                attacker = getScene().getEntityById(projectile.getOriginalOwnerEntityId());
+            }
+            if (attacker instanceof EntityAvatar) return;
+        }
+        super.damage(amount, killerId, attackType, propChangeReason, changeHpReason);
+    }
+
     protected void fillFightProps(ConfigEntityGadget configGadget) {
         if (configGadget == null || configGadget.getCombat() == null) {
             return;
@@ -103,7 +129,7 @@ public abstract class EntityBaseGadget extends GameEntity {
         var targetHp = combatProperties.getHP();
         setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, targetHp);
         setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, targetHp);
-        if (combatProperties.isInvincible()) {
+        if (combatProperties.isInvincible() && !isTowerMonolith()) {
             targetHp = Float.POSITIVE_INFINITY;
         }
         setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, targetHp);

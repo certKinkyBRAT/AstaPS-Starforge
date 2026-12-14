@@ -39,7 +39,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         }
 
         // Mid-half (upper done, lower pending): stage is set to 1. Do not settle the chamber yet.
-        if (scene.getLoadedGroups().stream()
+        if (endReason == DungeonEndReason.COMPLETED && scene.getLoadedGroups().stream()
                 .anyMatch(g -> {
                     var variables = scene.getScriptManager().getVariables(g.id);
                     return variables != null
@@ -104,6 +104,9 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
                         hasNextLevel,
                         nextFloorId);
         if (result instanceof TowerResult clearedChamber) {
+            // The standalone level-end packet advances the run without a dungeon victory
+            // screen. Show the client's localized completion text once, after both halves.
+            scene.broadcastPacket(new PacketCommonPlayerTipsNotify("UI_TEXT_CHALLENGE_SUCCEED", 0));
             if (nextFloorId > 0) {
                 emu.grasscutter.game.tower.TowerAbyssFix.enableNextFloorKey(scene);
                 scene.broadcastPacket(
@@ -166,20 +169,17 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
         }
 
         List<GameItem> items = new ArrayList<>();
-        for (var param : reward.getRewardItemList()) {
-            if (param == null || param.getId() <= 0 || param.getCount() <= 0) continue;
-            try {
-                items.addAll(
-                        InventoryGrantBuilder.create(
-                                GameData.getItemDataMap().get(param.getId()),
-                                Math.multiplyExact(param.getCount(), 20),
-                                1));
-            } catch (IllegalArgumentException | ArithmeticException invalidReward) {
-                record.setChamberRewardPending(levelId, true);
-                return List.of();
-            }
+        try {
+            TowerRewards.chamberItems(reward, levelData, 20).forEach((id, count) ->
+                    items.addAll(InventoryGrantBuilder.create(
+                            GameData.getItemDataMap().get(id.intValue()), count, 1)));
+        } catch (IllegalArgumentException | ArithmeticException invalidReward) {
+            record.setChamberRewardPending(levelId, true);
+            return List.of();
         }
-        if (!items.isEmpty()) {
+        if (items.isEmpty()) {
+            record.setChamberRewardPending(levelId, false);
+        } else {
             var grant =
                     towerManager
                             .getPlayer()

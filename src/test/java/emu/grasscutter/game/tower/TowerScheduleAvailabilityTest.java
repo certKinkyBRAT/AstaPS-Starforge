@@ -12,6 +12,8 @@ import emu.grasscutter.data.excels.tower.TowerFloorData;
 import emu.grasscutter.data.excels.tower.TowerLevelData;
 import emu.grasscutter.data.excels.tower.TowerScheduleData;
 import emu.grasscutter.game.dungeons.DungeonEndStats;
+import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.TowerDungeonSettleListener;
 import emu.grasscutter.game.dungeons.dungeon_results.BaseDungeonResult.DungeonEndReason;
 import emu.grasscutter.game.dungeons.dungeon_results.TowerResult;
 import emu.grasscutter.game.inventory.GameItem;
@@ -19,6 +21,13 @@ import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.inventory.InventoryAddResult;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.world.TestWorld;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.proto.CommonPlayerTipsNotifyOuterClass.CommonPlayerTipsNotify;
+import emu.grasscutter.net.proto.TowerCurLevelRecordChangeNotifyOuterClass.TowerCurLevelRecordChangeNotify;
+import emu.grasscutter.server.packet.send.PacketCommonPlayerTipsNotify;
+import emu.grasscutter.server.packet.send.PacketTowerCurLevelRecordChangeNotify;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.TowerAllDataRspOuterClass.TowerAllDataRsp;
 import emu.grasscutter.net.proto.TowerFloorRecordOuterClass.TowerFloorRecord;
@@ -449,6 +458,75 @@ public final class TowerScheduleAvailabilityTest {
         assertEquals(exit ? List.of() : List.of(floorCleared ? 4 : 3), entered);
     }
 
+    private RecordingPlayer inTower(int floor) throws Exception {
+        var player = player(system(schedule("schedules")));
+        player.packets = new java.util.ArrayList<>();
+        var scene = new TestWorld.TestScene(TestWorld.create(player), 5000 + floor, SceneType.SCENE_DUNGEON) {
+            @Override
+            public void broadcastPacket(BasePacket packet) {
+                player.sendPacket(packet);
+            }
+        };
+        player.setScene(scene);
+        scene.getPlayers().add(player);
+        var dungeon = new DungeonManager(scene, GameData.getDungeonDataMap().get(4000 + floor));
+        dungeon.setTowerDungeon(true);
+        scene.setDungeonManager(dungeon);
+        field(GameServer.class, "scheduler").set(player.server,
+                new emu.grasscutter.server.scheduler.ServerTaskScheduler());
+        var tower = new TowerManager(player);
+        field(Player.class, "towerManager").set(player, tower);
+        player.getTowerData().lastScheduleId = SCHEDULE_ID;
+        tower.applyFloorStart(2000 + floor);
+        return player;
+    }
+
+    @Test
+    void loadedChamberAndHalfMatchTheMenuBeforeCombatAndAfterTeamChanges() throws Exception {
+        var player = inTower(12);
+        var tower = player.getTowerManager();
+        var teams = List.of(List.of(11L), List.of(22L));
+        for (int half : List.of(0, 1, 0)) {
+            player.getTowerData().currentLevel = 1;
+            tower.rememberAbyssTeams(teams, half);
+            player.packets.clear();
+            tower.refreshChamberHud();
+            var packet = assertInstanceOf(PacketTowerCurLevelRecordChangeNotify.class,
+                    player.packets.getFirst());
+            var record = TowerCurLevelRecordChangeNotify.parseFrom(packet.getData()).getCurLevelRecord();
+            assertEquals(2012, record.getCurFloorId());
+            assertEquals(2, record.getCurLevelIndex());
+            assertEquals(half == 0, record.getIsUpperPart());
+            assertEquals(record, tower.getChamberRecordForMenu());
+        }
+        player.packets.clear();
+        player.getScene().getDungeonManager().endDungeon(DungeonEndReason.QUIT);
+        tower.refreshChamberHud();
+        assertTrue(player.packets.isEmpty());
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"9,1,true", "11,3,true", "12,3,true", "11,1,false"})
+    void onlyCompletedChambersShowTheCompletionText(int floor, int chamber, boolean won)
+            throws Exception {
+        var player = inTower(floor);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 1);
+        // A repeat clear must still show success, without another inventory grant.
+        tower.getRecordMap().computeIfAbsent(2000 + floor, TowerLevelRecord::new)
+                .setLevelStars(floor * 100 + chamber, 3);
+        var scene = player.getScene();
+        scene.addDungeonSettleObserver(new TowerDungeonSettleListener());
+        var result = won ? DungeonEndReason.COMPLETED : DungeonEndReason.FAILED;
+        scene.getDungeonManager().endDungeon(result);
+        scene.getDungeonManager().endDungeon(result);
+        var tips = player.packets.stream().filter(PacketCommonPlayerTipsNotify.class::isInstance).toList();
+        assertEquals(won ? 1 : 0, tips.size());
+        if (won) assertEquals(List.of("UI_TEXT_CHALLENGE_SUCCEED"),
+                CommonPlayerTipsNotify.parseFrom(tips.getFirst().getData()).getTextMapIdListList());
+    }
+
     @Test
     void chamberClearAndLastChamberAdvertiseDifferentContinueActions() throws Exception {
         var dungeon = GameData.getDungeonDataMap().get(4009);
@@ -665,12 +743,15 @@ public final class TowerScheduleAvailabilityTest {
         @Override
         public void dropMessage(Object message) {}
 
+        private List<BasePacket> packets;
         private int briefCount;
         private Map<Integer, List<Object>> briefFields;
 
         @Override
         public void sendPacket(emu.grasscutter.net.packet.BasePacket packet) {
-            if (packet instanceof emu.grasscutter.server.packet.send.PacketTowerBriefDataNotify) {
+            if (packets != null) {
+                packets.add(packet);
+            } else if (packet instanceof emu.grasscutter.server.packet.send.PacketTowerBriefDataNotify) {
                 briefCount++;
                 briefFields = emu.grasscutter.utils.ProtoWire.parse(packet.getData());
             } else {
