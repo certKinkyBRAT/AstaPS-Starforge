@@ -984,6 +984,19 @@ public class TowerManager extends BasePlayerManager {
         player.sendPacket(new PacketTowerEnterLevelRsp());
     }
 
+    /** Only process the queued destination when the client requests entry. */
+    TowerLevelData prepareRequestedLevel(boolean restartFloor) {
+        if (forceChamberOneOnEnter || restartFloor) {
+            applyFloorStart(getCurrentFloorId());
+        } else if (getTowerData().currentLevel >= LEVELS_PER_FLOOR) {
+            int next = getNextFloorId();
+            if (next == 0) return null;
+            applyFloorStart(next);
+        }
+        // Never resolve a stale "chamber 4" as a numeric level on a different floor.
+        return resolveCurrentLevelData();
+    }
+
     /**
      * @return false when the enter was rejected and rolled back.
      */
@@ -998,18 +1011,7 @@ public class TowerManager extends BasePlayerManager {
         int previousFloorId = towerData.currentFloorId;
         int previousLevel = towerData.currentLevel;
         int previousLevelId = towerData.currentLevelId;
-        if (forceChamberOneOnEnter || restartFloor) {
-            applyFloorStart(previousFloorId);
-        } else if (towerData.currentLevel >= LEVELS_PER_FLOOR) {
-            int next = getNextFloorId();
-            if (next == 0) {
-                player.sendPacket(new PacketTowerEnterLevelRsp());
-                return false;
-            }
-            applyFloorStart(next);
-        }
-        // Never resolve a stale "chamber 4" as the next numeric level in a different floor.
-        var levelData = resolveCurrentLevelData();
+        var levelData = prepareRequestedLevel(restartFloor);
         if (levelData == null) {
             // No level means no dungeon to hand off to; entering would NPE on the way in.
             Grasscutter.getLogger()
@@ -1422,7 +1424,6 @@ public class TowerManager extends BasePlayerManager {
                         new Position(resolveChamberBornRot()),
                         teams);
         if (!midHalfTransition.compareAndSet(null, transition)) return;
-        // Keep the first-half record until the second team actually replaces it.
 
         // Upper-half challenge often stays inProgress through MirrorTeamSetUp — that keeps the
         // left HUD on "the upper half" and keeps star-timer ticks going. Finish it quietly as
@@ -1498,6 +1499,16 @@ public class TowerManager extends BasePlayerManager {
         return ensureAbyssTemporaryTeams(null, getTowerData().abyssTempTeamIndex);
     }
 
+    void publishHalfBeforeTeamChange(int teamId) {
+        var data = getTowerData();
+        data.abyssTempTeamIndex = teamId;
+        data.resumeAbyssOnLogin = true;
+        // Refresh the cached floor snapshot as well as the live record. The dedicated
+        // middle-team command has no known 7.2 opcode.
+        player.sendPacket(new PacketTowerAllDataRsp(player.getServer().getTowerSystem(), this));
+        notifyCurLevelRecordChange();
+    }
+
     private boolean applyMidHalfTeamSwap(
             int teamId, Position bornPos, Position bornRot, List<List<Long>> fallbackGuids) {
         if (player.getSession() == null || !player.getSession().isActive()) {
@@ -1529,9 +1540,10 @@ public class TowerManager extends BasePlayerManager {
 
         player.getPosition().set(bornPos);
         player.getRotation().set(bornRot);
+        // useTemporaryTeam immediately publishes the replacement avatars. The HUD reads
+        // its cached tower record while handling those packets, before the cutscene ends.
+        publishHalfBeforeTeamChange(teamId);
         player.getTeamManager().useTemporaryTeam(teamId);
-        getTowerData().abyssTempTeamIndex = teamId;
-        getTowerData().resumeAbyssOnLogin = true;
 
         // Lower-half chars may still have overworld HP/energy — reset like chamber start.
         TowerAbyssFix.prepareFirstChamber(player);

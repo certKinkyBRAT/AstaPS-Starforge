@@ -444,6 +444,26 @@ public final class TowerScheduleAvailabilityTest {
     }
 
     @Test
+    void lowerHalfIsBoundBeforeReplacingTheParty() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = 2;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 0);
+        player.packets.clear();
+
+        tower.publishHalfBeforeTeamChange(1);
+
+        var snapshot = assertInstanceOf(PacketTowerAllDataRsp.class, player.packets.get(0));
+        var change = assertInstanceOf(PacketTowerCurLevelRecordChangeNotify.class, player.packets.get(1));
+        var record = TowerAllDataRsp.parseFrom(snapshot.getData()).getCurLevelRecord();
+        assertEquals(2009, record.getCurFloorId());
+        assertEquals(3, record.getCurLevelIndex());
+        assertFalse(record.getIsUpperPart());
+        assertEquals(record, TowerCurLevelRecordChangeNotify.parseFrom(change.getData()).getCurLevelRecord());
+        assertEquals(1, player.getTowerData().abyssTempTeamIndex);
+    }
+
+    @Test
     void loadedChamberAndHalfMatchTheMenuBeforeCombatAndAfterTeamChanges() throws Exception {
         var player = inTower(12);
         var tower = player.getTowerManager();
@@ -469,7 +489,8 @@ public final class TowerScheduleAvailabilityTest {
 
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
-        "9,1,true,1,0", "9,2,true,1,0", "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
+        "9,1,true,1,0", "9,2,true,1,0", "9,3,true,2,2010",
+        "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
     })
     void sendsOneNativeResultAndWaitsForThePlayer(
             int floor, int chamber, boolean won, int action, int nextFloor) throws Exception {
@@ -510,12 +531,29 @@ public final class TowerScheduleAvailabilityTest {
             assertTrue(detail.getIsSuccess());
             assertEquals(action, detail.getContinueState());
             assertEquals(nextFloor, detail.getNextFloorId());
+            // Check the wire tags independently of our generated getter names.
+            var fields = com.google.protobuf.UnknownFieldSet.parseFrom(detail.toByteArray());
+            assertEquals(nextFloor == 0 ? List.of() : List.of((long) nextFloor),
+                    fields.getField(5).getVarintList());
+            assertEquals(action == 0 ? List.of() : List.of((long) action),
+                    fields.getField(10).getVarintList());
             assertEquals(List.of(1, 2, 3), detail.getFinishedStarCondListList());
             assertEquals(chamber, tower.getChamberRecordForMenu().getCurLevelIndex());
         }
         for (int tick = 0; tick < 31_000; tick++) player.server.getScheduler().runTasks();
         assertTrue(entered.isEmpty());
         assertSame(scene, player.getScene());
+        if (won) {
+            var destination = tower.prepareRequestedLevel(false);
+            if (action == 0) {
+                assertNull(destination);
+            } else {
+                assertNotNull(destination);
+                assertEquals(action == 1 ? 2000 + floor : nextFloor, tower.getCurrentFloorId());
+                assertEquals(action == 1 ? chamber + 1 : 1, destination.getLevelIndex());
+                assertEquals(action == 1 ? 4000 + floor : 4000 + floor + 1, destination.getDungeonId());
+            }
+        }
     }
 
     @Test
