@@ -301,6 +301,8 @@ public final class InvestigationTrackHelper {
 
         if (t.groupId == WorldBossSpawnHelper.WAVEBINDER_GROUP) {
             detail.setMapLayerId(WorldBossSpawnHelper.WAVEBINDER_MAP_LAYER);
+        } else if (data.getId() == IceboundCamps.INVESTIGATION) {
+            detail.setMapLayerId(IceboundCamps.mapLayer(t.groupId));
         }
         builder.addInvestigationMonsterDetailList(detail);
         return builder.build();

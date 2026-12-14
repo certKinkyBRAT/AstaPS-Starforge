@@ -1,6 +1,7 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.entity.gadget.Electrogranum;
 import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.SceneTransToPointReqOuterClass.SceneTransToPointReq;
@@ -34,12 +35,26 @@ public class HandlerSceneTransToPointReq extends PacketHandler {
                         && dungeonManager.isWayPointActive(req.getPointId());
         boolean unlocked =
                 player.getUnlockedScenePoints(req.getSceneId()).contains(req.getPointId());
+        // Fly-through portals have no waypoint activation request. Check the entrance in 3D.
+        boolean capeOath = req.getSceneId() == 3 && pointId == 25;
+        boolean jinren = req.getSceneId() == 3 && pointId == 356;
+        boolean flyThrough = capeOath || jinren;
+        boolean enteringPortal =
+                flyThrough
+                        && scene != null && scene.getId() == 3
+                        && point != null
+                        && "PORTAL".equals(point.getPointType())
+                        && point.isUnlocked()
+                        && point.getPos() != null
+                        && point.getTranPos() != null
+                        && player.getPosition().computeDistance(point.getPos()) <= (jinren ? 20 : 35)
+                        && (capeOath ? scene.isCapeOathSolved() : Electrogranum.isCarrying(player));
         boolean questPoint = NicoleHomework.hasTemporaryChessPoint(player, req.getSceneId(), pointId);
         if (destination != null
                 && player.getWorld() != null
                 && (questPoint || (!player.isScenePointHidden(req.getSceneId(), req.getPointId())
                         && !player.isScenePointForceLocked(req.getSceneId(), req.getPointId())
-                        && (dungeonPoint || unlocked)))) {
+                        && (flyThrough ? enteringPortal : dungeonPoint || unlocked)))) {
             var pos = destination.clone();
             var home = player.getCurHomeWorld();
             boolean moved =

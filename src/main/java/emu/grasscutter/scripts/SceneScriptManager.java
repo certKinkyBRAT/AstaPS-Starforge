@@ -1793,6 +1793,9 @@ public class SceneScriptManager {
             return null;
         }
 
+        if (!OpenWorldSpawnHelper.maySpawnMonster(
+                activeScene, groupId, monster.config_id, monster.monster_id)) return null;
+
         if (monster.group != null && monster.group.campChestGuards.contains(monster.config_id)) {
             var instance = getGroupInstanceById(groupId);
             if (instance != null && instance.isDefeatedChestGuard(monster.config_id)) return null;

@@ -21,6 +21,7 @@ public class HandlerSceneInitFinishReq extends PacketHandler {
 
         // Preload follower-pet embryos before team AbilityControlBlock is sent
         WidgetPetHelper.preloadEquippedWidget(player);
+        player.getBuffManager().getJinrenFlight().prepareScene(player);
 
         try {
             // Scrub dive leftovers before enter-scene ability blocks (login / teleport).
@@ -33,6 +34,12 @@ public class HandlerSceneInitFinishReq extends PacketHandler {
         session.send(new PacketWorldDataNotify(world));
         session.send(new PacketPlayerWorldSceneInfoListNotify(player));
         session.send(new PacketSceneForceUnlockNotify(1, true));
+        // A same-scene transfer or co-op join can reuse an already loaded controller.
+        var currentScene = player.getScene();
+        if (currentScene != null && currentScene.isCapeOathSolved()) {
+            session.send(new PacketSceneForceUnlockNotify(
+                    emu.grasscutter.game.world.Scene.CAPE_OATH_UPDRAFT, true));
+        }
         session.send(new PacketHostPlayerNotify(world));
         session.send(new PacketSceneDataNotify(player));
         if (world instanceof HomeWorld homeWorld) {

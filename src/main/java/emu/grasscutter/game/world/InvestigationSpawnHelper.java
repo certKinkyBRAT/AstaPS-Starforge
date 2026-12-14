@@ -406,9 +406,14 @@ public final class InvestigationSpawnHelper {
                     if (d > LEAVE_DIST) continue;
                     if (d > NEAR_DIST) continue;
 
+                    if (e.investigationId == IceboundCamps.INVESTIGATION
+                            && !IceboundCamps.available(scene.getWorld(), e.groupId)) continue;
+
                     if (hasAliveMonster(scene, e)) {
                         forceAlertGroupMonsters(scene, e, player);
-                        continue;
+                        // A surviving partner must not suppress the other's individual respawn.
+                        if (e.investigationId != IceboundCamps.INVESTIGATION
+                                || !hasMissingPartner(scene, sm, e)) continue;
                     }
 
                     // createMonster checks the host's cooldown for each config. The last kill in
@@ -429,6 +434,20 @@ public final class InvestigationSpawnHelper {
                 }
             }
         }
+    }
+
+    private static boolean hasMissingPartner(Scene scene, SceneScriptManager scripts, SpawnEntry e) {
+        var instance = scripts.getGroupInstanceById(e.groupId);
+        var group = instance == null ? null : instance.getLuaGroup();
+        if (group == null || group.monsters == null || group.monsters.size() < 2) return false;
+        boolean present = false, ready = false;
+        for (var monster : group.monsters.values()) {
+            if (monster.monster_id != e.monsterId) continue;
+            if (scene.getEntityByConfigId(monster.config_id, e.groupId) != null) present = true;
+            else if (!OpenWorldSpawnHelper.isEntityRespawnBlocked(scene, e.groupId, monster.config_id))
+                ready = true;
+        }
+        return present && ready;
     }
 
     private static boolean hasAliveMonster(Scene scene, SpawnEntry e) {
@@ -452,6 +471,9 @@ public final class InvestigationSpawnHelper {
             if (!(ge instanceof EntityMonster)) continue;
             EntityMonster em = (EntityMonster) ge;
             if (!em.isAlive()) continue;
+            // Proximity can suppress a duplicate spawn, but must not aggro a quest actor.
+            if (e.investigationId == IceboundCamps.INVESTIGATION && em.getGroupId() != e.groupId)
+                continue;
             boolean match =
                     em.getGroupId() == e.groupId
                             || (em.getMonsterData() != null

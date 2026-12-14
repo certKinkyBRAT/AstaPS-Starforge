@@ -58,6 +58,9 @@ public class HandlerQuickUseWidgetReq extends PacketHandler {
                 session.send(rsp);
                 return;
             }
+            if (materialId == 220039 || materialId == 220040) {
+                emu.grasscutter.game.entity.gadget.Electrogranum.onPinionUse(pl);
+            }
             // Widgets that do not stack (Grey Eyes 220133, the gadgets and devices) are reusable;
             // only
             // stackable ones such as bombs are spent on use.
