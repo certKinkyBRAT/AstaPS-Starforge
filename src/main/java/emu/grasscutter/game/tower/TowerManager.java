@@ -41,6 +41,7 @@ public class TowerManager extends BasePlayerManager {
     private int currentPossibleStars = 0;
     @Getter private boolean inProgress;
     @Getter private int currentTimeLimit;
+    @Getter private int firstHalfSeconds;
     private boolean forceChamberOneOnEnter;
 
     /**
@@ -288,6 +289,7 @@ public class TowerManager extends BasePlayerManager {
         abyssCarryRemainingSeconds = 0;
         inProgress = false;
         currentTimeLimit = 0;
+        firstHalfSeconds = 0;
         currentPossibleStars = 3;
         forceChamberOneOnEnter = false;
 
@@ -957,20 +959,6 @@ public class TowerManager extends BasePlayerManager {
         getTowerData().currentLevelId = getFirstLevelId(floorId);
     }
 
-    /** Recover a save/client state that still points at chamber four of an old floor. */
-    public void ensureFloorStateForEnter() {
-        if (getTowerData().currentLevel < 3) return;
-        int nextFloorId = getNextFloorId();
-        if (nextFloorId > 0) {
-            applyFloorStart(nextFloorId);
-            Grasscutter.getLogger()
-                    .info(
-                            "Tower auto-advanced to next floor uid={} floor={}",
-                            player.getUid(),
-                            nextFloorId);
-        }
-    }
-
     public int getCurrentMonsterLevel() {
         // monsterLevel given in TowerLevelExcelConfigData.json is off by one.
         var levelData = getCurrentTowerLevelDataMap();
@@ -1010,16 +998,18 @@ public class TowerManager extends BasePlayerManager {
         int previousFloorId = towerData.currentFloorId;
         int previousLevel = towerData.currentLevel;
         int previousLevelId = towerData.currentLevelId;
-        if (towerData.currentLevel >= LEVELS_PER_FLOOR
-                && getNextFloorId() > 0
-                && TowerAbyssFix.isInTowerDungeon(player)) {
-            applyFloorStart(getNextFloorId());
-        } else if (forceChamberOneOnEnter || restartFloor) {
-            applyFloorStart(getTowerData().currentFloorId);
-        } else {
-            ensureFloorStateForEnter();
+        if (forceChamberOneOnEnter || restartFloor) {
+            applyFloorStart(previousFloorId);
+        } else if (towerData.currentLevel >= LEVELS_PER_FLOOR) {
+            int next = getNextFloorId();
+            if (next == 0) {
+                player.sendPacket(new PacketTowerEnterLevelRsp());
+                return false;
+            }
+            applyFloorStart(next);
         }
-        var levelData = getCurrentTowerLevelDataMap();
+        // Never resolve a stale "chamber 4" as the next numeric level in a different floor.
+        var levelData = resolveCurrentLevelData();
         if (levelData == null) {
             // No level means no dungeon to hand off to; entering would NPE on the way in.
             Grasscutter.getLogger()
@@ -1061,6 +1051,7 @@ public class TowerManager extends BasePlayerManager {
         towerData.abyssTempTeamIndex = 0;
         abyssCarryRemainingSeconds = 0;
         lastSettledStars = 0;
+        firstHalfSeconds = 0;
         player.getTeamManager().useTemporaryTeam(0);
         TowerAbyssFix.prepareFirstChamber(player);
         if (!player.getServer()
@@ -1105,34 +1096,6 @@ public class TowerManager extends BasePlayerManager {
                         dungeonId,
                         restartFloor);
         return true;
-    }
-
-    public void scheduleNextChamber(DungeonManager completed) {
-        int floor = getCurrentFloorId();
-        int chamber = getCurrentLevel();
-        boolean floorCleared = chamber > LEVELS_PER_FLOOR;
-        player.getServer()
-                .getScheduler()
-                .scheduleDelayedTask(
-                        () -> {
-                            synchronized (this) {
-                                var scene = player.getScene();
-                                if (scene == null
-                                        || scene.getDungeonManager() != completed
-                                        || !completed.isTowerDungeon()
-                                        || !completed.isEnded()
-                                        || !getTowerData().resumeAbyssOnLogin
-                                        || !player.isOnline()) return;
-                                getRecordMap(); // An hourly rollover invalidates the old
-                                // checkpoint.
-                                if (getCurrentFloorId() != floor || getCurrentLevel() != chamber)
-                                    return;
-                                if (floorCleared ? !hasNextFloor() : !hasChamberCheckpoint())
-                                    return;
-                                enterLevel(scene.getPrevScenePoint(), false);
-                            }
-                        },
-                        secondsToSchedulerDelay(floorCleared ? 30 : 5));
     }
 
     /** Rebind both halves after scene load, team replacement and challenge HUD creation.
@@ -1274,7 +1237,7 @@ public class TowerManager extends BasePlayerManager {
                     emu.grasscutter.game.props.WatcherTriggerType.TRIGGER_TOWER_STARS_NUM, 0, earned);
         }
 
-        if (player.getScene() != null && (getCurrentLevel() < LEVELS_PER_FLOOR || hasNextFloor())) {
+        if (player.getScene() != null) {
             clearedChamberScene = player.getScene();
             clearedChamberRecord =
                     buildChamberRecord(
@@ -1289,19 +1252,9 @@ public class TowerManager extends BasePlayerManager {
         getTowerData().abyssTempTeamIndex = 0;
 
         if (!this.hasNextLevel()) {
-            // Unlock the next floor in the record map, but do NOT jump CurLevelRecord onto it.
-            // applyFloorStart(next) + notify(next,1) made the client show"continue challenge?"on
-            // the next
-            // floor and blocked claiming rewards for this floor's remaining star treasure (6/9
-            // after an early 3-star
-            // claim, or chambers 2 and 3 after"clear chamber 1, leave, claim").
-            var nextFloorId = this.getNextFloorId();
-            if (nextFloorId > 0) {
-                recordMap.computeIfAbsent(nextFloorId, TowerLevelRecord::new);
-            }
-            if (nextFloorId == 0 && player.getSession() != null) {
-                player.sendPacket(PacketTowerCurLevelRecordChangeNotify.empty());
-            }
+            // Keep the just-cleared chamber visible until the player continues or exits.
+            int nextFloorId = getNextFloorId();
+            if (nextFloorId > 0) recordMap.computeIfAbsent(nextFloorId, TowerLevelRecord::new);
             Grasscutter.getLogger()
                     .info(
                             "Tower floor cleared uid={} floor={} stars={} nextUnlocked={}",
@@ -1319,12 +1272,16 @@ public class TowerManager extends BasePlayerManager {
         return getTowerData().currentLevel < 3;
     }
 
+    /** Only offer Continue to the next floor once all chambers and six stars are recorded. */
     public int getNextFloorId() {
-        return TowerSystem.getNextFloorId(getCurrentSchedule(), getCurrentFloorId());
-    }
-
-    public boolean hasNextFloor() {
-        return getNextFloorId() > 0;
+        int floorId = getCurrentFloorId();
+        var record = getRecordMap().get(floorId);
+        int first = getFirstLevelId(floorId);
+        if (record == null || first <= 0 || record.getStarCount() < 6) return 0;
+        for (int i = 0; i < LEVELS_PER_FLOOR; i++) {
+            if (!record.hasPassedLevel(first + i)) return 0;
+        }
+        return TowerSystem.getNextFloorId(getCurrentSchedule(), floorId);
     }
 
     private synchronized void cancelHalfTransition() {
@@ -1478,6 +1435,7 @@ public class TowerManager extends BasePlayerManager {
                 if (challenge.inProgress()) {
                     challenge.finishSuccessQuiet();
                 }
+                firstHalfSeconds = Math.max(0, challenge.getFinishedTime());
                 scene.setChallenge(null);
             }
         } catch (Throwable t) {
@@ -1509,7 +1467,6 @@ public class TowerManager extends BasePlayerManager {
             }
         }
         refreshChamberHud();
-        player.sendPacket(new PacketCommonPlayerTipsNotify("UI_TOWER_PART_02", 0));
     }
 
     private static List<List<Long>> copyTeamGuids(List<List<Long>> teams) {

@@ -39,9 +39,7 @@ public class PacketTowerAllDataRsp extends BasePacket {
         int validRecordCount =
                 (int)
                         recordList.stream()
-                                .filter(rec ->
-                                        rec.getPassedLevelMapMap().values().stream()
-                                                .anyMatch(stars -> stars > 0))
+                                .filter(rec -> rec.getPassedLevelMapCount() > 0)
                                 .count();
 
         int skipTo = towerManager.getSkipToFloorIndex();
@@ -108,7 +106,7 @@ public class PacketTowerAllDataRsp extends BasePacket {
         if (map == null || map.isEmpty()) return Map.of();
         return map.entrySet().stream()
                 .filter(entry ->
-                        entry.getKey() != null && entry.getValue() != null && entry.getValue() > 0)
+                        entry.getKey() != null && entry.getValue() != null && entry.getValue() >= 0)
                 .collect(
                         java.util.stream.Collectors.toMap(
                                 Map.Entry::getKey,

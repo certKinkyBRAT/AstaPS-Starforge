@@ -576,14 +576,14 @@ public class ConfigContainer {
             public int scheduleId = 0;
 
             /**
-             * Cycle through playable rotations at the start of each server-local hour.
+             * Cycle through playable rotations daily at 04:00 server local time.
              *
              * <p>Off by default, which keeps the newest playable rotation selected.
              */
             public boolean rotate = false;
 
             /**
-             * Reset each player's schedule after a 36-star clear. Can be combined with hourly
+             * Reset each player's schedule after a 36-star clear. Can be combined with daily
              * rotation.
              */
             public boolean resetOnFullClear = false;

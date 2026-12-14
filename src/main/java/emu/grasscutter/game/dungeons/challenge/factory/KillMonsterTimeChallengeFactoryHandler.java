@@ -5,7 +5,6 @@ import emu.grasscutter.game.dungeons.challenge.WorldChallenge;
 import emu.grasscutter.game.dungeons.challenge.enums.ChallengeType;
 import emu.grasscutter.game.dungeons.challenge.trigger.*;
 import emu.grasscutter.game.world.Scene;
-import emu.grasscutter.game.tower.TowerReinforcements;
 import emu.grasscutter.scripts.data.SceneGroup;
 import java.util.*;
 import lombok.val;
@@ -31,12 +30,6 @@ public class KillMonsterTimeChallengeFactoryHandler implements ChallengeFactoryH
             SceneGroup group) {
         val realGroup = scene.getScriptManager().getGroupById(groupId);
         val challengeTriggers = new ArrayList<ChallengeTrigger>();
-        var reinforcements = TowerReinforcements.plan(scene, targetCount);
-        int goal = targetCount;
-        if (reinforcements != null) {
-            goal += reinforcements.size();
-            challengeTriggers.add(reinforcements);
-        }
         challengeTriggers.addAll(List.of(new KillMonsterCountTrigger(), new InTimeTrigger()));
 
         val challengeData = GameData.getDungeonChallengeConfigDataMap().get(challengeId);
@@ -52,9 +45,9 @@ public class KillMonsterTimeChallengeFactoryHandler implements ChallengeFactoryH
                 realGroup,
                 challengeId, // Id
                 challengeIndex, // Index
-                List.of(goal, timeLimit),
+                List.of(targetCount, timeLimit),
                 timeLimit, // Limit
-                goal, // Goal
+                targetCount, // Goal
                 challengeTriggers);
     }
 }

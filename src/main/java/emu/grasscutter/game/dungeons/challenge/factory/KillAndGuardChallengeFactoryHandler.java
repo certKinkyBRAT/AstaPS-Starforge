@@ -6,8 +6,6 @@ import emu.grasscutter.game.dungeons.challenge.WorldChallenge;
 import emu.grasscutter.game.dungeons.challenge.enums.ChallengeType;
 import emu.grasscutter.game.dungeons.challenge.trigger.*;
 import emu.grasscutter.game.world.Scene;
-import emu.grasscutter.game.tower.TowerReinforcements;
-import java.util.ArrayList;
 import emu.grasscutter.scripts.data.SceneGroup;
 import java.util.List;
 import lombok.val;
@@ -19,7 +17,7 @@ public class KillAndGuardChallengeFactoryHandler implements ChallengeFactoryHand
         return challengeType == CHALLENGE_KILL_COUNT_GUARD_HP;
     }
 
-    @Override /*TODO check param4 == monstesToKill*/
+    @Override
     public WorldChallenge build(
             int challengeIndex,
             int challengeId,
@@ -30,23 +28,15 @@ public class KillAndGuardChallengeFactoryHandler implements ChallengeFactoryHand
             Scene scene,
             SceneGroup group) {
         val realGroup = scene.getScriptManager().getGroupById(groupId);
-        var triggers = new ArrayList<ChallengeTrigger>();
-        var reinforcements = TowerReinforcements.plan(scene, monstersToKill);
-        int goal = monstersToKill;
-        if (reinforcements != null) {
-            goal += reinforcements.size();
-            triggers.add(reinforcements);
-        }
-        triggers.add(new KillMonsterCountTrigger());
-        triggers.add(new GuardTrigger(gadgetCFGId));
+        List<ChallengeTrigger> triggers = List.of(new KillMonsterCountTrigger(), new GuardTrigger(gadgetCFGId));
         return new WorldChallenge(
                 scene,
                 realGroup,
                 challengeId, // Id
                 challengeIndex, // Index
-                List.of(goal, gadgetCFGId),
+                List.of(monstersToKill, gadgetCFGId),
                 0, // Limit
-                goal,
+                monstersToKill,
                 triggers);
     }
 }
