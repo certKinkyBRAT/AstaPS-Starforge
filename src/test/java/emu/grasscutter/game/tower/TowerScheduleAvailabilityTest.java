@@ -536,13 +536,42 @@ public final class TowerScheduleAvailabilityTest {
         int level = tower.getCurrentLevelId();
         var record = tower.getRecordMap().computeIfAbsent(2000 + floor, TowerLevelRecord::new);
         record.setLevelStars(level, 3);
-        if (settled) tower.notifyCurLevelRecordChangeWhenDone(2);
-
-        assertEquals(level, tower.prepareRequestedLevel(true).getId());
+        if (settled) {
+            tower.notifyCurLevelRecordChangeWhenDone(2);
+            assertFalse(tower.isChamberRetry(false));
+            tower.recordResultChoice(false, true);
+        }
+        boolean retry = tower.isChamberRetry(!settled);
+        assertTrue(retry);
+        assertEquals(level, tower.prepareRequestedLevel(retry).getId());
         assertEquals(chamber, tower.getCurrentLevel());
         assertEquals(2000 + floor, tower.getCurrentFloorId());
         assertEquals(3, record.getLevelStars(level));
         assertTrue(record.hasPassedLevel(level));
+    }
+
+    @Test
+    void resultChoiceOnlyAffectsTheCurrentSettlement() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var session = new emu.grasscutter.server.game.GameSession(null);
+        session.setPlayer(player);
+        var handler = new emu.grasscutter.server.packet.recv.HandlerTowerResultChoiceNotify();
+        byte[] retry = {0x18, 1};
+        handler.handle(session, null, retry);
+        assertFalse(tower.isChamberRetry(false));
+        tower.notifyCurLevelRecordChangeWhenDone(2);
+        assertFalse(tower.isChamberRetry(false));
+        handler.handle(session, null, new byte[] {0x60, 1});
+        assertTrue(tower.isChamberRetry(false));
+        handler.handle(session, null, new byte[0]);
+        assertFalse(tower.isChamberRetry(false));
+        handler.handle(session, null, retry);
+        assertTrue(tower.isChamberRetry(false));
+        assertEquals(2, tower.getCurrentLevel(), "the choice alone must not transfer");
+        tower.leaveChamber();
+        assertFalse(tower.isChamberRetry(false));
+        assertEquals(2, tower.prepareRequestedLevel(false).getLevelIndex());
     }
 
     @ParameterizedTest

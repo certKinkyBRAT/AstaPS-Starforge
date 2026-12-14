@@ -82,6 +82,7 @@ public class TowerManager extends BasePlayerManager {
 
     private Scene clearedChamberScene;
     private TowerCurLevelRecord clearedChamberRecord;
+    private boolean retryClearedChamber;
 
     private record MidHalfTransition(
             Scene scene, int teamId, Position pos, Position rot, List<List<Long>> teams) {}
@@ -276,11 +277,7 @@ public class TowerManager extends BasePlayerManager {
         awaitingTeamReconfigure = false;
     }
 
-    /**
-     * Restart the <b>current chamber</b> (not chamber 1). Used by "retry"/"reconfigure team"so a
-     * retry on chamber 3 stays on chamber 3. Resets to the upper half with full chamber-start
-     * HP/energy.
-     */
+    /** Clear attempt state while retaining the floor, chamber, both teams and best clear. */
     private void resetChamberAttempt() {
         cancelHalfTransition();
         abyssCarryRemainingSeconds = 0;
@@ -301,6 +298,7 @@ public class TowerManager extends BasePlayerManager {
         if (floorId <= 0) return;
 
         restoreClearedChamber();
+        clearChamberResult();
         resetChamberAttempt();
 
         try {
@@ -776,9 +774,14 @@ public class TowerManager extends BasePlayerManager {
         return getTowerData().selectedTowerBuffId;
     }
 
-    public void clearAbyssResume() {
+    private void clearChamberResult() {
         clearedChamberScene = null;
         clearedChamberRecord = null;
+        retryClearedChamber = false;
+    }
+
+    public void clearAbyssResume() {
+        clearChamberResult();
         var data = getTowerData();
         data.abyssTeamGuids = new ArrayList<>();
         data.abyssTempTeamIndex = -1;
@@ -828,8 +831,7 @@ public class TowerManager extends BasePlayerManager {
     }
 
     public void leaveChamber() {
-        clearedChamberScene = null;
-        clearedChamberRecord = null;
+        clearChamberResult();
         var data = getTowerData();
         if (!hasChamberCheckpoint()) {
             clearAbyssResume();
@@ -990,12 +992,30 @@ public class TowerManager extends BasePlayerManager {
         player.sendPacket(new PacketTowerEnterLevelRsp());
     }
 
+    private boolean hasCurrentResult() {
+        return clearedChamberRecord != null && clearedChamberScene == player.getScene()
+                && clearedChamberRecord.getCurFloorId() == getCurrentFloorId();
+    }
+
+    public synchronized void recordResultChoice(boolean restart, boolean resultFlag) {
+        if (!hasCurrentResult()) return;
+        retryClearedChamber = restart || resultFlag;
+        Grasscutter.getLogger().info(
+                "Tower result choice uid={} floor={} chamber={} restart={} resultFlag={}",
+                player.getUid(), getCurrentFloorId(), clearedChamberRecord.getCurLevelIndex(),
+                restart, resultFlag);
+    }
+
     private void restoreClearedChamber() {
         // Settlement queues Continue before the player has chosen a button.
-        if (clearedChamberRecord != null && clearedChamberScene == player.getScene()
-                && clearedChamberRecord.getCurFloorId() == getCurrentFloorId()) {
+        if (hasCurrentResult()) {
             getTowerData().currentLevel = clearedChamberRecord.getCurLevelIndex() - 1;
         }
+    }
+
+    boolean isChamberRetry(boolean restartFloor) {
+        return !forceChamberOneOnEnter && TowerAbyssFix.isInTowerDungeon(player)
+                && (restartFloor || (retryClearedChamber && hasCurrentResult()));
     }
 
     /** Only process the queued destination when the client requests entry. */
@@ -1029,7 +1049,7 @@ public class TowerManager extends BasePlayerManager {
         int previousLevelId = towerData.currentLevelId;
         // On the floor selection screen this flag starts a fresh floor. Inside the
         // dungeon ESC uses the same flag to retry this chamber from its first half.
-        boolean retry = restartFloor && TowerAbyssFix.isInTowerDungeon(player);
+        boolean retry = isChamberRetry(restartFloor);
         if (restartFloor && !retry) applyFloorStart(previousFloorId);
         var levelData = prepareRequestedLevel(retry);
         if (levelData == null) {
@@ -1046,7 +1066,7 @@ public class TowerManager extends BasePlayerManager {
         var dungeonId = levelData.getDungeonId();
         var currentScene = player.getScene();
         var active = currentScene != null ? currentScene.getDungeonManager() : null;
-        if (!restartFloor
+        if (!restartFloor && !retry
                 && active != null
                 && active.isTowerDungeon()
                 && !active.isEnded()
@@ -1086,8 +1106,7 @@ public class TowerManager extends BasePlayerManager {
             return false;
         }
 
-        clearedChamberScene = null;
-        clearedChamberRecord = null;
+        clearChamberResult();
         // make sure user can exit dungeon correctly
         player.getScene().setPrevScene(getTowerData().entryScene);
         player.getScene().setPrevScenePoint(enterPointId);
@@ -1101,6 +1120,10 @@ public class TowerManager extends BasePlayerManager {
             towerData.chamberCheckpoint = false;
         towerData.resumeAbyssOnLogin = true;
         var buffOfferings = rollCurrentChamberBuffs();
+        if (retry) {
+            player.save();
+            player.sendPacket(new PacketTowerAllDataRsp(player.getServer().getTowerSystem(), this));
+        }
         player.getSession()
                 .send(
                         new PacketTowerEnterLevelRsp(
@@ -1113,12 +1136,12 @@ public class TowerManager extends BasePlayerManager {
         notifyStarConditions(0);
         Grasscutter.getLogger()
                 .info(
-                        "Tower entered uid={} floor={} chamber={} dungeon={} restartFloor={}",
+                        "Tower entered uid={} floor={} chamber={} dungeon={} restartFloor={} retry={}",
                         player.getUid(),
                         getCurrentFloorId(),
                         getCurrentLevel(),
                         dungeonId,
-                        restartFloor);
+                        restartFloor, retry);
         return true;
     }
 
@@ -1261,6 +1284,7 @@ public class TowerManager extends BasePlayerManager {
                     emu.grasscutter.game.props.WatcherTriggerType.TRIGGER_TOWER_STARS_NUM, 0, earned);
         }
 
+        clearChamberResult();
         if (player.getScene() != null) {
             clearedChamberScene = player.getScene();
             clearedChamberRecord =
