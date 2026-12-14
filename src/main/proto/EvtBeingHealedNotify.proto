@@ -7,7 +7,9 @@ message EvtBeingHealedNotify {
   string heal_tag = 2;
   uint32 target_id = 8;
   uint32 source_id = 4;
-  float real_heal_amount = 20001;
+  // 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+  // a reference capture with a capped heal distinguishes them.
+  float real_heal_amount = 9;
   bool is_mute = 13;
-  float heal_amount = 20003;
+  float heal_amount = 12;
 }

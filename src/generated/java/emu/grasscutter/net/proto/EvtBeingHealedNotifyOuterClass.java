@@ -63,7 +63,12 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
     int getSourceId();
 
     /**
-     * <code>float real_heal_amount = 20001;</code>
+     * <pre>
+     * 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+     * a reference capture with a capped heal distinguishes them.
+     * </pre>
+     *
+     * <code>float real_heal_amount = 9;</code>
      * @return The realHealAmount.
      */
     float getRealHealAmount();
@@ -75,7 +80,7 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
     boolean getIsMute();
 
     /**
-     * <code>float heal_amount = 20003;</code>
+     * <code>float heal_amount = 12;</code>
      * @return The healAmount.
      */
     float getHealAmount();
@@ -192,10 +197,15 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
       return sourceId_;
     }
 
-    public static final int REAL_HEAL_AMOUNT_FIELD_NUMBER = 20001;
+    public static final int REAL_HEAL_AMOUNT_FIELD_NUMBER = 9;
     private float realHealAmount_ = 0F;
     /**
-     * <code>float real_heal_amount = 20001;</code>
+     * <pre>
+     * 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+     * a reference capture with a capped heal distinguishes them.
+     * </pre>
+     *
+     * <code>float real_heal_amount = 9;</code>
      * @return The realHealAmount.
      */
     @java.lang.Override
@@ -214,10 +224,10 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
       return isMute_;
     }
 
-    public static final int HEAL_AMOUNT_FIELD_NUMBER = 20003;
+    public static final int HEAL_AMOUNT_FIELD_NUMBER = 12;
     private float healAmount_ = 0F;
     /**
-     * <code>float heal_amount = 20003;</code>
+     * <code>float heal_amount = 12;</code>
      * @return The healAmount.
      */
     @java.lang.Override
@@ -248,14 +258,14 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
       if (targetId_ != 0) {
         output.writeUInt32(8, targetId_);
       }
-      if (isMute_ != false) {
-        output.writeBool(13, isMute_);
-      }
       if (java.lang.Float.floatToRawIntBits(realHealAmount_) != 0) {
-        output.writeFloat(20001, realHealAmount_);
+        output.writeFloat(9, realHealAmount_);
       }
       if (java.lang.Float.floatToRawIntBits(healAmount_) != 0) {
-        output.writeFloat(20003, healAmount_);
+        output.writeFloat(12, healAmount_);
+      }
+      if (isMute_ != false) {
+        output.writeBool(13, isMute_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -272,17 +282,17 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(8, targetId_);
       }
-      if (isMute_ != false) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(13, isMute_);
-      }
       if (java.lang.Float.floatToRawIntBits(realHealAmount_) != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeFloatSize(20001, realHealAmount_);
+          .computeFloatSize(9, realHealAmount_);
       }
       if (java.lang.Float.floatToRawIntBits(healAmount_) != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeFloatSize(20003, healAmount_);
+          .computeFloatSize(12, healAmount_);
+      }
+      if (isMute_ != false) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBoolSize(13, isMute_);
       }
       return size;
     }
@@ -609,21 +619,21 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
                 bitField0_ |= 0x00000002;
                 break;
               } // case 64
+              case 77: {
+                realHealAmount_ = input.readFloat();
+                bitField0_ |= 0x00000008;
+                break;
+              } // case 77
+              case 101: {
+                healAmount_ = input.readFloat();
+                bitField0_ |= 0x00000020;
+                break;
+              } // case 101
               case 104: {
                 isMute_ = input.readBool();
                 bitField0_ |= 0x00000010;
                 break;
               } // case 104
-              case 160013: {
-                realHealAmount_ = input.readFloat();
-                bitField0_ |= 0x00000008;
-                break;
-              } // case 160013
-              case 160029: {
-                healAmount_ = input.readFloat();
-                bitField0_ |= 0x00000020;
-                break;
-              } // case 160029
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -799,7 +809,12 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
 
       private float realHealAmount_ ;
       /**
-       * <code>float real_heal_amount = 20001;</code>
+       * <pre>
+       * 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+       * a reference capture with a capped heal distinguishes them.
+       * </pre>
+       *
+       * <code>float real_heal_amount = 9;</code>
        * @return The realHealAmount.
        */
       @java.lang.Override
@@ -807,7 +822,12 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
         return realHealAmount_;
       }
       /**
-       * <code>float real_heal_amount = 20001;</code>
+       * <pre>
+       * 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+       * a reference capture with a capped heal distinguishes them.
+       * </pre>
+       *
+       * <code>float real_heal_amount = 9;</code>
        * @param value The realHealAmount to set.
        * @return This builder for chaining.
        */
@@ -819,7 +839,12 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
         return this;
       }
       /**
-       * <code>float real_heal_amount = 20001;</code>
+       * <pre>
+       * 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
+       * a reference capture with a capped heal distinguishes them.
+       * </pre>
+       *
+       * <code>float real_heal_amount = 9;</code>
        * @return This builder for chaining.
        */
       public Builder clearRealHealAmount() {
@@ -863,7 +888,7 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
 
       private float healAmount_ ;
       /**
-       * <code>float heal_amount = 20003;</code>
+       * <code>float heal_amount = 12;</code>
        * @return The healAmount.
        */
       @java.lang.Override
@@ -871,7 +896,7 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
         return healAmount_;
       }
       /**
-       * <code>float heal_amount = 20003;</code>
+       * <code>float heal_amount = 12;</code>
        * @param value The healAmount to set.
        * @return This builder for chaining.
        */
@@ -883,7 +908,7 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
         return this;
       }
       /**
-       * <code>float heal_amount = 20003;</code>
+       * <code>float heal_amount = 12;</code>
        * @return This builder for chaining.
        */
       public Builder clearHealAmount() {
@@ -958,12 +983,12 @@ public final class EvtBeingHealedNotifyOuterClass extends com.google.protobuf.Ge
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\032EvtBeingHealedNotify.proto\"\222\001\n\024EvtBein" +
+      "\n\032EvtBeingHealedNotify.proto\"\216\001\n\024EvtBein" +
       "gHealedNotify\022\020\n\010heal_tag\030\002 \001(\t\022\021\n\ttarge" +
-      "t_id\030\010 \001(\r\022\021\n\tsource_id\030\004 \001(\r\022\032\n\020real_he" +
-      "al_amount\030\241\234\001 \001(\002\022\017\n\007is_mute\030\r \001(\010\022\025\n\013he" +
-      "al_amount\030\243\234\001 \001(\002B\033\n\031emu.grasscutter.net" +
-      ".protob\006proto3"
+      "t_id\030\010 \001(\r\022\021\n\tsource_id\030\004 \001(\r\022\030\n\020real_he" +
+      "al_amount\030\t \001(\002\022\017\n\007is_mute\030\r \001(\010\022\023\n\013heal" +
+      "_amount\030\014 \001(\002B\033\n\031emu.grasscutter.net.pro" +
+      "tob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,

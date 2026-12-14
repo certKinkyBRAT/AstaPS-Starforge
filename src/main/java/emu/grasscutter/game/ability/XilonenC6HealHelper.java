@@ -272,8 +272,8 @@ public final class XilonenC6HealHelper {
                             .broadcastPacket(
                                     (BasePacket)
                                             new PacketEvtBeingHealedNotify(
-                                                    (GameEntity) entityAvatar2,
-                                                    (GameEntity) entityAvatar,
+                                                    entityAvatar,
+                                                    entityAvatar2,
                                                     f,
                                                     f4));
                 }
