@@ -1176,6 +1176,20 @@ public class ScriptLib {
         return entity.getConfigId();
     }
 
+    /** Eagle's Gate still opens on approach when the one-off Eye encounter is removed. */
+    public int UnlockEaglesGate() {
+        var scene = getSceneScriptManager().getScene();
+        var group = currentGroup.getIfExists();
+        if (scene.getId() != 3 || group == null || group.id != 133001112) return 1;
+        var host = scene.getWorld().getHost();
+        if (host.getScene() != scene || host.isScenePointForceLocked(3, 40)
+                || host.isScenePointHidden(3, 40)) return 1;
+        if (!host.getUnlockedScenePoints(3).contains(40)) {
+            host.getProgressManager().unlockTransPoint(3, 40, false);
+        }
+        return 0;
+    }
+
     public int GetRegionEntityCount(LuaTable table) {
         logger.debug("[LUA] Call GetRegionEntityCount with {}", printTable(table));
         var regionId = table.get("region_eid").toint();

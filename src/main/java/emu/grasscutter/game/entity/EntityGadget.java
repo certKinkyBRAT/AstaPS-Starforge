@@ -59,6 +59,7 @@ public class EntityGadget extends EntityBaseGadget {
     @Getter @Setter private List<GameEntity> children = new ArrayList<>();
 
     @Getter private int state;
+    private boolean sphereTagged = true;
     @Getter @Setter private int pointType;
     @Getter private GadgetContent content;
 
@@ -192,6 +193,22 @@ public class EntityGadget extends EntityBaseGadget {
         }
     }
 
+    @Override
+    public void onAbilityValueUpdate() {
+        super.onAbilityValueUpdate();
+        syncSphereTag();
+    }
+
+    // LightCore pairs SetGlobalValue with a server-only ChangeTag on spawn,
+    // cooldown and recovery. The native line selector queries the tag index.
+    private void syncSphereTag() {
+        if (!Electrogranum.isSphere(this) || getScene().getEntityById(getId()) != this) return;
+        boolean charged = Electrogranum.isChargedSphere(this);
+        if (charged == sphereTagged) return;
+        sphereTagged = charged;
+        getScene().broadcastPacket(new PacketEntityTagChangeNotify(getId(), Electrogranum.SPHERE_TAG, charged));
+    }
+
     public void setInteractEnabled(boolean enable) {
         this.interactEnabled = enable;
         if (enable) {
@@ -214,6 +231,9 @@ public class EntityGadget extends EntityBaseGadget {
 
     public void setState(int state) {
         this.state = state;
+        // Unloading an unlocked persistent bough during recharge must not save it as spent.
+        if (this.content instanceof Electrogranum
+                && state == emu.grasscutter.scripts.constants.ScriptGadgetState.GearStart) return;
         // Cache the gadget state
         if (metaGadget != null && metaGadget.group != null) {
             var instance = getScene().getScriptManager().getGroupInstanceById(metaGadget.group.id);
@@ -228,6 +248,7 @@ public class EntityGadget extends EntityBaseGadget {
         this.setState(state);
         ticksSinceChange = getScene().getSceneTimeSeconds();
         this.getScene().broadcastPacket(new PacketGadgetStateNotify(this, state));
+        syncSphereTag();
         int groupId = this.getGroupId();
         int configId = this.getConfigId();
         if (groupId > 0 && configId > 0) {
@@ -285,6 +306,10 @@ public class EntityGadget extends EntityBaseGadget {
                     instanceof emu.grasscutter.game.entity.gadget.GadgetLiyueJadeMaterials))
                 this.content =
                         new emu.grasscutter.game.entity.gadget.GadgetLiyueJadeMaterials(this);
+            return;
+        }
+        if (Electrogranum.matches(this)) {
+            this.content = new Electrogranum(this);
             return;
         }
         if (GadgetLiyueFoodOffering.matches(this)) {
@@ -383,6 +408,7 @@ public class EntityGadget extends EntityBaseGadget {
 
     @Override
     public void onCreate() {
+        if (Electrogranum.isSphere(this)) sphereTagged = Electrogranum.isChargedSphere(this);
         try {
             emu.grasscutter.game.world.AndriusTrialStartHelper.onGadgetCreated(this);
         } catch (Throwable ignored) {
@@ -905,6 +931,10 @@ public class EntityGadget extends EntityBaseGadget {
                         .setEntityClientData(EntityClientData.newBuilder())
                         .setEntityAuthorityInfo(authority)
                         .setLifeState(1);
+
+        if (Electrogranum.isChargedSphere(this)) {
+            entityInfo.addTagList(Electrogranum.SPHERE_TAG);
+        }
 
         PropPair pair =
                 PropPair.newBuilder()

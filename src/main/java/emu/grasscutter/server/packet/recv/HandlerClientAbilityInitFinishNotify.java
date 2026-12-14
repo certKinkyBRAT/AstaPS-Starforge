@@ -28,6 +28,7 @@ public class HandlerClientAbilityInitFinishNotify extends PacketHandler {
         }
 
         TpsWeaponSystem.onClientAbilityInit(player, notif.getEntityId());
+        player.getBuffManager().getJinrenFlight().onClientAbilityInit(notif.getEntityId());
         player.getAbilityManager().syncYoimiyaConstellationsAfterInit(notif.getEntityId());
     }
 }

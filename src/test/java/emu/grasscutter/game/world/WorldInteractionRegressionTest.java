@@ -188,6 +188,16 @@ final class WorldInteractionRegressionTest {
     }
 
     @Test
+    void wavebinderDoesNotInjectAnExtraPinOrEraseAPlayersPin() throws Exception {
+        replace(GameData.getMonsterDataMap(), 25134601,
+                JsonUtils.decode("{id:25134601}", MonsterData.class));
+        var personal = mark(3, 3801, "Wavebinder", 40);
+        var packet = new emu.grasscutter.server.packet.send.PacketMarkMapRsp(
+                Map.of("saved", new MapMark(personal)));
+        assertEquals(List.of(personal), MarkMapRsp.parseFrom(packet.getData()).getMarkListList());
+    }
+
+    @Test
     void mapMarksWithTheSameCoordinatesRetainTheirSceneAndLayerAlongsideLegacyPins()
             throws Exception {
         var session = new RecordingSession(host);
@@ -237,6 +247,449 @@ final class WorldInteractionRegressionTest {
         var accepted = changeMark(session, Operation.Operation_MOD, moved, first);
         assertEquals(0, accepted.getRetcode());
         assertEquals(Set.of(moved, second), new HashSet<>(accepted.getMarkListList()));
+    }
+
+    @Test
+    void inazumaBoughsRespectLocksAndTargetLiveSpheresAcrossGroups() throws Exception {
+        replace(GameData.getSceneDataMap(), 3, TestWorld.sceneData(3, SceneType.SCENE_WORLD));
+        var tags = new ArrayList<BasePacket>();
+        var island = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD) {
+            @Override public void broadcastPacket(BasePacket packet) {
+                if (packet.getOpcode() == PacketOpcodes.EntityTagChangeNotify) tags.add(packet);
+                super.broadcastPacket(packet);
+            }
+        };
+        for (int id : List.of(70330064, 70330137, 70900380, 70290154, 70360001)) {
+            replace(GameData.getGadgetDataMap(), id, JsonUtils.decode(
+                    "{id:" + id + ",type:'Gadget',isInteractive:true}", GadgetData.class));
+        }
+        replace(GameData.getBuffDataMap(), 500301, JsonUtils.decode(
+                "{serverBuffId:500301,groupId:53,time:15.5,serverBuffType:'SERVER_BUFF_TEAM',"
+                        + "abilityName:'Electric_Fairy_Skill_Team_Part_1'}",
+                emu.grasscutter.data.excels.BuffData.class));
+        var player = new TestPlayers.TestPlayer(TestPlayers.server(), 810002);
+        player.setWorld(world);
+        player.setSceneId(3);
+        player.setScene(island);
+        world.transferResult = true;
+        var data = JsonUtils.decode(
+                "{id:10000140,name:'Vodyanitsa',hpBase:4050,fetters:[],"
+                        + "skillDepot:{id:11401,skills:[],talents:[0]}}",
+                emu.grasscutter.data.excels.avatar.AvatarData.class);
+        data.getSkillDepot().onLoad();
+        var character = new emu.grasscutter.game.avatar.Avatar(data);
+        character.setOwner(player);
+        var rider = new emu.grasscutter.game.entity.EntityAvatar(island, character);
+        player.getTeamManager().getActiveTeam().add(rider);
+        var before = rider.getAbilityControlBlock();
+        player.getPosition().set(-5907, 171, -2606);
+        var manager = player.getBuffManager();
+        for (int area : List.of(11, 12, 13, 14, 17, 18)) {
+            int type = area == 18 ? 70330137 : 70330064;
+            var tree = electroGadget(island, type, area, 35, player.getPosition().clone());
+            tree.setState(202);
+            assertFalse(tree.toProto().getGadget().getIsEnableInteract());
+            player.interactWith(tree.getId(), GadgetInteractReq.getDefaultInstance());
+            assertFalse(manager.hasBuff(53));
+            tree.setState(0);
+            assertEquals(35, tree.toProto().getGadget().getInteractId());
+            assertTrue(tree.toProto().getGadget().getIsEnableInteract());
+            player.interactWith(tree.getId(), GadgetInteractReq.getDefaultInstance());
+            assertTrue(manager.hasBuff(53));
+            assertEquals(201, tree.getState());
+            assertFalse(tree.toProto().getGadget().getIsEnableInteract());
+            assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+            var core = electroGadget(island, area == 11 ? 70290154 : 70900380, area, 0,
+                    player.getPosition().clone().addY(10));
+            assertNotEquals(tree.getGroupId(), core.getGroupId());
+            manager.onTick();
+            assertEquals(1f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+            assertEquals(List.of("_IS_ELECTRIC_CORE"), core.toProto().getTagListList());
+            tags.clear();
+            core.getGlobalAbilityValues().put("_IS_ELECTRIC_CORE", 0f);
+            core.onAbilityValueUpdate();
+            core.onAbilityValueUpdate();
+            manager.onTick();
+            assertTrue(core.toProto().getTagListList().isEmpty());
+            assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+            core.setState(201);
+            core.getGlobalAbilityValues().put("_IS_ELECTRIC_CORE", 1f);
+            core.onAbilityValueUpdate();
+            assertEquals(1, tags.size());
+            sphereTag(tags.getFirst(), core.getId(), false);
+            core.updateState(0);
+            assertEquals(2, tags.size());
+            sphereTag(tags.getLast(), core.getId(), true);
+            manager.onTick();
+            assertEquals(1f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+            assertTrue(world.transfers.isEmpty());
+            island.removeEntity(core);
+            manager.onTick();
+            assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+            tree.setInteractEnabled(false);
+            int ticks = Math.ceilDiv(10000, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs);
+            for (int i = 0; i < ticks; i++) island.getScheduler().runTasks();
+            assertEquals(0, tree.getState());
+            assertFalse(tree.toProto().getGadget().getIsEnableInteract());
+            island.removeEntity(tree);
+            manager.removeBuff(53);
+            assertEquals(before, rider.getAbilityControlBlock());
+            assertTrue(island.getElectrogranumGadgets().isEmpty());
+        }
+        for (var foreign : List.of(
+                electroGadget(island, 70360001, 12, 35, new Position()),
+                electroGadget(island, 70330064, 11, 0, new Position()),
+                electroGadget(island, 70330064, 10, 35, new Position()),
+                electroGadget(scene, 70330064, 11, 35, new Position()))) {
+            assertEquals(0, foreign.toProto().getGadget().getInteractId());
+        }
+    }
+
+    private static void sphereTag(BasePacket packet, int sphere, boolean add) throws Exception {
+        var fields = com.google.protobuf.UnknownFieldSet.parseFrom(packet.getData());
+        assertEquals("_IS_ELECTRIC_CORE", fields.getField(3).getLengthDelimitedList().getFirst().toStringUtf8());
+        assertEquals(List.of(add ? 1L : 0L), fields.getField(4).getVarintList());
+        assertEquals(List.of((long) sphere), fields.getField(12).getVarintList());
+    }
+
+    private EntityGadget electroGadget(Scene scene, int id, int area, int interact, Position position) {
+        var gadget = new EntityGadget(scene, id, position);
+        var meta = new emu.grasscutter.scripts.data.SceneGadget();
+        meta.interact_id = interact;
+        meta.area_id = area;
+        gadget.setMetaGadget(meta);
+        gadget.setConfigId(1001);
+        gadget.setGroupId(interact == 35 ? 133223409 : 133223410);
+        gadget.buildContent();
+        scene.addEntity(gadget);
+        return gadget;
+    }
+
+    @Test
+    void jinrenWormholeRequiresElectrogranumAndProximityAndHonorsQuestLocks() throws Exception {
+        var point = JsonUtils.decode(
+                """
+                {id:356,$type:'SceneTransPoint',type:'PORTAL',unlocked:true,
+                 pos:{x:-1889,y:265,z:-4282},tranPos:{x:-2129,y:151,z:-4450}}
+                """, PointData.class);
+        replace(GameData.getScenePointEntryMap(), (3 << 16) + 356, new ScenePointEntry(3, point));
+        replace(GameData.getSceneDataMap(), 3, TestWorld.sceneData(3, SceneType.SCENE_WORLD));
+        replace(GameData.getBuffDataMap(), 500301, JsonUtils.decode(
+                "{serverBuffId:500301,groupId:53,time:15.5,serverBuffType:'SERVER_BUFF_TEAM',"
+                        + "abilityName:'Electric_Fairy_Skill_Team_Part_1'}",
+                emu.grasscutter.data.excels.BuffData.class));
+        var visitor = new TestPlayers.TestPlayer(TestPlayers.server(), 810001);
+        visitor.setWorld(world);
+        visitor.setSceneId(3);
+        visitor.setScene(new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD));
+        var session = new RecordingSession(visitor);
+        world.transferResult = true;
+        var request = SceneTransToPointReq.newBuilder().setSceneId(3).setPointId(356).build().toByteArray();
+        var handler = new HandlerSceneTransToPointReq();
+        visitor.getPosition().set(point.getPos());
+        visitor.getUnlockedScenePoints(3).add(356);
+        handler.handle(session, new byte[0], request);
+        assertTrue(world.transfers.isEmpty());
+        visitor.getUnlockedScenePoints(3).remove(356);
+        replace(GameData.getGadgetDataMap(), 70330064,
+                JsonUtils.decode("{id:70330064,type:'Gadget',isInteractive:true}", GadgetData.class));
+        var bough = new EntityGadget(visitor.getScene(), 70330064, new Position(-1889, 210, -4282));
+        var meta = new emu.grasscutter.scripts.data.SceneGadget();
+        meta.interact_id = 35;
+        meta.area_id = 10;
+        bough.setMetaGadget(meta);
+        bough.setConfigId(542001);
+        bough.setGroupId(133220541);
+        bough.buildContent();
+        assertEquals(0, bough.toProto().getGadget().getInteractId());
+        var avatarData = JsonUtils.decode(
+                "{id:10000140,name:'Vodyanitsa',hpBase:4050,fetters:[],"
+                        + "skillDepot:{id:11401,skills:[],talents:[0]}}",
+                emu.grasscutter.data.excels.avatar.AvatarData.class);
+        avatarData.getSkillDepot().onLoad();
+        var character = new emu.grasscutter.game.avatar.Avatar(avatarData);
+        character.setOwner(visitor);
+        var rider = new emu.grasscutter.game.entity.EntityAvatar(visitor.getScene(), character);
+        visitor.getTeamManager().getActiveTeam().add(rider);
+        var before = rider.getAbilityControlBlock();
+        bough.setGroupId(133220542);
+        meta.area_id = 11;
+        bough.buildContent();
+        visitor.getScene().addEntity(bough);
+        assertEquals(35, bough.toProto().getGadget().getInteractId());
+        visitor.interactWith(bough.getId(), GadgetInteractReq.getDefaultInstance());
+        assertFalse(visitor.getBuffManager().hasBuff(53));
+        // The waypoint scene team must carry the listener before either the buff or Lua suite.
+        visitor.getPosition().set(-1774, 226, -4122);
+        visitor.sent.clear();
+        visitor.getBuffManager().getJinrenFlight().prepareScene(visitor);
+        assertTrue(visitor.sent.isEmpty());
+        var flight = rider.getAbilityControlBlock();
+        int base = before.getAbilityEmbryoListCount();
+        int hook = emu.grasscutter.utils.Utils.abilityHash("GrapplingHookSkill_Ability");
+        int listener = emu.grasscutter.utils.Utils.abilityHash("Avatar_Fly_Electric_Core_Play");
+        int skill = emu.grasscutter.utils.Utils.abilityHash("SceneObj_Electric_Core");
+        assertEquals(base + 1, flight.getAbilityEmbryoListCount());
+        for (int i = 0; i < base; i++) {
+            var original = before.getAbilityEmbryoList(i);
+            var current = flight.getAbilityEmbryoList(i);
+            assertEquals(original.getAbilityId(), current.getAbilityId());
+            assertEquals(original.getAbilityNameHash() == hook ? listener : original.getAbilityNameHash(),
+                    current.getAbilityNameHash());
+        }
+        assertEquals(skill, flight.getAbilityEmbryoList(base).getAbilityNameHash());
+        assertEquals(base + 1, flight.getAbilityEmbryoList(base).getAbilityId());
+        assertFalse(visitor.getBuffManager().hasBuff(53));
+        visitor.getPosition().set(-1889, 210, -4282);
+        visitor.interactWith(bough.getId(), GadgetInteractReq.getDefaultInstance());
+        assertTrue(visitor.getBuffManager().hasBuff(53));
+        assertEquals(flight, rider.getAbilityControlBlock());
+        assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        var charges = visitor.sent.stream().filter(p ->
+                p instanceof emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify)
+                .findFirst().orElseThrow();
+        var skills = emu.grasscutter.net.proto.AvatarSkillInfoNotifyOuterClass.AvatarSkillInfoNotify
+                .parseFrom(charges.getData());
+        assertEquals(Set.of(20033, 20034), skills.getSkillMapMap().keySet());
+        replace(GameData.getGadgetDataMap(), 70900380,
+                JsonUtils.decode("{id:70900380,type:'Gadget'}", GadgetData.class));
+        var core = new EntityGadget(visitor.getScene(), 70900380, new Position(-1889, 215, -4282));
+        core.setConfigId(542002);
+        core.setGroupId(133220541);
+        visitor.getScene().addEntity(core);
+        visitor.getBuffManager().onTick();
+        assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        var electric = JsonUtils.decode(
+                """
+                {abilityName:'SceneObj_Electric_Core',modifiers:{
+                  Unrelated:{},Electric_Core_SwitchAirSkill:{},UNIQUE_Electric_Core_Ability:{},LinePre:{}}}
+                """, emu.grasscutter.data.binout.AbilityData.class);
+        replace(GameData.getAbilityDataMap(), electric.abilityName, electric);
+        // The client has already attached the air skill. Only supply the two missing effects.
+        rider.getInstancedModifiers().put(72, new emu.grasscutter.game.ability.AbilityModifierController(
+                null, electric, electric.modifiers.get("Electric_Core_SwitchAirSkill")));
+        visitor.getScene().removeEntity(core);
+        core.setGroupId(133220542);
+        var sphereMeta = new emu.grasscutter.scripts.data.SceneGadget();
+        sphereMeta.area_id = 11;
+        core.setMetaGadget(sphereMeta);
+        visitor.getScene().addEntity(core);
+        visitor.sent.clear();
+        visitor.getBuffManager().onTick();
+        assertEquals(flight, rider.getAbilityControlBlock());
+        assertEquals(1f, rider.getGlobalAbilityValues().get("HAS_ELECTRIC_FAIRY_BUFF"));
+        var supplied = jinrenEffects(visitor.sent.getFirst(), rider.getId(), base + 1, skill, false);
+        assertEquals(Set.of(2, 3), supplied.keySet());
+        assertEquals(2, new HashSet<>(supplied.values()).size());
+        var eligibility = emu.grasscutter.net.proto.AbilityInvocationsNotifyOuterClass
+                .AbilityInvocationsNotify.parseFrom(visitor.sent.get(1).getData());
+        assertEquals(2, eligibility.getInvokesCount());
+        for (var change : eligibility.getInvokesList()) {
+            assertEquals(core.getId(), change.getEntityId());
+        }
+        assertFalse(core.getGlobalAbilityValues().containsKey("HAS_ELECTRIC_FAIRY_BUFF"));
+        var packet = emu.grasscutter.net.proto.AbilityInvocationsNotifyOuterClass
+                .AbilityInvocationsNotify.parseFrom(visitor.sent.getLast().getData());
+        var globals = new java.util.HashMap<String, Float>();
+        for (var invoke : packet.getInvokesList()) {
+            assertEquals(rider.getId(), invoke.getEntityId());
+            assertTrue(invoke.hasHead());
+            assertEquals(emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument
+                    .AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE, invoke.getArgumentType());
+            var entry = emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass
+                    .AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
+            globals.put(entry.getKey().getStr(), entry.getFloatValue());
+        }
+        assertEquals(1f, globals.get("HAS_ELECTRIC_FAIRY_BUFF"));
+        assertEquals(1f, globals.get("AVATAR_Electric_Core"));
+        visitor.sent.clear();
+        visitor.getBuffManager().onTick();
+        assertTrue(visitor.sent.isEmpty());
+        // A server-side LightCore global and an unrelated entity's init are not confirmation.
+        core.getGlobalAbilityValues().put("_IS_ELECTRIC_CORE", 1f);
+        visitor.getBuffManager().getJinrenFlight().onClientAbilityInit(bough.getId());
+        visitor.getBuffManager().onTick();
+        assertTrue(visitor.sent.isEmpty());
+        visitor.getBuffManager().getJinrenFlight().onClientAbilityInit(core.getId());
+        rider.getGlobalAbilityValues().put("AVATAR_Electric_Core", 0f);
+        visitor.getBuffManager().onTick();
+        assertEquals(1, visitor.sent.size());
+        assertEquals(1f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        visitor.sent.clear();
+        visitor.getBuffManager().getJinrenFlight().onClientAbilityInit(core.getId());
+        visitor.getBuffManager().onTick();
+        assertTrue(visitor.sent.isEmpty());
+        core.setState(201);
+        visitor.getBuffManager().onTick();
+        assertEquals(supplied, jinrenEffects(visitor.sent.getFirst(), rider.getId(), base + 1, skill, true));
+        assertTrue(rider.getInstancedModifiers().containsKey(72));
+        assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        core.setState(0);
+        visitor.getPosition().set(-1889, 230, -4282);
+        visitor.getBuffManager().onTick();
+        assertEquals(1f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        visitor.getPosition().set(-1889, 230.1f, -4282);
+        visitor.getBuffManager().onTick();
+        assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+        visitor.getPosition().set(bough.getPosition());
+        visitor.getBuffManager().onTick();
+        assertEquals(flight, rider.getAbilityControlBlock());
+        assertEquals(201, bough.getState());
+        assertFalse(bough.toProto().getGadget().getIsEnableInteract());
+        assertTrue(world.transfers.isEmpty());
+        int ticks = Math.ceilDiv(10000, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs);
+        for (int i = 0; i < ticks; i++) visitor.getScene().getScheduler().runTasks();
+        assertEquals(0, bough.getState());
+        assertTrue(bough.toProto().getGadget().getIsEnableInteract());
+        handler.handle(session, new byte[0], request);
+        assertTrue(world.transfers.isEmpty());
+        visitor.getPosition().set(point.getPos());
+        visitor.getForceLockedScenePoints(3).add(356);
+        handler.handle(session, new byte[0], request);
+        assertTrue(world.transfers.isEmpty());
+        visitor.getForceLockedScenePoints(3).remove(356);
+        handler.handle(session, new byte[0], request);
+        assertEquals(0, SceneTransToPointRsp.parseFrom(session.last.getData()).getRetcode());
+        assertTrue(world.transfers.getFirst().getTeleportTo().equal3d(point.getTranPos()));
+        assertFalse(visitor.getUnlockedScenePoints(3).contains(356));
+        visitor.getPosition().set(point.getTranPos());
+        visitor.getBuffManager().onTick();
+        assertEquals(before, rider.getAbilityControlBlock());
+        visitor.getPosition().set(point.getPos());
+        visitor.getBuffManager().onTick();
+        assertEquals(flight, rider.getAbilityControlBlock());
+        visitor.getBuffManager().removeBuff(53);
+        assertEquals(flight, rider.getAbilityControlBlock());
+        visitor.getPosition().set(point.getTranPos());
+        visitor.getBuffManager().onTick();
+        assertEquals(before, rider.getAbilityControlBlock());
+        assertEquals(0f, rider.getGlobalAbilityValues().get("HAS_ELECTRIC_FAIRY_BUFF"));
+        assertEquals(0f, rider.getGlobalAbilityValues().get("AVATAR_Electric_Core"));
+    }
+
+    private static Map<Integer, Integer> jinrenEffects(
+            BasePacket packet, int avatar, int slot, int hash, boolean removing) throws Exception {
+        var message = emu.grasscutter.net.proto.AbilityInvocationsNotifyOuterClass
+                .AbilityInvocationsNotify.parseFrom(packet.getData());
+        var ids = new java.util.HashMap<Integer, Integer>();
+        for (var invoke : message.getInvokesList()) {
+            assertEquals(avatar, invoke.getEntityId());
+            assertEquals(slot, invoke.getHead().getInstancedAbilityId());
+            var change = emu.grasscutter.net.proto.AbilityMetaModifierChangeOuterClass
+                    .AbilityMetaModifierChange.parseFrom(invoke.getAbilityData());
+            assertEquals("SceneObj_Electric_Core", change.getParentAbilityName().getStr());
+            assertEquals(hash, emu.grasscutter.utils.Utils.abilityHash(change.getParentAbilityName().getStr()));
+            assertEquals("Default", change.getParentAbilityOverride().getStr());
+            assertEquals(avatar, change.getApplyEntityId());
+            assertEquals(removing ? 1 : 0, change.getActionValue());
+            assertNull(ids.put(change.getModifierLocalId(), invoke.getHead().getInstancedModifierId()));
+        }
+        return ids;
+    }
+
+    @Test
+    void capeOathPortalUsesItsLandingWithoutUnlockingAWaypoint() throws Exception {
+        var point = JsonUtils.decode(
+                """
+                {id:25,$type:'SceneTransPoint',type:'PORTAL',unlocked:true,
+                 pos:{x:1558,y:376,z:-2085},tranPos:{x:1649,y:207,z:-2589}}
+                """, PointData.class);
+        replace(GameData.getScenePointEntryMap(), (3 << 16) + 25, new ScenePointEntry(3, point));
+        replace(GameData.getSceneDataMap(), 3, TestWorld.sceneData(3, SceneType.SCENE_WORLD));
+        host.setSceneId(3);
+        world.transferResult = true;
+        var session = new RecordingSession(host);
+        var request = SceneTransToPointReq.newBuilder().setSceneId(3).setPointId(25).build();
+        var handler = new HandlerSceneTransToPointReq();
+        var cape = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD);
+        host.setScene(cape);
+        var controller = new SceneGroupInstance(
+                emu.grasscutter.scripts.data.SceneGroup.of(Scene.CAPE_OATH_CONTROLLER), host);
+        cape.getScriptManager().getCachedGroupInstances().put(Scene.CAPE_OATH_CONTROLLER, controller);
+        host.getPosition().set(point.getPos());
+        host.getUnlockedScenePoints(3).add(25);
+        for (int delivered = 0; delivered < 3; delivered++) {
+            controller.getCachedVariables().put("key", delivered);
+            assertFalse(cape.isCapeOathSolved());
+            handler.handle(session, new byte[0], request.toByteArray());
+            assertTrue(world.transfers.isEmpty());
+        }
+        host.getUnlockedScenePoints(3).remove(25);
+        controller.getCachedVariables().put("key", 3);
+        assertTrue(cape.isCapeOathSolved());
+        host.getPosition().set(1558, 270, -2085);
+        handler.handle(session, new byte[0], request.toByteArray());
+        assertNotEquals(0, SceneTransToPointRsp.parseFrom(session.last.getData()).getRetcode());
+        host.getPosition().set(point.getPos());
+        host.getForceLockedScenePoints(3).add(25);
+        handler.handle(session, new byte[0], request.toByteArray());
+        assertTrue(world.transfers.isEmpty());
+        host.getForceLockedScenePoints(3).remove(25);
+        handler.handle(session, new byte[0], request.toByteArray());
+        assertEquals(0, SceneTransToPointRsp.parseFrom(session.last.getData()).getRetcode());
+        assertTrue(world.transfers.getFirst().getTeleportTo().equal3d(point.getTranPos()));
+        assertFalse(host.getUnlockedScenePoints(3).contains(25));
+    }
+
+    @Test
+    void iceboundCampUnlocksUseOnlyTheHostsCompletedParent() {
+        var overworld = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD);
+        var guest = new RecordingPlayer();
+        guest.setWorld(world);
+        var finished = new GameMainQuest() {
+            @Override public boolean isFinished() { return true; }
+        };
+        var gates = Map.of(133722953, 77113, 133723954, 77135, 133724958, 77136);
+        for (var gate : gates.entrySet()) {
+            int group = gate.getKey(), quest = gate.getValue();
+            guest.getQuestManager().getMainQuests().put(quest, finished);
+            assertFalse(OpenWorldSpawnHelper.maySpawnMonster(overworld, group, 1, 20090101));
+            host.getQuestManager().getMainQuests().put(quest, new GameMainQuest());
+            assertFalse(IceboundCamps.available(world, group));
+            host.getQuestManager().getMainQuests().put(quest, finished);
+            assertTrue(OpenWorldSpawnHelper.maySpawnMonster(overworld, group, 1, 20090101));
+            for (int other : gates.keySet())
+                assertEquals(group == other, IceboundCamps.available(world, other));
+            host.getQuestManager().getMainQuests().remove(quest);
+        }
+        for (int group : List.of(133719951, 133722952, 133724955, 133724956, 133724957,
+                133746003, 133722089, 133722152)) {
+            assertTrue(OpenWorldSpawnHelper.maySpawnMonster(overworld, group, 1, 20090101));
+        }
+    }
+
+    @Test
+    void iceboundMarkersUseTheCorrectUndergroundLayer() {
+        assertEquals(0, IceboundCamps.mapLayer(133719951));
+        assertEquals(0, IceboundCamps.mapLayer(133723954));
+        assertEquals(2901, IceboundCamps.mapLayer(133723301));
+        for (int group : List.of(133722952, 133722953)) assertEquals(3101, IceboundCamps.mapLayer(group));
+        assertEquals(3303, IceboundCamps.mapLayer(133724955));
+        for (int group : List.of(133724956, 133724957, 133724958))
+            assertEquals(3302, IceboundCamps.mapLayer(group));
+    }
+
+    @Test
+    void windriseOnlyReplaysItsEyeWhileTheQuestNeedsIt() {
+        var mondstadt = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD);
+        var data = JsonUtils.decode(
+                "{subId:37303,mainId:373,finishCond:[],failCond:[]}", QuestData.class);
+        replace(GameData.getQuestDataMap(), 37303, data);
+        var parent = new GameMainQuest() {
+            final Map<Integer, GameQuest> children = new java.util.HashMap<>();
+            @Override public Map<Integer, GameQuest> getChildQuests() { return children; }
+        };
+        var quest = new GameQuest(parent, data);
+        parent.getChildQuests().put(37303, quest);
+        host.getQuestManager().getMainQuests().put(373, parent);
+        assertFalse(OpenWorldSpawnHelper.maySpawnMonster(mondstadt, 133001305, 1307, 20020101));
+        quest.setState(QuestState.QUEST_STATE_UNFINISHED);
+        assertTrue(OpenWorldSpawnHelper.maySpawnMonster(mondstadt, 133001305, 1307, 20020101));
+        assertFalse(OpenWorldSpawnHelper.usesTimedMonsterCooldown(mondstadt, 133001305, 20020101));
+        quest.setState(QuestState.QUEST_STATE_FINISHED);
+        assertFalse(OpenWorldSpawnHelper.maySpawnMonster(mondstadt, 133001305, 1307, 20020101));
+        assertTrue(OpenWorldSpawnHelper.maySpawnMonster(mondstadt, 133001186, 1307, 20020101));
+        assertTrue(OpenWorldSpawnHelper.maySpawnMonster(mondstadt, 133001294, 1261, 20020101));
     }
 
     @Test
@@ -465,7 +918,7 @@ final class WorldInteractionRegressionTest {
         return new EntityGadget(scene, GADGET_ID, new Position());
     }
 
-    private <T> void replace(Map<Integer, T> map, int id, T value) {
+    private <K, T> void replace(Map<K, T> map, K id, T value) {
         var old = map.put(id, value);
         restore.add(() -> {
             if (old == null) map.remove(id);

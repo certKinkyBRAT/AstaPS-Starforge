@@ -578,6 +578,7 @@ public class EntityAvatar extends GameEntity {
                 emu.grasscutter.game.icecreature.IceCreatureAbilities.appendEmbryos(
                         this, abilityControlBlock, embryoId);
 
+        getPlayer().getBuffManager().getJinrenFlight().appendEmbryos(this, abilityControlBlock);
         return abilityControlBlock.build();
     }
 

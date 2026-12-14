@@ -1974,6 +1974,7 @@ public final class AbilityManager extends BasePlayerManager {
                     .add(data != null ? new Ability(data, avatar, player) : null);
         }
         emu.grasscutter.game.icecreature.IceCreatureAbilities.addInstances(player, avatar);
+        player.getBuffManager().getJinrenFlight().addInstances(avatar);
     }
 
     private void invokeAction(
@@ -2017,6 +2018,9 @@ public final class AbilityManager extends BasePlayerManager {
         var abilities = entity.getInstancedAbilities();
         int targetIndex = invoke.getHead().getInstancedAbilityId() - 1;
         if (targetIndex < 0) return;
+
+        if (entity instanceof EntityAvatar avatar && player.getBuffManager().getJinrenFlight()
+                .confirmAbility(avatar, targetIndex, abilityName)) return;
 
         while (abilities.size() < targetIndex) abilities.add(null);
 

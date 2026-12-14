@@ -135,6 +135,12 @@ public final class HandbookNavigation {
         }
 
         void consider(Spawn spawn, boolean live) {
+            if (spawn.type == IceboundCamps.MONSTER) {
+                // A nearby story or Ley Line enemy must never become a handbook destination.
+                if (!Objects.equals(InvestigationSpawnHelper.getInvestigationIdForGroup(spawn.group),
+                        IceboundCamps.INVESTIGATION)) return;
+                if (!IceboundCamps.available(player == null ? null : player.getWorld(), spawn.group)) return;
+            }
             Scene scene = player == null || player.getWorld() == null ? null : player.getWorld().getScenes().get(spawn.scene);
             if (player != null && player.getScene() != null && player.getScene().getId() == spawn.scene) scene = player.getScene();
             if (!live && scene != null) {

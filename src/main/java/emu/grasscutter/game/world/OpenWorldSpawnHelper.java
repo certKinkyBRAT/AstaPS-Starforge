@@ -110,6 +110,20 @@ public final class OpenWorldSpawnHelper {
         return item != null && isLocalSpecialty(item.getId()) ? item.getId() : 0;
     }
 
+    // Windrise's Eye belongs to quest 37303. Both the legacy grid and saved suite 2 can
+    // otherwise restore it after the objective has ended. Sucrose uses a separate group.
+    public static boolean maySpawnMonster(Scene scene, int groupId, int configId, int monsterId) {
+        if (monsterId == IceboundCamps.MONSTER && scene != null && scene.getId() == 3)
+            return IceboundCamps.available(scene.getWorld(), groupId);
+        if (groupId != 133001305 || configId != 1307 || monsterId != 20020101 || scene.getId() != 3)
+            return true;
+        var host = scene.getWorld().getHost();
+        var quest = host.getQuestManager().getQuestById(37303);
+        return quest != null
+                && quest.getState() == emu.grasscutter.game.quest.enums.QuestState.QUEST_STATE_UNFINISHED
+                && !quest.getMainQuest().isFinished();
+    }
+
     public static boolean usesTimedMonsterCooldown(Scene scene, int groupId, int monsterId) {
         return specialtyAnimalItemId(monsterId) > 0
                 || usesFixedMonsterCooldown(scene, groupId, monsterId);
@@ -165,6 +179,7 @@ public final class OpenWorldSpawnHelper {
     }
 
     public static boolean usesFixedMonsterCooldown(Scene scene, int groupId, int monsterId) {
+        if (groupId == 133001305 && monsterId == 20020101) return false;
         if (monsterId <= 0
                 || scene == null
                 || scene.getSceneType() != SceneType.SCENE_WORLD

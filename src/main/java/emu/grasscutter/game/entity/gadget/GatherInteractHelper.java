@@ -293,6 +293,9 @@ public final class GatherInteractHelper {
     public static boolean computeClientInteractEnabled(EntityGadget var0) {
         if (var0 == null) {
             return true;
+        } else if (var0.getContent() instanceof Electrogranum) {
+            return var0.isInteractEnabled()
+                    && var0.getState() == emu.grasscutter.scripts.constants.ScriptGadgetState.Default;
         } else {
             GatherData var1 = resolveGatherData(var0);
             if (isHardBreakFirstGather(var0, var1)) {

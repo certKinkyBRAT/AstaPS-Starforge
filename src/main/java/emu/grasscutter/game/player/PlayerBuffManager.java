@@ -16,6 +16,7 @@ import lombok.Getter;
 public final class PlayerBuffManager extends BasePlayerManager {
     private final List<PlayerBuff> pendingBuffs;
     private final Int2ObjectMap<PlayerBuff> buffs; // Server buffs
+    @Getter private final JinrenFlight jinrenFlight = new JinrenFlight();
     private int nextBuffUid;
 
     public PlayerBuffManager(Player player) {
@@ -56,6 +57,7 @@ public final class PlayerBuffManager extends BasePlayerManager {
 
         // Clear
         this.buffs.clear();
+        jinrenFlight.sync(getPlayer(), false);
     }
 
     /**
@@ -148,6 +150,8 @@ public final class PlayerBuffManager extends BasePlayerManager {
                                 ServerBuffChangeType.ServerBuffChangeType_ADD_SERVER_BUFF,
                                 buff));
 
+        if (buff.getGroupId() == JinrenFlight.BUFF_GROUP) jinrenFlight.sync(getPlayer(), true);
+
         // Dulin's Blood: ServerBuff alone is VFX-only; arm the smash GVs and ability for ice seals.
         try {
             if (buffId == emu.grasscutter.game.entity.gadget.ScarletQuartzCombatHelper.BUFF_ID
@@ -174,6 +178,7 @@ public final class PlayerBuffManager extends BasePlayerManager {
         PlayerBuff buff = this.buffs.remove(buffGroupId);
 
         if (buff != null) {
+            if (buffGroupId == JinrenFlight.BUFF_GROUP) jinrenFlight.sync(getPlayer(), false);
             getPlayer()
                     .sendPacket(
                             new PacketServerBuffChangeNotify(
@@ -196,8 +201,11 @@ public final class PlayerBuffManager extends BasePlayerManager {
     }
 
     public synchronized void onTick() {
-        // Skip if no buffs
-        if (this.buffs.isEmpty()) return;
+        // Jinren needs its listener before the first Electrogranum summon.
+        if (this.buffs.isEmpty()) {
+            jinrenFlight.sync(getPlayer(), false);
+            return;
+        }
 
         long currentTime = System.currentTimeMillis();
 
@@ -210,6 +218,7 @@ public final class PlayerBuffManager extends BasePlayerManager {
                     return true;
                 });
 
+        jinrenFlight.sync(getPlayer(), this.buffs.containsKey(JinrenFlight.BUFF_GROUP));
         if (this.pendingBuffs.size() > 0) {
             // Send packet
             getPlayer()

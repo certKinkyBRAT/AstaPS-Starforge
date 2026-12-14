@@ -24,6 +24,7 @@ import emu.grasscutter.game.dungeons.DungeonSettleListener;
 import emu.grasscutter.game.dungeons.challenge.WorldChallenge;
 import emu.grasscutter.game.dungeons.enums.DungeonPassConditionType;
 import emu.grasscutter.game.entity.*;
+import emu.grasscutter.game.entity.gadget.Electrogranum;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.managers.blossom.BlossomManager;
@@ -62,6 +63,8 @@ public class Scene {
     @Getter private final SceneData sceneData;
     @Getter private final List<Player> players;
     @Getter private final Map<Integer, GameEntity> entities;
+    // Only live suite members participate in targeting, including cross-group routes.
+    @Getter private final Set<EntityGadget> electrogranumGadgets = ConcurrentHashMap.newKeySet();
     @Getter private final Map<Integer, GameEntity> weaponEntities;
     @Getter private final Set<SpawnDataEntry> spawnedEntities;
     @Getter private final Set<SpawnDataEntry> deadSpawnedEntities;
@@ -377,6 +380,10 @@ public class Scene {
             erodedBossDefeated = false;
         }
         getEntities().put(entity.getId(), entity);
+        if (entity instanceof EntityGadget gadget
+                && (gadget.getContent() instanceof Electrogranum || Electrogranum.isSphere(gadget))) {
+            electrogranumGadgets.add(gadget);
+        }
         if (blossomManager != null) blossomManager.onSceneEntityCreated(entity);
         entity.onCreate();
         if (entity instanceof EntityBaseGadget gadget) {
@@ -470,6 +477,7 @@ public class Scene {
     private GameEntity removeEntityDirectly(GameEntity entity) {
         var removed = getEntities().remove(entity.getId());
         if (removed != null) {
+            if (removed instanceof EntityGadget) electrogranumGadgets.remove(removed);
             removed.onRemoved();
         }
         return removed;
@@ -945,6 +953,7 @@ public class Scene {
         entities.forEach((eid, e) -> {
             if (!e.isAlive()) {
                 this.getEntities().remove(eid);
+                if (e instanceof EntityGadget) electrogranumGadgets.remove(e);
             } else e.onTick(sceneTime);
         });
 
@@ -1251,6 +1260,8 @@ public class Scene {
                 GameEntity entity = null;
 
                 if (entry.getMonsterId() > 0) {
+                    if (!OpenWorldSpawnHelper.maySpawnMonster(
+                            this, group.getGroupId(), entry.getConfigId(), entry.getMonsterId())) continue;
                     int monsterId =
                             getSceneType() == SceneType.SCENE_WORLD
                                     ? WorldBossSpawnHelper.resolveEncounterMonster(
@@ -1602,6 +1613,10 @@ public class Scene {
                     this.getScriptManager(), groupInstance, suite);
 
             this.loadedGroups.add(group);
+            // The Lua counter only changes on the third delivery, never on a return visit.
+            if (group.id == CAPE_OATH_CONTROLLER && isCapeOathSolved()) {
+                unlockForce(CAPE_OATH_UPDRAFT);
+            }
         }
 
         this.scriptManager.meetEntities(entities);
@@ -1879,6 +1894,16 @@ public class Scene {
 
             scriptManager.refreshGroup(groupInstance, i.getSuite(), false);
         });
+    }
+
+    static final int CAPE_OATH_CONTROLLER = 133001117;
+    public static final int CAPE_OATH_UPDRAFT = 37;
+
+    /** The three Seelie groups credit the world owner's controller once each. */
+    public boolean isCapeOathSolved() {
+        if (getId() != 3) return false;
+        var controller = scriptManager.getCachedGroupInstances().get(CAPE_OATH_CONTROLLER);
+        return controller != null && controller.getCachedVariables().getOrDefault("key", 0) >= 3;
     }
 
     public void unlockForce(int force) {
