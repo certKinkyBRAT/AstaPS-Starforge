@@ -281,10 +281,7 @@ public class TowerManager extends BasePlayerManager {
      * retry on chamber 3 stays on chamber 3. Resets to the upper half with full chamber-start
      * HP/energy.
      */
-    public void restartCurrentChamber() {
-        int floorId = getTowerData().currentFloorId;
-        if (floorId <= 0) return;
-
+    private void resetChamberAttempt() {
         cancelHalfTransition();
         abyssCarryRemainingSeconds = 0;
         inProgress = false;
@@ -295,7 +292,16 @@ public class TowerManager extends BasePlayerManager {
 
         // Stay on this chamber; always retry from the upper half.
         getTowerData().abyssTempTeamIndex = 0;
+        getTowerData().selectedTowerBuffId = 0;
         resetTowerScriptStage();
+    }
+
+    public synchronized void restartCurrentChamber() {
+        int floorId = getTowerData().currentFloorId;
+        if (floorId <= 0) return;
+
+        restoreClearedChamber();
+        resetChamberAttempt();
 
         try {
             player.getTeamManager().useTemporaryTeam(0);
@@ -984,10 +990,20 @@ public class TowerManager extends BasePlayerManager {
         player.sendPacket(new PacketTowerEnterLevelRsp());
     }
 
+    private void restoreClearedChamber() {
+        // Settlement queues Continue before the player has chosen a button.
+        if (clearedChamberRecord != null && clearedChamberScene == player.getScene()
+                && clearedChamberRecord.getCurFloorId() == getCurrentFloorId()) {
+            getTowerData().currentLevel = clearedChamberRecord.getCurLevelIndex() - 1;
+        }
+    }
+
     /** Only process the queued destination when the client requests entry. */
-    TowerLevelData prepareRequestedLevel(boolean restartFloor) {
-        if (forceChamberOneOnEnter || restartFloor) {
+    TowerLevelData prepareRequestedLevel(boolean retry) {
+        if (forceChamberOneOnEnter) {
             applyFloorStart(getCurrentFloorId());
+        } else if (retry) {
+            restoreClearedChamber();
         } else if (getTowerData().currentLevel >= LEVELS_PER_FLOOR) {
             int next = getNextFloorId();
             if (next == 0) return null;
@@ -1011,7 +1027,11 @@ public class TowerManager extends BasePlayerManager {
         int previousFloorId = towerData.currentFloorId;
         int previousLevel = towerData.currentLevel;
         int previousLevelId = towerData.currentLevelId;
-        var levelData = prepareRequestedLevel(restartFloor);
+        // On the floor selection screen this flag starts a fresh floor. Inside the
+        // dungeon ESC uses the same flag to retry this chamber from its first half.
+        boolean retry = restartFloor && TowerAbyssFix.isInTowerDungeon(player);
+        if (restartFloor && !retry) applyFloorStart(previousFloorId);
+        var levelData = prepareRequestedLevel(retry);
         if (levelData == null) {
             // No level means no dungeon to hand off to; entering would NPE on the way in.
             Grasscutter.getLogger()
@@ -1044,6 +1064,7 @@ public class TowerManager extends BasePlayerManager {
         }
 
         clearAwaitingTeamReconfigure();
+        if (retry) resetChamberAttempt();
         forceChamberOneOnEnter = false;
         if (towerData.entryScene == 0) towerData.entryScene = player.getSceneId();
         // Resolve abyssal moon blessing / floor LevelEntity before handoff so enter-scene ability
@@ -1075,7 +1096,8 @@ public class TowerManager extends BasePlayerManager {
         // blessing.
         notifyTowerLevelEntityAbilities();
 
-        if (restartFloor || previousFloorId != getCurrentFloorId())
+        if (retry) towerData.chamberCheckpoint = towerData.currentLevel > 0;
+        else if (restartFloor || previousFloorId != getCurrentFloorId())
             towerData.chamberCheckpoint = false;
         towerData.resumeAbyssOnLogin = true;
         var buffOfferings = rollCurrentChamberBuffs();

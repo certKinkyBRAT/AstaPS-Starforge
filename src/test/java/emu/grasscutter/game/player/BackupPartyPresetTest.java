@@ -5,12 +5,15 @@ import static org.junit.jupiter.api.Assertions.*;
 import emu.grasscutter.GameConstants;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.command.commands.TeamCommand;
+import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.avatar.AvatarStorage;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketHandler;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.AddBackupAvatarTeamRspOuterClass.AddBackupAvatarTeamRsp;
 import emu.grasscutter.net.proto.AvatarTeamAllDataNotifyOuterClass.AvatarTeamAllDataNotify;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
+import emu.grasscutter.net.proto.SavePartyPresetRspOuterClass.SavePartyPresetRsp;
 import emu.grasscutter.server.game.GameServerPacketHandler;
 import emu.grasscutter.server.game.GameSession;
 import java.util.ArrayList;
@@ -20,6 +23,46 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 @ExtendWith(ServerResourceFixture.class)
 final class BackupPartyPresetTest {
+    @Test
+    void challengePickerSavesTheSelectedHalfOnceWithoutSwitchingTeams() throws Exception {
+        var player = new RecordingPlayer();
+        var guids = List.of(0x300000001L, 0x300000071L, 0x300000073L, 0x30000003bL);
+        for (long guid : guids) {
+            int id = 10000000 + (int) guid;
+            player.storage.getAvatars().put(id, new Avatar() {
+                @Override public long getGuid() { return guid; }
+                @Override public int getAvatarId() { return id; }
+            });
+        }
+        var replies = new ArrayList<BasePacket>();
+        var session = new GameSession(null) {
+            @Override public void send(BasePacket packet) { replies.add(packet); }
+        };
+        session.setPlayer(player);
+        session.setState(GameSession.SessionState.ACTIVE);
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        byte[] tap = java.util.HexFormat.of().parseHex("7a148180808030f180808030f380808030bb80808030");
+        for (int i = 0; i < 2; i++) {
+            router.handle(session, 26362, new byte[0], tap);
+            assertEquals(27059, replies.getLast().getOpcode());
+            var result = SavePartyPresetRsp.parseFrom(replies.getLast().getData());
+            assertEquals(0, result.getRetcode());
+            assertEquals(guids, result.getAvatarGuidListList());
+        }
+        var update = AvatarTeamAllDataNotify.parseFrom(player.update.getData());
+        assertEquals(1, update.getCurAvatarTeamId());
+        assertEquals(List.of(5), update.getBackupAvatarTeamOrderListList());
+        assertEquals(guids, update.getAvatarTeamMapOrThrow(5).getAvatarGuidListList());
+        assertEquals(List.of(10000001, 10000113, 10000115, 10000059),
+                player.manager.getTeams().get(5).getAvatars());
+        assertEquals(Retcode.RET_FAIL, player.manager.savePartyPreset(List.of()));
+        assertEquals(Retcode.RET_FAIL, player.manager.savePartyPreset(List.of(42L)));
+        assertEquals(Retcode.RET_FAIL, player.manager.savePartyPreset(List.of(guids.getFirst(), guids.getFirst())));
+        player.storage.getAvatarByGuid(guids.getFirst()).setTrialAvatarId(12);
+        assertEquals(Retcode.RET_FAIL, player.manager.savePartyPreset(guids));
+        assertEquals(1, player.saves);
+    }
+
     @Test
     void plusButtonSavesOnePresetAndAcknowledgesEvenWhenFull() throws Exception {
         var router = new GameServerPacketHandler(PacketHandler.class);
@@ -86,6 +129,12 @@ final class BackupPartyPresetTest {
     }
 
     private static final class RecordingPlayer extends Player {
+        private final AvatarStorage storage = new AvatarStorage(this) {
+            @Override public Avatar getAvatarByGuid(long guid) {
+                return getAvatars().values().stream().filter(a -> a.getGuid() == guid).findFirst().orElse(null);
+            }
+        };
+        @Override public AvatarStorage getAvatars() { return storage; }
         private final TeamManager manager = new TeamManager(this);
         private BasePacket update;
         private int saves;

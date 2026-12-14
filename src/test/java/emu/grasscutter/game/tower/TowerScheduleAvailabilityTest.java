@@ -525,6 +525,28 @@ public final class TowerScheduleAvailabilityTest {
 
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
+        "9,1,true", "9,2,true", "9,3,true", "12,3,true", "12,2,false", "11,3,false"
+    })
+    void retryTargetsTheDisplayedChamberAndPreservesTheBestClear(
+            int floor, int chamber, boolean settled) throws Exception {
+        var player = inTower(floor);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        tower.rememberAbyssTeams(List.of(List.of(11L), List.of(22L)), 1);
+        int level = tower.getCurrentLevelId();
+        var record = tower.getRecordMap().computeIfAbsent(2000 + floor, TowerLevelRecord::new);
+        record.setLevelStars(level, 3);
+        if (settled) tower.notifyCurLevelRecordChangeWhenDone(2);
+
+        assertEquals(level, tower.prepareRequestedLevel(true).getId());
+        assertEquals(chamber, tower.getCurrentLevel());
+        assertEquals(2000 + floor, tower.getCurrentFloorId());
+        assertEquals(3, record.getLevelStars(level));
+        assertTrue(record.hasPassedLevel(level));
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
         "9,1,true,1,0", "9,2,true,1,0", "9,3,true,2,2010",
         "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
     })

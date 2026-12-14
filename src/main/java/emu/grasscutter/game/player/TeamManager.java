@@ -1307,10 +1307,36 @@ public final class TeamManager extends BasePlayerDataManager {
 
     /** Returns the new preset ID, or zero when all backup slots are in use. */
     public synchronized int addNewCustomTeam() {
+        return addBackupTeam(new TeamInfo());
+    }
+
+    /** The challenge picker sends the selected half, which may differ from the active team. */
+    public synchronized Retcode savePartyPreset(List<Long> guids) {
+        if (guids.isEmpty() || guids.size() > GAME_OPTIONS.avatarLimits.singlePlayerTeam) {
+            return Retcode.RET_FAIL;
+        }
+        var preset = new TeamInfo();
+        for (long guid : guids) {
+            var avatar = player.getAvatars().getAvatarByGuid(guid);
+            if (avatar == null || avatar.isTrialAvatar() || !preset.addAvatar(avatar)) {
+                return Retcode.RET_FAIL;
+            }
+        }
+        // A double tap must not consume another slot. Order matters for the starting avatar.
+        for (var team : teams.values()) {
+            if (team.getAvatars().equals(preset.getAvatars())) {
+                player.sendPacket(new PacketAvatarTeamAllDataNotify(player));
+                return Retcode.RET_SUCC;
+            }
+        }
+        return addBackupTeam(preset) == 0 ? Retcode.RET_FULL_BACKUP_TEAM : Retcode.RET_SUCC;
+    }
+
+    private int addBackupTeam(TeamInfo preset) {
         for (int id = GameConstants.DEFAULT_TEAMS + 1; id <= GameConstants.MAX_TEAMS; id++) {
             if (this.teams.containsKey(id)) continue;
 
-            this.teams.put(id, new TeamInfo());
+            this.teams.put(id, preset);
             player.save();
             player.sendPacket(new PacketAvatarTeamAllDataNotify(player));
             return id;
