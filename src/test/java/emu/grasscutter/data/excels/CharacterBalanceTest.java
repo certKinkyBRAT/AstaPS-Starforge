@@ -73,27 +73,29 @@ class CharacterBalanceTest {
         skill.onLoad();
         assertEquals(10f, skill.getParamList()[2]);
         assertEquals(10f, skill.getParamListMap().getFloat("3"));
-        assertEquals(6.90597f, skill.getParamList()[3], 0.00001f);
-        assertEquals(5.90597f, skill.getParamListMap().getFloat("1"), 0.00001f);
+        assertEquals(8.20597f, skill.getParamList()[3], 0.00001f);
+        assertEquals(7.20597f, skill.getParamListMap().getFloat("1"), 0.00001f);
         var skillData = gson.fromJson("{\"id\":10492,\"cdTime\":18}", AvatarSkillData.class);
         assertEquals(10f, skillData.getCdTime());
     }
 
     @Test
-    void yoimiyaNormalAttackBuffOnlyChangesHitsTwoThreeAndFive() {
+    void yoimiyaBuffsHitsTwoThreeFiveAndLeavesClientKindlingAndAimedShotsNative() {
         var skill = gson.fromJson(
                 """
                 {"proudSkillId":493110,"proudSkillGroupId":4931,
-                 "paramList":[0.6,1.2,1.5,0.8,1.8,2],"addProps":[]}
+                 "paramList":[0.6,1.2,1.5,0.8,1.8,2,2.232,0.2952,1.12336],"addProps":[]}
                 """,
                 ProudSkillData.class);
         skill.onLoad();
         org.junit.jupiter.api.Assertions.assertArrayEquals(
-                new float[] {0.6f, 3.7f, 4f, 0.8f, 4.3f, 2f}, skill.getParamList(), 0.00001f);
+                new float[] {0.6f, 3.7f, 4f, 0.8f, 4.3f, 2f, 2.232f, 0.2952f, 1.12336f},
+                skill.getParamList(), 0.00001f);
+        assertEquals(0.2952f, skill.getParamListMap().getFloat("8"), 0.00001f);
     }
 
     @Test
-    void yoimiyaBurstMultiplierOnlyChangesAurousBlazeExplosion() {
+    void yoimiyaBurstAddsSeventyFivePointsPerLevelToBothHitsButKeepsTiming() {
         var skill = gson.fromJson(
                 """
                 {"proudSkillId":493913,"proudSkillGroupId":4939,
@@ -101,8 +103,8 @@ class CharacterBalanceTest {
                 """,
                 ProudSkillData.class);
         skill.onLoad();
-        assertEquals(2.703f, skill.getParamList()[0]);
-        assertEquals(12.9625f, skill.getParamListMap().getFloat("2"), 0.00001f);
+        assertEquals(12.453f, skill.getParamList()[0], 0.00001f);
+        assertEquals(12.3425f, skill.getParamListMap().getFloat("2"), 0.00001f);
         assertEquals(2f, skill.getParamList()[2]);
         assertEquals(10f, skill.getParamList()[3]);
     }

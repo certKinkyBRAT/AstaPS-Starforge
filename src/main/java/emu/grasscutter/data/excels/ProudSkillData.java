@@ -64,12 +64,15 @@ public class ProudSkillData extends GameResource {
                 && paramList.length > SKILL_COOLDOWN_PARAM_INDEX) {
             paramList[SKILL_COOLDOWN_PARAM_INDEX] = 10f;
             // The first slot drives the arrow. The fourth includes its baseline 100%.
-            float arrowBonus = (proudSkillId % 100) * 0.40f;
+            float arrowBonus = (proudSkillId % 100) * 0.50f;
             paramList[0] += arrowBonus;
             if (paramList.length > 3) paramList[3] += arrowBonus;
         }
         if (proudSkillGroupId == YOIMIYA_BURST_GROUP_ID && paramList.length > 1) {
-            paramList[1] *= 5f;
+            // Initial burst and Aurous Blaze share the same additive talent bonus.
+            float burstBonus = (proudSkillId % 100) * 0.75f;
+            paramList[0] += burstBonus;
+            paramList[1] += burstBonus;
         }
         if (proudSkillGroupId == YOIMIYA_NORMAL_ATTACK_GROUP_ID && paramList.length >= 5) {
             float bonus = (proudSkillId % 100) * 0.25f;
