@@ -605,6 +605,10 @@ public final class GameData {
             refreshPolicyExcelConfigDataMap = new Int2ObjectOpenHashMap<>();
 
     @Getter
+    private static final Int2ObjectMap<AvatarExtraLevelData> avatarExtraLevelDataMap =
+            new Int2ObjectOpenHashMap<>();
+
+    @Getter
     private static final Int2ObjectMap<AvatarPromoteData> avatarPromoteDataMap =
             new Int2ObjectOpenHashMap<>();
 

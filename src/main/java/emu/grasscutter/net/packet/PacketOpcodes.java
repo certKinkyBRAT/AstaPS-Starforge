@@ -2598,7 +2598,9 @@ public final class PacketOpcodes {
     // public static final int UgcDungeonSwitchRoomInviteReplyNotify = 25523;
     public static final int HomeResourceTakeFetterExpRsp = 3653; // 7.1: 27825
     // public static final int OPGNOFMAAGF = 23786;
-    public static final int _AvatarExtraLevelUpgradeRsp = 0; // 7.2 CmdId unknown (7.1: 5633)
+    public static final int AvatarExtraLevelUpgradeReq = 3595; // 7.2 NKBLPIOJGAO
+    public static final int _AvatarExtraLevelUpgradeRsp = 5936; // 7.2 MNEKCLMPMHB
+    public static final int AvatarExtraLevelNotify = 28743; // 7.2 LPHDLEANGAO
     // public static final int JAPMAEHMHPG = 25902;
     public static final int ActivityScheduleInfoNotify = 23766; // 7.1: 2516
     public static final int TakeOfferingLevelRewardReq = 26724; // 7.1: 5745

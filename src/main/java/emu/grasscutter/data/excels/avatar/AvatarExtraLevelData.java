@@ -1,13 +1,13 @@
-/*
- * Decompiled with CFR 0.152.
- */
-package emu.grasscutter.game.avatar;
+package emu.grasscutter.data.excels.avatar;
 
 import com.google.gson.annotations.SerializedName;
+import emu.grasscutter.data.GameResource;
+import emu.grasscutter.data.ResourceType;
 import emu.grasscutter.data.common.ItemParamData;
 import java.util.List;
 
-public final class AvatarExtraLevelConfig {
+@ResourceType(name = "AvatarExtraLevelExcelConfigData.json")
+public final class AvatarExtraLevelData extends GameResource {
     @SerializedName(
             value = "DEJBOJMHHJB",
             alternate = {"GGCNFKENPPB", "LFKJOBPEIKM"})
@@ -20,7 +20,8 @@ public final class AvatarExtraLevelConfig {
 
     private List<ItemParamData> costItems;
 
-    public int getFromLevel() {
+    @Override
+    public int getId() {
         return this.fromLevel;
     }
 
