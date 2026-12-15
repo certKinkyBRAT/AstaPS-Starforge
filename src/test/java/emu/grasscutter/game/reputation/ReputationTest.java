@@ -438,7 +438,7 @@ class ReputationTest {
     }
 
     @Test
-    void onlyMatchingManualClaimPaysAndPaidOffersDisappear() {
+    void onlyMatchingManualClaimPaysAndRefreshesAllThreeOffers() {
         var rep = player.getReputation();
         rep.refresh();
         var city = get(1);
@@ -463,9 +463,17 @@ class ReputationTest {
         assertArrayEquals(new byte[] {1}, sent.getFirst().getHeader());
         assertFalse(ProtoWire.parse(sent.getFirst().getData()).containsKey(2));
         var offers = ProtoWire.parse(last.getData());
-        assertEquals(2, offers.get(9).size());
+        assertEquals(3, offers.get(9).size());
+        for (int i = 0; i < 3; i++) {
+            var row = ProtoWire.parse((byte[]) offers.get(9).get(i));
+            assertEquals(List.of(2), ProtoWire.asUint32List(row.get(12)));
+            var pair = ProtoWire.parse((byte[]) row.get(1).getFirst());
+            assertEquals(List.of(4 + i), ProtoWire.asUint32List(pair.get(4)));
+        }
         assertFalse(offers.containsKey(2));
         assertTrue(ReputationPackets.handle(player, 25097, null, claim));
+        assertTrue(ReputationPackets.handle(player, 22553, null, bountyRequest(city, 3, false)));
+        assertEquals(rotation(1, 1), rep.offersFor(city));
         assertNull(rep.bountyBoard());
         assertEquals(1, grants);
         assertEquals(200, rep.rank(city).exp());
@@ -561,7 +569,8 @@ class ReputationTest {
                     assertTrue(rep.collect());
                     assertFalse(rep.collect());
                     assertEquals(before + 1, grants);
-                    assertFalse(rep.startBounty(b, slot));
+                    if (b.city()) assertNotEquals(b.hunts(), rep.offersFor(b).hunts());
+                    else assertFalse(rep.startBounty(b, slot));
                     assertEquals(1, rep.bountyCount());
                     scene.getEntities().clear();
                 } finally {
@@ -570,6 +579,65 @@ class ReputationTest {
                 }
             }
         }
+    }
+
+    @Test
+    void cityBoardsAllowThreeSuccessiveFiveStarBountiesAndKeepTheWeeklyCap() {
+        for (int city = 1; city <= 5; city++) {
+            state.clear();
+            var rep = player.getReputation();
+            rep.refresh();
+            var seen = new HashSet<Integer>();
+            for (int round = 0; round < 3; round++) {
+                var board = rep.offersFor(get(city));
+                for (var job : board.hunts()) assertTrue(seen.add(job.refresh()));
+                assertTrue(board.area().contains(board.site()));
+                var hunt = board.hunts().get(2);
+                int id = hunt.monster();
+                var old = GameData.getMonsterDataMap().put(id, JsonUtils.decode(
+                        "{id:" + id + ",hpBase:50,type:MONSTER_ORDINARY}", MonsterData.class));
+                try {
+                    assertTrue(ReputationPackets.handle(player, 22553, null, bountyRequest(board, 3, false)));
+                    assertEquals(hunt, rep.hunt());
+                    assertEquals(board, new Reputation(player, new HashMap<>(state)).bountyBoard());
+                    assertEquals(20887, last.getOpcode());
+                    assertArrayEquals(board.area().center().toProto().toByteArray(),
+                            (byte[]) ProtoWire.parse(last.getData()).get(6).getFirst());
+                    state.put("jobDefeated", 1);
+                    assertEquals(board, rep.offersFor(get(city)));
+                    assertTrue(ReputationPackets.handle(player, 25097, null, bountyRequest(board, 3, true)));
+                    assertEquals(round + 1, rep.bountyCount());
+                    assertNull(rep.hunt());
+                    assertEquals(3, ProtoWire.parse(last.getData()).get(9).size());
+                } finally {
+                    if (old == null) GameData.getMonsterDataMap().remove(id);
+                    else GameData.getMonsterDataMap().put(id, old);
+                }
+            }
+            assertFalse(rep.startBounty(get(city), 3));
+            assertFalse(rep.startBounty(get(city == 1 ? 2 : 1), 1));
+            state.put("week", 0);
+            rep.refresh();
+            assertEquals(0, rep.bountyCount());
+            assertEquals(get(city), rep.offersFor(get(city)));
+        }
+    }
+
+    @Test
+    void legacyPaymentsRotateWithoutMovingAnExistingHunt() {
+        state.put("week", Reputation.week(LocalDateTime.now()));
+        state.put("jobBounties", 1);
+        state.put("jobDone1_6", 1);
+        var rep = new Reputation(player, state);
+        assertEquals(rotation(1, 1), rep.offersFor(get(1)));
+        assertEquals(get(2), rep.offersFor(get(2)));
+        state.put("jobRegion", 1);
+        state.put("jobDifficulty", 2);
+        assertEquals(get(1), rep.offersFor(get(1)));
+        state.put("jobDefeated", 1);
+        assertTrue(rep.collect());
+        assertEquals(rotation(1, 2), rep.offersFor(get(1)));
+        assertEquals(2, rep.bountyCount());
     }
 
     @Test

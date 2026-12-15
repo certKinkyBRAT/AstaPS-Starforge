@@ -213,11 +213,10 @@ public final class ReputationPackets {
     }
 
     static void offers(Player player, byte[] header, Board b, Reputation rep) {
+        b = rep.offersFor(b);
         var out = fields(4, b.id(), 11, rep.bountyCount(), 14, rep.nextReset());
         for (int i = 0; i < 3; i++) {
             var job = b.hunts().get(i);
-            // SUCC shows the Claim Rewards button. Paid offers leave the weekly list.
-            if (rep.done(b, 4 + i)) continue;
             boolean selected = b.equals(rep.bountyBoard()) && job.equals(rep.hunt());
             boolean active = selected && rep.value("jobDefeated") == 0;
             var row = fields(14, b.id(), 12, active ? 1 : selected ? 3 : 2);
@@ -296,12 +295,12 @@ public final class ReputationPackets {
             synchronized (rep) {
                 int city = number(req, claim ? 7 : 1);
                 if (city < 1 || city > 5) return false;
-                var b = get(city);
+                rep.refresh();
+                var b = rep.offersFor(get(city));
                 for (int i = 0; i < 3; i++) {
                     var job = b.hunts().get(i);
                     if (!matches(req.get(claim ? 6 : 4), job)) continue;
                     if (claim) {
-                        rep.refresh();
                         int code = Retcode.RET_HUNTING_NOT_TAKE_OFFER_VALUE;
                         if (b.equals(rep.bountyBoard()) && job.equals(rep.hunt())
                                 && rep.value("jobDefeated") != 0) {
@@ -313,18 +312,35 @@ public final class ReputationPackets {
                         offers(player, null, b, rep);
                     } else {
                         boolean ok = rep.acceptBounty(b, i + 1);
-                        var out = fields(8, city, 3,
-                                ok ? 0 : Retcode.RET_HUNTING_HAS_UNFINISHED_OFFER_VALUE);
+                        int error = rep.bountyCount() >= 3
+                                ? Retcode.RET_HUNTING_ALREADY_FINISH_OFFER_LIMIT_VALUE
+                                : Retcode.RET_HUNTING_HAS_UNFINISHED_OFFER_VALUE;
+                        var out = fields(8, city, 3, ok ? 0 : error);
                         writeBytes(out, 9, pair(job));
                         send(player, PacketOpcodes.TakeHuntingOfferRsp, header, out);
                         if (ok) rep.syncBounty();
                     }
                     return true;
                 }
+                // A delayed button press can refer to the board before a successful claim.
+                // Acknowledge it without applying it to the new offer at the same difficulty.
+                var stale = req.get(claim ? 6 : 4);
+                var previous = java.util.stream.IntStream.range(0, 3)
+                        .mapToObj(round -> rotation(city, round))
+                        .flatMap(board -> board.hunts().stream())
+                        .filter(job -> matches(stale, job))
+                        .findFirst();
+                if (previous.isEmpty()) return false;
+                var out = fields(claim ? 5 : 8, city, claim ? 2 : 3,
+                        Retcode.RET_HUNTING_NOT_TAKE_OFFER_VALUE);
+                writeBytes(out, claim ? 4 : 9, pair(previous.get()));
+                send(player, claim ? PacketOpcodes.GetHuntingOfferRewardRsp
+                        : PacketOpcodes.TakeHuntingOfferRsp, header, out);
+                offers(player, null, b, rep);
+                return true;
             }
         } catch (IllegalArgumentException malformed) {
             return false;
         }
-        return false;
     }
 }

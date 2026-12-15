@@ -10,7 +10,9 @@ From Adventure Rank 25, the first five cities offer their introduction once the 
 
 ### Bounties
 
-Accept a bounty and enter the yellow search circle to start the ten-minute countdown. Defeating the target ends tracking. Return to the city's reputation desk and select **Bounties → Claim Rewards** to receive the payout and reputation progress. A completed bounty waits for your claim across reconnects and weekly resets. Claim it before taking another. Paid offers leave the list until the weekly reset.
+Accept a bounty and enter the yellow search circle to start the ten-minute countdown. Defeating the target ends tracking. Return to the city's reputation desk and select **Bounties → Claim Rewards** to receive the payout and reputation progress. A completed bounty waits for your claim across reconnects and weekly resets. Claim it before taking another.
+
+Each successful claim refreshes all three offers in that city. You can choose the same difficulty again, including three five-star bounties in a week. Switching cities, abandoning a hunt, or reopening the menu keeps the current offers and the shared weekly count.
 
 Reputation chat details are available on demand with `/rep`. For boards without a city menu, use `/rep collect` after defeating the target.
 
@@ -50,7 +52,7 @@ For a first run in Mondstadt, use the following commands. Substitute a board ID 
 | `/rep collect` | Claims a completed bounty once. |
 | `/rep claim 1 2` | Claims Mondstadt rank 2 once you reach it. The last number here is the rank. |
 
-Each week allows three deliveries and three bounties shared across all boards. Each slot pays once per board per week. The reset is Monday at 4 AM server time. You can hold up to three deliveries and one bounty at once. Use `/rep cancel ID SLOT` for a delivery or `/rep abandon` for an active bounty. If your inventory fills, make space and retry the claim.
+Each week allows three deliveries and three bounties shared across all boards. Each delivery slot pays once per board per week. The reset is Monday at 4 AM server time. You can hold up to three deliveries and one bounty at once. Use `/rep cancel ID SLOT` for a delivery or `/rep abandon` for an active bounty. If your inventory fills, make space and retry the claim.
 
 The first five cities use 7.2 delivery quests. Native city menu handling is experimental because several 7.2 packet IDs are uncertain. Use chat for all boards, including Natlan tribal donations and the two northern boards. Hunts start at the final target without clue stages. The two northern boards use local jobs and award one stage per six completions. Snezhnaya stage 3 uses the preview items because its server reward row is absent. Two TCG card backs remain in inventory until the server supports their unlock action.
 

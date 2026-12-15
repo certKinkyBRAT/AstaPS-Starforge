@@ -33,14 +33,11 @@ public final class ReputationBoard {
             String name,
             int token,
             Position site,
+            SearchArea area,
             List<Delivery> requests,
             List<Hunt> hunts) {
         public boolean city() {
             return id >= 1 && id <= 5;
-        }
-
-        SearchArea area() {
-            return CITY_AREAS.get(id);
         }
 
         public boolean tribe() {
@@ -89,6 +86,27 @@ public final class ReputationBoard {
     }
 
     private static final Map<Integer, Board> BOARDS = new LinkedHashMap<>();
+    private static final Map<Integer, List<Board>> ROTATIONS = new HashMap<>();
+
+    static Board rotation(int id, int round) {
+        var boards = ROTATIONS.get(id);
+        return boards == null ? get(id) : boards.get(Math.floorMod(round, boards.size()));
+    }
+
+    private static List<Hunt> hunts(int firstRefresh, int... targets) {
+        return List.of(
+                new Hunt(firstRefresh, targets[0], targets[1]),
+                new Hunt(firstRefresh + 1, targets[2], targets[3]),
+                new Hunt(firstRefresh + 2, targets[4], targets[5]));
+    }
+
+    private static void rotate(int id, int firstRefresh, Position center, int radius, Position site,
+            int... targets) {
+        var b = get(id);
+        var rounds = ROTATIONS.computeIfAbsent(id, key -> new ArrayList<>(List.of(b)));
+        rounds.add(new Board(id, b.name(), b.token(), site, new SearchArea(center, radius),
+                b.requests(), hunts(firstRefresh, targets)));
+    }
 
     private static void add(
             int id,
@@ -99,7 +117,6 @@ public final class ReputationBoard {
             int firstRefresh,
             int... targets) {
         var deliveries = new ArrayList<Delivery>();
-        var hunts = new ArrayList<Hunt>();
         for (int i = 0; i < 3; i++) {
             int offset = 4 * i;
             deliveries.add(
@@ -108,10 +125,9 @@ public final class ReputationBoard {
                             items[offset + 1],
                             items[offset + 2],
                             items[offset + 3]));
-            hunts.add(new Hunt(firstRefresh + i, targets[i * 2], targets[i * 2 + 1]));
         }
-        BOARDS.put(
-                id, new Board(id, name, token, site, List.copyOf(deliveries), List.copyOf(hunts)));
+        BOARDS.put(id, new Board(id, name, token, site, CITY_AREAS.get(id),
+                List.copyOf(deliveries), hunts(firstRefresh, targets)));
     }
 
     private static void tribe(int n, String name, Position pos, int first, int monster) {
@@ -207,6 +223,29 @@ public final class ReputationBoard {
                 23020101,
                 35001,
                 23050101);
+        // HuntingRefresh triples, HuntingRegion circles and the first safe destination
+        // point from scene 3. Fontaine's destination scripts are absent, so use the centers.
+        rotate(1, 4, new Position(1385.6f, 242.3f, -1523.7f), 120, new Position(1394, 235, -1548),
+                10009, 21020201, 20002, 22010201, 30004, 24010201);
+        rotate(1, 7, new Position(2198, 249, -1627.2f), 120, new Position(2175, 248, -1609),
+                10014, 22010101, 20015, 21020201, 30003, 24010101);
+        rotate(2, 16, new Position(386.9f, 174.5f, 854.8f), 120, new Position(401, 181, 876),
+                10012, 21020301, 20004, 26030101, 30008, 21020501);
+        rotate(2, 19, new Position(1621.6f, 287, 412), 120, new Position(1687, 282, 327),
+                10019, 22010301, 20001, 22010101, 30005, 24010201);
+        rotate(3, 28, new Position(-2877, 199, -4275), 90, new Position(-2846, 201, -4288),
+                13004, 21020201, 23006, 24010101, 33003, 25100101);
+        rotate(3, 31, new Position(-3507, 200, -2794), 110, new Position(-3511, 207, -2805),
+                13003, 22010301, 23005, 22010401, 33006, 25100201);
+        rotate(4, 40, new Position(-1014, 271, 3887), 90, new Position(-1011, 270, 3888),
+                14002, 21020201, 24002, 22050201, 34005, 25310101);
+        rotate(4, 43, new Position(-698, 206, 2768), 90, new Position(-697, 207, 2767),
+                14003, 25310301, 24007, 23020101, 34010, 24010301);
+        rotate(5, 64, new Position(4028, 440, 4533), 70, new Position(4028, 440, 4533),
+                15003, 21020201, 25006, 24010101, 35002, 24065801);
+        rotate(5, 67, new Position(2724, 446, 4090), 70, new Position(2724, 446, 4090),
+                15005, 22010301, 25004, 24060801, 35011, 24010301);
+
         tribe(1, "Scions of the Canopy", new Position(-2198, 250, 7736), 1001, 21020801);
         tribe(2, "People of the Springs", new Position(-1669, 59, 8264), 2001, 25510401);
         tribe(3, "Children of Echoes", new Position(-2488, 239, 9012), 3001, 23020101);

@@ -104,7 +104,7 @@ public final class ReputationCommand implements CommandHandler {
             }
             if (!success)
                 say(
-                        "Check your active job, materials, slot (1–3) and weekly limit. Each slot pays once per week.");
+                        "Check your active job, materials, slot (1–3) and weekly limit.");
             else say("Done.");
         }
     }

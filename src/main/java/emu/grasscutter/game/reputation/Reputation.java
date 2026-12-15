@@ -112,12 +112,12 @@ public final class Reputation {
         }
         // Delivered materials and defeated targets can still be awaiting inventory space.
         // Carry those payouts without consuming a slot from the new week.
-        state.keySet().removeIf(key -> key.startsWith("jobDone"));
+        state.keySet().removeIf(key -> key.startsWith("jobDone") || key.startsWith("jobRound"));
         state.remove("jobRequests");
         state.remove("jobBounties");
         state.remove("jobDeadline");
         if (value("jobDefeated") != 0) state.put("jobDefeated", 2);
-        else state.remove("jobRegion");
+        else clearBounty();
         state.put("week", week);
         owner.save();
     }
@@ -174,7 +174,30 @@ public final class Reputation {
     }
 
     public Board bountyBoard() {
-        return get(value("jobRegion"));
+        return rotation(value("jobRegion"), value("jobHuntRound"));
+    }
+
+    // Older saves recorded each paid difficulty separately. They only ever offered
+    // the original targets, so a missing jobHuntRound always means the first set.
+    private int nextRound(Board board) {
+        if (!board.city()) return 0;
+        String key = "jobRound" + board.id();
+        if (state.containsKey(key)) return value(key);
+        int paid = 0;
+        for (int slot = 4; slot <= 6; slot++) if (done(board, slot)) paid++;
+        return paid;
+    }
+
+    Board offersFor(Board board) {
+        if (value("jobRegion") == board.id()) return bountyBoard();
+        return rotation(board.id(), nextRound(board));
+    }
+
+    private void clearBounty() {
+        state.remove("jobRegion");
+        state.remove("jobHuntRound");
+        state.remove("jobDifficulty");
+        state.remove("jobDeadline");
     }
 
     Hunt hunt() {
@@ -369,10 +392,13 @@ public final class Reputation {
                 || difficulty > 3
                 || bountyCount() >= 3
                 || hunt() != null
-                || done(board, 3 + difficulty)) return false;
-        if (GameData.getMonsterDataMap().get(board.hunts().get(difficulty - 1).monster()) == null)
+                || (!board.city() && done(board, 3 + difficulty))) return false;
+        int round = nextRound(board);
+        var job = rotation(board.id(), round).hunts().get(difficulty - 1);
+        if (GameData.getMonsterDataMap().get(job.monster()) == null)
             return false;
         state.put("jobRegion", board.id());
+        state.put("jobHuntRound", round);
         state.put("jobDifficulty", difficulty);
         owner.save();
         return true;
@@ -402,8 +428,7 @@ public final class Reputation {
         if (job == null || !job.equals(hunt()) || value("jobDefeated") != 0) return false;
         var board = bountyBoard();
         cleanup();
-        state.remove("jobRegion");
-        state.remove("jobDeadline");
+        clearBounty();
         owner.save();
         if (board.city()) {
             if (expired) ReputationPackets.finishHunt(owner, job, false);
@@ -520,7 +545,8 @@ public final class Reputation {
         int difficulty = bounty ? slot - 3 : 0;
         String pendingKey = bounty ? "jobDefeated" : new Request(board, slot).key();
         boolean carried = value(pendingKey) == (bounty ? 2 : CARRIED);
-        if (!carried && done(board, slot)) return false;
+        boolean rotates = bounty && board.city();
+        if (!carried && !rotates && done(board, slot)) return false;
         var items = new ArrayList<ItemParamData>();
         int points = 0;
         if (board.token() == 0) {
@@ -544,13 +570,16 @@ public final class Reputation {
                         charge,
                         () -> {
                             state.merge("xp" + board.id(), earned, Integer::sum);
+                            if (rotates) {
+                                int round = carried ? value("jobHuntRound") : nextRound(board);
+                                state.put("jobRound" + board.id(), round + 1);
+                            }
                             if (!carried) {
-                                state.put("jobDone" + board.id() + "_" + slot, 1);
+                                if (!rotates) state.put("jobDone" + board.id() + "_" + slot, 1);
                                 state.merge(bounty ? "jobBounties" : "jobRequests", 1, Integer::sum);
                             }
-                            if (bounty) state.remove("jobRegion");
+                            if (bounty) clearBounty();
                             state.remove(pendingKey);
-                            if (bounty) state.remove("jobDeadline");
                         });
         if (paid && board.city()) ReputationPackets.changed(owner, board, previous);
         return paid;
