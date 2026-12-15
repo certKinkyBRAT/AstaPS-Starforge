@@ -118,7 +118,7 @@ class AvatarExtraLevelTest {
 
     @Test
     void bothStepsSpendThreeAndReportLevelsOnThe72Wire() throws Exception {
-        assertEquals(0, request("385f608180808010").getRetcode());
+        assertEquals(0, request("385a608180808010").getRetcode());
         assertEquals(95, avatar.getLevel());
         assertEquals(0, avatar.getExp());
         assertEquals(2, stella);
@@ -130,7 +130,7 @@ class AvatarExtraLevelTest {
         AvatarExtraLevelHelper.applyAvatarInfoExtraLevel(info, avatar);
         assertEquals(1, info.getJMFFNNBEHGG());
 
-        var reply = request("6081808080103864");
+        var reply = request("608180808010385f");
         assertEquals(95, reply.getOldLevel());
         assertEquals(100, reply.getCurLevel());
         assertEquals(100, avatar.getLevel());
@@ -140,16 +140,16 @@ class AvatarExtraLevelTest {
         assertEquals(2, recalculations);
         AvatarExtraLevelHelper.applyAvatarInfoExtraLevel(info, avatar);
         assertEquals(2, info.getJMFFNNBEHGG());
-        assertNotEquals(0, request("3864608180808010").getRetcode());
+        assertNotEquals(0, request("385f608180808010").getRetcode());
         assertEquals(2, saves);
     }
 
     @Test
     void rejectSkippedAndReplayedSteps() throws Exception {
-        assertNotEquals(0, request("3864608180808010").getRetcode());
-        assertEquals(3, stella);
-        assertEquals(0, request("385f608180808010").getRetcode());
         assertNotEquals(0, request("385f608180808010").getRetcode());
+        assertEquals(3, stella);
+        assertEquals(0, request("385a608180808010").getRetcode());
+        assertNotEquals(0, request("385a608180808010").getRetcode());
         assertEquals(95, avatar.getLevel());
         assertEquals(2, stella);
         assertEquals(1, saves);
@@ -159,7 +159,7 @@ class AvatarExtraLevelTest {
     void insufficientStellaLeavesAvatarAndInventoryIntact() throws Exception {
         avatar.setLevel(95);
         stella = 1;
-        var reply = request("3864608180808010");
+        var reply = request("385f608180808010");
         assertEquals(Retcode.RET_ITEM_COUNT_NOT_ENOUGH_VALUE, reply.getRetcode());
         assertEquals(95, reply.getCurLevel());
         assertEquals(1, packets.size());
@@ -171,14 +171,15 @@ class AvatarExtraLevelTest {
 
     @Test
     void invalidGuidPayloadPromotionAndTrialCannotSpend() throws Exception {
-        assertNotEquals(0, request("385f608280808010").getRetcode());
+        assertNotEquals(0, request("385a608280808010").getRetcode());
         assertNotEquals(0, request("6080").getRetcode());
         assertNotEquals(0, request("608180808010").getRetcode());
+        assertNotEquals(0, request("3801608180808010").getRetcode());
         avatar.setPromoteLevel(5);
-        assertNotEquals(0, request("385f608180808010").getRetcode());
+        assertNotEquals(0, request("385a608180808010").getRetcode());
         avatar.setPromoteLevel(6);
         avatar.setTrialAvatarId(123);
-        assertNotEquals(0, request("385f608180808010").getRetcode());
+        assertNotEquals(0, request("385a608180808010").getRetcode());
         assertEquals(3, stella);
         assertEquals(0, saves);
     }

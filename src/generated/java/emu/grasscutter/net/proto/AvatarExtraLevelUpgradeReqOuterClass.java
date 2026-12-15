@@ -31,10 +31,10 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>uint32 target_level = 7;</code>
-     * @return The targetLevel.
+     * <code>uint32 old_level = 7;</code>
+     * @return The oldLevel.
      */
-    int getTargetLevel();
+    int getOldLevel();
 
     /**
      * <code>uint64 avatar_guid = 12;</code>
@@ -84,15 +84,15 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
               emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq.class, emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq.Builder.class);
     }
 
-    public static final int TARGET_LEVEL_FIELD_NUMBER = 7;
-    private int targetLevel_ = 0;
+    public static final int OLD_LEVEL_FIELD_NUMBER = 7;
+    private int oldLevel_ = 0;
     /**
-     * <code>uint32 target_level = 7;</code>
-     * @return The targetLevel.
+     * <code>uint32 old_level = 7;</code>
+     * @return The oldLevel.
      */
     @java.lang.Override
-    public int getTargetLevel() {
-      return targetLevel_;
+    public int getOldLevel() {
+      return oldLevel_;
     }
 
     public static final int AVATAR_GUID_FIELD_NUMBER = 12;
@@ -120,8 +120,8 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (targetLevel_ != 0) {
-        output.writeUInt32(7, targetLevel_);
+      if (oldLevel_ != 0) {
+        output.writeUInt32(7, oldLevel_);
       }
       if (avatarGuid_ != 0L) {
         output.writeUInt64(12, avatarGuid_);
@@ -130,9 +130,9 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
     }
     private int computeSerializedSize_0() {
       int size = 0;
-      if (targetLevel_ != 0) {
+      if (oldLevel_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(7, targetLevel_);
+          .computeUInt32Size(7, oldLevel_);
       }
       if (avatarGuid_ != 0L) {
         size += com.google.protobuf.CodedOutputStream
@@ -162,8 +162,8 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       }
       emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq other = (emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq) obj;
 
-      if (getTargetLevel()
-          != other.getTargetLevel()) return false;
+      if (getOldLevel()
+          != other.getOldLevel()) return false;
       if (getAvatarGuid()
           != other.getAvatarGuid()) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -177,8 +177,8 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + TARGET_LEVEL_FIELD_NUMBER;
-      hash = (53 * hash) + getTargetLevel();
+      hash = (37 * hash) + OLD_LEVEL_FIELD_NUMBER;
+      hash = (53 * hash) + getOldLevel();
       hash = (37 * hash) + AVATAR_GUID_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashLong(
           getAvatarGuid());
@@ -313,7 +313,7 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
-        targetLevel_ = 0;
+        oldLevel_ = 0;
         avatarGuid_ = 0L;
         return this;
       }
@@ -349,7 +349,7 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       private void buildPartial0(emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.targetLevel_ = targetLevel_;
+          result.oldLevel_ = oldLevel_;
         }
         if (((from_bitField0_ & 0x00000002) != 0)) {
           result.avatarGuid_ = avatarGuid_;
@@ -368,8 +368,8 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
 
       public Builder mergeFrom(emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq other) {
         if (other == emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq.getDefaultInstance()) return this;
-        if (other.getTargetLevel() != 0) {
-          setTargetLevel(other.getTargetLevel());
+        if (other.getOldLevel() != 0) {
+          setOldLevel(other.getOldLevel());
         }
         if (other.getAvatarGuid() != 0L) {
           setAvatarGuid(other.getAvatarGuid());
@@ -399,7 +399,7 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
                 done = true;
                 break;
               case 56: {
-                targetLevel_ = input.readUInt32();
+                oldLevel_ = input.readUInt32();
                 bitField0_ |= 0x00000001;
                 break;
               } // case 56
@@ -425,34 +425,34 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       }
       private int bitField0_;
 
-      private int targetLevel_ ;
+      private int oldLevel_ ;
       /**
-       * <code>uint32 target_level = 7;</code>
-       * @return The targetLevel.
+       * <code>uint32 old_level = 7;</code>
+       * @return The oldLevel.
        */
       @java.lang.Override
-      public int getTargetLevel() {
-        return targetLevel_;
+      public int getOldLevel() {
+        return oldLevel_;
       }
       /**
-       * <code>uint32 target_level = 7;</code>
-       * @param value The targetLevel to set.
+       * <code>uint32 old_level = 7;</code>
+       * @param value The oldLevel to set.
        * @return This builder for chaining.
        */
-      public Builder setTargetLevel(int value) {
+      public Builder setOldLevel(int value) {
 
-        targetLevel_ = value;
+        oldLevel_ = value;
         bitField0_ |= 0x00000001;
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 target_level = 7;</code>
+       * <code>uint32 old_level = 7;</code>
        * @return This builder for chaining.
        */
-      public Builder clearTargetLevel() {
+      public Builder clearOldLevel() {
         bitField0_ = (bitField0_ & ~0x00000001);
-        targetLevel_ = 0;
+        oldLevel_ = 0;
         onChanged();
         return this;
       }
@@ -554,10 +554,10 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n AvatarExtraLevelUpgradeReq.proto\"G\n\032Av" +
-      "atarExtraLevelUpgradeReq\022\024\n\014target_level" +
-      "\030\007 \001(\r\022\023\n\013avatar_guid\030\014 \001(\004B\033\n\031emu.grass" +
-      "cutter.net.protob\006proto3"
+      "\n AvatarExtraLevelUpgradeReq.proto\"D\n\032Av" +
+      "atarExtraLevelUpgradeReq\022\021\n\told_level\030\007 " +
+      "\001(\r\022\023\n\013avatar_guid\030\014 \001(\004B\033\n\031emu.grasscut" +
+      "ter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -568,7 +568,7 @@ public final class AvatarExtraLevelUpgradeReqOuterClass extends com.google.proto
     internal_static_AvatarExtraLevelUpgradeReq_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_AvatarExtraLevelUpgradeReq_descriptor,
-        new java.lang.String[] { "TargetLevel", "AvatarGuid", });
+        new java.lang.String[] { "OldLevel", "AvatarGuid", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

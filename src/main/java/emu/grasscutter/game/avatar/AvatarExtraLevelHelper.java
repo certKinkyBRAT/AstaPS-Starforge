@@ -29,21 +29,21 @@ public final class AvatarExtraLevelHelper {
         return level >= 100 ? 2 : level >= 95 ? 1 : 0;
     }
 
-    public static void handleRequest(Player player, long guid, int target) {
+    public static void handleRequest(Player player, long guid, int oldLevel) {
         var avatar = player.getAvatars().getAvatarByGuid(guid);
         if (avatar == null || avatar.isTrialAvatar() || avatar.getPlayer() != player) {
             player.sendPacket(new PacketAvatarExtraLevelUpgradeRsp(
                     guid, 0, 0, Retcode.RET_CAN_NOT_FIND_AVATAR_VALUE));
             return;
         }
-        // Check the requested step and debit it under the same lock. A duplicate 95
+        // Check the requested step and debit it under the same lock. A duplicate level-90
         // request arriving after the first save must never buy the 100 step.
         synchronized (avatar) {
             int before = avatar.getLevel();
-            var result = upgrade(player, avatar, target);
+            var result = upgrade(player, avatar, oldLevel);
             Grasscutter.getLogger().info(
-                    "AvatarExtraLevel avatar={} level={} requested={} result={} now={}",
-                    avatar.getAvatarId(), before, target, result, avatar.getLevel());
+                    "AvatarExtraLevel avatar={} level={} clientLevel={} result={} now={}",
+                    avatar.getAvatarId(), before, oldLevel, result, avatar.getLevel());
             player.sendPacket(new PacketAvatarExtraLevelUpgradeRsp(
                     guid, before, avatar.getLevel(), result.getNumber()));
         }
@@ -55,11 +55,11 @@ public final class AvatarExtraLevelHelper {
             return false;
         }
         synchronized (avatar) {
-            return upgrade(player, avatar, avatar.getLevel() + 5) == Retcode.RET_SUCC;
+            return upgrade(player, avatar, avatar.getLevel()) == Retcode.RET_SUCC;
         }
     }
 
-    private static Retcode upgrade(Player player, Avatar avatar, int target) {
+    private static Retcode upgrade(Player player, Avatar avatar, int oldLevel) {
         int level = avatar.getLevel();
         if (avatar.getPromoteLevel() != FINAL_ASCENSION || avatar.getAvatarData() == null
                 || (level != 90 && level != 95)) {
@@ -73,7 +73,7 @@ public final class AvatarExtraLevelHelper {
             return Retcode.RET_FAIL;
         }
         int next = step.getToLevel();
-        if (target != next && target != tier(next)) {
+        if (oldLevel != level) {
             return Retcode.RET_AVATAR_EXTRA_LEVEL_UPGRADE_LEVEL_NOT_MATCH;
         }
         var costs = step.getCostItems();

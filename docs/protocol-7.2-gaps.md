@@ -1,5 +1,12 @@
 # 7.2 protocol gaps
 
+Masterless Stella Fortuna uses request 3595, separate from ordinary promotion and EXP.
+The 7.2 client sent the current level (90) in field 7 and the avatar GUID in field 12.
+Compare that value to the saved level before paying for the next row of
+`AvatarExtraLevelExcelConfigData.json`. Reply 5936 carries the GUID, result, old level
+and new level in fields 1, 2, 8 and 13. Notification 28743 uses fields 3, 10 and 11 for
+the GUID, extra level and entity ID. The server tests exercise both steps and stale requests.
+
 Only messages the server code uses are listed.
 
 The following audit predates the [Ice Creature wheel repair](ice-creature-energy-7.2.md)
@@ -203,7 +210,6 @@ These build or read protobuf bytes by hand with 7.1 field numbers or CmdIds and 
 - `emu/grasscutter/game/inventory/ReliquaryProtoCompat.java`
 - `emu/grasscutter/game/player/BeyondProfilePictureWire.java`
 - `emu/grasscutter/game/player/PushTipsSuppressHelper.java`
-- `emu/grasscutter/net/proto/AvatarExtraLevelUpgradeReqParser.java`
 - `emu/grasscutter/server/packet/recv/HandlerBattlePassSetRewardPlanReq70.java`
 - `emu/grasscutter/server/packet/send/PacketBeyondCreateHallRsp.java`
 - `emu/grasscutter/server/packet/send/PacketBeyondFull.java`

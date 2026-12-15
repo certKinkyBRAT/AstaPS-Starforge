@@ -19,7 +19,7 @@ public class HandlerAvatarExtraLevelUpgradeReq extends PacketHandler {
         try {
             var request = AvatarExtraLevelUpgradeReq.parseFrom(payload);
             AvatarExtraLevelHelper.handleRequest(
-                    player, request.getAvatarGuid(), request.getTargetLevel());
+                    player, request.getAvatarGuid(), request.getOldLevel());
         } catch (InvalidProtocolBufferException invalid) {
             session.send(new PacketAvatarExtraLevelUpgradeRsp(0, 0, 0, Retcode.RET_FAIL_VALUE));
         }
