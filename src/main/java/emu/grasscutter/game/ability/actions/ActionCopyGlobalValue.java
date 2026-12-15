@@ -5,6 +5,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction;
 import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.world.PolestarField;
 
 @AbilityAction(AbilityModifierAction.Type.CopyGlobalValue)
 public final class ActionCopyGlobalValue extends AbilityActionHandler {
@@ -14,6 +15,7 @@ public final class ActionCopyGlobalValue extends AbilityActionHandler {
             AbilityModifierAction action,
             ByteString abilityData,
             GameEntity entity) {
+        if (PolestarField.owns(ability, action.dstKey)) return true;
         // Get the entities referred to.
         var source = this.getTarget(ability, entity, action.srcTarget);
         var destination = this.getTarget(ability, entity, action.dstTarget);

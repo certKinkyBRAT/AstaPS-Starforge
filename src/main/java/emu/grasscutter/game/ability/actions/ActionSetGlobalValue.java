@@ -13,6 +13,7 @@ import emu.grasscutter.game.ability.XilonenC6HealHelper;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.world.PolestarField;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 
 /**
@@ -36,6 +37,7 @@ public final class ActionSetGlobalValue extends AbilityActionHandler {
             ByteString abilityData,
             GameEntity target) {
         var valueKey = action.key;
+        if (PolestarField.owns(ability, valueKey)) return true;
         if (HymnOfTheMaelstrom.isClientOwnedGlobal(ability, valueKey)) return true;
         var properties = propertiesFor(ability);
         float computedValue = action.writtenValue().get(properties, 0f);

@@ -14,6 +14,7 @@ import emu.grasscutter.game.ability.PredicateEvaluator;
 import emu.grasscutter.game.dungeons.JoururiWorkshop;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.world.PolestarField;
 import java.util.List;
 import java.util.Map;
 
@@ -54,6 +55,7 @@ public final class ActionApplyModifier extends AbilityActionHandler {
         }
         var modifierData = ability.getData().modifiers.get(action.modifierName);
         if (modifierData == null) return false;
+        PolestarField.onModifier(target, action.modifierName);
 
         if ("Unique".equals(modifierData.stacking)) {
             ability.getModifiers().remove(action.modifierName);

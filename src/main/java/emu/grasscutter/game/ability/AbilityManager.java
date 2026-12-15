@@ -18,6 +18,7 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.world.KnuckleDuckleCombat;
+import emu.grasscutter.game.world.PolestarField;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.*;
 import emu.grasscutter.game.props.*;
@@ -1543,6 +1544,7 @@ public final class AbilityManager extends BasePlayerManager {
             ShogunTransformation.onModifierAdded(
                     this.player, entity, instancedAbilityData.abilityName, resolvedModName);
             KnuckleDuckleCombat.onModifierAdded(entity, resolvedModName);
+            PolestarField.onModifier(entity, resolvedModName);
             KnuckleDuckleCombat.onBossImpactModifier(
                     entity, resolvedModName, modChange.getApplyEntityId());
 

@@ -91,6 +91,7 @@ public class Scene {
     private int lastSignoraClimateUpdate;
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
+    @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     @Getter @Setter private WorldChallenge challenge;
@@ -295,6 +296,7 @@ public class Scene {
         }
 
         getPlayers().remove(player);
+        polestar.leave(player);
         localLegends.leave(player);
         this.playerEntryCallbacks.leave(player.getUid());
         player.setScene(null);
@@ -391,6 +393,7 @@ public class Scene {
         if (blossomManager != null) blossomManager.onSceneEntityCreated(entity);
         entity.onCreate();
         if (entity instanceof EntityBaseGadget gadget) {
+            polestar.onCreate(gadget);
             AzhdahaCombatStartHelper.onFireAreaCreated(gadget);
             emu.grasscutter.game.dungeons.DoctorCastWall.onCreate(gadget);
         }
@@ -490,6 +493,7 @@ public class Scene {
     private GameEntity removeEntityDirectly(GameEntity entity) {
         var removed = getEntities().remove(entity.getId());
         if (removed != null) {
+            if (removed instanceof EntityBaseGadget gadget) polestar.onRemove(gadget);
             if (removed instanceof EntityGadget) electrogranumGadgets.remove(removed);
             removed.onRemoved();
         }
@@ -640,6 +644,9 @@ public class Scene {
             }
         }
 
+        if (target instanceof EntityMonster monster) {
+            polestar.onHit(this, attacker, monster, attackType, result.getDamage());
+        }
         target.damage(result.getDamage(), result.getAttackerId(), attackType);
 
         if (!(target instanceof EntityAvatar)) {
@@ -959,6 +966,7 @@ public class Scene {
         }
 
         int sceneMillis = this.getSceneTime();
+        polestar.tick(this, sceneMillis);
         if (SignoraCombatStartHelper.isWeeklyArena(this)) {
             int elapsed = sceneMillis - this.lastSignoraClimateUpdate;
             if (elapsed >= 200) {
