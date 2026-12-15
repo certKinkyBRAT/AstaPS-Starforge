@@ -13,6 +13,9 @@ import lombok.Getter;
 @ResourceType(name = "MonsterExcelConfigData.json", loadPriority = LoadPriority.LOW)
 @Getter
 public class MonsterData extends GameResource {
+    private static final int LOCAL_LEGEND_AFFIX = 2101;
+    private static final int ANIMAL_FEATURE_TAG = 9001;
+
     public static Set<FightProperty> definedFightProperties =
             Set.of(
                     FightProperty.FIGHT_PROP_BASE_HP,
@@ -99,6 +102,28 @@ public class MonsterData extends GameResource {
         this.describeData = GameData.getMonsterDescribeDataMap().get(this.getDescribeId());
 
         this.specialNameId = MonsterNameResolver.defaultSpecialNameId(this.describeData);
+    }
+
+    public boolean hasLocalLegendTag() {
+        return affix != null && affix.contains(LOCAL_LEGEND_AFFIX);
+    }
+
+    public boolean isRegularEnemy() {
+        if (type != MonsterType.MONSTER_ORDINARY && type != MonsterType.MONSTER_LITTLE_MONSTER)
+            return false;
+        if (hasLocalLegendTag()) return false;
+
+        // 7.2 also labels wildlife such as pigeons as ordinary. Keep combat animals
+        // and quest monsters eligible: neither the animal tag nor the curve alone suffices.
+        var tags = GameData.getFeatureTagGroupDataMap().get(featureTagGroupID);
+        if (tags != null && tags.getTagIds() != null && propGrowCurves != null) {
+            for (int tag : tags.getTagIds()) {
+                if (tag == ANIMAL_FEATURE_TAG)
+                    return propGrowCurves.stream().noneMatch(
+                            curve -> "GROW_CURVE_HP_LITTLEMONSTER".equals(curve.getGrowCurve()));
+            }
+        }
+        return true;
     }
 
     public float getFightProperty(FightProperty prop) {
