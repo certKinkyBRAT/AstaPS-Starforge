@@ -21,7 +21,7 @@ import java.util.*;
 public final class LocalLegends {
     public static boolean isLegend(Scene scene, MonsterData data) {
         // MonsterAffix_LocalLegendTag is also present on Tower variants.
-        return data != null && data.getAffix() != null && data.getAffix().contains(2101)
+        return data != null && data.hasLocalLegendTag()
                 && scene.getSceneType() == SceneType.SCENE_WORLD && scene.getDungeonManager() == null;
     }
 

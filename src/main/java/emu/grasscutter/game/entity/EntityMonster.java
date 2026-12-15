@@ -887,17 +887,20 @@ public class EntityMonster extends GameEntity {
                             * 5f);
         }
 
-        boolean worldBoss =
-                getScene().getSceneType() == emu.grasscutter.game.props.SceneType.SCENE_WORLD;
+        boolean overworld = getScene().getSceneType() == SceneType.SCENE_WORLD;
         boolean weeklyBoss =
                 dungeonManager != null
                         && dungeonManager.getDungeonData() != null
                         && dungeonManager.getDungeonData().getType()
                                 == emu.grasscutter.game.dungeons.enums.DungeonType.DUNGEON_BOSS;
-        if ((worldBoss || weeklyBoss) && data.getType() == MonsterType.MONSTER_BOSS) {
-            float multiplier =
-                    emu.grasscutter.game.world.WorldBossSpawnHelper.bossHpMultiplier(
-                            getWorld().getWorldLevel());
+        // All spawn paths have resolved the level and applied its curve at this point.
+        float multiplier = 1f;
+        if ((overworld || weeklyBoss) && data.getType() == MonsterType.MONSTER_BOSS) {
+            multiplier = WorldBossSpawnHelper.bossHpMultiplier(getWorld().getWorldLevel());
+        } else if (overworld && dungeonManager == null && data.isRegularEnemy()) {
+            multiplier = 5f;
+        }
+        if (multiplier != 1f) {
             setFightProperty(
                     FightProperty.FIGHT_PROP_BASE_HP,
                     getFightProperty(FightProperty.FIGHT_PROP_BASE_HP) * multiplier);
