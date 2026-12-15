@@ -49,7 +49,8 @@ public final class PuzzleDomains {
     }
 
     public static void release(Scene scene, int pointId) {
-        if (scene.getId() == 3 && ENTRANCES.containsValue(pointId)) {
+        if (scene.getId() == 3 && (ENTRANCES.containsValue(pointId)
+                || DesertDomainPuzzles.supports(pointId))) {
             var host = scene.getHost();
             if (host.getSolvedDomainPuzzles().add(pointId)) host.save();
         }
@@ -80,7 +81,7 @@ public final class PuzzleDomains {
             case DREAMS -> config == 187002 || config == 187003 ? ElementType.Grass : null;
             case 133315103 -> config >= 103001 && config <= 103005 ? ElementType.Grass : null;
             case 133307090 -> config >= 90001 && config <= 90005 ? ElementType.Fire : null;
-            default -> null;
+            default -> DesertDomainPuzzles.element(target);
         };
     }
 
@@ -89,6 +90,10 @@ public final class PuzzleDomains {
     public static boolean hit(EntityGadget target, ElementType attack) {
         var required = element(target);
         if (required == null) return false;
+        if (DesertDomainPuzzles.element(target) != null) {
+            if (required == attack) target.getScene().getDesertPuzzles().activate(target);
+            return true;
+        }
         if (required == attack && target.getState() == Default) target.updateState(GearStart);
         return true;
     }

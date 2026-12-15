@@ -92,6 +92,7 @@ public class Scene {
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
     @Getter private final SceneScriptManager scriptManager;
+    @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
     @Getter @Setter private int prevScene;
@@ -941,6 +942,7 @@ public class Scene {
 
             this.checkGroups();
             PuzzleDomains.checkLoaded(this);
+            desertPuzzles.tick(this);
         } else {
 
             this.checkSpawns();

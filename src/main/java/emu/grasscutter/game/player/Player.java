@@ -213,6 +213,9 @@ public class Player implements PlayerHook, FieldFetch {
     /** Separate first-entry reward receipts; handbook unlocks do not establish discovery. */
     private Map<Integer, Set<Integer>> rewardedDungeonEntries;
     private Set<Integer> solvedDomainPuzzles = new CopyOnWriteArraySet<>();
+    @Getter @Setter private int cityTorchMask;
+    @Getter @Setter private int panjvaheSeelieMask;
+    @Getter @Setter private int somalataMonuments;
     @Transient private boolean recoveredDomainPuzzles;
 
     /** First activations whose independent LootCSS reward has not been settled. */
