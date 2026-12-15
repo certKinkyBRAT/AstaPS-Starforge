@@ -12,8 +12,6 @@ public class PacketPostEnterSceneRsp extends BasePacket {
         int maskedToken = (player.getEnterSceneToken() ^ 59003) + 18565;
         int maskedRetcode = (0 - 3964) ^ 29623;
 
-        player.unfreezeUnlockedScenePoints();
-
         this.setData(
                 PostEnterSceneRsp.newBuilder()
                         .setEnterSceneToken(maskedToken)

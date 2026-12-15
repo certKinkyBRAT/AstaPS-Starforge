@@ -32,6 +32,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamInfo;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.quest.QuestGroupSuite;
+import emu.grasscutter.game.quest.SwordCemetery;
 import emu.grasscutter.game.world.data.TeleportProperties;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.proto.*;
@@ -91,6 +92,7 @@ public class Scene {
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
     @Getter private final SceneScriptManager scriptManager;
+    @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
     @Getter @Setter private int prevScene;
@@ -467,11 +469,20 @@ public class Scene {
             return;
         }
 
+        boolean lakeBatch = false;
         for (var entity : entities) {
+            lakeBatch |= SwordCemetery.isLakeGroup(entity.getGroupId());
             this.addEntityDirectly(entity);
         }
 
-        for (var l : chopped(new ArrayList<>(entities), 100)) {
+        var appearing = new ArrayList<>(entities);
+        if (lakeBatch && getId() == 3) {
+            // A totem can activate while this suite is being assembled. Never announce a
+            // removed wall again in the batch's subsequent appearance packet.
+            SwordCemetery.refreshLake(this);
+            appearing.removeIf(e -> getEntityById(e.getId()) != e);
+        }
+        for (var l : chopped(appearing, 100)) {
             this.broadcastPacket(new PacketSceneEntityAppearNotify(l, visionType));
         }
     }
@@ -579,6 +590,8 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
+            if (SwordCemetery.hit(chestGadget, attackType)
+                    || PuzzleDomains.hit(chestGadget, attackType)) return;
             try {
                 boolean isChest =
                         chestGadget.getContent()
@@ -928,6 +941,8 @@ public class Scene {
         if (this.getScriptManager().isInit()) {
 
             this.checkGroups();
+            PuzzleDomains.checkLoaded(this);
+            desertPuzzles.tick(this);
         } else {
 
             this.checkSpawns();

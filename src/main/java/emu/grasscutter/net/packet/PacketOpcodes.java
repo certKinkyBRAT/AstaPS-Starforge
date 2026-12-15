@@ -240,7 +240,7 @@ public final class PacketOpcodes {
     // public static final int PPIMHCCCMAA = 8099;
     public static final int EffigyChallengeV2ChooseSkillRsp = 0; // 7.2 CmdId unknown (7.1: 9279)
     public static final int ACNCLLFKKPE = 0; // 7.2 CmdId unknown (7.1: 314)
-    public static final int AcceptCityReputationRequestRsp = 0; // 7.1 CmdId unknown (7.0: 1148)
+    public static final int AcceptCityReputationRequestRsp = 24345; // 7.2 city requests
     public static final int GetActivityInfoReq = 22947; // 7.1: 186
     // public static final int JDIHBJAEPDK = 16;
     public static final int SetPlayerHeadImageReq = 22526; // 7.2 FKCONDDAJAE
@@ -634,7 +634,7 @@ public final class PacketOpcodes {
     // public static final int FDAPKMFCLOJ = 22692;
     // public static final int JIGLGFPIFKH = 6031;
     public static final int GivingRecordNotify = 27680; // 7.1: 3314
-    public static final int HuntingFailNotify = 0; // 7.1 CmdId unknown (7.0: 3716)
+    public static final int HuntingFailNotify = 24546; // 7.2 HuntingPair field 7
     // public static final int AINGOKDDDIK = 6748;
     // public static final int CNKEGKEKAMD = 4977;
     // public static final int _BeyondHallChangeDescriptionRsp = 28288;
@@ -748,7 +748,7 @@ public final class PacketOpcodes {
     public static final int PlayerForceExitReq = 0; // 7.1 CmdId unknown (7.0: 4382)
     public static final int CoinCollectChooseSkillReq = 0; // 7.2 CmdId unknown (7.1: 1141)
     // public static final int KKCIPDMNLJK = 28322;
-    public static final int TakeHuntingOfferReq = 0; // 7.1 CmdId unknown (7.0: 4403)
+    public static final int TakeHuntingOfferReq = 22553;
     public static final int ChannelerSlabStageActiveChallengeIndexNotify =
             0; // 7.2 CmdId unknown (7.1: 26767)
     public static final int _BattlePassSetRewardPlanReq = 25062; // 7.1: 8811
@@ -867,7 +867,7 @@ public final class PacketOpcodes {
     // public static final int NCDDACPBBDF = 26654;
     // public static final int KCJCNHKHJCB = 2144;
     public static final int DealAddFriendReq = 9350; // 7.1: 29699
-    public static final int GetCityReputationInfoReq = 0; // 7.1 CmdId unknown (7.0: 5298)
+    public static final int GetCityReputationInfoReq = 26100; // 7.2 board entry
     // public static final int HAEAGNKJEJN = 22794;
     public static final int WindFieldGalleryInfoNotify = 0; // 7.2 CmdId unknown (7.1: 4948)
     // public static final int OFCAEIEAGFB = 8469;
@@ -1177,7 +1177,7 @@ public final class PacketOpcodes {
     // public static final int ONLECPFAJKJ = 9813;
     // public static final int GCGTCInviteRsp = 9158;
     // public static final int MDLCDMLHOBE = 26478;
-    public static final int HuntingSuccessNotify = 0; // 7.1 CmdId unknown (7.0: 7454)
+    public static final int HuntingSuccessNotify = 23514; // 7.2 HuntingPair field 4
     public static final int ExitFishingReq = 0; // 7.1 CmdId unknown (7.0: 7456)
     public static final int _BeyondGachaBriefInfoNotify = 8149; // 7.1: 20333
     // public static final int NEDDMBPCHFG = 1928;
@@ -1402,7 +1402,7 @@ public final class PacketOpcodes {
     // public static final int CGPFDGIFKFB = 27907;
     public static final int _MusicGameBookSettleReq = 9855; // 7.1: 3829
     // public static final int KMHKCIHABNO = 22688;
-    public static final int AcceptCityReputationRequestReq = 0; // 7.1 CmdId unknown (7.0: 9030)
+    public static final int AcceptCityReputationRequestReq = 2948; // 7.2 city requests
     // public static final int GCGGetArenaHistoryInfoRsp = 6225;
     public static final int PlayerLevelRewardUpdateNotify = 26146; // 7.1: 28500
     public static final int EntityTagChangeNotify = 23837; // 7.1: 23737
@@ -1718,7 +1718,7 @@ public final class PacketOpcodes {
     // public static final int OGPOJCHGKMM = 9202;
     public static final int TakeFurnitureMakeRsp = 27476; // 7.1: 29002
     public static final int ActivityReadPushTipsReq = 20864; // 7.1: 22522
-    public static final int GetCityHuntingOfferReq = 0; // 7.1 CmdId unknown (7.0: 21372)
+    public static final int GetCityHuntingOfferReq = 26957; // 7.2 board entry
     // public static final int IICLDGBICCN = 21544;
     // public static final int MPLJADMBFNG = 25350;
     public static final int _SetReliquaryStarStateRsp = 8599; // 7.1: 7536
@@ -2062,7 +2062,7 @@ public final class PacketOpcodes {
     public static final int AsterMidInfoNotify = 0; // 7.2 CmdId unknown (7.1: 7830)
     public static final int DeathZoneInfoNotify = 6911; // 7.1: 21541
     // public static final int MFMDALJBFHK = 8908;
-    public static final int GetHuntingOfferRewardRsp = 0; // 7.1 CmdId unknown (7.0: 23752)
+    public static final int GetHuntingOfferRewardRsp = 20985;
     public static final int IslandPartySailInfoNotify = 0; // 7.2 CmdId unknown (7.1: 27453)
     // public static final int GDJJELOFOPD = 9959;
     // public static final int GIBBKAFCHNF = 25111;
@@ -2097,7 +2097,7 @@ public final class PacketOpcodes {
     public static final int MarkNewNotify = 0; // 7.2 CmdId unknown (7.1: 23431)
     public static final int ClientAbilityInitFinishNotify = 20121; // 7.1: 6889
     // public static final int HLKEHCIJBJO = 7502;
-    public static final int TakeHuntingOfferRsp = 0; // 7.1 CmdId unknown (7.0: 23960)
+    public static final int TakeHuntingOfferRsp = 27750;
     public static final int PingReq = 26605; // 7.1: 20324
     public static final int SaveUgcRsp = 8131; // 7.1: 25766
     // public static final int PAIPHHEMNBF = 4560;
@@ -2159,7 +2159,7 @@ public final class PacketOpcodes {
     // public static final int MuqadasPotionSaveTeamReq = 22774;
     // public static final int HGKMLCKCHBD = 24371;
     public static final int ELBLIGDECNMReq = 0; // 7.2 CmdId unknown (7.1: 1245)
-    public static final int GetHuntingOfferRewardReq = 0; // 7.1 CmdId unknown (7.0: 24416)
+    public static final int GetHuntingOfferRewardReq = 25097; // 7.2 Hertha's Claim Rewards
     public static final int _BeyondHallChangeBgmNotify = 0; // 7.2 CmdId unknown (7.1: 8500)
     // public static final int AICABELOEKJ = 26048;
     // public static final int JGHBGHCGNHO = 7265;
@@ -2713,7 +2713,7 @@ public final class PacketOpcodes {
     public static final int GetActivityScheduleRsp = 3417; // 7.1: 22111
     public static final int GetSignInRewardRsp = 9501; // 7.1: 8291
     // public static final int IEDNIJODHEJ = 22840;
-    public static final int CancelCityReputationRequestReq = 0; // 7.1 CmdId unknown (7.0: 28154)
+    public static final int CancelCityReputationRequestReq = 22728; // 7.2 city requests
     // public static final int HOJOHIGBKFB = 27532;
     public static final int _GetBeyondPlayerDetailRsp = 20361; // 7.1: 4162
     public static final int _MiscRenameDataNotify = 24709; // 7.1: 7064
@@ -2861,7 +2861,7 @@ public final class PacketOpcodes {
     public static final int ExclusiveRuleNotify = 22325; // 7.1: 72
     public static final int GetCityReputationMapInfoRsp = 27248; // 7.1: 25025
     public static final int QuickUseWidgetReq = 9655; // 7.1: 1490
-    public static final int CancelCityReputationRequestRsp = 0; // 7.1 CmdId unknown (7.0: 29093)
+    public static final int CancelCityReputationRequestRsp = 7298; // 7.2 city requests
     public static final int RemotePlayerWidgetNotify = 3821; // 7.1: 24627
     // public static final int CFINBKAMNAD = 25924;
     public static final int BuyGoodsRsp = 3954; // 7.1: 1241
@@ -3077,7 +3077,7 @@ public final class PacketOpcodes {
     public static final int SkipPlayerGameTimeRsp = 0; // 7.2 CmdId unknown (7.1: 338)
     public static final int TheaterLobbySceneJumpRsp = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int TowerMiddleLevelChangeTeamNotify = 0; // 7.1 CmdId unknown (7.0: 1)
-    public static final int UnfreezeGroupLimitNotify = 0; // 7.2 CmdId unknown (7.1: 7819)
+    public static final int UnfreezeGroupLimitNotify = 23381; // OSRELWin 7.2 AHNFLPPDNEB
     public static final int Unk1 = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int Unk2700_ACILPONNGGK_ClientReq = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int Unk2700_BEDLIGJANCJ_ClientReq = 0; // 7.1 CmdId unknown (7.0: 1)

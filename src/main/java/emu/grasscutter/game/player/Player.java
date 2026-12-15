@@ -154,6 +154,24 @@ public class Player implements PlayerHook, FieldFetch {
     @Getter private List<ActiveForgeData> activeForges;
     @Getter private Map<Integer, ActiveCookCompoundData> activeCookCompounds;
     @Getter private Map<Integer, Integer> questGlobalVariables;
+    private Map<String, Integer> reputationProgress =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private transient volatile emu.grasscutter.game.reputation.Reputation reputation;
+
+    public emu.grasscutter.game.reputation.Reputation getReputation() {
+        if (reputation == null)
+            synchronized (this) {
+                if (reputation == null) {
+                    reputationProgress =
+                            new java.util.concurrent.ConcurrentHashMap<>(reputationProgress);
+                    reputation =
+                            new emu.grasscutter.game.reputation.Reputation(
+                                    this, reputationProgress);
+                }
+            }
+        return reputation;
+    }
+
     @Getter private Map<Integer, Integer> openStates;
 
     /** One durable incarnation for each native ley-line refresh. */
@@ -194,6 +212,11 @@ public class Player implements PlayerHook, FieldFetch {
 
     /** Separate first-entry reward receipts; handbook unlocks do not establish discovery. */
     private Map<Integer, Set<Integer>> rewardedDungeonEntries;
+    private Set<Integer> solvedDomainPuzzles = new CopyOnWriteArraySet<>();
+    @Getter @Setter private int cityTorchMask;
+    @Getter @Setter private int panjvaheSeelieMask;
+    @Getter @Setter private int somalataMonuments;
+    @Transient private boolean recoveredDomainPuzzles;
 
     /** First activations whose independent LootCSS reward has not been settled. */
     private Map<Integer, Set<Integer>> pendingTransPointRewards;
@@ -1653,6 +1676,7 @@ public class Player implements PlayerHook, FieldFetch {
         this.getEnterHomeRequests().values().removeIf(this::expireEnterHomeRequest);
 
         this.getBuffManager().onTick();
+        if (reputation != null) reputation.tick();
 
         // Settles an Arlecchino burst whose damage frame never arrived - a cast that hit
         // nothing sends no AttackResult, so nothing else would ever clear the debt.
@@ -2089,6 +2113,9 @@ public class Player implements PlayerHook, FieldFetch {
         // waits on it, so skipping here would silently cost the player a day of commissions.
         this.loadDailyTaskManager();
         this.dailyTaskManager.onPlayerLogin();
+        emu.grasscutter.game.entity.gadget.CrimsonAgates.restoreMissing(this);
+        getReputation().refresh();
+        emu.grasscutter.game.reputation.ReputationPackets.notifyLevels(this);
         this.getBattlePassManager().syncDailyCommissions(this.dailyTaskManager.getFinishedCount());
 
         // The client is told nothing about these on its own - they exist only as a forged notify,
@@ -2199,22 +2226,63 @@ public class Player implements PlayerHook, FieldFetch {
         getServer().getPlayers().values().removeIf(player1 -> player1 == this);
     }
 
-    public void unfreezeUnlockedScenePoints(int sceneId) {
+    public synchronized Set<Integer> getSolvedDomainPuzzles() {
+        if (!recoveredDomainPuzzles) {
+            if (solvedDomainPuzzles == null) solvedDomainPuzzles = new CopyOnWriteArraySet<>();
+            else solvedDomainPuzzles = new CopyOnWriteArraySet<>(solvedDomainPuzzles);
+            // Recover old saves in one query, including groups outside view distance.
+            for (var group : DatabaseHelper.loadGroupInstances(this, PuzzleDomains.groups())) {
+                int point = PuzzleDomains.completedPoint(group);
+                if (point != 0) solvedDomainPuzzles.add(point);
+            }
+            recoveredDomainPuzzles = true;
+        }
+        return solvedDomainPuzzles;
+    }
 
-        GameData.getScenePointEntryMap().values().stream()
-                .filter(scenePointEntry ->
-                        "DungeonEntry".equals(scenePointEntry.getPointData().getType())
-                                && scenePointEntry.getPointData().isGroupLimit())
-                .forEach(scenePointEntry -> {
-                    val pointId = scenePointEntry.getPointData().getId();
-                    if (unlockedScenePoints.get(sceneId).contains(pointId)) {
-                        this.sendPacket(new PacketUnfreezeGroupLimitNotify(pointId, sceneId));
-                    }
-                });
+    public List<Integer> releasedDungeonEntrances(int sceneId) {
+        var current = getScene();
+        if (current == null || current.getId() != sceneId) return List.of();
+        var host = current.getHost();
+        if (host == null) return List.of();
+        // Handbook navigation pre-unlocks dungeon map points, even for unsolved
+        // puzzles. Only replay a real activation or a saved puzzle completion.
+        var released = new LinkedHashSet<>(host.getRewardedDungeonEntries(sceneId));
+        if (sceneId == 3) {
+            released.addAll(host.getSolvedDomainPuzzles());
+            var scripts = current.getScriptManager();
+            for (int id : PuzzleDomains.groups()) {
+                var group = scripts.getGroupInstanceById(id);
+                if (group == null) group = scripts.getCachedGroupInstances().get(id);
+                int point = PuzzleDomains.completedPoint(group);
+                if (point != 0) released.add(point);
+            }
+            // The second Zhou Formula group (133102699) also releases on quest finish.
+            var quest = host.getQuestManager() == null ? null : host.getQuestManager().getQuestById(2101903);
+            if (quest != null && quest.getState() == QuestState.QUEST_STATE_FINISHED) released.add(107);
+        }
+        return released.stream().filter(id -> canUnfreezeEntrance(sceneId, id)).toList();
+    }
+
+    private boolean canUnfreezeEntrance(int sceneId, int pointId) {
+        var entry = GameData.getScenePointEntryById(sceneId, pointId);
+        return entry != null && "DungeonEntry".equals(entry.getPointData().getType())
+                && entry.getPointData().isGroupLimit()
+                && !isScenePointForceLocked(sceneId, pointId) && !isScenePointHidden(sceneId, pointId);
+    }
+
+    public void unfreezeDungeonEntrance(int sceneId, int pointId) {
+        if (canUnfreezeEntrance(sceneId, pointId))
+            sendPacket(new PacketUnfreezeGroupLimitNotify(pointId, sceneId));
+    }
+
+    public void unfreezeUnlockedScenePoints(int sceneId) {
+        for (int id : releasedDungeonEntrances(sceneId))
+            sendPacket(new PacketUnfreezeGroupLimitNotify(id, sceneId));
     }
 
     public void unfreezeUnlockedScenePoints() {
-        unlockedScenePoints.keySet().forEach(sceneId -> unfreezeUnlockedScenePoints(sceneId));
+        if (getScene() != null) unfreezeUnlockedScenePoints(getScene().getId());
     }
 
     public int getLegendaryKey() {

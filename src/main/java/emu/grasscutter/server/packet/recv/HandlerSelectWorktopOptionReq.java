@@ -45,6 +45,10 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 return;
             }
 
+            if (scene.getDesertPuzzles().useSwitch(player, gadget, req.getOptionId())) {
+                retcode = Retcode.RET_SUCC;
+                return;
+            }
             if (scene.getLocalLegends().interact(player, gadget, null)) {
                 retcode = Retcode.RET_SUCC;
                 return;

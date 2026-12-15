@@ -19,7 +19,10 @@ public class HandlerExecuteGadgetLuaReq extends PacketHandler {
 
         int result = 1;
         if (entity instanceof EntityGadget gadget) {
-            if (gadget.getContent()
+            if (emu.grasscutter.game.quest.SwordCemetery.clientActivation(gadget, req.getParam1())
+                    || emu.grasscutter.game.world.PuzzleDomains.clientActivation(gadget, req.getParam1()))
+                result = 0;
+            else if (gadget.getContent()
                     instanceof emu.grasscutter.game.entity.gadget.GadgetLiyueFoodOffering offering)
                 result = req.getParam1() == 201 && offering.submit(player) == 0 ? 0 : 1;
             else

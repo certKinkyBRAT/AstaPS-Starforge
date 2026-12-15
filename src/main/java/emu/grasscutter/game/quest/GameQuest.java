@@ -353,6 +353,8 @@ public class GameQuest {
 
         this.save();
         WitchHomework.onQuestFinished(this.getOwner(), this.subQuestId);
+        if (subQuestId >= 7070001 && subQuestId <= 7466601)
+            getOwner().getReputation().questFinished(subQuestId);
         Grasscutter.getLogger().debug("Quest {} was completed.", subQuestId);
     }
 

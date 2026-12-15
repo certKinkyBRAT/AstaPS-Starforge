@@ -1049,6 +1049,16 @@ public final class DatabaseHelper {
         DatabaseHelper.saveGameAsync(instance);
     }
 
+    public static List<SceneGroupInstance> loadGroupInstances(Player owner, Set<Integer> groups) {
+        var store = DatabaseManager.getGameDatastore();
+        if (store == null) return List.of();
+        try (var results = store.find(SceneGroupInstance.class)
+                .filter(Filters.eq("ownerUid", owner.getUid()), Filters.in("groupId", groups))
+                .stream()) {
+            return results.toList();
+        }
+    }
+
     public static SceneGroupInstance loadGroupInstance(int groupId, Player owner) {
         return DatabaseManager.getGameDatastore()
                 .find(SceneGroupInstance.class)

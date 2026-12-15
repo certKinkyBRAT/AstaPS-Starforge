@@ -180,6 +180,10 @@ public final class OfferingHelper {
 
     private static void markTaken(Player player, int offeringId, int level) {
         getTakenSet(player, offeringId).add(level);
+        if (offeringId == 1) {
+            player.getQuestGlobalVariables().merge(910419, 1 << level, (a, b) -> a | b);
+            player.save();
+        }
         savePlayerProgress(player.getUid());
     }
 
@@ -238,6 +242,10 @@ public final class OfferingHelper {
     private static synchronized ConcurrentHashMap<Integer, java.util.Set<Integer>> loadPlayerTaken(
             Player player) {
         ConcurrentHashMap<Integer, java.util.Set<Integer>> map = new ConcurrentHashMap<>();
+        int mask = player.getQuestGlobalVariables().getOrDefault(910419, 0);
+        for (int level = 1; level <= 12; level++)
+            if ((mask & (1 << level)) != 0)
+                map.computeIfAbsent(1, ignored -> ConcurrentHashMap.newKeySet()).add(level);
         try {
             ensureLevelsFile();
             if (!java.nio.file.Files.exists(LEVELS_FILE)) {
@@ -261,7 +269,7 @@ public final class OfferingHelper {
                         set.add(el.getAsInt());
                     }
                 }
-                map.put(oid, set);
+                map.computeIfAbsent(oid, ignored -> ConcurrentHashMap.newKeySet()).addAll(set);
             }
         } catch (Throwable t) {
             Grasscutter.getLogger().debug("OfferingHelper load taken: {}", t.toString());
@@ -361,6 +369,8 @@ public final class OfferingHelper {
                 }
                 ensureLevelConfigs();
                 LEVELS.put(player.getUid(), loadPlayerLevels(player));
+                ensureProgressLoaded(player);
+                if (isOfferingOpen(player, 1) || getLevel(player, 1) > 0) unlockTree(player);
                 if (levelsLoaded) {
                     writeTpsStamina(player, getTpsStaminaLimit(player, 0, 0));
                     sendTpsStamina(player);
@@ -377,6 +387,30 @@ public final class OfferingHelper {
         } catch (Throwable t) {
             Grasscutter.getLogger().warn("OfferingHelper onPlayerLogin failed: {}", t.toString());
         }
+    }
+
+    static List<ItemParamData> scaleRewards(int id, int level, List<ItemParamData> rewards) {
+        if (id != 1) return rewards;
+        // Match only the unmodified 7.2 quantity at each tier. Resource packs may already boost it.
+        return rewards.stream()
+                .map(item -> {
+                    int count = item.getCount();
+                    int scaled =
+                            switch (item.getId()) {
+                                case 104003 ->
+                                        (level == 3 || level == 7) && count == 5 ? 15 : count;
+                                case 224 ->
+                                        ((level == 1 || level == 2) && count == 1
+                                                        || level == 5 && count == 2)
+                                                ? count * 10
+                                                : count;
+                                case 223 -> level == 6 && count == 2 ? 20 : count;
+                                case 104319 -> level == 11 && count == 1 ? 2 : count;
+                                default -> count;
+                            };
+                    return new ItemParamData(item.getId(), scaled);
+                })
+                .toList();
     }
 
     private static boolean isOfferingOpen(Player player, int offeringId) {
@@ -412,6 +446,9 @@ public final class OfferingHelper {
         }
 
         try {
+            if (offeringId == 1
+                    && gadget.getGadgetId() == 70290032
+                    && player == gadget.getScene().getHost()) unlockTree(player);
             if (offeringId == OFFERING_ORAIONOKAMI
                     && player.getProgressManager().getOpenState(OPEN_STATE_ORAIONOKAMI) == 0) {
                 player.getProgressManager().forceSetOpenState(OPEN_STATE_ORAIONOKAMI, 1);
@@ -440,6 +477,15 @@ public final class OfferingHelper {
                         offeringId,
                         getLevel(player, offeringId));
         return true;
+    }
+
+    public static void unlockTree(Player player) {
+        synchronized (player) {
+            ensureProgressLoaded(player);
+            if (player.getProgressManager().getOpenState(1406) == 0)
+                player.getProgressManager().forceSetOpenState(1406, 1);
+            if (getLevel(player, 1) == 0) setLevel(player, 1, 1);
+        }
     }
 
     /** 按配置升级，自动奖励先过背包检查再扣材料。 */
@@ -584,7 +630,7 @@ public final class OfferingHelper {
                     var reward = GameData.getRewardDataMap().get(row.rewardId);
                     if (reward == null || reward.getAllRewardItems().isEmpty())
                         throw new IllegalArgumentException("Missing automatic offering reward");
-                    for (var item : reward.getAllRewardItems())
+                    for (var item : scaleRewards(offeringId, row.level, reward.getAllRewardItems()))
                         addBonus(candidateBonuses, item.getId(), item.getCount());
                 }
                 for (var action : row.actions) {
@@ -835,7 +881,10 @@ public final class OfferingHelper {
             }
             var row = LEVEL_ROWS.get(levelKey(offeringId, takeLevel));
             var reward = row == null ? null : GameData.getRewardDataMap().get(row.rewardId);
-            List<ItemParamData> granted = reward == null ? List.of() : reward.getAllRewardItems();
+            List<ItemParamData> granted =
+                    reward == null
+                            ? List.of()
+                            : scaleRewards(offeringId, takeLevel, reward.getAllRewardItems());
             List<GameItem> items = new ArrayList<>();
             try {
                 if (granted.isEmpty())
@@ -1174,6 +1223,20 @@ public final class OfferingHelper {
                     var entry = action.getAsJsonObject();
                     if (entry.has("actionType")
                             && !entry.get("actionType").getAsString().isBlank()) {
+                        // Crimson Wish availability is derived from the committed tree level.
+                        if (id == 1
+                                && entry.has("param")
+                                && "ROUTINE_SNOW_MOUNTAIN".equals(entry.get("param").getAsString())
+                                && (level == 8
+                                                && "OFFERING_ACTION_OPEN_ROUTINE"
+                                                        .equals(
+                                                                entry.get("actionType")
+                                                                        .getAsString())
+                                        || level == 12
+                                                && "OFFERING_ACTION_CLOSE_ROUTINE"
+                                                        .equals(
+                                                                entry.get("actionType")
+                                                                        .getAsString()))) continue;
                         try {
                             actions.add(parseAction(entry));
                         } catch (IllegalArgumentException invalid) {

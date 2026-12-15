@@ -12,6 +12,8 @@ public class HandlerNpcTalkReq extends PacketHandler {
         var req = NpcTalkReq.parseFrom(payload);
 
         int npcEntityId = req.getNpcEntityId() != 0 ? req.getNpcEntityId() : req.getEntityId();
+        emu.grasscutter.game.reputation.ReputationPackets.talk(
+                session.getPlayer(), req.getTalkId());
         session.getPlayer().getTalkManager().triggerTalkAction(req.getTalkId(), npcEntityId);
         session.send(
                 new PacketNpcTalkRsp(req.getNpcEntityId(), req.getTalkId(), req.getEntityId()));

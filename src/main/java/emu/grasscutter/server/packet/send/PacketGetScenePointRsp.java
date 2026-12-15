@@ -64,6 +64,7 @@ public class PacketGetScenePointRsp extends BasePacket {
             if (pointId == 7) has7 = unlockedSet.contains(7);
         }
 
+        p.addAllGroupUnlimitPointList(player.releasedDungeonEntrances(sceneId));
         p.addAllLockedPointList(
                 player.getForceLockedScenePoints(sceneId).stream()
                         .filter(pointId -> !NicoleHomework.hasTemporaryChessPoint(player, sceneId, pointId))

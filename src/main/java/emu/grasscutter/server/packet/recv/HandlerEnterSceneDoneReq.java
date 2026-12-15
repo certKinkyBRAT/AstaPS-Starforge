@@ -180,6 +180,7 @@ public class HandlerEnterSceneDoneReq extends PacketHandler {
         }
         if (player.getSceneId() == 3) {
             player.getScene().getBlossomManager().notifyIcon(player);
+            player.getReputation().syncBounty();
         }
         emu.grasscutter.game.quest.AmberFlightExamSupport.onSceneLoaded(player);
         emu.grasscutter.game.quest.MondstadtStoryQuestSupport.onSceneLoaded(player);

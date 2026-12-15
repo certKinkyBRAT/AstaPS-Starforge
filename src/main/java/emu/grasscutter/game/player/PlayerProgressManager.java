@@ -271,10 +271,17 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
                         return false;
                     }
                 }
-                // ToDo: Implement.
-                case OPEN_STATE_OFFERING_LEVEL, OPEN_STATE_CITY_REPUTATION_LEVEL -> {
-                    // Unsupported offering and reputation requirements must not auto-unlock.
-                    return false;
+                case OPEN_STATE_CITY_REPUTATION_LEVEL -> {
+                    if (condition.getParam2() <= 0
+                            || player.getReputation().level(condition.getParam())
+                                    < condition.getParam2()) return false;
+                }
+                case OPEN_STATE_OFFERING_LEVEL -> {
+                    // Keep unrelated offering gates unchanged.
+                    if (condition.getParam() != 1
+                            || condition.getParam2() <= 0
+                            || emu.grasscutter.game.entity.gadget.OfferingHelper.getLevel(player, 1)
+                                    < condition.getParam2()) return false;
                 }
             }
         }

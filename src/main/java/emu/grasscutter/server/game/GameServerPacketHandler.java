@@ -197,6 +197,10 @@ public final class GameServerPacketHandler {
                                     session.getPlayer(), opcode, payload, header)) {
                 return;
             }
+            if (session.getState() == SessionState.ACTIVE
+                    && session.getPlayer() != null
+                    && emu.grasscutter.game.reputation.ReputationPackets.handle(
+                            session.getPlayer(), opcode, header, payload)) return;
             // Unhandled requests go to debug: a 7.1 client sends dozens this server has no
             // handler for, and listing them at every login was noise.
             var logger = Grasscutter.getLogger();

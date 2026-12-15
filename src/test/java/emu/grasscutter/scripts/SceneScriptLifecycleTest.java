@@ -65,6 +65,35 @@ final class SceneScriptLifecycleTest {
     }
 
     @Test
+    void orderedMonumentResetSurvivesTheRedundantWriteForAnotherAttempt() throws Exception {
+        var manager = scene.getScriptManager();
+        for (int groupId : List.of(133307090, 133315103)) {
+            var group = SceneGroup.of(groupId);
+            group.setBindings(new SimpleBindings());
+            ScriptLoader.evalSource("reset", """
+                    function reset(context, evt)
+                        if evt.param1 == evt.param2 then return -1 end
+                        return 0
+                    end
+                    """, group.getBindings());
+            var trigger = new SceneTrigger();
+            trigger.currentGroup = group;
+            trigger.setName("VARIABLE_CHANGE_" + groupId);
+            trigger.setSource("gear_reset");
+            trigger.setEvent(EventType.EVENT_VARIABLE_CHANGE);
+            trigger.setCondition("");
+            trigger.setAction("reset");
+            trigger.setTrigger_count(0);
+            manager.registerTrigger(trigger);
+            for (int[] step : new int[][] {{1, 0}, {0, 1}, {0, 0}, {-1, 0}}) {
+                manager.callEvent(new ScriptArgs(groupId, EventType.EVENT_VARIABLE_CHANGE, step[0], step[1])
+                        .setEventSource("gear_reset")).get();
+            }
+            assertEquals(3, manager.getTriggerInvocationCount(trigger.getName()));
+        }
+    }
+
+    @Test
     void oceanidLuaReceivesThePlayerUidAndCanStillCallScriptLib() {
         var context = SceneScriptManager.contextWithUid(12345);
         assertEquals(12345, context.get("uid").toint());

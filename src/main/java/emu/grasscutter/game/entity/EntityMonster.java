@@ -370,6 +370,7 @@ public class EntityMonster extends GameEntity {
     @Getter @Setter private boolean envGatherRewarded;
 
     private boolean commissionDeathReported;
+    private boolean sideQuestDeathReported;
     @Getter @Setter private boolean goldenHousePhaseTransitionPending;
 
     public EntityMonster(
@@ -677,6 +678,16 @@ public class EntityMonster extends GameEntity {
         super.onDeath(killerId); // Invoke super class's onDeath() method.
         if (isQuestEncounter()) return;
         var scene = this.getScene();
+        if (!sideQuestDeathReported && scene.getId() == 3 && scene.getHost() != null) {
+            sideQuestDeathReported = true;
+            try {
+                scene.getHost().getReputation().killed(this);
+                emu.grasscutter.game.entity.gadget.CrimsonAgates.onKill(this);
+            } catch (RuntimeException error) {
+                emu.grasscutter.Grasscutter.getLogger()
+                        .warn("Side quest credit failed for monster {}", getMonsterId(), error);
+            }
+        }
         emu.grasscutter.game.world.RegionalCampChests.onDeath(this);
         try {
             emu.grasscutter.game.world.EffigyCombatHelper.onMonsterDeath(this);

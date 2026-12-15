@@ -622,6 +622,9 @@ public class ScriptLib {
     public int CheckRemainGadgetCountByGroupId(LuaTable table) {
         logger.debug("[LUA] Call CheckRemainGadgetCountByGroupId with {}", printTable(table));
         var groupId = table.get("group_id").toint();
+        if (groupId == emu.grasscutter.game.quest.SwordCemetery.LAKE)
+            return emu.grasscutter.game.quest.SwordCemetery.remaining(
+                    getSceneScriptManager().getScene());
 
         var count =
                 getSceneScriptManager().getScene().getEntities().values().stream()
@@ -1227,6 +1230,26 @@ public class ScriptLib {
         logger.debug("[LUA] Call unchecked GetServerTime");
 
         return new Date().getTime();
+    }
+
+    public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        if (suite != 2 || policy != 1) return -1;
+        return advanceDreams(groupId, suite);
+    }
+
+    public int GoToFlowSuite(int groupId, int suite) {
+        if (suite != 3) return -1;
+        return advanceDreams(groupId, suite);
+    }
+
+    private int advanceDreams(int groupId, int suite) {
+        if (groupId != emu.grasscutter.game.world.PuzzleDomains.DREAMS) return -1;
+        var manager = getSceneScriptManager();
+        var instance = manager.getGroupInstanceById(groupId);
+        if (instance == null || instance.getActiveSuiteId() != suite - 1) return -1;
+        if (!manager.refreshGroupSuite(groupId, suite)) return -1;
+        instance.save();
+        return 0;
     }
 
     public int GoToGroupSuite(int groupId, int suite) {
@@ -2441,9 +2464,7 @@ public class ScriptLib {
         logger.debug("[LUA] Call UnfreezeGroupLimit with {}", dungeonEntryId);
 
         var scene = sceneScriptManager.get().getScene();
-        scene.getPlayers()
-                .get(0)
-                .sendPacket(new PacketUnfreezeGroupLimitNotify(dungeonEntryId, scene.getId()));
+        emu.grasscutter.game.world.PuzzleDomains.release(scene, dungeonEntryId);
 
         return 0;
     }

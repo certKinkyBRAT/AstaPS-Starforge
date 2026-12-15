@@ -420,7 +420,10 @@ public class GadgetChest extends GadgetContent {
     private boolean grantOrdinaryChestLoot(Player player) {
         EntityGadget gadget = getGadget();
         SceneGadget meta = resolveChestMeta();
-        if (meta != null && meta.chest_drop_id > 0) {
+        if (meta != null
+                && meta.chest_drop_id > 0
+                && !WorldChestLootHelper.isAgateChest(
+                        gadget.getScene().getId(), gadget.getGadgetId())) {
             DropSystem dropSystem = player.getServer().getDropSystem();
             // Quest-created chests have no Lua group; scripted quest chests are identified by loot.
             if (usesNativeDrop(
