@@ -4,6 +4,20 @@
 
 Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo to the matching monument in any order. Each should remove one seal at the lake during the same session. Check the lake before logging out. The lake chest unlocks after the third seal. Progress belongs to the world host.
 
+## Puzzle domains
+
+Completing the last puzzle step releases the entrance for the host and visitors. Interact with the domain to activate it and collect its first activation reward. The handbook can show the map point before you solve the puzzle.
+
+The server restores completed puzzles for Cecilia Garden, Hidden Palace of Zhou Formula, Taishan Mansion, Peak of Vindagnyr, Empty Boat of a Thousand Gates, Formation Estate, Moshiri Kara, Fragment of Childhood Dreams, Under the Umbrella’s Shade and Garden of Endless Pillars. At Cecilia Garden, use Anemo on the central monument after returning the four Seelies. At Fragment of Childhood Dreams, activate both targets.
+
+Three desert entrances use local puzzles because the 7.2 pack lacks their unlock scripts.
+
+| Domain | How to open it |
+| --- | --- |
+| City of the Deceased | Light all four underground torches with Pyro, then use the switch beside the door. |
+| Fane of Panjvahe | Approach both Seelies and follow them to their courts. Move close again at each stop. |
+| Somalata Inland Sea | Face the entrance and apply Dendro to the four monuments from left to right. A wrong step resets the sequence. The row uses estimated positions near the door. |
+
 ## Regional reputation
 
 From Adventure Rank 25, the first five cities offer their introduction once the relevant story quest is complete. In Mondstadt, look for **Talk to Hertha** after completing the three temple dungeons and the closing conversation. Speak to her again if the follow-up conversation is available.
