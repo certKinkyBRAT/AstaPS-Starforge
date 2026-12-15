@@ -19,7 +19,7 @@ public class HandlerClientAbilityInitFinishNotify extends PacketHandler {
         player.getAbilityManager().onSkillEnd(player);
 
         for (AbilityInvokeEntry entry : notif.getInvokesList()) {
-            player.getAbilityManager().onAbilityInvoke(entry);
+            if (!player.getAbilityManager().processAbilityInvoke(entry)) continue;
             player.getClientAbilityInitFinishHandler().addEntry(entry.getForwardType(), entry);
         }
 
