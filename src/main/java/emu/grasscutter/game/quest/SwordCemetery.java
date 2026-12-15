@@ -6,6 +6,7 @@ import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.quest.enums.QuestCond;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.Scene;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.scripts.constants.ScriptGadgetState;
 
 /** Quest 418. The three camps can be loaded independently of the lake and of one another. */
@@ -83,18 +84,34 @@ public final class SwordCemetery {
         var host = scene.getHost();
         synchronized (host.getQuestGlobalVariables()) {
             int old = mask(host);
-            if ((old & seal.bit) != 0) return;
-            host.getQuestGlobalVariables().put(MASK, old | seal.bit);
-            progress(host, "13300108801");
-            if ((old | seal.bit) == 7) progress(host, "jianzhong");
-            host.save();
+            if ((old & seal.bit) == 0) {
+                host.getQuestGlobalVariables().put(MASK, old | seal.bit);
+                progress(host, "13300108801");
+                if ((old | seal.bit) == 7) progress(host, "jianzhong");
+                host.save();
+            }
         }
-        if (scene.getEntityByConfigId(seal.barrier, LAKE) instanceof EntityGadget wall)
-            scene.removeEntity(wall);
-        if (remaining(scene) == 0
-                && scene.getEntityByConfigId(CHEST, CHEST_GROUP) instanceof EntityGadget chest
-                && chest.getState() == ScriptGadgetState.ChestLocked)
-            chest.updateState(ScriptGadgetState.Default);
+        refreshLake(scene);
+    }
+
+    public static boolean isLakeGroup(int group) {
+        return group == LAKE || group == CHEST_GROUP;
+    }
+
+    /** A wall has no combat death sequence. Despawn every loaded copy, even on a replay. */
+    public static void refreshLake(Scene scene) {
+        if (scene.getId() != 3 || mask(scene.getHost()) == 0) return;
+        synchronized (scene) {
+            var walls = scene.getEntities().values().stream()
+                    .filter(e -> e instanceof EntityGadget)
+                    .filter(e -> skipBarrier(scene, e.getGroupId(), e.getConfigId()))
+                    .toList();
+            if (!walls.isEmpty()) scene.removeEntities(walls, VisionType.VisionType_VISION_REMOVE);
+            if (remaining(scene) == 0
+                    && scene.getEntityByConfigId(CHEST, CHEST_GROUP) instanceof EntityGadget chest
+                    && chest.getState() == ScriptGadgetState.ChestLocked)
+                chest.updateState(ScriptGadgetState.Default);
+        }
     }
 
     private static void progress(Player host, String key) {
