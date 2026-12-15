@@ -5,9 +5,13 @@ import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.MonsterType;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
+import emu.grasscutter.utils.Utils;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -24,6 +28,9 @@ public final class PolestarField {
     static final String COUNT = "_StarSuperconductor_AllCountGV";
     static final String UI = COUNT + "_OnUI";
     static final String BONUS = COUNT + "_OnAvatar";
+    private static final int COUNT_HASH = Utils.abilityHash(COUNT);
+    private static final int UI_HASH = Utils.abilityHash(UI);
+    private static final int BONUS_HASH = Utils.abilityHash(BONUS);
     private static final int LIFETIME = 6000;
     private static final int GRACE = 2000;
     private static final int PERIOD = 4000;
@@ -210,7 +217,6 @@ public final class PolestarField {
                 // The native listener also resets COUNT after taking its snapshot. An
                 // early zero packet here can erase the last hits just before that copy.
                 team.getEntity().getGlobalAbilityValues().put(COUNT, 0f);
-                publish(player, team.getEntity(), UI, released);
             }
             // Avatar_StarSuperconductor_Field_Checker shares mode with the party. The
             // physical inside flag belongs to the active avatar, including after swaps.
@@ -221,22 +227,68 @@ public final class PolestarField {
                 var member = members.get(i);
                 write(player, member, INSIDE, i == active && inside ? 1 : 0);
                 if (inside) write(player, member, MODE, 1);
-                if (release) publish(player, member, BONUS, released);
-                else write(player, member, BONUS, released);
             }
+            syncReleased(player, members, released, release);
         }
     }
 
     private static void clear(Player player) {
         var team = player.getTeamManager();
         write(player, team.getEntity(), COUNT, 0);
-        write(player, team.getEntity(), UI, 0);
+        var members = new ArrayList<>(team.getActiveTeam());
+        syncReleased(player, members, 0, false);
         write(player, team.getEntity(), MODE, 0);
-        for (var member : new ArrayList<>(team.getActiveTeam())) {
+        for (var member : members) {
             write(player, member, INSIDE, 0);
-            write(player, member, BONUS, 0);
             write(player, member, MODE, 0);
         }
+    }
+
+    // Commit the entire snapshot before callbacks or packets can observe it. Each
+    // four-second release must still be sent even when the previous one was identical.
+    private static void syncReleased(Player player, List<EntityAvatar> members, int value, boolean release) {
+        var team = player.getTeamManager().getEntity();
+        boolean changed = release || (team != null && team.getGlobalAbilityValues().getOrDefault(UI, 0f) != value);
+        for (var member : members) {
+            if (member.getGlobalAbilityValues().getOrDefault(BONUS, 0f) != value) changed = true;
+        }
+        if (!changed) return;
+        for (var member : members) member.getGlobalAbilityValues().put(BONUS, (float) value);
+        if (team != null) team.getGlobalAbilityValues().put(UI, (float) value);
+        for (var member : members) notifyValue(player, member, BONUS, value);
+        if (team != null) notifyValue(player, team, UI, value);
+    }
+
+    private static boolean matches(AbilityString key, String name, int hash) {
+        return key.hasHash() ? key.getHash() == hash : name.equals(key.getStr());
+    }
+
+    // The native listener copies and clears these globals on its own clock. Never
+    // relay its partial snapshot or let it overwrite the next window's hit count.
+    public static boolean consumeReport(Player player, GameEntity entity, AbilityScalarValueEntry report,
+                                        boolean clear) {
+        var key = report.getKey();
+        String field;
+        if (entity instanceof EntityTeam) {
+            if (matches(key, COUNT, COUNT_HASH)) return true;
+            if (!matches(key, UI, UI_HASH)) return false;
+            field = UI;
+        } else if (entity instanceof EntityAvatar && matches(key, BONUS, BONUS_HASH)) {
+            field = BONUS;
+        } else return false;
+
+        var scene = player.getScene();
+        if (scene == null) return true;
+        synchronized (scene) {
+            var team = player.getTeamManager();
+            if (entity != team.getEntity() && !team.getActiveTeam().contains(entity)) return true;
+            var state = scene.getPolestar().parties.get(player);
+            int released = state == null ? 0 : state.released;
+            if ((clear ? 0 : report.getFloatValue()) != released) {
+                player.sendPacket(new PacketServerGlobalValueChangeNotify(entity, field, released));
+            }
+        }
+        return true;
     }
 
     private static void write(Player player, GameEntity entity, String key, int value) {
@@ -250,6 +302,10 @@ public final class PolestarField {
 
     private static void publish(Player player, GameEntity entity, String key, int value) {
         entity.getGlobalAbilityValues().put(key, (float) value);
+        notifyValue(player, entity, key, value);
+    }
+
+    private static void notifyValue(Player player, GameEntity entity, String key, int value) {
         entity.onAbilityValueUpdate();
         player.sendPacket(new PacketServerGlobalValueChangeNotify(entity, key, value));
     }

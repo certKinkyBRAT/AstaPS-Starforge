@@ -26,11 +26,16 @@ import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeAr
 import emu.grasscutter.net.proto.AbilityInvokeEntryHeadOuterClass.AbilityInvokeEntryHead;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
 import emu.grasscutter.net.proto.AbilityMetaModifierChangeOuterClass.AbilityMetaModifierChange;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult;
+import emu.grasscutter.net.proto.ClientAbilityChangeNotifyOuterClass.ClientAbilityChangeNotify;
 import emu.grasscutter.net.proto.EvtCreateGadgetNotifyOuterClass.EvtCreateGadgetNotify;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
 import emu.grasscutter.net.proto.ModifierActionOuterClass.ModifierAction;
 import emu.grasscutter.net.proto.ServerGlobalValueChangeNotifyOuterClass.ServerGlobalValueChangeNotify;
+import emu.grasscutter.server.packet.recv.HandlerClientAbilityChangeNotify;
+import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.JsonUtils;
 import emu.grasscutter.utils.Utils;
@@ -120,6 +125,105 @@ class PolestarFieldTest {
                     && report.getValue() == expected) count++;
         }
         return count;
+    }
+
+    @Test
+    void delayedClientReportsCannotSplitMityasPartyFromTheUi() throws Exception {
+        var mitya = member(10000136);
+        member(10000133);
+        spawn(MITYA_FIELD, 0, mitya);
+        for (int i = 0; i < 12; i++) hit(mitya, ElementType.Electric);
+        tick(4000);
+        for (int i = 0; i < 4; i++) hit(second, ElementType.Ice);
+        tick(7200);
+        report(team, UI, 4, false);
+        report(team, COUNT, null, false);
+        assertEquals(12, value(team, UI));
+        assertEquals(4, value(team, COUNT));
+        assertEquals(2, packets(team, UI, 12));
+        tick(8000);
+        tick(8100);
+        for (var avatar : player.getTeamManager().getActiveTeam()) {
+            report(avatar, BONUS, 12, avatar == mitya);
+            assertEquals(4, value(avatar, BONUS));
+            assertEquals(2, packets(avatar, BONUS, 4));
+        }
+        report(mitya, BONUS, 4, false);
+        assertEquals(2, packets(mitya, BONUS, 4));
+        tick(11200);
+        report(team, UI, null, true);
+        report(mitya, BONUS, null, false);
+        assertEquals(4, value(team, UI));
+        assertEquals(4, value(mitya, BONUS));
+        tick(12000);
+        assertEquals(0, value(team, UI));
+        assertEquals(0, value(mitya, BONUS));
+        assertEquals(0, packets(team, COUNT, 0));
+    }
+
+    private void report(GameEntity entity, String key, Integer value, boolean hash) throws Exception {
+        report(entity, key, value, hash, 0);
+    }
+
+    private void report(GameEntity entity, String key, Integer value, boolean hash, int localId) throws Exception {
+        var name = AbilityString.newBuilder();
+        if (hash) name.setHash(Utils.abilityHash(key));
+        else name.setStr(key);
+        var scalar = AbilityScalarValueEntry.newBuilder().setKey(name);
+        if (value != null) scalar.setFloatValue(value);
+        var invoke = AbilityInvokeEntry.newBuilder().setEntityId(entity.getId())
+                .setHead(AbilityInvokeEntryHead.newBuilder().setLocalId(localId))
+                .setArgumentType(value == null
+                        ? AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_CLEAR_GLOBAL_FLOAT_VALUE
+                        : AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_HOST)
+                .setAbilityData(scalar.build().toByteString());
+        player.getSession().setPlayer(player);
+        new HandlerClientAbilityChangeNotify().handle(player.getSession(), new byte[0],
+                ClientAbilityChangeNotify.newBuilder().addInvokes(invoke).build().toByteArray());
+        player.getAbilityInvokeHandler().update(player);
+    }
+
+    @Test
+    void swapRepairsUiDriftAndLocalActionsCannotRebroadcastOldBonuses() throws Exception {
+        spawn(MITYA_FIELD, 0, member(10000136));
+        hit(first, ElementType.Ice);
+        tick(4000);
+        var newcomer = member(10000133);
+        player.getTeamManager().setCurrentCharacterIndex(3);
+        team.getGlobalAbilityValues().put(UI, 0f);
+        player.sent.clear();
+        tick(4200);
+        tick(4400);
+        assertEquals(1, value(team, UI));
+        assertEquals(1, value(newcomer, BONUS));
+        assertEquals(1, packets(team, UI, 1));
+        assertEquals(1, packets(newcomer, BONUS, 1));
+        report(newcomer, BONUS, 12, true, 65538);
+        assertEquals(2, packets(newcomer, BONUS, 1));
+        assertFalse(player.sent.stream().anyMatch(PacketAbilityInvocationsNotify.class::isInstance));
+    }
+
+    @Test
+    void lateReportsAfterExitCannotRestoreOrRelayStacksButOtherGlobalsStillWork() throws Exception {
+        spawn(DUNGEON, 0);
+        hit(first, ElementType.Ice);
+        tick(4000);
+        field.leave(player);
+        player.sent.clear();
+        report(team, UI, 1, true);
+        report(team, COUNT, 1, false);
+        report(first, BONUS, 1, false);
+        assertEquals(0, value(team, UI));
+        assertEquals(0, value(team, COUNT));
+        assertEquals(0, value(first, BONUS));
+        assertEquals(1, packets(first, BONUS, 0));
+        assertFalse(player.sent.stream().anyMatch(PacketAbilityInvocationsNotify.class::isInstance));
+        report(team, "unrelated", 7, false);
+        assertEquals(7, value(team, "unrelated"));
+        assertTrue(player.sent.stream().anyMatch(PacketAbilityInvocationsNotify.class::isInstance));
+        report(team, "unrelated", null, false);
+        assertFalse(team.getGlobalAbilityValues().containsKey("unrelated"));
     }
 
     @Test

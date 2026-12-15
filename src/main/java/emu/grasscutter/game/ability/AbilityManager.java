@@ -428,22 +428,27 @@ public final class AbilityManager extends BasePlayerManager {
     }
 
     public void onAbilityInvoke(AbilityInvokeEntry invoke) throws Exception {
+        processAbilityInvoke(invoke);
+    }
+
+    /** Process a client invoke and return whether the original entry may be forwarded. */
+    public boolean processAbilityInvoke(AbilityInvokeEntry invoke) throws Exception {
         if (invoke.getArgumentType()
                 == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_CHANGE_NYX_VALUE) {
             NyxHelper.handleChangeNyxValue(this.player, invoke);
-            return;
+            return true;
         }
         if (invoke.getArgumentType()
                 == AbilityInvokeArgument
                         .AbilityInvokeArgument_ABILITY_META_ADD_SPECIAL_ENERGY_VALUE) {
             this.handleAddSpecialEnergy(invoke);
-            return;
+            return true;
         }
         if (invoke.getArgumentType()
                 == AbilityInvokeArgument
                         .AbilityInvokeArgument_ABILITY_META_UPDATE_TPS_WEAPON_AMMUNITION) {
             TpsWeaponSystem.onAmmunitionInvoke(this.player, invoke);
-            return;
+            return true;
         }
         Grasscutter.getLogger()
                 .trace(
@@ -501,7 +506,7 @@ public final class AbilityManager extends BasePlayerManager {
                         .AbilityInvokeArgument_ABILITY_MIXIN_CHANGE_SNEZHNAYA_FRIGID_VAR) {
             this.logSnezhnayaFrigidInvoke(invoke);
             emu.grasscutter.game.player.SnezhnayaFrigid.onInvoke(this.player, invoke);
-            return;
+            return true;
         }
 
         if (invoke.getArgumentType() == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_ACTION_SERVER_MONSTER_LOG
@@ -513,12 +518,24 @@ public final class AbilityManager extends BasePlayerManager {
                 && signora.getId() == invoke.getHead().getTargetId()) {
             // The native pickup already applied the Pyro bonus. Clear its interactable entity.
             moth.getScene().removeEntity(moth, emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
-            return;
+            return true;
         }
 
         if (invoke.getHead().getLocalId() != 0) {
+            // Local actions bypass the scalar handlers below, but their original
+            // reports would still be forwarded to the host or the whole scene.
+            var type = invoke.getArgumentType();
+            boolean clear = type == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_CLEAR_GLOBAL_FLOAT_VALUE;
+            if (clear || type == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE) {
+                try {
+                    var scalar = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
+                    if (PolestarField.consumeReport(player, entity, scalar, clear)) return false;
+                } catch (InvalidProtocolBufferException ignored) {
+                    // Some actions carry their own payload instead of a scalar.
+                }
+            }
             this.handleServerInvoke(invoke);
-            return;
+            return true;
         }
 
         switch (invoke.getArgumentType()) {
@@ -533,10 +550,12 @@ public final class AbilityManager extends BasePlayerManager {
                     this.handleMixinCostStamina(invoke);
             case AbilityInvokeArgument_ABILITY_ACTION_GENERATE_ELEM_BALL ->
                     this.handleGenerateElemBall(invoke);
-            case AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE ->
-                    this.handleGlobalFloatValue(invoke);
-            case AbilityInvokeArgument_ABILITY_META_CLEAR_GLOBAL_FLOAT_VALUE ->
-                    this.handleClearGlobalFloatValue(invoke);
+            case AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE -> {
+                return this.handleGlobalFloatValue(invoke);
+            }
+            case AbilityInvokeArgument_ABILITY_META_CLEAR_GLOBAL_FLOAT_VALUE -> {
+                return this.handleClearGlobalFloatValue(invoke);
+            }
             case AbilityInvokeArgument_ABILITY_META_MODIFIER_DURABILITY_CHANGE ->
                     this.handleModifierDurabilityChange(invoke);
             case AbilityInvokeArgument_ABILITY_META_ADD_NEW_ABILITY ->
@@ -567,6 +586,7 @@ public final class AbilityManager extends BasePlayerManager {
                 }
             }
         }
+        return true;
     }
 
     /** Frigid invokes logged so far this session, capped so a long stay does not flood the log. */
@@ -594,15 +614,15 @@ public final class AbilityManager extends BasePlayerManager {
                         java.util.HexFormat.of().formatHex(invoke.getAbilityData().toByteArray()));
     }
 
-    private void handleClearGlobalFloatValue(AbilityInvokeEntry invoke)
+    private boolean handleClearGlobalFloatValue(AbilityInvokeEntry invoke)
             throws InvalidProtocolBufferException {
         var entity = this.player.getScene().getEntityById(invoke.getEntityId());
 
-        if (entity == null) return;
+        if (entity == null) return true;
 
         var entry = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
 
-        if (entry == null) return;
+        if (PolestarField.consumeReport(player, entity, entry, true)) return false;
         String key = null;
 
         if (entry.getKey().hasStr()) {
@@ -611,7 +631,7 @@ public final class AbilityManager extends BasePlayerManager {
             key = GameData.getAbilityHashes().get(entry.getKey().getHash());
         }
 
-        if (key == null) return;
+        if (key == null) return true;
 
         // A global reset alone does not identify a burst; it also occurs during normal sync.
         if (isArlecchinoBoLFloatKey(key)
@@ -627,13 +647,14 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                     av.getGlobalAbilityValues().put(key, cur);
                     ArlecchinoBoLSync.repinUiBar(av);
-                    return;
+                    return true;
                 }
             }
         }
 
         entity.getGlobalAbilityValues().remove(key);
         entity.onAbilityValueUpdate();
+        return true;
     }
 
     private static boolean isArlecchinoBoLFloatKey(String key) {
@@ -1771,7 +1792,7 @@ public final class AbilityManager extends BasePlayerManager {
         this.player.getEnergyManager().handleGenerateElemBall(invoke);
     }
 
-    private void handleGlobalFloatValue(AbilityInvokeEntry invoke)
+    private boolean handleGlobalFloatValue(AbilityInvokeEntry invoke)
             throws InvalidProtocolBufferException {
         var entity = this.player.getScene().getEntityById(invoke.getEntityId());
         if (entity == null && this.player.getTeamManager() != null) {
@@ -1780,10 +1801,10 @@ public final class AbilityManager extends BasePlayerManager {
                 entity = teamEntity;
             }
         }
-        if (entity == null) return;
+        if (entity == null) return true;
 
         var entry = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
-        if (entry == null) return;
+        if (PolestarField.consumeReport(player, entity, entry, false)) return false;
 
         String key = null;
         if (entry.getKey().hasStr()) {
@@ -1816,11 +1837,11 @@ public final class AbilityManager extends BasePlayerManager {
             if (hash == emu.grasscutter.game.dungeons.DoctorCastWall.STAGE_HASH)
                 key = emu.grasscutter.game.dungeons.DoctorCastWall.CAST_STAGE;
         }
-        if (NyxHelper.NYX_KEY.equals(key) && SkirkCunningHelper.isSkirk(entity)) return;
-        if (key == null || key.startsWith("SGV_")) return;
+        if (NyxHelper.NYX_KEY.equals(key) && SkirkCunningHelper.isSkirk(entity)) return true;
+        if (key == null || key.startsWith("SGV_")) return true;
 
         float value = entry.getFloatValue();
-        if (Float.isNaN(value)) return;
+        if (Float.isNaN(value)) return true;
 
         // MoonOvergrowPoint_All (dew points) is client-owned and capped at 3 in ability
         // configs. Never force-echo a fake value - that wiped Columbina PermanentSkill_2's
@@ -1878,7 +1899,7 @@ public final class AbilityManager extends BasePlayerManager {
                     entity.getGlobalAbilityValues().put(key, cur);
                     entity.onAbilityValueUpdate();
                     ArlecchinoBoLSync.repinUiBar(av);
-                    return;
+                    return true;
                 }
             }
         }
@@ -1894,7 +1915,7 @@ public final class AbilityManager extends BasePlayerManager {
         }
         if (WildHuntCorrosion.METER.equals(key) && entity instanceof EntityMonster monster) {
             WildHuntCorrosion.finishIfDepleted(monster, value);
-            return;
+            return true;
         }
         KnuckleDuckleCombat.onGlobalValue(entity, key, previous, value);
 
@@ -1911,6 +1932,7 @@ public final class AbilityManager extends BasePlayerManager {
             }
         } catch (Throwable ignored) {
         }
+        return true;
     }
 
     private void applyClorindeBoL(EntityAvatar clorinde) {
