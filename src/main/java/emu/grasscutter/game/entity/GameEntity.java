@@ -719,7 +719,11 @@ public abstract class GameEntity {
             return;
         }
 
-        if (this.modifierInvincible) {
+        boolean staleProtection = this instanceof EntityMonster legend && amount > 0
+                && legend.staleLegendProtection(modifierInvincible || isLockHP()
+                        || (limbo && getFightProperty(FightProperty.FIGHT_PROP_CUR_HP)
+                                <= Math.max(1f, getFightProperty(FightProperty.FIGHT_PROP_MAX_HP) * limboHpThreshold)));
+        if (this.modifierInvincible && !staleProtection) {
             // A shield stack soaks the hit and loses a layer; a plain Invincible modifier still
             // blocks outright.
             var shieldSetup = MultiShieldHelper.findSetup(this);
@@ -775,7 +779,7 @@ public abstract class GameEntity {
                 && emu.grasscutter.game.world.AzhdahaCombatStartHelper.hasWeeklyIntro(monster);
         // Weekly Azhdaha has explicit per-infusion HP floors below. A late removal of the
         // generic Stage2 Limbo modifier must not hold him at 35% after Switch02 exits.
-        if (limbo && !weeklyAzhdaha) {
+        if (limbo && !weeklyAzhdaha && !staleProtection) {
             float maxHp = getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
             float curRatio = curHp / maxHp;
             if (curRatio > limboHpThreshold) {
@@ -786,7 +790,7 @@ public abstract class GameEntity {
 
                 effectiveDamage = curHp - 1;
             }
-        } else if (curHp != Float.POSITIVE_INFINITY && (!isLockHP() || !respectLockHp)
+        } else if (curHp != Float.POSITIVE_INFINITY && (!isLockHP() || !respectLockHp || staleProtection)
                 || configLockedGadgetDies(curHp, event.getDamage())) {
             effectiveDamage = event.getDamage();
         }

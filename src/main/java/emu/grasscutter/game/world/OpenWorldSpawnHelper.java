@@ -113,6 +113,7 @@ public final class OpenWorldSpawnHelper {
     // Windrise's Eye belongs to quest 37303. Both the legacy grid and saved suite 2 can
     // otherwise restore it after the objective has ended. Sucrose uses a separate group.
     public static boolean maySpawnMonster(Scene scene, int groupId, int configId, int monsterId) {
+        if (!LocalLegends.maySpawn(scene, groupId, monsterId)) return false;
         if (monsterId == IceboundCamps.MONSTER && scene != null && scene.getId() == 3)
             return IceboundCamps.available(scene.getWorld(), groupId);
         if (groupId != 133001305 || configId != 1307 || monsterId != 20020101 || scene.getId() != 3)

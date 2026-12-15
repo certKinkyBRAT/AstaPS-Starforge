@@ -89,6 +89,7 @@ public class Scene {
     @Getter @Setter private volatile int signoraClimate = 3;
     private int lastSignoraClimateUpdate;
     private volatile boolean erodedBossDefeated;
+    @Getter private final LocalLegends localLegends = new LocalLegends();
     @Getter private final SceneScriptManager scriptManager;
     @Getter @Setter private WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
@@ -292,6 +293,7 @@ public class Scene {
         }
 
         getPlayers().remove(player);
+        localLegends.leave(player);
         this.playerEntryCallbacks.leave(player.getUid());
         player.setScene(null);
 
@@ -825,6 +827,7 @@ public class Scene {
         if (target instanceof EntityMonster monster
                 && this.getSceneType() != SceneType.SCENE_DUNGEON
                 && !monster.isQuestEncounter()) {
+            if (getId() == 3) localLegends.onMonsterDeath(this, monster);
             boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster);
             if (!handled) {
                 if (monster.getMetaMonster() != null) {
@@ -932,6 +935,7 @@ public class Scene {
 
         if (getSceneType() == SceneType.SCENE_WORLD)
             WorldBossSpawnHelper.spawnMissingWorldBosses(this);
+        if (getSceneType() == SceneType.SCENE_WORLD) localLegends.tick(this);
         this.scriptManager.checkRegions();
         this.scriptManager.getSealBattleManager().onTick();
 
@@ -1287,6 +1291,7 @@ public class Scene {
 
                     entity = monster;
                 } else if (entry.getGadgetId() > 0) {
+                    if (LocalLegends.isTrialProp(group.getGroupId(), entry.getGadgetId())) continue;
                     EntityGadget gadget =
                             new EntityGadget(
                                     this, entry.getGadgetId(), entry.getPos(), entry.getRot());

@@ -222,6 +222,8 @@ public class Achievements {
     /** Shared by single-target and bulk operations so events and stage propagation match. */
     private void updateRelatedAchievements(Achievement achievement, UpdateBatch batch) {
         batch.record(achievement, this.update(achievement));
+        // A totem predecessor is an unlock requirement, not a shared progress counter.
+        if (NightsoulChallenge.handles(achievement.getId())) return;
         for (int linkedId :
                 GameData.getAchievementDataMap()
                         .get(achievement.getId())
@@ -497,6 +499,7 @@ public class Achievements {
         }
 
         this.registerNewAchievementsIfExist();
+        NightsoulChallenge.checkAll(this);
         this.player.sendPacket(new PacketAchievementAllDataNotify(this.player));
         AchievementWatchers.sendAll(this.player);
     }

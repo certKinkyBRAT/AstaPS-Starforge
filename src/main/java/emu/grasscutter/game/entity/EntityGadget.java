@@ -362,6 +362,7 @@ public class EntityGadget extends EntityBaseGadget {
 
     @Override
     public void onInteract(Player player, GadgetInteractReq interactReq) {
+        if (getScene().getLocalLegends().interact(player, this, interactReq)) return;
         boolean interactOk = this.interactEnabled;
         try {
             interactOk =
