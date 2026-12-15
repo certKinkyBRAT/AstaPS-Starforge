@@ -240,7 +240,7 @@ public final class PacketOpcodes {
     // public static final int PPIMHCCCMAA = 8099;
     public static final int EffigyChallengeV2ChooseSkillRsp = 0; // 7.2 CmdId unknown (7.1: 9279)
     public static final int ACNCLLFKKPE = 0; // 7.2 CmdId unknown (7.1: 314)
-    public static final int AcceptCityReputationRequestRsp = 0; // 7.1 CmdId unknown (7.0: 1148)
+    public static final int AcceptCityReputationRequestRsp = 24345; // 7.2 city requests
     public static final int GetActivityInfoReq = 22947; // 7.1: 186
     // public static final int JDIHBJAEPDK = 16;
     public static final int SetPlayerHeadImageReq = 22526; // 7.2 FKCONDDAJAE
@@ -1402,7 +1402,7 @@ public final class PacketOpcodes {
     // public static final int CGPFDGIFKFB = 27907;
     public static final int _MusicGameBookSettleReq = 9855; // 7.1: 3829
     // public static final int KMHKCIHABNO = 22688;
-    public static final int AcceptCityReputationRequestReq = 0; // 7.1 CmdId unknown (7.0: 9030)
+    public static final int AcceptCityReputationRequestReq = 2948; // 7.2 city requests
     // public static final int GCGGetArenaHistoryInfoRsp = 6225;
     public static final int PlayerLevelRewardUpdateNotify = 26146; // 7.1: 28500
     public static final int EntityTagChangeNotify = 23837; // 7.1: 23737
@@ -2713,7 +2713,7 @@ public final class PacketOpcodes {
     public static final int GetActivityScheduleRsp = 3417; // 7.1: 22111
     public static final int GetSignInRewardRsp = 9501; // 7.1: 8291
     // public static final int IEDNIJODHEJ = 22840;
-    public static final int CancelCityReputationRequestReq = 0; // 7.1 CmdId unknown (7.0: 28154)
+    public static final int CancelCityReputationRequestReq = 22728; // 7.2 city requests
     // public static final int HOJOHIGBKFB = 27532;
     public static final int _GetBeyondPlayerDetailRsp = 20361; // 7.1: 4162
     public static final int _MiscRenameDataNotify = 24709; // 7.1: 7064
@@ -2861,7 +2861,7 @@ public final class PacketOpcodes {
     public static final int ExclusiveRuleNotify = 22325; // 7.1: 72
     public static final int GetCityReputationMapInfoRsp = 27248; // 7.1: 25025
     public static final int QuickUseWidgetReq = 9655; // 7.1: 1490
-    public static final int CancelCityReputationRequestRsp = 0; // 7.1 CmdId unknown (7.0: 29093)
+    public static final int CancelCityReputationRequestRsp = 7298; // 7.2 city requests
     public static final int RemotePlayerWidgetNotify = 3821; // 7.1: 24627
     // public static final int CFINBKAMNAD = 25924;
     public static final int BuyGoodsRsp = 3954; // 7.1: 1241

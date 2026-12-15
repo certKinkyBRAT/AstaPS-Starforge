@@ -6,6 +6,7 @@ import static emu.grasscutter.utils.ProtoWire.*;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
+import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
 
@@ -101,7 +102,10 @@ public final class ReputationPackets {
         var ids = asUint32List(req.get(14));
         var city = get(id);
         int points = req.size() == 2 ? player.getReputation().claimQuests(city, ids) : 0;
-        var out = fields(6, id, 11, points > 0 ? 0 : 1);
+        int failure = ids.stream().anyMatch(player.getReputation()::questClaimed)
+                ? Retcode.RET_CITY_REPUTATION_PARENT_QUEST_TAKEN_VALUE
+                : Retcode.RET_CITY_REPUTATION_PARENT_QUEST_UNFINISH_VALUE;
+        var out = fields(6, id, 11, points > 0 ? 0 : failure);
         if (points > 0) {
             writePackedUint32(out, 13, ids);
             writeBytes(out, 5, fields(1, city.token(), 2, points).toByteArray());
@@ -122,15 +126,15 @@ public final class ReputationPackets {
     static byte[] info(Reputation rep, Board b) {
         var rank = rep.rank(b);
         var info =
-                fields(12, rank.level(), 6, rank.exp(), 2, rep.requestCount(), 4, rep.nextReset());
+                fields(12, rank.level(), 6, rank.exp(), 2, rep.acceptedCount(), 4, rep.nextReset());
         var taken = new ArrayList<Integer>();
         for (int l = 1; l <= rank.level(); l++) if (rep.claimed(b.id(), l)) taken.add(l);
         writePackedUint32(info, 5, taken);
         // The menu reads all four nested sections on initial render, even at rank 1.
         var completed = rep.completedQuests(b);
         var quests = fields(2, 1);
-        writePackedUint32(quests, 6, completed.stream().filter(rep::questClaimed).toList());
-        writePackedUint32(quests, 8, completed);
+        writePackedUint32(quests, 6, completed);
+        writePackedUint32(quests, 8, completed.stream().filter(rep::questClaimed).toList());
         writeBytes(info, 10, quests.toByteArray());
         // No city exploration counter is persisted yet. Don't invent progress or rewards.
         writeBytes(info, 8, fields(10, 1).toByteArray());
@@ -143,7 +147,7 @@ public final class ReputationPackets {
                             11,
                             job.id(),
                             12,
-                            done || job.equals(rep.request()) ? job.quest() : 0,
+                            done || rep.accepted(b, i + 1) ? job.quest() : 0,
                             5,
                             done ? 1 : 0);
             writeBytes(requests, 3, row.toByteArray());
@@ -196,10 +200,45 @@ public final class ReputationPackets {
                 && number(pair, 4) == job.refresh();
     }
 
+    public static void request(Player player, byte[] header, byte[] payload, boolean cancel) {
+        var req = parse(payload);
+        int city = number(req, cancel ? 15 : 4);
+        int id = number(req, cancel ? 11 : 15);
+        var board = get(city);
+        var rep = player.getReputation();
+        int code = Retcode.RET_NOT_FOUND_CONFIG_VALUE;
+        if (board != null && board.city()) {
+            for (int slot = 1; slot <= board.requests().size(); slot++) {
+                if (board.requests().get(slot - 1).id() != id) continue;
+                synchronized (rep) {
+                    rep.refresh();
+                    if (rep.done(board, slot))
+                        code = Retcode.RET_CITY_REPUTATION_TAKEN_REQUEST_REWARD_VALUE;
+                    else if (cancel)
+                        code = rep.cancelRequest(board, slot)
+                                ? 0 : Retcode.RET_CITY_REPUTATION_NOT_ACCEPT_REQUEST_VALUE;
+                    else if (rep.accepted(board, slot))
+                        code = Retcode.RET_CITY_REPUTATION_ACCEPT_REQUEST_VALUE;
+                    else if (!rep.atBoard(city))
+                        code = Retcode.RET_CITY_REPUTATION_ENTRANCE_NOT_OPEN_VALUE;
+                    else
+                        code = rep.startRequest(board, slot)
+                                ? 0 : Retcode.RET_CITY_REPUTATION_ACCEPT_REQUEST_LIMIT_VALUE;
+                }
+                break;
+            }
+        }
+        if (cancel)
+            send(player, PacketOpcodes.CancelCityReputationRequestRsp, header,
+                    fields(6, id, 2, city, 11, code));
+        else
+            send(player, PacketOpcodes.AcceptCityReputationRequestRsp, header,
+                    fields(7, id, 5, city, 11, code));
+        if (code == 0) player.dropMessage(rep.instructions());
+    }
+
     public static boolean handle(Player player, int op, byte[] header, byte[] payload) {
-        if (op != 2948
-                && op != 22728
-                && op != 22553
+        if (op != 22553
                 && op != 25097
                 && op != PacketOpcodes.HuntingGiveUpReq) return false;
         if (payload == null || payload.length > 48) return false;
@@ -215,27 +254,7 @@ public final class ReputationPackets {
                 return true;
             }
             if (req.size() != 2) return false;
-            if (op == 2948 || op == 22728) {
-                int city = number(req, op == 2948 ? 4 : 15);
-                int request = number(req, op == 2948 ? 15 : 11);
-                if (city < 1 || city > 5) return false;
-                var b = get(city);
-                for (int i = 0; i < 3; i++) {
-                    var job = b.requests().get(i);
-                    if (job.id() != request) continue;
-                    if (rep.request() == null && !rep.atBoard(city)) return false;
-                    boolean cancel = rep.isCancel(op);
-                    boolean ok =
-                            cancel
-                                    ? job.equals(rep.request()) && rep.cancel(false)
-                                    : rep.startRequest(b, i + 1);
-                    if (ok) player.dropMessage(rep.instructions());
-                    if (cancel)
-                        send(player, 7298, header, fields(6, request, 2, city, 11, ok ? 0 : 1));
-                    else send(player, 24345, header, fields(7, request, 5, city, 11, ok ? 0 : 1));
-                    return true;
-                }
-            } else {
+            {
                 int city = number(req, op == 25097 ? 7 : 1);
                 if (city < 1 || city > 5) return false;
                 var b = get(city);

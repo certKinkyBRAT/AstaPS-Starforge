@@ -168,6 +168,10 @@ class ReputationTest {
             }
             var rep = player.getReputation();
             assertTrue(rep.completedQuests(get(1)).containsAll(ids));
+            var before = ProtoWire.parse(ReputationPackets.info(rep, get(1)));
+            var quests = ProtoWire.parse((byte[]) before.get(10).getFirst());
+            assertEquals(ids, ProtoWire.asUint32List(quests.get(6)));
+            assertFalse(quests.containsKey(8));
             assertEquals(0, rep.claimQuests(get(2), ids));
             assertEquals(0, rep.claimQuests(get(1), List.of(311, 311)));
             assertEquals(0, rep.claimQuests(get(1), List.of(311, 9999999)));
@@ -177,6 +181,10 @@ class ReputationTest {
             ReputationPackets.claimQuests(player, null, req.toByteArray());
             assertEquals(8748, last.getOpcode());
             assertEquals(ids, ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(13)));
+            var after = ProtoWire.parse(ReputationPackets.info(rep, get(1)));
+            quests = ProtoWire.parse((byte[]) after.get(10).getFirst());
+            assertEquals(ids, ProtoWire.asUint32List(quests.get(8)));
+            assertEquals(0, rep.claimAvailableQuests(get(1)));
             assertEquals(new Rank(2, 200, 420), rep.rank(get(1)));
             assertEquals(0, rep.claimQuests(get(1), ids));
             assertEquals(0, rep.rank(get(2)).exp());
@@ -205,12 +213,116 @@ class ReputationTest {
     }
 
     @Test
+    void upgradingConnorsSaveAllowsHelenAndGloryWithoutTouchingTheBounty() {
+        var board = get(1);
+        state.put("week", Reputation.week(LocalDateTime.now()));
+        state.put("jobCity", 1);
+        state.put("jobSlot", 3);
+        state.put("jobRegion", 1);
+        state.put("jobDifficulty", 3);
+        var rep = new Reputation(player, state);
+        assertTrue(rep.accepted(board, 3));
+        assertTrue(rep.startRequest(board, 2));
+        assertTrue(rep.startRequest(board, 1));
+        assertFalse(rep.startRequest(get(2), 1));
+        assertFalse(rep.cancel(false));
+        assertFalse(rep.deliver());
+        assertEquals(0, charges);
+
+        rep = new Reputation(player, new HashMap<>(state));
+        var info = ProtoWire.parse(ReputationPackets.info(rep, board));
+        assertEquals(List.of(3), ProtoWire.asUint32List(info.get(2)));
+        var rows = ProtoWire.parse((byte[]) info.get(7).getFirst()).get(3);
+        for (int i = 0; i < 3; i++) {
+            var row = ProtoWire.parse((byte[]) rows.get(i));
+            assertEquals(List.of(board.requests().get(i).quest()), ProtoWire.asUint32List(row.get(12)));
+        }
+        rep.questFinished(7070001);
+        rep.questFinished(7070001);
+        assertTrue(rep.done(board, 2));
+        assertFalse(rep.accepted(board, 2));
+        assertEquals(3, rep.acceptedCount());
+        assertTrue(rep.cancelRequest(board, 1));
+        assertTrue(rep.accepted(board, 3));
+        assertTrue(rep.startRequest(get(2), 1));
+        assertTrue(rep.deliver(get(2), 1));
+        assertTrue(rep.deliver(board, 3));
+        assertEquals(3, rep.requestCount());
+        assertEquals(3, grants);
+        assertEquals(2, charges);
+        assertEquals(160, rep.rank(board).exp());
+        assertEquals(80, rep.rank(get(2)).exp());
+        assertEquals(board.hunts().get(2), rep.hunt());
+        assertFalse(rep.startRequest(board, 1));
+    }
+
+    @Test
+    void threeRequestsWorkTogetherOnEveryBoard() {
+        for (var board : all()) {
+            var rep = new Reputation(player, new HashMap<>());
+            for (int slot = 1; slot <= 3; slot++) assertTrue(rep.startRequest(board, slot));
+            for (int slot : new int[] {3, 1, 2}) {
+                assertTrue(rep.deliver(board, slot));
+                assertFalse(rep.deliver(board, slot));
+            }
+            assertEquals(3, rep.requestCount());
+            assertEquals(3, rep.acceptedCount());
+        }
+    }
+
+    @Test
+    void acceptAndCancelUseTheCapturedPacketsEvenWithAnExistingRequest() {
+        var world = TestWorld.create(player);
+        player.setScene(new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD));
+        player.getPosition().set(new Position(2325.2f, 210f, -888.4f));
+        var rep = player.getReputation();
+        assertTrue(rep.startRequest(get(1), 3));
+        var helen = HexFormat.of().parseHex("200178a608");
+        ReputationPackets.request(player, null, helen, false);
+        assertEquals(24345, last.getOpcode());
+        assertFalse(ProtoWire.parse(last.getData()).containsKey(11));
+        ReputationPackets.request(player, null, helen, false);
+        assertEquals(List.of(7106), ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(11)));
+        assertTrue(rep.startRequest(get(2), 2));
+        ReputationPackets.request(player, null, HexFormat.of().parseHex("200178a508"), false);
+        assertEquals(List.of(7108), ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(11)));
+        ReputationPackets.request(player, null, HexFormat.of().parseHex("780158a608"), true);
+        assertEquals(7298, last.getOpcode());
+        assertFalse(rep.accepted(get(1), 2));
+        assertTrue(rep.accepted(get(1), 3));
+        assertTrue(rep.accepted(get(2), 2));
+    }
+
+    @Test
+    void pendingRequestsSurviveResetIndividuallyWhileUnfinishedOnesExpire() {
+        state.put("week", Reputation.week(LocalDateTime.now()));
+        state.put("jobCity", 1);
+        state.put("jobSlot", 1);
+        state.put("jobDelivered", 1);
+        var rep = new Reputation(player, state);
+        assertTrue(rep.startRequest(get(1), 2));
+        assertTrue(rep.startRequest(get(1), 3));
+        reject = true;
+        rep.questFinished(7070001);
+        state.put("week", 0);
+        rep.refresh();
+        assertFalse(rep.accepted(get(1), 3));
+        assertEquals(0, rep.acceptedCount());
+        reject = false;
+        assertTrue(rep.deliver(get(1), 2));
+        assertTrue(rep.deliver(get(1), 1));
+        assertEquals(0, charges);
+        assertEquals(2, grants);
+        assertEquals(0, rep.acceptedCount());
+    }
+
+    @Test
     void jobsShareLimitsButNotCityPoints() {
         var rep = new Reputation(player, state);
         for (int id = 1; id <= 3; id++) {
             var board = get(id);
             assertTrue(rep.startRequest(board, 1));
-            assertFalse(rep.startRequest(get(5), 1));
+            assertFalse(rep.startRequest(board, 1));
             assertTrue(rep.deliver());
             assertFalse(rep.deliver());
             assertFalse(rep.startRequest(board, 1));
@@ -322,7 +434,7 @@ class ReputationTest {
         var rep = new Reputation(player, state);
         assertTrue(rep.startRequest(get(1), 1));
         reject = true;
-        rep.questFinished(rep.request().quest());
+        rep.questFinished(get(1).requests().getFirst().quest());
         state.put("jobRegion", 2);
         state.put("jobDifficulty", 3);
         state.put("jobDefeated", 1);

@@ -23,7 +23,7 @@ public final class Reputation {
     private final Player owner;
     private final Map<String, Integer> state;
     private EntityMonster target;
-    private int contact, acceptOpcode;
+    private int contact;
     private long contactTime;
 
     void contact(int city) {
@@ -54,14 +54,42 @@ public final class Reputation {
                                 && e.getPosition().computeDistance(owner.getPosition()) < 15);
     }
 
-    boolean isCancel(int op) {
-        if (acceptOpcode == 0) acceptOpcode = request() == null ? op : (op == 2948 ? 22728 : 2948);
-        return acceptOpcode != op;
+    private static final int ACTIVE = 1, DELIVERED = 2, CARRIED = 3;
+
+    // Request IDs can be reused on different boards. Save and settle by board and slot.
+    private record Request(Board board, int slot) {
+        String key() {
+            return "request_" + board.id() + "_" + slot;
+        }
+
+        Delivery job() {
+            return board.requests().get(slot - 1);
+        }
     }
+
+    private static final List<Request> REQUESTS =
+            all().stream()
+                    .flatMap(b -> java.util.stream.IntStream.rangeClosed(1, b.requests().size())
+                            .mapToObj(slot -> new Request(b, slot)))
+                    .toList();
 
     public Reputation(Player owner, Map<String, Integer> state) {
         this.owner = owner;
         this.state = state;
+        // Upgrade the former single-request save without restarting its live quest.
+        var board = get(value("jobCity"));
+        int slot = value("jobSlot");
+        if (board != null && slot >= 1 && slot <= board.requests().size()) {
+            int status = switch (value("jobDelivered")) {
+                case 1 -> DELIVERED;
+                case 2 -> CARRIED;
+                default -> ACTIVE;
+            };
+            state.putIfAbsent(new Request(board, slot).key(), status);
+        }
+        state.remove("jobCity");
+        state.remove("jobSlot");
+        state.remove("jobDelivered");
     }
 
     static int week(LocalDateTime now) {
@@ -76,7 +104,10 @@ public final class Reputation {
         int week = week(LocalDateTime.now());
         if (value("week") == week) return;
         cleanup();
-        if (request() != null && value("jobDelivered") == 0) cancel(false);
+        for (var request : activeRequests()) {
+            if (value(request.key()) == ACTIVE) clearRequest(request);
+            else state.put(request.key(), CARRIED);
+        }
         // Delivered materials and defeated targets can still be awaiting inventory space.
         // Carry those payouts without consuming a slot from the new week.
         state.keySet().removeIf(key -> key.startsWith("jobDone"));
@@ -85,7 +116,6 @@ public final class Reputation {
         state.remove("jobDeadline");
         if (value("jobDefeated") != 0) state.put("jobDefeated", 2);
         else state.remove("jobRegion");
-        if (value("jobDelivered") != 0) state.put("jobDelivered", 2);
         state.put("week", week);
         owner.save();
     }
@@ -127,16 +157,22 @@ public final class Reputation {
         return value("jobBounties");
     }
 
-    Board requestBoard() {
-        return get(value("jobCity"));
+    private List<Request> activeRequests() {
+        return REQUESTS.stream().filter(r -> value(r.key()) != 0).toList();
+    }
+
+    boolean accepted(Board board, int slot) {
+        return value(new Request(board, slot).key()) != 0;
+    }
+
+    int acceptedCount() {
+        int count = requestCount();
+        for (var r : activeRequests()) if (value(r.key()) != CARRIED) count++;
+        return count;
     }
 
     public Board bountyBoard() {
         return get(value("jobRegion"));
-    }
-
-    Delivery request() {
-        return requestBoard() == null ? null : requestBoard().requests().get(value("jobSlot") - 1);
     }
 
     Hunt hunt() {
@@ -192,6 +228,12 @@ public final class Reputation {
                 .toList();
     }
 
+    public synchronized int claimAvailableQuests(Board board) {
+        if (board == null || !board.city()) return 0;
+        var ids = completedQuests(board).stream().filter(id -> !questClaimed(id)).toList();
+        return claimQuests(board, ids);
+    }
+
     // City quest rewards in 7.2 contain only that city's reputation EXP. Validate the
     // complete batch before recording any receipts, including on a retried "claim all".
     synchronized int claimQuests(Board city, List<Integer> ids) {
@@ -245,12 +287,11 @@ public final class Reputation {
         if (board == null
                 || slot < 1
                 || slot > 3
-                || requestCount() >= 3
-                || request() != null
+                || acceptedCount() >= 3
+                || accepted(board, slot)
                 || done(board, slot)) return false;
         var job = board.requests().get(slot - 1);
-        state.put("jobCity", board.id());
-        state.put("jobSlot", slot);
+        state.put(new Request(board, slot).key(), ACTIVE);
         owner.save();
         if (job.quest() > 0
                 && owner.getQuestManager() != null
@@ -265,24 +306,35 @@ public final class Reputation {
     }
 
     public synchronized void questFinished(int questId) {
-        if (questId <= 0 || request() == null || request().quest() != questId) return;
-        state.put("jobDelivered", 1);
-        owner.save();
-        deliver();
+        if (questId <= 0) return;
+        for (var r : activeRequests()) {
+            if (r.job().quest() != questId || value(r.key()) != ACTIVE) continue;
+            state.put(r.key(), DELIVERED);
+            owner.save();
+            deliver(r.board(), r.slot());
+            return;
+        }
     }
 
     public synchronized boolean deliver() {
         refresh();
-        var board = requestBoard();
-        var job = request();
-        if (job == null || requestCount() >= 3) return false;
-        if (value("jobDelivered") == 0) {
+        var requests = activeRequests();
+        if (requests.size() != 1) return false;
+        var only = requests.getFirst();
+        return deliver(only.board(), only.slot());
+    }
+
+    public synchronized boolean deliver(Board board, int slot) {
+        refresh();
+        if (board == null || !accepted(board, slot)) return false;
+        var r = new Request(board, slot);
+        var job = r.job();
+        if (value(r.key()) == ACTIVE) {
             var quest =
                     job.quest() == 0 || owner.getQuestManager() == null
                             ? null
                             : owner.getQuestManager().getQuestById(job.quest());
             if (quest != null && quest.getState() == QuestState.QUEST_STATE_UNFINISHED) {
-                int before = requestCount();
                 boolean submitted =
                         owner.getQuestManager()
                                 .tryCompleteExactItemGiving(
@@ -290,17 +342,15 @@ public final class Reputation {
                                         () ->
                                                 owner.getInventory()
                                                         .payItem(job.item(), job.count()));
-                if (submitted && requestCount() == before && value("jobDelivered") == 0)
-                    questFinished(job.quest());
-                return requestCount() > before;
+                if (submitted && value(r.key()) == ACTIVE) questFinished(job.quest());
+                return submitted && !accepted(board, slot);
             }
         }
         return complete(
                 board,
-                0,
-                () ->
-                        value("jobDelivered") != 0
-                                || owner.getInventory().payItem(job.item(), job.count()));
+                slot,
+                () -> value(r.key()) != ACTIVE
+                        || owner.getInventory().payItem(job.item(), job.count()));
     }
 
     public synchronized boolean startBounty(Board board, int difficulty) {
@@ -333,24 +383,40 @@ public final class Reputation {
             state.remove("jobRegion");
             state.remove("jobDeadline");
         } else {
-            var job = request();
-            if (job == null || value("jobDelivered") != 0) return false;
-            state.remove("jobCity");
-            if (job.quest() > 0 && owner.getQuestManager() != null) {
-                var q = owner.getQuestManager().getQuestById(job.quest());
-                if (q != null && q.getState() == QuestState.QUEST_STATE_UNFINISHED)
-                    q.clearProgress(true);
-                if (owner.getPlayerProgress().getItemGivings() != null
-                        && owner.getPlayerProgress().getItemGivings().containsKey(job.quest()))
-                    owner.getQuestManager().removeGivingItemAction(job.quest());
-            }
+            refresh();
+            var requests = activeRequests();
+            if (requests.size() != 1) return false;
+            var only = requests.getFirst();
+            return cancelRequest(only.board(), only.slot());
         }
         owner.save();
         return true;
     }
 
+    public synchronized boolean cancelRequest(Board board, int slot) {
+        refresh();
+        if (board == null) return false;
+        var request = new Request(board, slot);
+        if (value(request.key()) != ACTIVE) return false;
+        clearRequest(request);
+        owner.save();
+        return true;
+    }
+
+    private void clearRequest(Request request) {
+        state.remove(request.key());
+        var job = request.job();
+        if (job.quest() > 0 && owner.getQuestManager() != null) {
+            var q = owner.getQuestManager().getQuestById(job.quest());
+            if (q != null && q.getState() == QuestState.QUEST_STATE_UNFINISHED)
+                q.clearProgress(true);
+            var givings = owner.getPlayerProgress().getItemGivings();
+            if (givings != null && givings.containsKey(job.quest()))
+                owner.getQuestManager().removeGivingItemAction(job.quest());
+        }
+    }
+
     public synchronized void tick() {
-        if (value("jobRegion") == 0 && value("jobCity") == 0) return;
         refresh();
         var board = bountyBoard();
         if (board == null || value("jobDefeated") != 0) return;
@@ -401,14 +467,14 @@ public final class Reputation {
         return hunt() != null
                 && value("jobDefeated") != 0
                 && bountyCount() < 3
-                && complete(bountyBoard(), value("jobDifficulty"), () -> true);
+                && complete(bountyBoard(), 3 + value("jobDifficulty"), () -> true);
     }
 
-    private boolean complete(Board board, int difficulty, BooleanSupplier charge) {
-        boolean bounty = difficulty > 0;
-        int slot = bounty ? 3 + difficulty : value("jobSlot");
-        String pendingKey = bounty ? "jobDefeated" : "jobDelivered";
-        boolean carried = value(pendingKey) == 2;
+    private boolean complete(Board board, int slot, BooleanSupplier charge) {
+        boolean bounty = slot > 3;
+        int difficulty = bounty ? slot - 3 : 0;
+        String pendingKey = bounty ? "jobDefeated" : new Request(board, slot).key();
+        boolean carried = value(pendingKey) == (bounty ? 2 : CARRIED);
         if (!carried && done(board, slot)) return false;
         var items = new ArrayList<ItemParamData>();
         int points = 0;
@@ -437,7 +503,7 @@ public final class Reputation {
                                 state.put("jobDone" + board.id() + "_" + slot, 1);
                                 state.merge(bounty ? "jobBounties" : "jobRequests", 1, Integer::sum);
                             }
-                            state.remove(bounty ? "jobRegion" : "jobCity");
+                            if (bounty) state.remove("jobRegion");
                             state.remove(pendingKey);
                             if (bounty) state.remove("jobDeadline");
                         });
@@ -462,20 +528,34 @@ public final class Reputation {
 
     public synchronized String instructions() {
         String result =
-                "This week  " + requestCount() + "/3 requests, " + bountyCount() + "/3 bounties";
-        if (value("jobDelivered") != 0)
-            result += "\nDelivery complete. Clear inventory space, then use /rep deliver.";
-        else if (request() != null) {
-            var job = request();
+                "This week  " + acceptedCount() + "/3 requests, " + bountyCount() + "/3 bounties";
+        for (var r : activeRequests()) {
+            var job = r.job();
+            String command = "/rep deliver " + r.board().id() + " " + r.slot();
+            if (value(r.key()) != ACTIVE) {
+                result += "\nDelivery complete. Clear inventory space, then use " + command;
+                continue;
+            }
             var item = GameData.getItemDataMap().get(job.item());
-            var name = item == null ? null : Language.getTextMapKey(item.getNameTextMapHash());
+            var text = item == null ? null : Language.getTextMapKey(item.getNameTextMapHash());
+            var name = text == null ? null : text.getGC("en-US");
+            if (name == null || name.startsWith("[N/A]")) {
+                name = switch (job.item()) {
+                    case 100057 -> "Dandelion Seed";
+                    case 100012 -> "Sweet Flower";
+                    case 100017 -> "Wheat";
+                    default -> "item";
+                };
+            }
             result +=
                     "\n"
-                            + requestBoard().name()
-                            + "  /rep deliver  "
+                            + r.board().name()
+                            + "  "
+                            + command
+                            + "  "
                             + job.count()
                             + " × "
-                            + (name == null ? "item" : name.getGC("en-US"))
+                            + name
                             + " ("
                             + job.item()
                             + ")";
