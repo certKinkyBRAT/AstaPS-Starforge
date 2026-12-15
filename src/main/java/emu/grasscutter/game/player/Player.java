@@ -2221,22 +2221,51 @@ public class Player implements PlayerHook, FieldFetch {
         getServer().getPlayers().values().removeIf(player1 -> player1 == this);
     }
 
-    public void unfreezeUnlockedScenePoints(int sceneId) {
+    public List<Integer> releasedDungeonEntrances(int sceneId) {
+        var current = getScene();
+        if (current == null || current.getId() != sceneId) return List.of();
+        var host = current.getHost();
+        if (host == null) return List.of();
+        // Handbook navigation pre-unlocks dungeon map points, even for unsolved
+        // puzzles. Only replay a real activation or a saved puzzle completion.
+        var released = new ArrayList<Integer>();
+        var activated = host.getRewardedDungeonEntries(sceneId);
+        for (int pointId : activated)
+            if (canUnfreezeEntrance(sceneId, pointId)) released.add(pointId);
+        if (sceneId == 3 && !activated.contains(50)
+                && canUnfreezeEntrance(3, 50)) {
+            var scripts = current.getScriptManager();
+            var garden = scripts.getGroupInstanceById(133004088);
+            if (garden == null) garden = scripts.getCachedGroupInstanceById(133004088);
+            // The four Seelie free the monument. Only GearStart on the central
+            // Anemo monument releases Cecilia Garden. The Lua counter can reset.
+            if (garden != null && garden.getCachedGadgetStates().getOrDefault(342, 0)
+                    == emu.grasscutter.scripts.constants.ScriptGadgetState.GearStart) {
+                released.add(50);
+            }
+        }
+        return released;
+    }
 
-        GameData.getScenePointEntryMap().values().stream()
-                .filter(scenePointEntry ->
-                        "DungeonEntry".equals(scenePointEntry.getPointData().getType())
-                                && scenePointEntry.getPointData().isGroupLimit())
-                .forEach(scenePointEntry -> {
-                    val pointId = scenePointEntry.getPointData().getId();
-                    if (unlockedScenePoints.get(sceneId).contains(pointId)) {
-                        this.sendPacket(new PacketUnfreezeGroupLimitNotify(pointId, sceneId));
-                    }
-                });
+    private boolean canUnfreezeEntrance(int sceneId, int pointId) {
+        var entry = GameData.getScenePointEntryById(sceneId, pointId);
+        return entry != null && "DungeonEntry".equals(entry.getPointData().getType())
+                && entry.getPointData().isGroupLimit()
+                && !isScenePointForceLocked(sceneId, pointId) && !isScenePointHidden(sceneId, pointId);
+    }
+
+    public void unfreezeDungeonEntrance(int sceneId, int pointId) {
+        if (canUnfreezeEntrance(sceneId, pointId))
+            sendPacket(new PacketUnfreezeGroupLimitNotify(pointId, sceneId));
+    }
+
+    public void unfreezeUnlockedScenePoints(int sceneId) {
+        for (int id : releasedDungeonEntrances(sceneId))
+            sendPacket(new PacketUnfreezeGroupLimitNotify(id, sceneId));
     }
 
     public void unfreezeUnlockedScenePoints() {
-        unlockedScenePoints.keySet().forEach(sceneId -> unfreezeUnlockedScenePoints(sceneId));
+        if (getScene() != null) unfreezeUnlockedScenePoints(getScene().getId());
     }
 
     public int getLegendaryKey() {

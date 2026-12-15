@@ -3077,7 +3077,7 @@ public final class PacketOpcodes {
     public static final int SkipPlayerGameTimeRsp = 0; // 7.2 CmdId unknown (7.1: 338)
     public static final int TheaterLobbySceneJumpRsp = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int TowerMiddleLevelChangeTeamNotify = 0; // 7.1 CmdId unknown (7.0: 1)
-    public static final int UnfreezeGroupLimitNotify = 0; // 7.2 CmdId unknown (7.1: 7819)
+    public static final int UnfreezeGroupLimitNotify = 23381; // OSRELWin 7.2 AHNFLPPDNEB
     public static final int Unk1 = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int Unk2700_ACILPONNGGK_ClientReq = 0; // 7.1 CmdId unknown (7.0: 1)
     public static final int Unk2700_BEDLIGJANCJ_ClientReq = 0; // 7.1 CmdId unknown (7.0: 1)

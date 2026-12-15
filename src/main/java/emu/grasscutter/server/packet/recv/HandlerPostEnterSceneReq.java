@@ -55,6 +55,7 @@ public class HandlerPostEnterSceneReq extends PacketHandler {
                 QuestContent.QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE, scene.getId());
 
         if (!freshPlayerBootstrap) session.send(new PacketPostEnterSceneRsp(player));
+        player.unfreezeUnlockedScenePoints();
 
         EscoffierSkillCookHelper.syncToClient(player);
         EntryNotice.sendOnce(player);

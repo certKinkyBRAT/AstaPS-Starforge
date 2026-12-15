@@ -2444,9 +2444,8 @@ public class ScriptLib {
         logger.debug("[LUA] Call UnfreezeGroupLimit with {}", dungeonEntryId);
 
         var scene = sceneScriptManager.get().getScene();
-        scene.getPlayers()
-                .get(0)
-                .sendPacket(new PacketUnfreezeGroupLimitNotify(dungeonEntryId, scene.getId()));
+        for (var player : scene.getPlayers())
+            player.unfreezeDungeonEntrance(scene.getId(), dungeonEntryId);
 
         return 0;
     }
