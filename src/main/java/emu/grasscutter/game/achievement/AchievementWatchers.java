@@ -26,12 +26,13 @@ import java.util.Set;
 public final class AchievementWatchers {
     private AchievementWatchers() {}
 
-    /** Watcher ids for every achievement the player has not finished yet. */
+    /** Only the current tier of each Nightsoul challenge can be attempted. */
     public static List<Integer> unfinishedIds(Achievements achievements) {
         var ids = new ArrayList<Integer>();
         for (AchievementData data : GameData.getAchievementDataMap().values()) {
             if (data == null || !data.isUsed()) continue;
-            if (!achievements.isFinished(data.getId())) ids.add(data.getId());
+            if (!achievements.isFinished(data.getId())
+                    && NightsoulChallenge.shouldWatch(achievements, data.getId())) ids.add(data.getId());
         }
         return ids;
     }
@@ -45,6 +46,12 @@ public final class AchievementWatchers {
 
     /** WatcherEventNotify / WatcherEventStageNotify: progress one watcher by id. */
     public static void onWatcherEvent(Player player, int watcherId, int addProgress) {
+        if (NightsoulChallenge.handles(watcherId)) {
+            var scene = player.getScene();
+            if (scene != null && watcherId != NightsoulChallenge.ALL_TOTEMS)
+                scene.getLocalLegends().onChallengeReport(scene, player, watcherId);
+            return;
+        }
         var achievements = player.getAchievements();
         if (achievements.isInvalid(watcherId)) {
             Grasscutter.getLogger()
@@ -76,6 +83,8 @@ public final class AchievementWatchers {
         for (AchievementData data : GameData.getAchievementDataMap().values()) {
             if (data == null || !data.isUsed() || data.getTriggerConfig() == null) continue;
             if (data.getTriggerConfig().getTriggerType() != type) continue;
+            // Type-only reports cannot identify a particular combat feat or verify a clear.
+            if (NightsoulChallenge.handles(data.getId())) continue;
             if (!paramsMatch(data.getTriggerConfig().getParamList(), params)) continue;
             if (achievements.isFinished(data.getId())) continue;
             int group =

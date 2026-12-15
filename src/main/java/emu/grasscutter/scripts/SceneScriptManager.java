@@ -1654,6 +1654,8 @@ public class SceneScriptManager {
     }
 
     public EntityGadget createGadget(int groupId, int blockId, SceneGadget g, int state) {
+        if (g != null && emu.grasscutter.game.world.LocalLegends.isTrialProp(groupId, g.gadget_id))
+            return null;
         if (g != null
                 && scene.getSceneType() == SceneType.SCENE_WORLD
                 && emu.grasscutter.game.world.WorldBossSpawnHelper.isQuestOnlyArenaGadget(
@@ -1743,6 +1745,8 @@ public class SceneScriptManager {
             return null;
         }
 
+        if (!emu.grasscutter.game.world.LocalLegends.maySpawn(getScene(), group.id, monster.monster_id))
+            return null;
         var data = GameData.getMonsterDataMap().get(monster.monster_id);
         if (data == null) return null;
 

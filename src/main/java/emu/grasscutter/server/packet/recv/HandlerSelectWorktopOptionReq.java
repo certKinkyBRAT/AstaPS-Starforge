@@ -45,6 +45,11 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 return;
             }
 
+            if (scene.getLocalLegends().interact(player, gadget, null)) {
+                retcode = Retcode.RET_SUCC;
+                return;
+            }
+
             // Andrius first: avoid lua suite-3 CreateMonster stacking a second boss.
             if (emu.grasscutter.game.world.AndriusTrialStartHelper.tryStart(
                     player, gadget, req.getOptionId())) {

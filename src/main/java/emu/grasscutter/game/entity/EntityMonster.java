@@ -384,7 +384,7 @@ public class EntityMonster extends GameEntity {
         this.position = new Position(pos);
         this.rotation = new Position(rot);
         this.bornPos = this.getPosition().clone();
-        this.level = level;
+        this.level = LocalLegends.level(scene, monsterData, level);
         this.playerOnBattle = new ArrayList<>();
         this.summonTagMap = new HashMap<>();
         this.summonedTag = 0;
@@ -566,8 +566,24 @@ public class EntityMonster extends GameEntity {
         this.getScene().killEntity(this);
     }
 
+    // Some 7.2 client-only phases never deliver their matching modifier removal.
+    // Preserve short immunity windows. Only recover after a hit has been blocked.
+    private int protectionSince = -1;
+
+    public boolean staleLegendProtection(boolean blocked) {
+        if (!blocked) {
+            protectionSince = -1;
+            return false;
+        }
+        if (!LocalLegends.isLegend(getScene(), monsterData)) return false;
+        int now = getScene().getSceneTime();
+        if (protectionSince < 0) protectionSince = now;
+        return now - protectionSince >= (getMonsterId() == 25133801 ? 3000 : 10000);
+    }
+
     @Override
     public void onTick(int sceneTime) {
+        if (!isModifierInvincible() && !isLockHP() && !isLimbo()) protectionSince = -1;
         super.onTick(sceneTime);
         var mark = aurousBlaze;
         if (mark != null) mark.tick(this, getScene().getSceneTime());
@@ -830,6 +846,13 @@ public class EntityMonster extends GameEntity {
                         this.getFightProperty(prop)
                                 * curve.getMultByProp(growCurve.getGrowCurve()));
             }
+        }
+
+        // Scale the freshly calculated base once, before deriving max HP and restoring HP ratio.
+        float legendHp = LocalLegends.hpMultiplier(getScene(), data);
+        if (legendHp != 1f) {
+            setFightProperty(FightProperty.FIGHT_PROP_BASE_HP,
+                    getFightProperty(FightProperty.FIGHT_PROP_BASE_HP) * legendHp);
         }
 
         // Set % stats
