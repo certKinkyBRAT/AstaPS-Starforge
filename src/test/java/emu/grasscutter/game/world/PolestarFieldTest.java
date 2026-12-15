@@ -14,6 +14,7 @@ import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.data.excels.scene.SceneData;
 import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.ability.actions.ActionCopyGlobalValue;
+import emu.grasscutter.game.ability.actions.ActionCreateGadget;
 import emu.grasscutter.game.ability.actions.ActionSetGlobalValue;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.dps.DPSEntity;
@@ -84,8 +85,12 @@ class PolestarFieldTest {
     }
 
     private EntityClientGadget spawn(int id, int x) {
+        return spawn(id, x, first);
+    }
+
+    private EntityClientGadget spawn(int id, int x, EntityAvatar owner) {
         var gadget = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
-                .setEntityId(nextId++).setConfigId(id).setOwnerEntityId(first.getId())
+                .setEntityId(nextId++).setConfigId(id).setOwnerEntityId(owner.getId())
                 .setInitPos(new Position(x, 0, 0).toProto()).build());
         scene.onPlayerCreateGadget(gadget);
         tick(scene.getSceneTime());
@@ -115,6 +120,108 @@ class PolestarFieldTest {
                     && report.getValue() == expected) count++;
         }
         return count;
+    }
+
+    @Test
+    void mityaTakesOverPrismWithoutBreakingTheFourSecondWindow() throws Exception {
+        var mitya = member(10000136);
+        var sandrone = member(10000133);
+        player.getTeamManager().setCurrentCharacterIndex(2);
+        var prism = spawn(PRISM, 4);
+        for (int i = 0; i < 4; i++) hit(mitya, ElementType.Electric);
+        tick(800);
+        var mobile = spawn(41136005, 0, mitya);
+        scene.onPlayerDestroyGadget(prism.getId());
+        player.getTeamManager().setCurrentCharacterIndex(3);
+        tick(1000);
+        assertEquals(1, value(sandrone, INSIDE));
+        assertEquals(0, value(mitya, INSIDE));
+        var partner = spawn(41136001, 3, mitya);
+        for (int i = 0; i < 4; i++) hit(partner, ElementType.Electric);
+        tick(3200);
+        assertEquals(8, value(team, COUNT));
+        for (int i = 0; i < 5; i++) hit(first, ElementType.Ice);
+        tick(3999);
+        assertEquals(12, value(team, COUNT));
+        tick(4000);
+        assertEquals(1, packets(team, UI, 12));
+        assertEquals(1, packets(mitya, BONUS, 12));
+        assertEquals(1, packets(sandrone, BONUS, 12));
+        tick(7100);
+        assertSame(mobile, scene.getEntityById(mobile.getId()));
+        assertEquals(1, value(team, MODE));
+        scene.onPlayerDestroyGadget(mobile.getId());
+        tick(7200);
+        assertEquals(0, value(sandrone, INSIDE));
+        tick(9199);
+        assertEquals(1, value(team, MODE));
+        tick(9200);
+        assertEquals(0, value(team, MODE));
+        assertEquals(0, value(mitya, BONUS));
+        assertEquals(0, value(team, UI));
+    }
+
+    @Test
+    void mobileFieldUsesCurrentPositionAndRetiresTheTemporaryReactionCenter() {
+        var mitya = member(10000136);
+        PolestarField.onModifier(enemy, "StarSuperconductor_Targeting");
+        tick(100);
+        var mobile = spawn(41136005, 0, mitya);
+        mobile.getPosition().setX(30);
+        tick(300);
+        assertEquals(0, value(first, INSIDE));
+        player.getPosition().setX(30);
+        tick(600);
+        assertEquals(1, value(first, INSIDE));
+        hit(first, ElementType.Ice);
+        assertEquals(0, value(team, COUNT));
+        enemy.getPosition().setX(32);
+        hit(mitya, ElementType.Electric);
+        assertEquals(1, value(team, COUNT));
+        PolestarField.onModifier(enemy, "StarSuperconductor_Targeting");
+        scene.onPlayerDestroyGadget(mobile.getId());
+        tick(700);
+        tick(2700);
+        assertEquals(0, value(team, MODE));
+    }
+
+    @Test
+    void overlappingMobileFieldDoesNotDoubleCountOrStealAPrismRefresh() {
+        var mitya = member(10000136);
+        var mobile = spawn(41136005, 0, mitya);
+        var prism = spawn(PRISM, 3);
+        tick(5000);
+        PolestarField.onModifier(enemy, "StarSuperconductor_Targeting");
+        hit(mitya, ElementType.Electric);
+        assertEquals(1, value(team, COUNT));
+        scene.onPlayerDestroyGadget(mobile.getId());
+        tick(8100);
+        assertSame(prism, scene.getEntityById(prism.getId()));
+        assertEquals(1, value(team, UI));
+        assertEquals(1, value(first, INSIDE));
+        tick(11000);
+        assertNull(scene.getEntityById(prism.getId()));
+    }
+
+    @Test
+    void shardCreationDoesNotReplayASecondFieldOrTouchThePartner() {
+        var mitya = member(10000136);
+        var partner = spawn(41136001, 1, mitya);
+        assertEquals(0, value(team, MODE));
+        var ability = new Ability(JsonUtils.decode(
+                "{abilityName:'Avatar_Mitya_Shard_CreateShard',modifiers:{}}", AbilityData.class),
+                mitya, player);
+        var create = new AbilityModifierAction();
+        create.gadgetID = 41136005;
+        create.campTargetType = "All";
+        var handler = new ActionCreateGadget();
+        assertTrue(handler.execute(ability, create, ByteString.EMPTY, mitya));
+        var mobile = spawn(41136005, 0, mitya);
+        assertTrue(handler.execute(ability, create, ByteString.EMPTY, mitya));
+        assertEquals(1, scene.getEntities().values().stream()
+                .filter(e -> e instanceof EntityBaseGadget g && g.getGadgetId() == 41136005).count());
+        assertSame(partner, scene.getEntityById(partner.getId()));
+        assertSame(mobile, scene.getEntityById(mobile.getId()));
     }
 
     @Test

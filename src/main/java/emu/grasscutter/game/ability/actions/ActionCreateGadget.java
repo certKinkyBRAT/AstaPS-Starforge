@@ -8,6 +8,7 @@ import emu.grasscutter.game.ability.IneffaRelayHelper;
 import emu.grasscutter.game.ability.VentiSkillObjHelper;
 import emu.grasscutter.game.entity.*;
 import emu.grasscutter.game.props.CampTargetType;
+import emu.grasscutter.game.world.PolestarField;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.proto.AbilityActionCreateGadgetOuterClass.AbilityActionCreateGadget;
 import java.util.ArrayList;
@@ -115,6 +116,10 @@ public class ActionCreateGadget extends AbilityActionHandler {
             AbilityModifierAction action,
             ByteString abilityData,
             GameEntity target) {
+        // EvtCreateGadgetNotify supplies Mitya's moving field. Replaying the shard
+        // modifier here leaves a second field with a separate lifetime.
+        if (action.gadgetID == PolestarField.MITYA_FIELD) return true;
+
         // Light-guide effects need a server gadget at the current avatar. The existing
         // per-owner replacement below keeps repeated create invocations to one follower.
         final var entity =

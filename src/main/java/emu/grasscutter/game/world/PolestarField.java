@@ -18,6 +18,7 @@ public final class PolestarField {
     static final int PRISM = 70950236;
     static final int DUNGEON = 70950239;
     static final int WORLD = 73094112;
+    public static final int MITYA_FIELD = 41136005;
     static final String MODE = "_IS_IN_STARMODE";
     static final String INSIDE = "_IS_IN_STARSUPERCONDUCTOR_FIELD";
     static final String COUNT = "_StarSuperconductor_AllCountGV";
@@ -37,6 +38,15 @@ public final class PolestarField {
 
     void onCreate(EntityBaseGadget gadget) {
         switch (gadget.getGadgetId()) {
+            case MITYA_FIELD -> {
+                // Mitya consumes the normal prism. His shard timer can be extended, and
+                // the client moves and destroys the replacement even after a party swap.
+                if (!(gadget instanceof EntityClientGadget)) return;
+                fields.put(gadget, gadget.getScene().getSceneTime());
+                if (reactionCenter != null && contains(gadget.getPosition(), reactionCenter)) {
+                    reactionCenter = null;
+                }
+            }
             case PRISM, DUNGEON, WORLD -> {
                 fields.put(gadget, gadget.getScene().getSceneTime());
                 if (gadget.getGadgetId() == PRISM) reactionCenter = null;
@@ -69,12 +79,19 @@ public final class PolestarField {
     // A nearby reaction restarts the existing prism without moving its center. The
     // targeting modifier can arrive without a scene gadget, or before its creation.
     private void onReaction(Position impact, int now) {
+        boolean covered = false;
         for (var field : fields.keySet()) {
             if (field.isAlive() && contains(field.getPosition(), impact)) {
-                if (field.getGadgetId() == PRISM) fields.replace(field, now);
-                return;
+                // The mobile field can overlap a normal prism during the handoff.
+                // Refresh the prism regardless of which one the map visits first.
+                if (field.getGadgetId() == PRISM) {
+                    fields.replace(field, now);
+                    return;
+                }
+                covered = true;
             }
         }
+        if (covered) return;
         if (reactionCenter == null || now - reactionTime >= LIFETIME
                 || !contains(reactionCenter, impact)) {
             reactionCenter = impact.clone();
