@@ -23,7 +23,7 @@ public final class Reputation {
     private final Player owner;
     private final Map<String, Integer> state;
     private EntityMonster target;
-    private int contact, infoOpcode, acceptOpcode;
+    private int contact, acceptOpcode;
     private long contactTime;
 
     void contact(int city) {
@@ -52,12 +52,6 @@ public final class Reputation {
                         e instanceof emu.grasscutter.game.entity.EntityNPC
                                 && e.getEntityTypeId() == id
                                 && e.getPosition().computeDistance(owner.getPosition()) < 15);
-    }
-
-    // The first read at a coordinator opens the city page. The hunt tab has a distinct request.
-    boolean isHuntingRead(int op) {
-        if (infoOpcode == 0) infoOpcode = op;
-        return infoOpcode != op;
     }
 
     boolean isCancel(int op) {
@@ -177,6 +171,49 @@ public final class Reputation {
                             owner.save();
                         })
                 .allAccepted();
+    }
+
+    private boolean finished(int id) {
+        var manager = owner.getQuestManager();
+        var quest = manager == null ? null : manager.getMainQuestById(id);
+        return quest != null && quest.isFinished();
+    }
+
+    boolean questClaimed(int id) {
+        return value("quest" + id) != 0;
+    }
+
+    List<Integer> completedQuests(Board city) {
+        return GameData.getReputationQuestDataMap().values().stream()
+                .filter(row -> row.getCityId() == city.id())
+                .map(row -> row.getId())
+                .filter(id -> questClaimed(id) || finished(id))
+                .sorted()
+                .toList();
+    }
+
+    // City quest rewards in 7.2 contain only that city's reputation EXP. Validate the
+    // complete batch before recording any receipts, including on a retried "claim all".
+    synchronized int claimQuests(Board city, List<Integer> ids) {
+        if (city == null || !city.city() || ids.isEmpty() || new HashSet<>(ids).size() != ids.size())
+            return 0;
+        int points = 0;
+        for (int id : ids) {
+            var row = GameData.getReputationQuestDataMap().get(id);
+            if (row == null || row.getCityId() != city.id() || questClaimed(id) || !finished(id))
+                return 0;
+            var rewards = GameData.getRewardDataMap().get(row.getRewardId());
+            if (rewards == null || rewards.getAllRewardItems().size() != 1) return 0;
+            var item = rewards.getAllRewardItems().getFirst();
+            if (item.getId() != city.token() || item.getCount() <= 0) return 0;
+            points += item.getCount();
+        }
+        int previous = level(city.id());
+        for (int id : ids) state.put("quest" + id, 1);
+        state.merge("xp" + city.id(), points, Integer::sum);
+        owner.save();
+        ReputationPackets.changed(owner, city, previous);
+        return points;
     }
 
     public synchronized List<ItemParamData> claim(int id, int level) {

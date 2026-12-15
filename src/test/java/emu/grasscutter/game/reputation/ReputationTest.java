@@ -14,6 +14,7 @@ import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.quest.GameMainQuest;
 import emu.grasscutter.game.world.*;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.utils.JsonUtils;
@@ -29,6 +30,7 @@ class ReputationTest {
     private final Map<String, Integer> state = new HashMap<>();
     private final Map<Integer, RewardData> oldRewards = new HashMap<>();
     private final Map<Integer, ItemData> oldItems = new HashMap<>();
+    private BasePacket last;
     private int charges, grants;
     private boolean reject;
     private final Player player =
@@ -77,7 +79,9 @@ class ReputationTest {
                 public void dropMessage(Object message) {}
 
                 @Override
-                public void sendPacket(BasePacket packet) {}
+                public void sendPacket(BasePacket packet) {
+                    last = packet;
+                }
             };
 
     @BeforeEach
@@ -125,6 +129,64 @@ class ReputationTest {
             if (row == null) GameData.getItemDataMap().remove(id.intValue());
             else GameData.getItemDataMap().put(id.intValue(), row);
         });
+    }
+
+    @Test
+    void boardReadsAreIndependentAndEveryCityIncludesAllFourSections() {
+        for (int id = 1; id <= 5; id++) {
+            ReputationPackets.list(player, null, new byte[] {0x50, (byte) id}, true);
+            assertEquals(22960, last.getOpcode());
+            assertEquals(3, ProtoWire.parse(last.getData()).get(9).size());
+            ReputationPackets.list(player, null, new byte[] {0x20, (byte) id}, false);
+            assertEquals(21262, last.getOpcode());
+            var page = ProtoWire.parse(last.getData());
+            assertEquals(List.of(id), ProtoWire.asUint32List(page.get(8)));
+            var info = ProtoWire.parse((byte[]) page.get(12).getFirst());
+            assertEquals(List.of(1), ProtoWire.asUint32List(info.get(12)));
+            for (int tag : new int[] {7, 8, 10, 13})
+                assertFalse(ProtoWire.parse((byte[]) info.get(tag).getFirst()).isEmpty());
+        }
+    }
+
+    @Test
+    void completedChaptersPayCityExpOnceAndRejectMixedOrRepeatedClaims() {
+        var table = GameData.getReputationQuestDataMap();
+        var backup = new HashMap<Integer, ReputationQuestData>();
+        var ids = List.of(311, 384, 396);
+        try {
+            install(2010041, List.of(new ItemParamData(315, 200)));
+            for (int id : ids) {
+                var row = new Gson().fromJson(
+                        "{ParentQuestId:" + id + ",cityId:1,rewardId:2010041}", ReputationQuestData.class);
+                backup.put(id, table.put(row.getId(), row));
+                player.getQuestManager().getMainQuests().put(id, new GameMainQuest() {
+                    @Override
+                    public boolean isFinished() {
+                        return true;
+                    }
+                });
+            }
+            var rep = player.getReputation();
+            assertTrue(rep.completedQuests(get(1)).containsAll(ids));
+            assertEquals(0, rep.claimQuests(get(2), ids));
+            assertEquals(0, rep.claimQuests(get(1), List.of(311, 311)));
+            assertEquals(0, rep.claimQuests(get(1), List.of(311, 9999999)));
+            var req = new java.io.ByteArrayOutputStream();
+            ProtoWire.writePackedUint32(req, 14, ids);
+            ProtoWire.writeUint32(req, 15, 1);
+            ReputationPackets.claimQuests(player, null, req.toByteArray());
+            assertEquals(8748, last.getOpcode());
+            assertEquals(ids, ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(13)));
+            assertEquals(new Rank(2, 200, 420), rep.rank(get(1)));
+            assertEquals(0, rep.claimQuests(get(1), ids));
+            assertEquals(0, rep.rank(get(2)).exp());
+            assertEquals(0, grants);
+        } finally {
+            backup.forEach((id, row) -> {
+                if (row == null) table.remove(id.intValue());
+                else table.put(id.intValue(), row);
+            });
+        }
     }
 
     @Test

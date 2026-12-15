@@ -867,7 +867,7 @@ public final class PacketOpcodes {
     // public static final int NCDDACPBBDF = 26654;
     // public static final int KCJCNHKHJCB = 2144;
     public static final int DealAddFriendReq = 9350; // 7.1: 29699
-    public static final int GetCityReputationInfoReq = 0; // 7.1 CmdId unknown (7.0: 5298)
+    public static final int GetCityReputationInfoReq = 26100; // 7.2 board entry
     // public static final int HAEAGNKJEJN = 22794;
     public static final int WindFieldGalleryInfoNotify = 0; // 7.2 CmdId unknown (7.1: 4948)
     // public static final int OFCAEIEAGFB = 8469;
@@ -1718,7 +1718,7 @@ public final class PacketOpcodes {
     // public static final int OGPOJCHGKMM = 9202;
     public static final int TakeFurnitureMakeRsp = 27476; // 7.1: 29002
     public static final int ActivityReadPushTipsReq = 20864; // 7.1: 22522
-    public static final int GetCityHuntingOfferReq = 0; // 7.1 CmdId unknown (7.0: 21372)
+    public static final int GetCityHuntingOfferReq = 26957; // 7.2 board entry
     // public static final int IICLDGBICCN = 21544;
     // public static final int MPLJADMBFNG = 25350;
     public static final int _SetReliquaryStarStateRsp = 8599; // 7.1: 7536

@@ -14,8 +14,6 @@ public final class ReputationPackets {
     private ReputationPackets() {}
 
     private static final int[] NPC = {0, 1663, 2457, 3098, 4070, 5042};
-    private static final Map<Integer, Integer> CITY_READS =
-            Map.of(26100, 4, 27762, 2, 26957, 10, 5202, 1, 4468, 14, 5191, 4, 26037, 12);
 
     static int coordinator(int city) {
         return city > 0 && city < NPC.length ? NPC[city] : 0;
@@ -97,6 +95,20 @@ public final class ReputationPackets {
         send(player, PacketOpcodes.TakeCityReputationLevelRewardRsp, header, out);
     }
 
+    public static void claimQuests(Player player, byte[] header, byte[] payload) {
+        var req = parse(payload);
+        int id = number(req, 15);
+        var ids = asUint32List(req.get(14));
+        var city = get(id);
+        int points = req.size() == 2 ? player.getReputation().claimQuests(city, ids) : 0;
+        var out = fields(6, id, 11, points > 0 ? 0 : 1);
+        if (points > 0) {
+            writePackedUint32(out, 13, ids);
+            writeBytes(out, 5, fields(1, city.token(), 2, points).toByteArray());
+        }
+        send(player, PacketOpcodes.TakeCityReputationParentQuestRsp, header, out);
+    }
+
     public static void talk(Player p, int talkId) {
         var data = GameData.getTalkConfigDataMap().get(talkId);
         if (data == null || data.getNpcId() == null) return;
@@ -114,6 +126,14 @@ public final class ReputationPackets {
         var taken = new ArrayList<Integer>();
         for (int l = 1; l <= rank.level(); l++) if (rep.claimed(b.id(), l)) taken.add(l);
         writePackedUint32(info, 5, taken);
+        // The menu reads all four nested sections on initial render, even at rank 1.
+        var completed = rep.completedQuests(b);
+        var quests = fields(2, 1);
+        writePackedUint32(quests, 6, completed.stream().filter(rep::questClaimed).toList());
+        writePackedUint32(quests, 8, completed);
+        writeBytes(info, 10, quests.toByteArray());
+        // No city exploration counter is persisted yet. Don't invent progress or rewards.
+        writeBytes(info, 8, fields(10, 1).toByteArray());
         var requests = fields(9, 1);
         for (int i = 0; i < 3; i++) {
             var job = b.requests().get(i);
@@ -137,7 +157,14 @@ public final class ReputationPackets {
         return fields(3, job.config(), 4, job.refresh()).toByteArray();
     }
 
-    private static void list(Player player, byte[] header, Board b, boolean hunts) {
+    // The client sends both reads on menu entry. They can arrive in either order.
+    public static void list(Player player, byte[] header, byte[] payload, boolean hunts) {
+        var b = get(number(parse(payload), hunts ? 10 : 4));
+        if (b == null || !b.city()) {
+            int op = hunts ? PacketOpcodes.GetCityHuntingOfferRsp : PacketOpcodes.GetCityReputationInfoRsp;
+            send(player, op, header, fields(hunts ? 3 : 5, 1));
+            return;
+        }
         var rep = player.getReputation();
         rep.refresh();
         if (!hunts) {
@@ -170,8 +197,7 @@ public final class ReputationPackets {
     }
 
     public static boolean handle(Player player, int op, byte[] header, byte[] payload) {
-        if (!CITY_READS.containsKey(op)
-                && op != 2948
+        if (op != 2948
                 && op != 22728
                 && op != 22553
                 && op != 25097
@@ -188,13 +214,6 @@ public final class ReputationPackets {
                 send(player, PacketOpcodes.HuntingGiveUpRsp, header, out);
                 return true;
             }
-            if (CITY_READS.containsKey(op)) {
-                int city = number(req, CITY_READS.get(op));
-                // Daily task filters use the same shape. Only answer at the matching board.
-                if (req.size() != 1 || city < 1 || city > 5 || !rep.atBoard(city)) return false;
-                list(player, header, get(city), rep.isHuntingRead(op));
-                return true;
-            }
             if (req.size() != 2) return false;
             if (op == 2948 || op == 22728) {
                 int city = number(req, op == 2948 ? 4 : 15);
@@ -204,6 +223,7 @@ public final class ReputationPackets {
                 for (int i = 0; i < 3; i++) {
                     var job = b.requests().get(i);
                     if (job.id() != request) continue;
+                    if (rep.request() == null && !rep.atBoard(city)) return false;
                     boolean cancel = rep.isCancel(op);
                     boolean ok =
                             cancel
