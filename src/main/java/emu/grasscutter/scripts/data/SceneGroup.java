@@ -136,6 +136,27 @@ public final class SceneGroup {
         // Eval script
         try {
             if (cs != null) ScriptLoader.eval(cs, this.bindings);
+            if (sceneId == 3 && id == emu.grasscutter.game.world.PuzzleDomains.DREAMS
+                    && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
+                // Fragment of Childhood Dreams adds the second target to the first
+                // suite, then replaces both with the authored reward suite. Flatten
+                // the additive step so the ordinary suite loader can resume it.
+                ScriptLoader.evalSource("FragmentOfChildhoodDreams", """
+                        FlowSuiteOperatePolicy = { COMPLETE = 1 }
+                        suites = {}
+                        for index, disk in ipairs(suite_disk) do
+                            local ids = {}
+                            if index == 2 then
+                                for _, id in ipairs(suites[1].gadgets) do table.insert(ids, id) end
+                            end
+                            for _, item in ipairs(disk.gadgets) do table.insert(ids, item.config_id) end
+                            suites[index] = { gadgets = ids, triggers = disk.triggers }
+                        end
+                        for _, item in ipairs(gadgets) do
+                            if item.config_id == 187002 then item.persistent = true end
+                        end
+                        """, bindings);
+            }
             ImportedBlossomEncounter.complete(sceneId, id, this.bindings);
 
             // Set

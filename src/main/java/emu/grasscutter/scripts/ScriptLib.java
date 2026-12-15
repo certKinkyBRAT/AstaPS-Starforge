@@ -1232,6 +1232,26 @@ public class ScriptLib {
         return new Date().getTime();
     }
 
+    public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        if (suite != 2 || policy != 1) return -1;
+        return advanceDreams(groupId, suite);
+    }
+
+    public int GoToFlowSuite(int groupId, int suite) {
+        if (suite != 3) return -1;
+        return advanceDreams(groupId, suite);
+    }
+
+    private int advanceDreams(int groupId, int suite) {
+        if (groupId != emu.grasscutter.game.world.PuzzleDomains.DREAMS) return -1;
+        var manager = getSceneScriptManager();
+        var instance = manager.getGroupInstanceById(groupId);
+        if (instance == null || instance.getActiveSuiteId() != suite - 1) return -1;
+        if (!manager.refreshGroupSuite(groupId, suite)) return -1;
+        instance.save();
+        return 0;
+    }
+
     public int GoToGroupSuite(int groupId, int suite) {
         logger.debug("[LUA] Call GoToGroupSuite with {},{}", groupId, suite);
         SceneGroup group = getSceneScriptManager().getGroupById(groupId);
@@ -2444,8 +2464,7 @@ public class ScriptLib {
         logger.debug("[LUA] Call UnfreezeGroupLimit with {}", dungeonEntryId);
 
         var scene = sceneScriptManager.get().getScene();
-        for (var player : scene.getPlayers())
-            player.unfreezeDungeonEntrance(scene.getId(), dungeonEntryId);
+        emu.grasscutter.game.world.PuzzleDomains.release(scene, dungeonEntryId);
 
         return 0;
     }

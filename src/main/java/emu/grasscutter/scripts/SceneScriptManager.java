@@ -1181,6 +1181,16 @@ public class SceneScriptManager {
         if (LiyueCloudDungeonSupport.isFireLinkGroup(getScene(), params.getGroupId())) {
             return enqueueLiyueFireEvent(params);
         }
+        if (emu.grasscutter.game.world.PuzzleDomains.groups().contains(params.getGroupId())) {
+            // Both ordered monument scripts write gear_reset = 0 from their own
+            // reset handler. A recursive 0 -> 0 returns -1 and unregisters it.
+            if (params.type == EventType.EVENT_VARIABLE_CHANGE
+                    && "gear_reset".equals(params.getEventSource())
+                    && params.param1 == params.param2) return CompletableFuture.completedFuture(null);
+            // A single attack can hit several torches. Preserve the input order
+            // while the Lua callbacks advance a shared counter or suite.
+            return enqueueGroupEvent(params);
+        }
         // Oceanid’s native worktop, platform and mimic events update the same encounter.
         if (params.getGroupId() == WorldBossSpawnHelper.OCEANID_GROUP
                 || params.type == EventType.EVENT_OFFERING_LEVELUP

@@ -589,7 +589,8 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
-            if (SwordCemetery.hit(chestGadget, attackType)) return;
+            if (SwordCemetery.hit(chestGadget, attackType)
+                    || PuzzleDomains.hit(chestGadget, attackType)) return;
             try {
                 boolean isChest =
                         chestGadget.getContent()
@@ -939,6 +940,7 @@ public class Scene {
         if (this.getScriptManager().isInit()) {
 
             this.checkGroups();
+            PuzzleDomains.checkLoaded(this);
         } else {
 
             this.checkSpawns();

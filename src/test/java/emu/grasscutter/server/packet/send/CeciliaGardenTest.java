@@ -22,6 +22,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class CeciliaGardenTest {
     private final List<BasePacket> sent = new ArrayList<>();
     private final TestWorld.TestPlayer player = new TestWorld.TestPlayer() {
+        @Override public void save() {}
         @Override public void sendPacket(BasePacket packet) {
             sent.add(packet);
         }
@@ -63,6 +64,10 @@ class CeciliaGardenTest {
         assertEquals(0, lib.UnfreezeGroupLimit(50));
         assertReleased();
         assertFalse(player.getRewardedDungeonEntries(3).contains(50));
+        sent.clear();
+        player.getScene().getScriptManager().getCachedGroupInstances().clear();
+        player.unfreezeUnlockedScenePoints();
+        assertReleased();
     }
 
     @Test

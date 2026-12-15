@@ -212,6 +212,8 @@ public class Player implements PlayerHook, FieldFetch {
 
     /** Separate first-entry reward receipts; handbook unlocks do not establish discovery. */
     private Map<Integer, Set<Integer>> rewardedDungeonEntries;
+    private Set<Integer> solvedDomainPuzzles = new CopyOnWriteArraySet<>();
+    @Transient private boolean recoveredDomainPuzzles;
 
     /** First activations whose independent LootCSS reward has not been settled. */
     private Map<Integer, Set<Integer>> pendingTransPointRewards;
@@ -2221,6 +2223,20 @@ public class Player implements PlayerHook, FieldFetch {
         getServer().getPlayers().values().removeIf(player1 -> player1 == this);
     }
 
+    public synchronized Set<Integer> getSolvedDomainPuzzles() {
+        if (!recoveredDomainPuzzles) {
+            if (solvedDomainPuzzles == null) solvedDomainPuzzles = new CopyOnWriteArraySet<>();
+            else solvedDomainPuzzles = new CopyOnWriteArraySet<>(solvedDomainPuzzles);
+            // Recover old saves in one query, including groups outside view distance.
+            for (var group : DatabaseHelper.loadGroupInstances(this, PuzzleDomains.groups())) {
+                int point = PuzzleDomains.completedPoint(group);
+                if (point != 0) solvedDomainPuzzles.add(point);
+            }
+            recoveredDomainPuzzles = true;
+        }
+        return solvedDomainPuzzles;
+    }
+
     public List<Integer> releasedDungeonEntrances(int sceneId) {
         var current = getScene();
         if (current == null || current.getId() != sceneId) return List.of();
@@ -2228,23 +2244,21 @@ public class Player implements PlayerHook, FieldFetch {
         if (host == null) return List.of();
         // Handbook navigation pre-unlocks dungeon map points, even for unsolved
         // puzzles. Only replay a real activation or a saved puzzle completion.
-        var released = new ArrayList<Integer>();
-        var activated = host.getRewardedDungeonEntries(sceneId);
-        for (int pointId : activated)
-            if (canUnfreezeEntrance(sceneId, pointId)) released.add(pointId);
-        if (sceneId == 3 && !activated.contains(50)
-                && canUnfreezeEntrance(3, 50)) {
+        var released = new LinkedHashSet<>(host.getRewardedDungeonEntries(sceneId));
+        if (sceneId == 3) {
+            released.addAll(host.getSolvedDomainPuzzles());
             var scripts = current.getScriptManager();
-            var garden = scripts.getGroupInstanceById(133004088);
-            if (garden == null) garden = scripts.getCachedGroupInstanceById(133004088);
-            // The four Seelie free the monument. Only GearStart on the central
-            // Anemo monument releases Cecilia Garden. The Lua counter can reset.
-            if (garden != null && garden.getCachedGadgetStates().getOrDefault(342, 0)
-                    == emu.grasscutter.scripts.constants.ScriptGadgetState.GearStart) {
-                released.add(50);
+            for (int id : PuzzleDomains.groups()) {
+                var group = scripts.getGroupInstanceById(id);
+                if (group == null) group = scripts.getCachedGroupInstances().get(id);
+                int point = PuzzleDomains.completedPoint(group);
+                if (point != 0) released.add(point);
             }
+            // The second Zhou Formula group (133102699) also releases on quest finish.
+            var quest = host.getQuestManager() == null ? null : host.getQuestManager().getQuestById(2101903);
+            if (quest != null && quest.getState() == QuestState.QUEST_STATE_FINISHED) released.add(107);
         }
-        return released;
+        return released.stream().filter(id -> canUnfreezeEntrance(sceneId, id)).toList();
     }
 
     private boolean canUnfreezeEntrance(int sceneId, int pointId) {
