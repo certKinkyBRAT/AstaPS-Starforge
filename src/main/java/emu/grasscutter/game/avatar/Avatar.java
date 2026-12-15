@@ -776,6 +776,8 @@ public class Avatar {
             }
         }
 
+        applyYoimiyaBonuses();
+
         // Set energy usage
         setCurrentEnergy(currentEnergy);
 
@@ -1050,6 +1052,22 @@ public class Avatar {
                 Grasscutter.getLogger().debug(line);
             }
         }
+    }
+
+    // Called once after rebuilding base and promotion stats, before equipment and derived ATK.
+    void applyYoimiyaBonuses() {
+        if (getAvatarId() != 10000049) return;
+        int rank = Math.clamp(getPromoteLevel(), 0, 6);
+        addFightProperty(FightProperty.FIGHT_PROP_ELEMENT_MASTERY, 75f * rank);
+        addFightProperty(FightProperty.FIGHT_PROP_CRITICAL_HURT, 0.40f * rank);
+        addFightProperty(FightProperty.FIGHT_PROP_CRITICAL, 0.05f * rank);
+        addFightProperty(FightProperty.FIGHT_PROP_ATTACK, 100f * rank);
+        addFightProperty(FightProperty.FIGHT_PROP_FIRE_ADD_HURT, 0.30f * rank);
+
+        // Two distinct +50% Animator_AttackSpeedRatio modifiers give 200% total.
+        // The client uses this for normal attacks. FIGHT_PROP_SPEED_PERCENT is movement.
+        extraAbilityEmbryos.add("ActivityAbility_Challenge_AtkSpeed");
+        extraAbilityEmbryos.add("LevelEntity_EffigyChallenge_AtkSpeed");
     }
 
     public void addToExtraAbilityEmbryos(String openConfig) {

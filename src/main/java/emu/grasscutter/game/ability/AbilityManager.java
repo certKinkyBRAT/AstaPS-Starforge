@@ -842,6 +842,8 @@ public final class AbilityManager extends BasePlayerManager {
                         ability.getData().localIdToMixin.keySet());
     }
 
+    private final AurousBlaze aurousBlaze = new AurousBlaze();
+
     public void onSkillStart(Player player, int skillId, int casterId) {
 
         if (player.getUid() != this.player.getUid()) {
@@ -883,6 +885,10 @@ public final class AbilityManager extends BasePlayerManager {
         var event = new PlayerUseSkillEvent(player, skillData, currentAvatar.getAvatar());
         if (!event.call()) return;
 
+        if (skillId == YoimiyaConstellations.BURST_SKILL_ID
+                && currentAvatar.getAvatar().getAvatarId() == YoimiyaConstellations.AVATAR_ID) {
+            aurousBlaze.onCast();
+        }
         if (skillId == YoimiyaConstellations.SKILL_ID
                 && currentAvatar.getAvatar().getAvatarId() == YoimiyaConstellations.AVATAR_ID) {
             player.sendPacket(new emu.grasscutter.server.packet.send.PacketAvatarSkillInfoNotify(
@@ -1531,6 +1537,9 @@ public final class AbilityManager extends BasePlayerManager {
                 Grasscutter.getLogger().warn("Unable to resolve modifier name: {}", t.toString());
             }
 
+            if (entity instanceof EntityMonster monster && AurousBlaze.TAG.equals(resolvedModName)) {
+                aurousBlaze.onTag(player, monster, invoke, modChange);
+            }
             ShogunTransformation.onModifierAdded(
                     this.player, entity, instancedAbilityData.abilityName, resolvedModName);
             KnuckleDuckleCombat.onModifierAdded(entity, resolvedModName);
@@ -1602,6 +1611,10 @@ public final class AbilityManager extends BasePlayerManager {
             if (entity instanceof EntityMonster boss && boss.getEntityTypeId() / 100 == 290401
                     && boss.openingSeal().isDebut(head.getInstancedModifierId())) {
                 boss.openingSeal().release();
+            }
+            if (entity instanceof EntityMonster monster) {
+                var mark = monster.getAurousBlaze();
+                if (mark != null) mark.remove(monster, head.getInstancedModifierId());
             }
             AbilityModifierController removed =
                     entity.getInstancedModifiers().remove(head.getInstancedModifierId());
@@ -2147,14 +2160,16 @@ public final class AbilityManager extends BasePlayerManager {
     }
 
     public void syncYoimiyaConstellationsAfterInit(int entityId) {
-        if (player.getScene() == null
-                || !(player.getScene().getEntityById(entityId) instanceof EntityAvatar avatar)
-                || avatar.getPlayer() != player
-                || avatar.getAvatar().getAvatarId() != YoimiyaConstellations.AVATAR_ID) {
+        if (player.getScene() == null) return;
+        var entity = player.getScene().getEntityById(entityId);
+        if (entity instanceof EntityAvatar avatar && avatar.getPlayer() == player
+                && avatar.getAvatar().getAvatarId() == YoimiyaConstellations.AVATAR_ID) {
+            if (avatar.getInstancedAbilities().isEmpty()) initializeEntityAbilities(avatar);
+        } else if (!(entity instanceof EntityClientGadget arrow && arrow.getOwner() == player
+                && YoimiyaConstellations.isSkillProjectile(arrow.getGadgetId()))) {
             return;
         }
-        var abilities = avatar.getInstancedAbilities();
-        if (abilities.isEmpty()) initializeEntityAbilities(avatar);
+        var abilities = entity.getInstancedAbilities();
 
         for (int index = 0; index < abilities.size(); index++) {
             var ability = abilities.get(index);

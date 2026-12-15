@@ -65,6 +65,7 @@ public class EntityMonster extends GameEntity {
     @Getter private final Position rotation;
 
     @Getter private final MonsterData monsterData;
+    @Getter @Setter private volatile emu.grasscutter.game.ability.AurousBlaze.Mark aurousBlaze;
     @Getter private final ConfigEntityMonster configEntityMonster;
     @Getter private final Position bornPos;
     @Getter private final int level;
@@ -568,6 +569,8 @@ public class EntityMonster extends GameEntity {
     @Override
     public void onTick(int sceneTime) {
         super.onTick(sceneTime);
+        var mark = aurousBlaze;
+        if (mark != null) mark.tick(this, getScene().getSceneTime());
         startFalseMoonCombat();
         alertMoonwitherShade();
         alertApepOnApproach();
@@ -879,6 +882,9 @@ public class EntityMonster extends GameEntity {
                     FightProperty.FIGHT_PROP_MAX_HP,
                     getFightProperty(FightProperty.FIGHT_PROP_MAX_HP) * multiplier);
         }
+
+        var mark = aurousBlaze;
+        if (mark != null) mark.reduceDefense(this);
 
         // Set current hp
         this.setFightProperty(

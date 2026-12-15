@@ -15,7 +15,7 @@ import java.util.Map;
 
 final class YoimiyaConstellations {
     static final int AVATAR_ID = 10000049;
-    private static final int BURST_SKILL_ID = 10495;
+    static final int BURST_SKILL_ID = 10495;
     private static final int BURST_SKILL_GROUP = 4939;
     private static final int BURST_DURATION_INDEX = 3;
     static final int SKILL_ID = 10492;
@@ -25,16 +25,39 @@ final class YoimiyaConstellations {
 
     private YoimiyaConstellations() {}
 
+    // Niwabi Fire-Dance's five normal arrow types and the initial Burst projectile.
+    static boolean isSkillProjectile(int gadgetId) {
+        return (gadgetId >= 41049021 && gadgetId <= 41049025) || gadgetId == 41049014;
+    }
+
+    static float burstDuration(Avatar avatar) {
+        var params = effectiveSkillParams(avatar, BURST_SKILL_ID, BURST_SKILL_GROUP);
+        return extendedDuration(avatar.getTalentIdList(), baseDuration(params));
+    }
+
+    private static float baseDuration(float[] params) {
+        return params != null && params.length > BURST_DURATION_INDEX
+                ? params[BURST_DURATION_INDEX] : 10f;
+    }
+
+    private static float extendedDuration(IntSet unlocked, float base) {
+        return unlocked.contains(491) ? base + 4f : base;
+    }
+
     static Map<String, Float> overrides(Avatar avatar, String abilityName) {
         if (avatar.getAvatarId() != AVATAR_ID || abilityName == null) return Map.of();
         var unlocked = avatar.getTalentIdList();
         if ("Avatar_Yoimiya_ElementalBurst_SetTag".equals(abilityName)) {
             float[] params = effectiveSkillParams(avatar, BURST_SKILL_ID, BURST_SKILL_GROUP);
-            float duration = params != null && params.length > BURST_DURATION_INDEX
-                    ? params[BURST_DURATION_INDEX] : 10f;
+            float duration = baseDuration(params);
             var values = new HashMap<>(overrides(abilityName, unlocked, duration));
             if (params != null && params.length > 1) values.put("Damage_Perhit", params[1]);
             return values;
+        }
+        if ("Bullet_Yoimiya_ElementalBurst_Material".equals(abilityName)) {
+            float[] params = effectiveSkillParams(avatar, BURST_SKILL_ID, BURST_SKILL_GROUP);
+            return params != null && params.length > 0
+                    ? Map.of("ElementalBurst_Damage", params[0]) : Map.of();
         }
         if ("Bullet_Yoimiya_NormalAttack_Handler".equals(abilityName)) {
             float[] params = effectiveSkillParams(avatar, SKILL_ID, SKILL_GROUP);
@@ -65,7 +88,7 @@ final class YoimiyaConstellations {
         return switch (abilityName) {
             case "Avatar_Yoimiya_ElementalBurst_SetTag" -> {
                 Map<String, Float> values = new HashMap<>();
-                if (unlocked.contains(491)) values.put("Duration_Max", burstDuration + 4f);
+                if (unlocked.contains(491)) values.put("Duration_Max", extendedDuration(unlocked, burstDuration));
                 if (unlocked.contains(494)) values.put("CdDelta", -2.5f);
                 yield Map.copyOf(values);
             }
