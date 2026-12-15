@@ -367,6 +367,26 @@ public final class QuestManager extends BasePlayerManager {
         this.startMainQuest(mainQuestId);
     }
 
+    // MainQuestFmtQuestRelate gives AR25 and a story parent for each reputation guide.
+    // QuestExcel instead references quest 0, and an open UI flag does not start the NPC talk.
+    private static final Map<Integer, Integer> REPUTATION_GUIDES =
+            Map.of(309, 70650, 1016, 71650, 2007, 72657, 3013, 73673, 4002, 74650);
+
+    static boolean isReputationGuide(int parentId) {
+        return REPUTATION_GUIDES.containsValue(parentId);
+    }
+
+    void offerReputationGuides() {
+        if (!isQuestingActive() || player.getLevel() < 25) return;
+        REPUTATION_GUIDES.forEach((storyId, guideId) -> {
+            var story = getMainQuestById(storyId);
+            if (story != null
+                    && (story.isFinished()
+                            || story.getState() == ParentQuestState.PARENT_QUEST_STATE_FINISHED))
+                startMainQuestIfUnlinked(guideId);
+        });
+    }
+
     void resumeMainQuestHandoffs() {
         this.getMainQuests().values().stream()
                 .filter(q ->
@@ -435,6 +455,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> LiyueDainsleifEntrySupport.resumeOnLogin(this));
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
             eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
+            eventExecutor.submit(this::offerReputationGuides);
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -814,6 +835,7 @@ public final class QuestManager extends BasePlayerManager {
         LiyueActFourEntrySupport.onConditionEvent(this, condType, params);
         if (condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER) {
             AdventureRankAscension.offerQuest(this);
+            offerReputationGuides();
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -901,6 +923,9 @@ public final class QuestManager extends BasePlayerManager {
     public void triggerEvent(QuestContent condType, String paramStr, int... params) {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
+                    && params.length > 0
+                    && REPUTATION_GUIDES.containsKey(params[0])) offerReputationGuides();
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 

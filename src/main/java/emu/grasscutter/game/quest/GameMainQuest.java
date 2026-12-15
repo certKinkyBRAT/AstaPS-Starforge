@@ -482,6 +482,9 @@ public class GameMainQuest {
     public List<Position> resumeOnLogin() {
         if (this.questManager == null) this.questManager = getOwner().getQuestManager();
         if (WitchHomework.isHomeworkParent(getParentQuestId())) return null;
+        // The second conversation is hidden. Rewinding to the first would replay the unlock.
+        if (QuestManager.isReputationGuide(getParentQuestId()) && !getActiveQuests().isEmpty())
+            return null;
         if (QuestManager.isQuestingActive()) {
             var jadePosition = LiyueJadeChamberRecovery.resumeOnLogin(this);
             if (jadePosition != null) return jadePosition;

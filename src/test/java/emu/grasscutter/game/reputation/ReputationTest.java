@@ -284,6 +284,22 @@ class ReputationTest {
     }
 
     @Test
+    void identifiesHerthaBeforeTheClientLocalNpcSendsItsFirstTalk() {
+        var world = TestWorld.create(player);
+        player.setScene(new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD));
+        player.getPosition().set(new Position(2325.2f, 210f, -888.4f));
+        var rep = player.getReputation();
+        assertTrue(rep.atBoard(1));
+        assertFalse(rep.atBoard(2));
+        assertFalse(rep.atBoard(0));
+        player.getPosition().set(new Position(2325.2f, 210f, -920f));
+        assertFalse(rep.atBoard(1));
+        player.setScene(new TestWorld.TestScene(world, 2001, SceneType.SCENE_DUNGEON));
+        player.getPosition().set(new Position(2329.9f, 210f, -887f));
+        assertFalse(rep.atBoard(1));
+    }
+
+    @Test
     void weeklyBoundaryIsMondayAtFour() {
         var monday = LocalDateTime.of(2026, 12, 14, 4, 0);
         assertEquals(Reputation.week(monday) - 7, Reputation.week(monday.minusSeconds(1)));

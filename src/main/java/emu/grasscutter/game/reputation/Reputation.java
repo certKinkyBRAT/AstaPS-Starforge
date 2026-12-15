@@ -31,18 +31,22 @@ public final class Reputation {
         contactTime = System.nanoTime();
     }
 
+    // These 7.2 coordinators are client-side NPCs in scene3_npcborn_nogroup.json.
+    // The first board read may arrive before the talk finishes and without an EntityNPC.
+    private static final Map<Integer, Position> COORDINATORS = Map.of(
+            1663, new Position(2329.932f, 209.990f, -886.993f),
+            2457, new Position(-632.703f, 212.702f, 181.781f),
+            3098, new Position(-2534.287f, 275.756f, -4599.547f),
+            4070, new Position(-386.178f, 240.124f, 2694.209f),
+            5042, new Position(3519.052f, 451.289f, 4652.496f));
+
     boolean atBoard(int city) {
+        if (owner.getScene() == null || owner.getScene().getId() != 3) return false;
+        int id = ReputationPackets.coordinator(city);
+        var position = COORDINATORS.get(id);
+        if (position == null) return false;
+        if (position.computeDistance(owner.getPosition()) <= 8) return true;
         if (contact == city && System.nanoTime() - contactTime < 300_000_000_000L) return true;
-        if (owner.getScene() == null) return false;
-        int id =
-                switch (city) {
-                    case 1 -> 1663;
-                    case 2 -> 2457;
-                    case 3 -> 3098;
-                    case 4 -> 4070;
-                    case 5 -> 5042;
-                    default -> -1;
-                };
         return owner.getScene().getEntities().values().stream()
                 .anyMatch(e ->
                         e instanceof emu.grasscutter.game.entity.EntityNPC

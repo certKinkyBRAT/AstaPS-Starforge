@@ -2,9 +2,11 @@
 
 ## Dadaupa Gorge
 
-Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo to the matching monument in any order. Each removes one seal at the lake. Leave the area and return to check that cleared seals stay gone. The lake chest unlocks after the third seal. Progress belongs to the world host.
+Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo to the matching monument in any order. Each should remove one seal at the lake during the same session. Check the lake before logging out. The lake chest unlocks after the third seal. Progress belongs to the world host.
 
 ## Regional reputation
+
+From Adventure Rank 25, the first five cities offer their introduction once the relevant story quest is complete. In Mondstadt, look for **Talk to Hertha** after completing the three temple dungeons and the closing conversation. Speak to her again if the follow-up conversation is available. The game requires Mondstadt reputation rank 2 for native bounties and requests. Requests also check the later story step 39604.
 
 Type `/rep list` in server chat for ranks and points. Type `/rep` for current tasks, materials and weekly totals.
 

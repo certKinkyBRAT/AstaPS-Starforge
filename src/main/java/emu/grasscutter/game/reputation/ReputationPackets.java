@@ -17,6 +17,10 @@ public final class ReputationPackets {
     private static final Map<Integer, Integer> CITY_READS =
             Map.of(26100, 4, 27762, 2, 26957, 10, 5202, 1, 4468, 14, 5191, 4, 26037, 12);
 
+    static int coordinator(int city) {
+        return city > 0 && city < NPC.length ? NPC[city] : 0;
+    }
+
     private static ByteArrayOutputStream fields(int... pairs) {
         var out = new ByteArrayOutputStream();
         for (int i = 0; i < pairs.length; i += 2) writeUint32(out, pairs[i], pairs[i + 1]);
