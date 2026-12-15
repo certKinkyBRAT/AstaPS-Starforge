@@ -82,6 +82,23 @@ public class GameMainQuest {
         addAllChildQuests();
     }
 
+    /** Reuse the saved parent document for another week's two-step delivery. */
+    public synchronized void restartReputationDelivery(int questId) {
+        if (questId / 100 != parentQuestId
+                || childQuests.size() != 2
+                || !childQuests.containsKey(questId)
+                || !childQuests.containsKey(questId + 1)
+                || emu.grasscutter.game.reputation.ReputationBoard.all().stream()
+                        .flatMap(board -> board.requests().stream())
+                        .noneMatch(job -> job.quest() == questId)) return;
+        state = ParentQuestState.PARENT_QUEST_STATE_NONE;
+        isFinished = false;
+        talks.clear();
+        for (var child : childQuests.values()) child.clearProgress(true);
+        save();
+        owner.sendPacket(new PacketFinishedParentQuestUpdateNotify(this));
+    }
+
     private void addAllChildQuests() {
         var mainConfig = GameData.getMainQuestDataMap().get(this.parentQuestId);
         if (mainConfig == null || mainConfig.getSubQuests() == null) return;

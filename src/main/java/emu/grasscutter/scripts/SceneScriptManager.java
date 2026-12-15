@@ -283,6 +283,16 @@ public class SceneScriptManager {
     public int restoreGroup(SceneGroupInstance instance, int overrideSuite) {
         var group = instance.getLuaGroup();
         int savedSuite = instance.getActiveSuiteId();
+        if (group != null
+                && group.id == 133008191
+                && overrideSuite == 0
+                && savedSuite <= 1
+                && (getScene().getHost().getProgressManager().getOpenState(1406) > 0
+                        || instance.getDeadEntities().contains(191004)
+                        || instance.isScriptGadgetDestroyed(191004))) {
+            emu.grasscutter.game.entity.gadget.OfferingHelper.unlockTree(getScene().getHost());
+            return refreshGroup(instance, 3, false);
+        }
         if (getScene() != null
                 && getScene().getSceneType() == SceneType.SCENE_WORLD
                 && overrideSuite == 0
@@ -1683,6 +1693,11 @@ public class SceneScriptManager {
                                         && flower.getGroupId() == groupId
                                         && flower.getConfigId() == g.config_id
                                         && flower.getGadgetId() == g.gadget_id)) return null;
+        if (emu.grasscutter.game.quest.SwordCemetery.skipBarrier(scene, groupId, g.config_id))
+            return null;
+        state =
+                emu.grasscutter.game.quest.SwordCemetery.spawnState(
+                        scene, groupId, g.config_id, g.gadget_id, state);
         if (g.isOneoff) {
             var hasEntity =
                     getScene().getEntities().values().stream()

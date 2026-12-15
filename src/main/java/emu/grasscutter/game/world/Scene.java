@@ -579,6 +579,7 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
+            if (emu.grasscutter.game.quest.SwordCemetery.hit(chestGadget, attackType)) return;
             try {
                 boolean isChest =
                         chestGadget.getContent()

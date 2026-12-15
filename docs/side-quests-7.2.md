@@ -1,0 +1,47 @@
+# Side quests on AstaPS 7.2
+
+## Dadaupa Gorge
+
+Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo to the matching monument in any order. Each removes one seal at the lake. Leave the area and return to check that cleared seals stay gone. The lake chest unlocks after the third seal. Progress belongs to the world host.
+
+## Regional reputation
+
+Type `/rep list` in server chat for ranks and points. Type `/rep` for current tasks, materials and weekly totals.
+
+| Board ID | Region |
+| --- | --- |
+| 1 to 5 | Mondstadt, Liyue, Inazuma, Sumeru, Fontaine, in that order |
+| 61 to 63 | Scions of the Canopy, People of the Springs, Children of Echoes |
+| 64 to 66 | Masters of the Night-Wind, Flower-Feather Clan, Collective of Plenty |
+| 6 | Natlan bonus rewards only, one for each tribe at rank 4 |
+| 7 and 8 | Nod-Krai and Snezhnaya |
+
+For a first run in Mondstadt, use the following commands. Substitute a board ID for the first number and a job slot from 1 to 3 for the second.
+
+| Command | What to expect |
+| --- | --- |
+| `/rep request 1 1` | Shows the material and quantity for a delivery. |
+| `/rep deliver` | Spends the requested materials and credits the selected board. |
+| `/rep bounty 1 1` | Accepts a hunt. |
+| `/rep travel` | Moves you to the target site in your own overworld. The ten-minute timer starts when the target appears. Defeat that target for automatic credit. |
+| `/rep claim 1 2` | Claims Mondstadt rank 2 once you reach it. The last number here is the rank. |
+
+Each week allows three deliveries and three bounties shared across all boards. Each slot pays once per board per week. The reset is Monday at 4 AM server time. You can hold one delivery and one bounty at once. Use `/rep cancel` for a delivery or `/rep abandon` for a bounty. If your inventory fills, make space and use `/rep deliver` or `/rep collect` to retry the corresponding payout. Pending payouts carry over.
+
+The first five cities use 7.2 delivery quests. Native city menu handling is experimental because several 7.2 packet IDs are uncertain. Use chat for all boards, including Natlan tribal donations and the two northern boards. Hunts start at the final target without clue stages. The two northern boards use local jobs and award one stage per six completions. Snezhnaya stage 3 uses the preview items because its server reward row is absent. Two TCG card backs remain in inventory until the server supports their unlock action.
+
+## Frostbearing Tree
+
+Thaw the tree on Dragonspine. Check the Crimson Agate count before and after a loose pickup and an agate chest. Each adds one. On login, the server also checks completed chest receipts for missing agates and restores each missing one once.
+
+The tree starts at level 1. Each upgrade costs 10 agates through level 12. The region has 50 loose agates and 30 in chests. At levels 8 through 11, this server awards one more agate per four Dragonspine overworld monster kills from the region's scripted groups. The limit is five per period, resetting Monday and Friday at 4 AM server time. This is a local substitute for Crimson Wish challenges.
+
+| Tree level | Boosted reward |
+| --- | --- |
+| 1 and 2 | 10 Acquaint Fates each |
+| 3 and 7 | 15 Hero's Wit each |
+| 5 | 20 Acquaint Fates |
+| 6 | 20 Intertwined Fates |
+| 11 | 2 Crowns of Insight |
+
+Check actual inventory changes when claiming. The client may still show its original preview values. Previously claimed tiers stay claimed.

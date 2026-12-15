@@ -1,0 +1,235 @@
+package emu.grasscutter.game.reputation;
+
+import static emu.grasscutter.game.reputation.ReputationBoard.*;
+import static emu.grasscutter.utils.ProtoWire.*;
+
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.net.packet.*;
+import java.io.ByteArrayOutputStream;
+import java.util.*;
+
+/** OSRELWin 7.2 layouts. Several request names are absent from the local protocol export. */
+public final class ReputationPackets {
+    private ReputationPackets() {}
+
+    private static final int[] NPC = {0, 1663, 2457, 3098, 4070, 5042};
+    private static final Map<Integer, Integer> CITY_READS =
+            Map.of(26100, 4, 27762, 2, 26957, 10, 5202, 1, 4468, 14, 5191, 4, 26037, 12);
+
+    private static ByteArrayOutputStream fields(int... pairs) {
+        var out = new ByteArrayOutputStream();
+        for (int i = 0; i < pairs.length; i += 2) writeUint32(out, pairs[i], pairs[i + 1]);
+        return out;
+    }
+
+    private static void send(Player p, int op, byte[] header, ByteArrayOutputStream out) {
+        var packet = new BasePacket(op);
+        if (header != null && header.length != 0) packet.setHeader(header);
+        packet.setData(out.toByteArray());
+        p.sendPacket(packet);
+    }
+
+    private static int number(Map<Integer, List<Object>> data, int field) {
+        var values = data.get(field);
+        return values != null
+                        && values.size() == 1
+                        && values.get(0) instanceof Long n
+                        && n > 0
+                        && n <= Integer.MAX_VALUE
+                ? n.intValue()
+                : 0;
+    }
+
+    public static void notifyLevels(Player player) {
+        var out = fields();
+        for (int id = 1; id <= 5; id++)
+            writeBytes(out, 1, fields(5, id, 13, player.getReputation().level(id)).toByteArray());
+        send(player, PacketOpcodes.CityReputationDataNotify, null, out);
+    }
+
+    static void changed(Player player, Board board, int previous) {
+        int level = player.getReputation().level(board.id());
+        if (level > previous) {
+            send(
+                    player,
+                    PacketOpcodes.CityReputationLevelupNotify,
+                    null,
+                    fields(3, board.id(), 13, level));
+            notifyLevels(player);
+            player.getProgressManager().tryUnlockOpenStates();
+        }
+    }
+
+    public static void map(Player player, byte[] header) {
+        var out = fields();
+        var rep = player.getReputation();
+        var unclaimed = new ArrayList<Integer>();
+        for (int id = 1; id <= 5; id++)
+            for (int l = 1; l <= rep.level(id); l++)
+                if (!rep.claimed(id, l)) {
+                    unclaimed.add(id);
+                    break;
+                }
+        if (!unclaimed.isEmpty()) {
+            var row = fields(6, 1);
+            writePackedUint32(row, 5, unclaimed);
+            writeBytes(out, 1, row.toByteArray());
+        }
+        send(player, PacketOpcodes.GetCityReputationMapInfoRsp, header, out);
+    }
+
+    public static void claim(Player player, byte[] header, byte[] payload) {
+        var req = parse(payload);
+        int id = number(req, 12), level = number(req, 15);
+        var out = fields(11, id, 1, level);
+        var items =
+                id >= 1 && id <= 5 && req.size() == 2
+                        ? player.getReputation().claim(id, level)
+                        : List.<emu.grasscutter.data.common.ItemParamData>of();
+        if (items.isEmpty()) writeUint32(out, 12, 1);
+        for (var item : items)
+            writeBytes(out, 10, fields(1, item.getId(), 2, item.getCount()).toByteArray());
+        send(player, PacketOpcodes.TakeCityReputationLevelRewardRsp, header, out);
+    }
+
+    public static void talk(Player p, int talkId) {
+        var data = GameData.getTalkConfigDataMap().get(talkId);
+        if (data == null || data.getNpcId() == null) return;
+        for (int city = 1; city <= 5; city++)
+            if (data.getNpcId().contains(NPC[city])) {
+                p.getReputation().contact(city);
+                return;
+            }
+    }
+
+    static byte[] info(Reputation rep, Board b) {
+        var rank = rep.rank(b);
+        var info =
+                fields(12, rank.level(), 6, rank.exp(), 2, rep.requestCount(), 4, rep.nextReset());
+        var taken = new ArrayList<Integer>();
+        for (int l = 1; l <= rank.level(); l++) if (rep.claimed(b.id(), l)) taken.add(l);
+        writePackedUint32(info, 5, taken);
+        var requests = fields(9, 1);
+        for (int i = 0; i < 3; i++) {
+            var job = b.requests().get(i);
+            boolean done = rep.done(b, i + 1);
+            var row =
+                    fields(
+                            11,
+                            job.id(),
+                            12,
+                            done || job.equals(rep.request()) ? job.quest() : 0,
+                            5,
+                            done ? 1 : 0);
+            writeBytes(requests, 3, row.toByteArray());
+        }
+        writeBytes(info, 7, requests.toByteArray());
+        writeBytes(info, 13, fields(15, 1, 7, rep.bountyCount()).toByteArray());
+        return info.toByteArray();
+    }
+
+    private static byte[] pair(Hunt job) {
+        return fields(3, job.config(), 4, job.refresh()).toByteArray();
+    }
+
+    private static void list(Player player, byte[] header, Board b, boolean hunts) {
+        var rep = player.getReputation();
+        rep.refresh();
+        if (!hunts) {
+            var out = fields(8, b.id());
+            writeBytes(out, 12, info(rep, b));
+            send(player, PacketOpcodes.GetCityReputationInfoRsp, header, out);
+            return;
+        }
+        var out = fields(4, b.id(), 11, rep.bountyCount(), 14, rep.nextReset());
+        for (int i = 0; i < 3; i++) {
+            var job = b.hunts().get(i);
+            boolean active = job.equals(rep.hunt());
+            var row = fields(14, b.id(), 12, active ? 1 : rep.done(b, 4 + i) ? 3 : 2);
+            writeBytes(row, 1, pair(job));
+            writeBytes(out, 9, row.toByteArray());
+            if (active) writeBytes(out, 2, pair(job));
+        }
+        send(player, PacketOpcodes.GetCityHuntingOfferRsp, header, out);
+    }
+
+    private static boolean matches(List<Object> value, Hunt job) {
+        if (job == null
+                || value == null
+                || value.size() != 1
+                || !(value.getFirst() instanceof byte[] bytes)) return false;
+        var pair = parse(bytes);
+        return pair.size() == 2
+                && number(pair, 3) == job.config()
+                && number(pair, 4) == job.refresh();
+    }
+
+    public static boolean handle(Player player, int op, byte[] header, byte[] payload) {
+        if (!CITY_READS.containsKey(op)
+                && op != 2948
+                && op != 22728
+                && op != 22553
+                && op != 25097
+                && op != PacketOpcodes.HuntingGiveUpReq) return false;
+        if (payload == null || payload.length > 48) return false;
+        try {
+            var req = parse(payload);
+            var rep = player.getReputation();
+            if (op == PacketOpcodes.HuntingGiveUpReq) {
+                var job = rep.hunt();
+                if (!matches(req.get(3), job)) return false;
+                var out = fields(11, rep.cancel(true) ? 0 : 1);
+                writeBytes(out, 7, pair(job));
+                send(player, PacketOpcodes.HuntingGiveUpRsp, header, out);
+                return true;
+            }
+            if (CITY_READS.containsKey(op)) {
+                int city = number(req, CITY_READS.get(op));
+                // Daily task filters use the same shape. Only answer at the matching board.
+                if (req.size() != 1 || city < 1 || city > 5 || !rep.atBoard(city)) return false;
+                list(player, header, get(city), rep.isHuntingRead(op));
+                return true;
+            }
+            if (req.size() != 2) return false;
+            if (op == 2948 || op == 22728) {
+                int city = number(req, op == 2948 ? 4 : 15);
+                int request = number(req, op == 2948 ? 15 : 11);
+                if (city < 1 || city > 5) return false;
+                var b = get(city);
+                for (int i = 0; i < 3; i++) {
+                    var job = b.requests().get(i);
+                    if (job.id() != request) continue;
+                    boolean cancel = rep.isCancel(op);
+                    boolean ok =
+                            cancel
+                                    ? job.equals(rep.request()) && rep.cancel(false)
+                                    : rep.startRequest(b, i + 1);
+                    if (ok) player.dropMessage(rep.instructions());
+                    if (cancel)
+                        send(player, 7298, header, fields(6, request, 2, city, 11, ok ? 0 : 1));
+                    else send(player, 24345, header, fields(7, request, 5, city, 11, ok ? 0 : 1));
+                    return true;
+                }
+            } else {
+                int city = number(req, op == 25097 ? 7 : 1);
+                if (city < 1 || city > 5) return false;
+                var b = get(city);
+                for (int i = 0; i < 3; i++) {
+                    var job = b.hunts().get(i);
+                    if (!matches(req.get(op == 25097 ? 6 : 4), job)) continue;
+                    boolean completed = rep.done(b, 4 + i);
+                    boolean ok = completed || rep.startBounty(b, i + 1);
+                    if (ok) player.dropMessage(rep.instructions());
+                    var out = fields(completed ? 5 : 8, city, completed ? 2 : 3, ok ? 0 : 1);
+                    writeBytes(out, completed ? 4 : 9, pair(job));
+                    send(player, completed ? 20985 : 27750, header, out);
+                    return true;
+                }
+            }
+        } catch (IllegalArgumentException malformed) {
+            return false;
+        }
+        return false;
+    }
+}

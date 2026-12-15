@@ -1,0 +1,292 @@
+package emu.grasscutter.game.reputation;
+
+import static emu.grasscutter.game.reputation.ReputationBoard.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+import com.google.gson.Gson;
+import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.common.ItemParamData;
+import emu.grasscutter.data.excels.*;
+import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.game.entity.*;
+import emu.grasscutter.game.inventory.*;
+import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.world.*;
+import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.utils.JsonUtils;
+import emu.grasscutter.utils.ProtoWire;
+import java.time.LocalDateTime;
+import java.util.*;
+import java.util.function.BooleanSupplier;
+import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.extension.ExtendWith;
+
+@ExtendWith(ServerResourceFixture.class)
+class ReputationTest {
+    private final Map<String, Integer> state = new HashMap<>();
+    private final Map<Integer, RewardData> oldRewards = new HashMap<>();
+    private final Map<Integer, ItemData> oldItems = new HashMap<>();
+    private int charges, grants;
+    private boolean reject;
+    private final Player player =
+            new Player() {
+                final Inventory inventory =
+                        new Inventory(this) {
+                            @Override
+                            public boolean payItem(int id, int count) {
+                                charges++;
+                                return true;
+                            }
+
+                            @Override
+                            public InventoryAddResult addItems(
+                                    Collection<GameItem> items,
+                                    ActionReason reason,
+                                    InventoryAddPolicy policy,
+                                    BooleanSupplier authorize,
+                                    Runnable confirm) {
+                                if (reject || !authorize.getAsBoolean())
+                                    return InventoryAddResult.rejected(
+                                            items, InventoryAddResult.Status.CAPACITY_FULL);
+                                confirm.run();
+                                grants++;
+                                return new InventoryAddResult(
+                                        items.stream()
+                                                .map(i ->
+                                                        new InventoryAddResult.Entry(
+                                                                i.getItemId(),
+                                                                i.getCount(),
+                                                                i.getCount(),
+                                                                InventoryAddResult.Status.ADDED))
+                                                .toList());
+                            }
+                        };
+
+                @Override
+                public Inventory getInventory() {
+                    return inventory;
+                }
+
+                @Override
+                public void save() {}
+
+                @Override
+                public void dropMessage(Object message) {}
+
+                @Override
+                public void sendPacket(BasePacket packet) {}
+            };
+
+    @BeforeEach
+    void setup() {
+        for (int id : new int[] {202, 990888})
+            oldItems.put(
+                    id,
+                    GameData.getItemDataMap()
+                            .put(
+                                    id,
+                                    new Gson()
+                                            .fromJson(
+                                                    "{id:"
+                                                            + id
+                                                            + ",itemType:'ITEM_MATERIAL',stackLimit:99999}",
+                                                    ItemData.class)));
+        for (var b : all()) {
+            if (b.token() > 0) {
+                for (int i = 0; i <= 3; i++)
+                    install(
+                            b.jobReward(i),
+                            List.of(
+                                    new ItemParamData(b.token(), i == 0 ? 80 : 200),
+                                    new ItemParamData(202, 1)));
+            }
+            for (int i = 1; i <= b.last(); i++)
+                if (b.reward(i) > 0) install(b.reward(i), List.of(new ItemParamData(990888, 1)));
+        }
+    }
+
+    private void install(int id, List<ItemParamData> items) {
+        var row = new RewardData();
+        row.rewardId = id;
+        row.rewardItemList = items;
+        oldRewards.put(id, GameData.getRewardDataMap().put(id, row));
+    }
+
+    @AfterEach
+    void restore() {
+        oldRewards.forEach((id, row) -> {
+            if (row == null) GameData.getRewardDataMap().remove(id.intValue());
+            else GameData.getRewardDataMap().put(id.intValue(), row);
+        });
+        oldItems.forEach((id, row) -> {
+            if (row == null) GameData.getItemDataMap().remove(id.intValue());
+            else GameData.getItemDataMap().put(id.intValue(), row);
+        });
+    }
+
+    @Test
+    void ranksCarryRemaindersAndCapIndependently() {
+        assertEquals(13, all().size());
+        for (var b : all()) {
+            int total = 0;
+            for (int level = b.first(); level < b.last(); level++) {
+                total += b.next(level);
+                assertEquals(level, b.rank(total - 1).level());
+                assertEquals(level + 1, b.rank(total).level());
+                assertEquals(level + 1 == b.last() ? 0 : 1, b.rank(total + 1).exp());
+            }
+            assertEquals(new Rank(b.last(), 0, 0), b.rank(total + 100));
+        }
+    }
+
+    @Test
+    void jobsShareLimitsButNotCityPoints() {
+        var rep = new Reputation(player, state);
+        for (int id = 1; id <= 3; id++) {
+            var board = get(id);
+            assertTrue(rep.startRequest(board, 1));
+            assertFalse(rep.startRequest(get(5), 1));
+            assertTrue(rep.deliver());
+            assertFalse(rep.deliver());
+            assertFalse(rep.startRequest(board, 1));
+            state.put("jobRegion", id);
+            state.put("jobDifficulty", 1);
+            assertFalse(rep.collect());
+            state.put("jobDefeated", 1);
+            assertTrue(rep.collect());
+            assertFalse(rep.collect());
+            assertEquals(280, rep.rank(board).exp());
+        }
+        assertFalse(rep.startRequest(get(4), 1));
+        assertEquals(0, rep.rank(get(4)).exp());
+        assertEquals(3, charges);
+        assertEquals(6, grants);
+        assertEquals(3, rep.bountyCount());
+        state.put("week", 0);
+        rep.refresh();
+        assertEquals(0, rep.requestCount());
+        assertEquals(0, rep.bountyCount());
+        assertEquals(280, rep.rank(get(1)).exp());
+        assertTrue(rep.startRequest(get(1), 1));
+    }
+
+    @Test
+    void rejectedRewardsDoNotConsumeRequestsOrClaims() {
+        var rep = new Reputation(player, state);
+        assertTrue(rep.startRequest(get(61), 1));
+        reject = true;
+        assertFalse(rep.deliver());
+        assertEquals(0, charges);
+        assertFalse(rep.claimed(1, 1));
+        assertTrue(rep.claim(1, 1).isEmpty());
+        reject = false;
+        assertTrue(rep.deliver());
+        assertEquals(1, charges);
+        assertTrue(rep.claim(1, 2).isEmpty());
+        assertEquals(1, rep.claim(1, 1).size());
+        var reload = new Reputation(player, new HashMap<>(state));
+        assertTrue(reload.claim(1, 1).isEmpty());
+        var info = ProtoWire.parse(ReputationPackets.info(reload, get(1)));
+        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(5)));
+        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(12)));
+        assertTrue(reload.claim(6, 1).isEmpty());
+    }
+
+    @Test
+    void bountiesSpawnOnlyAtTheSiteAndCreditExactlyTheirOwnTarget() {
+        var world = TestWorld.create(player);
+        var scene =
+                new Scene(world, TestWorld.sceneData(3, SceneType.SCENE_WORLD)) {
+                    @Override
+                    public synchronized void addEntity(GameEntity entity) {
+                        getEntities().put(entity.getId(), entity);
+                    }
+                };
+        player.setScene(scene);
+        player.setSceneLoadState(Player.SceneLoadState.LOADED);
+        var rep = player.getReputation();
+        for (var b : all()) {
+            for (int slot = 1; slot <= 3; slot++) {
+                int id = b.hunts().get(slot - 1).monster();
+                var previous =
+                        GameData.getMonsterDataMap()
+                                .put(
+                                        id,
+                                        JsonUtils.decode(
+                                                "{id:" + id + ",hpBase:50,type:MONSTER_ORDINARY}",
+                                                MonsterData.class));
+                try {
+                    int before = grants;
+                    var jobState = new HashMap<String, Integer>();
+                    rep = new Reputation(player, jobState);
+                    assertTrue(rep.startBounty(b, slot));
+                    assertFalse(rep.startBounty(b, slot));
+                    player.getPosition().set(new Position());
+                    rep.tick();
+                    assertTrue(scene.getEntities().isEmpty());
+                    player.getPosition().set(b.site());
+                    rep.tick();
+                    rep.tick();
+                    assertEquals(1, scene.getEntities().size());
+                    var monster = (EntityMonster) scene.getEntities().values().iterator().next();
+                    assertEquals(id, monster.getEntityTypeId());
+                    rep.killed(
+                            new EntityMonster(
+                                    scene,
+                                    GameData.getMonsterDataMap().get(id),
+                                    b.site(),
+                                    new Position(),
+                                    10));
+                    assertEquals(before, grants);
+                    rep.killed(monster);
+                    rep.killed(monster);
+                    assertEquals(before + 1, grants);
+                    assertFalse(rep.startBounty(b, slot));
+                    assertEquals(1, rep.bountyCount());
+                    scene.getEntities().clear();
+                } finally {
+                    if (previous == null) GameData.getMonsterDataMap().remove(id);
+                    else GameData.getMonsterDataMap().put(id, previous);
+                }
+            }
+        }
+    }
+
+    @Test
+    void pendingPayoutsSurviveWeeklyResetWithoutNewChargesOrQuotaUse() {
+        var rep = new Reputation(player, state);
+        assertTrue(rep.startRequest(get(1), 1));
+        reject = true;
+        rep.questFinished(rep.request().quest());
+        state.put("jobRegion", 2);
+        state.put("jobDifficulty", 3);
+        state.put("jobDefeated", 1);
+        assertFalse(rep.collect());
+        state.put("week", 0);
+        rep = new Reputation(player, state);
+        rep.refresh();
+        reject = false;
+        assertTrue(rep.deliver());
+        assertTrue(rep.collect());
+        assertFalse(rep.deliver());
+        assertFalse(rep.collect());
+        assertEquals(0, charges);
+        assertEquals(2, grants);
+        assertEquals(0, rep.requestCount());
+        assertEquals(0, rep.bountyCount());
+        assertEquals(80, rep.rank(get(1)).exp());
+        assertEquals(200, rep.rank(get(2)).exp());
+        assertTrue(rep.startRequest(get(1), 1));
+        assertFalse(rep.done(get(2), 6));
+    }
+
+    @Test
+    void weeklyBoundaryIsMondayAtFour() {
+        var monday = LocalDateTime.of(2026, 12, 14, 4, 0);
+        assertEquals(Reputation.week(monday) - 7, Reputation.week(monday.minusSeconds(1)));
+        assertEquals(Reputation.week(monday), Reputation.week(monday.plusDays(6)));
+    }
+}

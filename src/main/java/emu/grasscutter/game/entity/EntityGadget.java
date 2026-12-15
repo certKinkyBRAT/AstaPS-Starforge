@@ -249,6 +249,7 @@ public class EntityGadget extends EntityBaseGadget {
         ticksSinceChange = getScene().getSceneTimeSeconds();
         this.getScene().broadcastPacket(new PacketGadgetStateNotify(this, state));
         syncSphereTag();
+        emu.grasscutter.game.quest.SwordCemetery.activated(this);
         int groupId = this.getGroupId();
         int configId = this.getConfigId();
         if (groupId > 0 && configId > 0) {
@@ -409,6 +410,7 @@ public class EntityGadget extends EntityBaseGadget {
 
     @Override
     public void onCreate() {
+        emu.grasscutter.game.quest.SwordCemetery.activated(this);
         if (Electrogranum.isSphere(this)) sphereTagged = Electrogranum.isChargedSphere(this);
         try {
             emu.grasscutter.game.world.AndriusTrialStartHelper.onGadgetCreated(this);
@@ -453,6 +455,22 @@ public class EntityGadget extends EntityBaseGadget {
 
     @Override
     public void onDeath(int killerId) {
+        if (getGroupId() == 133008191 && getConfigId() == 191004 && getGadgetId() == 70290022) {
+            var scene = getScene();
+            scene.getScheduler()
+                    .scheduleDelayedTask(
+                            () -> {
+                                var instance =
+                                        scene.getScriptManager().getGroupInstanceById(133008191);
+                                emu.grasscutter.game.entity.gadget.OfferingHelper.unlockTree(
+                                        scene.getHost());
+                                emu.grasscutter.game.entity.gadget.OfferingHelper
+                                        .syncOfferingNotify(scene.getHost());
+                                if (instance != null && instance.getActiveSuiteId() == 1)
+                                    scene.getScriptManager().refreshGroup(instance, 3, false);
+                            },
+                            2);
+        }
         emu.grasscutter.game.quest.LiyueAmberQuestSupport.onGadgetDeath(this);
         super.onDeath(killerId); // Invoke super class's onDeath() method.
 

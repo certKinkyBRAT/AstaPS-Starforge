@@ -22,6 +22,10 @@ import java.util.List;
 public final class WorldChestLootHelper {
     private WorldChestLootHelper() {}
 
+    public static boolean isAgateChest(int scene, int gadget) {
+        return scene == 3 && gadget >= 70211145 && gadget <= 70211147;
+    }
+
     public static boolean grant(
             Player player, EntityGadget entityGadget, String operationId, Runnable confirmed) {
         var journal = new RewardGrantJournal();
@@ -92,6 +96,11 @@ public final class WorldChestLootHelper {
                                     java.util.concurrent.ThreadLocalRandom.current(),
                                     context);
         }
+        // The ordinary grade rules omit the Dragonspine essence prefab's guaranteed agate.
+        if (isAgateChest(entityGadget.getScene().getId(), entityGadget.getGadgetId())) {
+            items = new java.util.LinkedHashMap<>(items);
+            items.putIfAbsent(107010, 1);
+        }
         var automatic = new ArrayList<GameItem>();
         var ground = new ArrayList<EntityItem>();
         for (var entry : items.entrySet()) {
@@ -102,7 +111,8 @@ public final class WorldChestLootHelper {
                         "Invalid configured chest item: " + id + " x" + amount);
             }
             var dropRule = GameData.getDropMaterialDataMap().get(id);
-            if (nativeAutoCollect
+            if (id == 107010
+                    || nativeAutoCollect
                     || shouldAutoCollect(
                             item.getItemType(),
                             item.getGadgetId(),

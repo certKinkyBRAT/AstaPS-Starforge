@@ -146,6 +146,10 @@ public class ItemData extends GameResource {
             this.furnitureGadgetID = this.furnitureGadgetID.stream().filter(x -> x > 0).toList();
         }
 
+        // GCG unlock actions are not implemented. Keep the two reputation card backs as
+        // unique owned items so their unsupported direct-use action cannot reject the whole rank.
+        if (id == 339023 || id == 339031) this.useOnGain = false;
+
         // Prevent material type from being null
         this.materialType =
                 this.materialType == null ? MaterialType.MATERIAL_NONE : this.materialType;

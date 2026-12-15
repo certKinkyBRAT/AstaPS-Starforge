@@ -42,6 +42,11 @@ public class OpenStateData extends GameResource {
         private OpenStateCondType condType;
 
         @Getter private int param;
-        @Getter private int param2;
+
+        @Getter
+        @SerializedName(
+                value = "param2",
+                alternate = {"DIEOFOGAIIN"})
+        private int param2;
     }
 }

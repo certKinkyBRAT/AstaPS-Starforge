@@ -154,6 +154,24 @@ public class Player implements PlayerHook, FieldFetch {
     @Getter private List<ActiveForgeData> activeForges;
     @Getter private Map<Integer, ActiveCookCompoundData> activeCookCompounds;
     @Getter private Map<Integer, Integer> questGlobalVariables;
+    private Map<String, Integer> reputationProgress =
+            new java.util.concurrent.ConcurrentHashMap<>();
+    private transient volatile emu.grasscutter.game.reputation.Reputation reputation;
+
+    public emu.grasscutter.game.reputation.Reputation getReputation() {
+        if (reputation == null)
+            synchronized (this) {
+                if (reputation == null) {
+                    reputationProgress =
+                            new java.util.concurrent.ConcurrentHashMap<>(reputationProgress);
+                    reputation =
+                            new emu.grasscutter.game.reputation.Reputation(
+                                    this, reputationProgress);
+                }
+            }
+        return reputation;
+    }
+
     @Getter private Map<Integer, Integer> openStates;
 
     /** One durable incarnation for each native ley-line refresh. */
@@ -1653,6 +1671,7 @@ public class Player implements PlayerHook, FieldFetch {
         this.getEnterHomeRequests().values().removeIf(this::expireEnterHomeRequest);
 
         this.getBuffManager().onTick();
+        if (reputation != null) reputation.tick();
 
         // Settles an Arlecchino burst whose damage frame never arrived - a cast that hit
         // nothing sends no AttackResult, so nothing else would ever clear the debt.
@@ -2089,6 +2108,9 @@ public class Player implements PlayerHook, FieldFetch {
         // waits on it, so skipping here would silently cost the player a day of commissions.
         this.loadDailyTaskManager();
         this.dailyTaskManager.onPlayerLogin();
+        emu.grasscutter.game.entity.gadget.CrimsonAgates.restoreMissing(this);
+        getReputation().refresh();
+        emu.grasscutter.game.reputation.ReputationPackets.notifyLevels(this);
         this.getBattlePassManager().syncDailyCommissions(this.dailyTaskManager.getFinishedCount());
 
         // The client is told nothing about these on its own - they exist only as a forged notify,

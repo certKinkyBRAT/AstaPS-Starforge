@@ -622,6 +622,9 @@ public class ScriptLib {
     public int CheckRemainGadgetCountByGroupId(LuaTable table) {
         logger.debug("[LUA] Call CheckRemainGadgetCountByGroupId with {}", printTable(table));
         var groupId = table.get("group_id").toint();
+        if (groupId == emu.grasscutter.game.quest.SwordCemetery.LAKE)
+            return emu.grasscutter.game.quest.SwordCemetery.remaining(
+                    getSceneScriptManager().getScene());
 
         var count =
                 getSceneScriptManager().getScene().getEntities().values().stream()
