@@ -9,6 +9,23 @@ public final class ReputationBoard {
 
     public record Hunt(int refresh, int config, int monster) {}
 
+    // HuntingRefresh -> HuntingRegion in 7.2. The client draws the circle from the refresh
+    // ID. The final monster's scripted spawn (Board.site) can be well off its center.
+    record SearchArea(Position center, int radius) {
+        boolean contains(Position position) {
+            double dx = position.getX() - center.getX();
+            double dz = position.getZ() - center.getZ();
+            return dx * dx + dz * dz <= radius * radius;
+        }
+    }
+
+    private static final Map<Integer, SearchArea> CITY_AREAS = Map.of(
+            1, new SearchArea(new Position(2775.1f, 281.8f, -1555.9f), 100),
+            2, new SearchArea(new Position(656.6f, 200f, 248.3f), 100),
+            3, new SearchArea(new Position(-3517, 200, -3098), 90),
+            4, new SearchArea(new Position(-547, 226, 3256), 90),
+            5, new SearchArea(new Position(3781, 476, 4812), 70));
+
     public record Rank(int level, int exp, int next) {}
 
     public record Board(
@@ -20,6 +37,10 @@ public final class ReputationBoard {
             List<Hunt> hunts) {
         public boolean city() {
             return id >= 1 && id <= 5;
+        }
+
+        SearchArea area() {
+            return CITY_AREAS.get(id);
         }
 
         public boolean tribe() {

@@ -103,6 +103,8 @@ public final class Reputation {
     public synchronized void refresh() {
         int week = week(LocalDateTime.now());
         if (value("week") == week) return;
+        if (bountyBoard() != null && bountyBoard().city() && value("jobDefeated") == 0)
+            ReputationPackets.stopHunt(owner, hunt(), null);
         cleanup();
         for (var request : activeRequests()) {
             if (value(request.key()) == ACTIVE) clearRequest(request);
@@ -354,6 +356,13 @@ public final class Reputation {
     }
 
     public synchronized boolean startBounty(Board board, int difficulty) {
+        if (!acceptBounty(board, difficulty)) return false;
+        syncBounty();
+        return true;
+    }
+
+    // Native acceptance must acknowledge the request before publishing map state.
+    synchronized boolean acceptBounty(Board board, int difficulty) {
         refresh();
         if (board == null
                 || difficulty < 1
@@ -369,6 +378,29 @@ public final class Reputation {
         return true;
     }
 
+    public synchronized void syncBounty() {
+        refresh();
+        var board = bountyBoard();
+        if (board == null || !board.city() || value("jobDefeated") != 0) return;
+        int deadline = value("jobDeadline");
+        if (deadline > 0 && Instant.now().getEpochSecond() >= deadline) {
+            cancel(true);
+            return;
+        }
+        ReputationPackets.track(owner, board, hunt(), deadline);
+    }
+
+    synchronized boolean abandonBounty(Hunt job, byte[] header) {
+        if (job == null || !job.equals(hunt()) || value("jobDefeated") != 0) return false;
+        var board = bountyBoard();
+        cleanup();
+        state.remove("jobRegion");
+        state.remove("jobDeadline");
+        owner.save();
+        if (board.city()) ReputationPackets.stopHunt(owner, job, header);
+        return true;
+    }
+
     private void cleanup() {
         var old = target;
         target = null;
@@ -377,20 +409,12 @@ public final class Reputation {
     }
 
     public synchronized boolean cancel(boolean bounty) {
-        if (bounty) {
-            if (hunt() == null || value("jobDefeated") != 0) return false;
-            cleanup();
-            state.remove("jobRegion");
-            state.remove("jobDeadline");
-        } else {
-            refresh();
-            var requests = activeRequests();
-            if (requests.size() != 1) return false;
-            var only = requests.getFirst();
-            return cancelRequest(only.board(), only.slot());
-        }
-        owner.save();
-        return true;
+        if (bounty) return abandonBounty(hunt(), null);
+        refresh();
+        var requests = activeRequests();
+        if (requests.size() != 1) return false;
+        var only = requests.getFirst();
+        return cancelRequest(only.board(), only.slot());
     }
 
     public synchronized boolean cancelRequest(Board board, int slot) {
@@ -435,19 +459,27 @@ public final class Reputation {
                 && target.getScene() == scene
                 && scene.getEntityById(target.getId()) == target) return;
         cleanup();
-        if (owner.getPosition().computeDistance(board.site()) > 75) return;
+        if (board.city()) {
+            if (!board.area().contains(owner.getPosition())) return;
+        } else if (owner.getPosition().computeDistance(board.site()) > 75) return;
         var data = GameData.getMonsterDataMap().get(hunt().monster());
         if (data == null) return;
         if (owner.getSceneLoadState() != Player.SceneLoadState.LOADED) return;
         int level =
                 Math.clamp(15 + owner.getWorldLevel() * 9 + value("jobDifficulty") * 3, 15, 105);
         target = new EntityMonster(scene, data, new Position(board.site()), new Position(), level);
-        if (value("jobDeadline") == 0) {
+        boolean firstEntry = value("jobDeadline") == 0;
+        if (firstEntry) {
             state.put("jobDeadline", now + 600);
             owner.save();
         }
         scene.addEntity(target);
-        tell("Bounty target appeared in " + board.name() + ". Defeat it within 10 minutes.");
+        if (board.city()) {
+            if (firstEntry) ReputationPackets.startHunt(owner, board, hunt(), value("jobDeadline"));
+            else syncBounty();
+        }
+        if (firstEntry)
+            tell("Bounty target appeared in " + board.name() + ". Defeat it within 10 minutes.");
     }
 
     public synchronized void killed(EntityMonster victim) {
@@ -457,9 +489,11 @@ public final class Reputation {
             cancel(true);
             return;
         }
+        var board = bountyBoard();
         state.put("jobDefeated", 1);
         owner.save();
         if (!collect()) tell("Clear inventory space and use /rep collect.");
+        if (board.city()) ReputationPackets.offers(owner, null, board, this);
     }
 
     public synchronized boolean collect() {

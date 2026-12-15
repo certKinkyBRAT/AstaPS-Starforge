@@ -370,6 +370,50 @@ class ReputationTest {
     }
 
     @Test
+    void cityHuntsRestoreSearchAndFinalNavigationWithoutExtendingTimers() {
+        for (var board : all()) {
+            var data = new HashMap<String, Integer>();
+            var rep = new Reputation(player, data);
+            rep.refresh();
+            data.put("jobRegion", board.id());
+            data.put("jobDifficulty", 3);
+            last = null;
+            rep.syncBounty();
+            if (!board.city()) {
+                assertNull(last);
+                continue;
+            }
+            assertTrue(board.area().contains(board.site()));
+            assertEquals(20887, last.getOpcode());
+            var ongoing = ProtoWire.parse(last.getData());
+            assertFalse(ongoing.containsKey(3));
+            assertFalse(ongoing.containsKey(7));
+            assertFalse(ongoing.containsKey(9));
+            assertArrayEquals(board.area().center().toProto().toByteArray(), (byte[]) ongoing.get(6).getFirst());
+            var pair = ProtoWire.parse((byte[]) ongoing.get(14).getFirst());
+            assertEquals(List.of(board.hunts().get(2).config()), ProtoWire.asUint32List(pair.get(3)));
+            assertEquals(List.of(board.hunts().get(2).refresh()), ProtoWire.asUint32List(pair.get(4)));
+
+            int deadline = (int) java.time.Instant.now().getEpochSecond() + 300;
+            data.put("jobDeadline", deadline);
+            rep = new Reputation(player, data);
+            rep.syncBounty();
+            ongoing = ProtoWire.parse(last.getData());
+            assertEquals(List.of(deadline), ProtoWire.asUint32List(ongoing.get(3)));
+            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(7)));
+            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(9)));
+            assertArrayEquals(board.site().toProto().toByteArray(), (byte[]) ongoing.get(6).getFirst());
+            data.put("jobDeadline", 1);
+            rep.syncBounty();
+            assertEquals(23520, last.getOpcode());
+            assertNull(rep.hunt());
+            last = null;
+            rep.syncBounty();
+            assertNull(last);
+        }
+    }
+
+    @Test
     void bountiesSpawnOnlyAtTheSiteAndCreditExactlyTheirOwnTarget() {
         var world = TestWorld.create(player);
         var scene =
@@ -401,9 +445,21 @@ class ReputationTest {
                     player.getPosition().set(new Position());
                     rep.tick();
                     assertTrue(scene.getEntities().isEmpty());
-                    player.getPosition().set(b.site());
+                    if (b.city()) {
+                        assertEquals(20887, last.getOpcode());
+                        player.getPosition().set(b.area().center());
+                    } else player.getPosition().set(b.site());
                     rep.tick();
+                    if (b.city()) {
+                        assertEquals(9151, last.getOpcode());
+                        var start = ProtoWire.parse(last.getData());
+                        assertEquals(List.of(jobState.get("jobDeadline")), ProtoWire.asUint32List(start.get(1)));
+                        assertEquals(List.of(1), ProtoWire.asUint32List(start.get(5)));
+                        assertArrayEquals(b.site().toProto().toByteArray(), (byte[]) start.get(7).getFirst());
+                    }
+                    last = null;
                     rep.tick();
+                    assertNull(last);
                     assertEquals(1, scene.getEntities().size());
                     var monster = (EntityMonster) scene.getEntities().values().iterator().next();
                     assertEquals(id, monster.getEntityTypeId());
@@ -418,6 +474,10 @@ class ReputationTest {
                     rep.killed(monster);
                     rep.killed(monster);
                     assertEquals(before + 1, grants);
+                    if (b.city()) {
+                        assertEquals(22960, last.getOpcode());
+                        assertFalse(ProtoWire.parse(last.getData()).containsKey(2));
+                    }
                     assertFalse(rep.startBounty(b, slot));
                     assertEquals(1, rep.bountyCount());
                     scene.getEntities().clear();

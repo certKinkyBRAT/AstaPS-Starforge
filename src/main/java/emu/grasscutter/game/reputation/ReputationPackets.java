@@ -161,6 +161,29 @@ public final class ReputationPackets {
         return fields(3, job.config(), 4, job.refresh()).toByteArray();
     }
 
+    // OSRELWin 7.2 HuntingOngoingNotify carries the active pair even before the
+    // timed search begins. The five city boards go directly to the final encounter.
+    static void track(Player player, Board board, Hunt hunt, int deadline) {
+        boolean started = deadline != 0;
+        var out = fields(7, started ? 1 : 0, 9, started ? 1 : 0, 3, deadline);
+        writeBytes(out, 14, pair(hunt));
+        writeBytes(out, 6, (started ? board.site() : board.area().center()).toProto().toByteArray());
+        send(player, PacketOpcodes.HuntingOngoingNotify, null, out);
+    }
+
+    static void startHunt(Player player, Board board, Hunt hunt, int deadline) {
+        var out = fields(1, deadline, 5, 1);
+        writeBytes(out, 4, pair(hunt));
+        writeBytes(out, 7, board.site().toProto().toByteArray());
+        send(player, PacketOpcodes.HuntingStartNotify, null, out);
+    }
+
+    static void stopHunt(Player player, Hunt hunt, byte[] header) {
+        var out = fields();
+        writeBytes(out, 7, pair(hunt));
+        send(player, PacketOpcodes.HuntingGiveUpRsp, header, out);
+    }
+
     // The client sends both reads on menu entry. They can arrive in either order.
     public static void list(Player player, byte[] header, byte[] payload, boolean hunts) {
         var b = get(number(parse(payload), hunts ? 10 : 4));
@@ -177,10 +200,15 @@ public final class ReputationPackets {
             send(player, PacketOpcodes.GetCityReputationInfoRsp, header, out);
             return;
         }
+        offers(player, header, b, rep);
+        rep.syncBounty();
+    }
+
+    static void offers(Player player, byte[] header, Board b, Reputation rep) {
         var out = fields(4, b.id(), 11, rep.bountyCount(), 14, rep.nextReset());
         for (int i = 0; i < 3; i++) {
             var job = b.hunts().get(i);
-            boolean active = job.equals(rep.hunt());
+            boolean active = rep.value("jobDefeated") == 0 && job.equals(rep.hunt());
             var row = fields(14, b.id(), 12, active ? 1 : rep.done(b, 4 + i) ? 3 : 2);
             writeBytes(row, 1, pair(job));
             writeBytes(out, 9, row.toByteArray());
@@ -248,9 +276,9 @@ public final class ReputationPackets {
             if (op == PacketOpcodes.HuntingGiveUpReq) {
                 var job = rep.hunt();
                 if (!matches(req.get(3), job)) return false;
-                var out = fields(11, rep.cancel(true) ? 0 : 1);
-                writeBytes(out, 7, pair(job));
-                send(player, PacketOpcodes.HuntingGiveUpRsp, header, out);
+                if (rep.abandonBounty(job, header)) return true;
+                send(player, PacketOpcodes.HuntingGiveUpRsp, header,
+                        fields(11, Retcode.RET_HUNTING_NOT_TAKE_OFFER_VALUE));
                 return true;
             }
             if (req.size() != 2) return false;
@@ -262,11 +290,15 @@ public final class ReputationPackets {
                     var job = b.hunts().get(i);
                     if (!matches(req.get(op == 25097 ? 6 : 4), job)) continue;
                     boolean completed = rep.done(b, 4 + i);
-                    boolean ok = completed || rep.startBounty(b, i + 1);
-                    if (ok) player.dropMessage(rep.instructions());
-                    var out = fields(completed ? 5 : 8, city, completed ? 2 : 3, ok ? 0 : 1);
+                    boolean ok = completed || rep.acceptBounty(b, i + 1);
+                    var out = fields(completed ? 5 : 8, city, completed ? 2 : 3,
+                            ok ? 0 : Retcode.RET_HUNTING_HAS_UNFINISHED_OFFER_VALUE);
                     writeBytes(out, completed ? 4 : 9, pair(job));
                     send(player, completed ? 20985 : 27750, header, out);
+                    if (ok && !completed) {
+                        rep.syncBounty();
+                        player.dropMessage(rep.instructions());
+                    }
                     return true;
                 }
             }
