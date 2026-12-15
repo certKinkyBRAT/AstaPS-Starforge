@@ -634,7 +634,7 @@ public final class PacketOpcodes {
     // public static final int FDAPKMFCLOJ = 22692;
     // public static final int JIGLGFPIFKH = 6031;
     public static final int GivingRecordNotify = 27680; // 7.1: 3314
-    public static final int HuntingFailNotify = 0; // 7.1 CmdId unknown (7.0: 3716)
+    public static final int HuntingFailNotify = 24546; // 7.2 HuntingPair field 7
     // public static final int AINGOKDDDIK = 6748;
     // public static final int CNKEGKEKAMD = 4977;
     // public static final int _BeyondHallChangeDescriptionRsp = 28288;
@@ -748,7 +748,7 @@ public final class PacketOpcodes {
     public static final int PlayerForceExitReq = 0; // 7.1 CmdId unknown (7.0: 4382)
     public static final int CoinCollectChooseSkillReq = 0; // 7.2 CmdId unknown (7.1: 1141)
     // public static final int KKCIPDMNLJK = 28322;
-    public static final int TakeHuntingOfferReq = 0; // 7.1 CmdId unknown (7.0: 4403)
+    public static final int TakeHuntingOfferReq = 22553;
     public static final int ChannelerSlabStageActiveChallengeIndexNotify =
             0; // 7.2 CmdId unknown (7.1: 26767)
     public static final int _BattlePassSetRewardPlanReq = 25062; // 7.1: 8811
@@ -1177,7 +1177,7 @@ public final class PacketOpcodes {
     // public static final int ONLECPFAJKJ = 9813;
     // public static final int GCGTCInviteRsp = 9158;
     // public static final int MDLCDMLHOBE = 26478;
-    public static final int HuntingSuccessNotify = 0; // 7.1 CmdId unknown (7.0: 7454)
+    public static final int HuntingSuccessNotify = 23514; // 7.2 HuntingPair field 4
     public static final int ExitFishingReq = 0; // 7.1 CmdId unknown (7.0: 7456)
     public static final int _BeyondGachaBriefInfoNotify = 8149; // 7.1: 20333
     // public static final int NEDDMBPCHFG = 1928;
@@ -2062,7 +2062,7 @@ public final class PacketOpcodes {
     public static final int AsterMidInfoNotify = 0; // 7.2 CmdId unknown (7.1: 7830)
     public static final int DeathZoneInfoNotify = 6911; // 7.1: 21541
     // public static final int MFMDALJBFHK = 8908;
-    public static final int GetHuntingOfferRewardRsp = 0; // 7.1 CmdId unknown (7.0: 23752)
+    public static final int GetHuntingOfferRewardRsp = 20985;
     public static final int IslandPartySailInfoNotify = 0; // 7.2 CmdId unknown (7.1: 27453)
     // public static final int GDJJELOFOPD = 9959;
     // public static final int GIBBKAFCHNF = 25111;
@@ -2097,7 +2097,7 @@ public final class PacketOpcodes {
     public static final int MarkNewNotify = 0; // 7.2 CmdId unknown (7.1: 23431)
     public static final int ClientAbilityInitFinishNotify = 20121; // 7.1: 6889
     // public static final int HLKEHCIJBJO = 7502;
-    public static final int TakeHuntingOfferRsp = 0; // 7.1 CmdId unknown (7.0: 23960)
+    public static final int TakeHuntingOfferRsp = 27750;
     public static final int PingReq = 26605; // 7.1: 20324
     public static final int SaveUgcRsp = 8131; // 7.1: 25766
     // public static final int PAIPHHEMNBF = 4560;
@@ -2159,7 +2159,7 @@ public final class PacketOpcodes {
     // public static final int MuqadasPotionSaveTeamReq = 22774;
     // public static final int HGKMLCKCHBD = 24371;
     public static final int ELBLIGDECNMReq = 0; // 7.2 CmdId unknown (7.1: 1245)
-    public static final int GetHuntingOfferRewardReq = 0; // 7.1 CmdId unknown (7.0: 24416)
+    public static final int GetHuntingOfferRewardReq = 25097; // 7.2 Hertha's Claim Rewards
     public static final int _BeyondHallChangeBgmNotify = 0; // 7.2 CmdId unknown (7.1: 8500)
     // public static final int AICABELOEKJ = 26048;
     // public static final int JGHBGHCGNHO = 7265;

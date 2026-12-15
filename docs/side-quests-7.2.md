@@ -6,7 +6,13 @@ Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo 
 
 ## Regional reputation
 
-From Adventure Rank 25, the first five cities offer their introduction once the relevant story quest is complete. In Mondstadt, look for **Talk to Hertha** after completing the three temple dungeons and the closing conversation. Speak to her again if the follow-up conversation is available. The game requires Mondstadt reputation rank 2 for native bounties and requests. Requests also check the later story step 39604.
+From Adventure Rank 25, the first five cities offer their introduction once the relevant story quest is complete. In Mondstadt, look for **Talk to Hertha** after completing the three temple dungeons and the closing conversation. Speak to her again if the follow-up conversation is available.
+
+### Bounties
+
+Accept a bounty and enter the yellow search circle to start the ten-minute countdown. Defeating the target ends tracking. Return to the city's reputation desk and select **Bounties → Claim Rewards** to receive the payout and reputation progress. A completed bounty waits for your claim across reconnects and weekly resets. Claim it before taking another. Paid offers leave the list until the weekly reset.
+
+Reputation chat details are available on demand with `/rep`. For boards without a city menu, use `/rep collect` after defeating the target.
 
 ### Automatic introductions
 
@@ -40,10 +46,11 @@ For a first run in Mondstadt, use the following commands. Substitute a board ID 
 | `/rep request 1 1` | Shows the material and quantity for a delivery. |
 | `/rep deliver` | Spends the requested materials and credits the selected board. |
 | `/rep bounty 1 1` | Accepts a hunt. |
-| `/rep travel` | Moves you to the target site in your own overworld. The ten-minute timer starts when the target appears. Defeat that target for automatic credit. |
+| `/rep travel` | Moves you to the target site in your own overworld. |
+| `/rep collect` | Claims a completed bounty once. |
 | `/rep claim 1 2` | Claims Mondstadt rank 2 once you reach it. The last number here is the rank. |
 
-Each week allows three deliveries and three bounties shared across all boards. Each slot pays once per board per week. The reset is Monday at 4 AM server time. You can hold one delivery and one bounty at once. Use `/rep cancel` for a delivery or `/rep abandon` for a bounty. If your inventory fills, make space and use `/rep deliver` or `/rep collect` to retry the corresponding payout. Pending payouts carry over.
+Each week allows three deliveries and three bounties shared across all boards. Each slot pays once per board per week. The reset is Monday at 4 AM server time. You can hold up to three deliveries and one bounty at once. Use `/rep cancel ID SLOT` for a delivery or `/rep abandon` for an active bounty. If your inventory fills, make space and retry the claim.
 
 The first five cities use 7.2 delivery quests. Native city menu handling is experimental because several 7.2 packet IDs are uncertain. Use chat for all boards, including Natlan tribal donations and the two northern boards. Hunts start at the final target without clue stages. The two northern boards use local jobs and award one stage per six completions. Snezhnaya stage 3 uses the preview items because its server reward row is absent. Two TCG card backs remain in inventory until the server supports their unlock action.
 

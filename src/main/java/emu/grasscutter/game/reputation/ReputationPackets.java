@@ -178,6 +178,12 @@ public final class ReputationPackets {
         send(player, PacketOpcodes.HuntingStartNotify, null, out);
     }
 
+    static void finishHunt(Player player, Hunt hunt, boolean success) {
+        var out = fields();
+        writeBytes(out, success ? 4 : 7, pair(hunt));
+        send(player, success ? PacketOpcodes.HuntingSuccessNotify : PacketOpcodes.HuntingFailNotify, null, out);
+    }
+
     static void stopHunt(Player player, Hunt hunt, byte[] header) {
         var out = fields();
         writeBytes(out, 7, pair(hunt));
@@ -200,16 +206,21 @@ public final class ReputationPackets {
             send(player, PacketOpcodes.GetCityReputationInfoRsp, header, out);
             return;
         }
-        offers(player, header, b, rep);
-        rep.syncBounty();
+        synchronized (rep) {
+            offers(player, header, b, rep);
+            rep.syncBounty();
+        }
     }
 
     static void offers(Player player, byte[] header, Board b, Reputation rep) {
         var out = fields(4, b.id(), 11, rep.bountyCount(), 14, rep.nextReset());
         for (int i = 0; i < 3; i++) {
             var job = b.hunts().get(i);
-            boolean active = rep.value("jobDefeated") == 0 && job.equals(rep.hunt());
-            var row = fields(14, b.id(), 12, active ? 1 : rep.done(b, 4 + i) ? 3 : 2);
+            // SUCC shows the Claim Rewards button. Paid offers leave the weekly list.
+            if (rep.done(b, 4 + i)) continue;
+            boolean selected = b.equals(rep.bountyBoard()) && job.equals(rep.hunt());
+            boolean active = selected && rep.value("jobDefeated") == 0;
+            var row = fields(14, b.id(), 12, active ? 1 : selected ? 3 : 2);
             writeBytes(row, 1, pair(job));
             writeBytes(out, 9, row.toByteArray());
             if (active) writeBytes(out, 2, pair(job));
@@ -262,12 +273,12 @@ public final class ReputationPackets {
         else
             send(player, PacketOpcodes.AcceptCityReputationRequestRsp, header,
                     fields(7, id, 5, city, 11, code));
-        if (code == 0) player.dropMessage(rep.instructions());
     }
 
     public static boolean handle(Player player, int op, byte[] header, byte[] payload) {
-        if (op != 22553
-                && op != 25097
+        boolean claim = op == PacketOpcodes.GetHuntingOfferRewardReq;
+        if (op != PacketOpcodes.TakeHuntingOfferReq
+                && !claim
                 && op != PacketOpcodes.HuntingGiveUpReq) return false;
         if (payload == null || payload.length > 48) return false;
         try {
@@ -282,22 +293,31 @@ public final class ReputationPackets {
                 return true;
             }
             if (req.size() != 2) return false;
-            {
-                int city = number(req, op == 25097 ? 7 : 1);
+            synchronized (rep) {
+                int city = number(req, claim ? 7 : 1);
                 if (city < 1 || city > 5) return false;
                 var b = get(city);
                 for (int i = 0; i < 3; i++) {
                     var job = b.hunts().get(i);
-                    if (!matches(req.get(op == 25097 ? 6 : 4), job)) continue;
-                    boolean completed = rep.done(b, 4 + i);
-                    boolean ok = completed || rep.acceptBounty(b, i + 1);
-                    var out = fields(completed ? 5 : 8, city, completed ? 2 : 3,
-                            ok ? 0 : Retcode.RET_HUNTING_HAS_UNFINISHED_OFFER_VALUE);
-                    writeBytes(out, completed ? 4 : 9, pair(job));
-                    send(player, completed ? 20985 : 27750, header, out);
-                    if (ok && !completed) {
-                        rep.syncBounty();
-                        player.dropMessage(rep.instructions());
+                    if (!matches(req.get(claim ? 6 : 4), job)) continue;
+                    if (claim) {
+                        rep.refresh();
+                        int code = Retcode.RET_HUNTING_NOT_TAKE_OFFER_VALUE;
+                        if (b.equals(rep.bountyBoard()) && job.equals(rep.hunt())
+                                && rep.value("jobDefeated") != 0) {
+                            code = rep.collect() ? 0 : Retcode.RET_ITEM_EXCEED_LIMIT_VALUE;
+                        }
+                        var out = fields(5, city, 2, code);
+                        writeBytes(out, 4, pair(job));
+                        send(player, PacketOpcodes.GetHuntingOfferRewardRsp, header, out);
+                        offers(player, null, b, rep);
+                    } else {
+                        boolean ok = rep.acceptBounty(b, i + 1);
+                        var out = fields(8, city, 3,
+                                ok ? 0 : Retcode.RET_HUNTING_HAS_UNFINISHED_OFFER_VALUE);
+                        writeBytes(out, 9, pair(job));
+                        send(player, PacketOpcodes.TakeHuntingOfferRsp, header, out);
+                        if (ok) rep.syncBounty();
                     }
                     return true;
                 }

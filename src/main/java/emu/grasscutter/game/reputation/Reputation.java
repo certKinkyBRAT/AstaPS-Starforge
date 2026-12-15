@@ -384,20 +384,31 @@ public final class Reputation {
         if (board == null || !board.city() || value("jobDefeated") != 0) return;
         int deadline = value("jobDeadline");
         if (deadline > 0 && Instant.now().getEpochSecond() >= deadline) {
-            cancel(true);
+            expireBounty();
             return;
         }
         ReputationPackets.track(owner, board, hunt(), deadline);
     }
 
     synchronized boolean abandonBounty(Hunt job, byte[] header) {
+        return endBounty(job, header, false);
+    }
+
+    private void expireBounty() {
+        endBounty(hunt(), null, true);
+    }
+
+    private boolean endBounty(Hunt job, byte[] header, boolean expired) {
         if (job == null || !job.equals(hunt()) || value("jobDefeated") != 0) return false;
         var board = bountyBoard();
         cleanup();
         state.remove("jobRegion");
         state.remove("jobDeadline");
         owner.save();
-        if (board.city()) ReputationPackets.stopHunt(owner, job, header);
+        if (board.city()) {
+            if (expired) ReputationPackets.finishHunt(owner, job, false);
+            else ReputationPackets.stopHunt(owner, job, header);
+        }
         return true;
     }
 
@@ -446,8 +457,7 @@ public final class Reputation {
         if (board == null || value("jobDefeated") != 0) return;
         int now = (int) Instant.now().getEpochSecond();
         if (value("jobDeadline") > 0 && now >= value("jobDeadline")) {
-            cancel(true);
-            tell("Bounty expired. Accept it again with /rep bounty.");
+            expireBounty();
             return;
         }
         var scene = owner.getScene();
@@ -478,22 +488,23 @@ public final class Reputation {
             if (firstEntry) ReputationPackets.startHunt(owner, board, hunt(), value("jobDeadline"));
             else syncBounty();
         }
-        if (firstEntry)
-            tell("Bounty target appeared in " + board.name() + ". Defeat it within 10 minutes.");
     }
 
     public synchronized void killed(EntityMonster victim) {
         if (victim == null || target != victim || hunt() == null) return;
         target = null;
         if (Instant.now().getEpochSecond() >= value("jobDeadline")) {
-            cancel(true);
+            expireBounty();
             return;
         }
         var board = bountyBoard();
+        state.remove("jobDeadline");
         state.put("jobDefeated", 1);
         owner.save();
-        if (!collect()) tell("Clear inventory space and use /rep collect.");
-        if (board.city()) ReputationPackets.offers(owner, null, board, this);
+        if (board.city()) {
+            ReputationPackets.finishHunt(owner, hunt(), true);
+            ReputationPackets.offers(owner, null, board, this);
+        }
     }
 
     public synchronized boolean collect() {
@@ -541,15 +552,8 @@ public final class Reputation {
                             state.remove(pendingKey);
                             if (bounty) state.remove("jobDeadline");
                         });
-        if (paid) {
-            tell("+" + earned + "  " + status(board));
-            if (board.city()) ReputationPackets.changed(owner, board, previous);
-        }
+        if (paid && board.city()) ReputationPackets.changed(owner, board, previous);
         return paid;
-    }
-
-    private void tell(String text) {
-        owner.dropMessage(text);
     }
 
     public String status(Board board) {
@@ -595,7 +599,7 @@ public final class Reputation {
                             + ")";
         }
         if (value("jobDefeated") != 0)
-            result += "\nTarget defeated. Clear inventory space, then use /rep collect.";
+            result += "\nTarget defeated. Claim your bounty with /rep collect.";
         else if (hunt() != null)
             result += "\n" + bountyBoard().name() + "  /rep travel  " + bountyBoard().site();
         return result;

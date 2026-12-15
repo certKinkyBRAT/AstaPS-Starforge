@@ -97,7 +97,7 @@ public final class ReputationCommand implements CommandHandler {
                     say(
                             "/rep list shows region IDs. Use /rep request ID SLOT then /rep deliver ID SLOT, or /rep bounty ID 1-3 then /rep travel. /rep claim ID RANK collects rewards. /rep quests ID claims all completed city quests.");
                     say(
-                            "/rep cancel ID SLOT ends one request. /rep abandon ends a bounty. /rep collect retries a bounty payout.");
+                            "/rep cancel ID SLOT ends one request. /rep abandon ends a bounty. /rep collect claims a completed bounty.");
                     say(rep.instructions());
                     return;
                 }
@@ -105,7 +105,7 @@ public final class ReputationCommand implements CommandHandler {
             if (!success)
                 say(
                         "Check your active job, materials, slot (1–3) and weekly limit. Each slot pays once per week.");
-            say(rep.instructions());
+            else say("Done.");
         }
     }
 }
