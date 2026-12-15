@@ -33,7 +33,6 @@ import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
-import emu.grasscutter.game.avatar.AvatarExtraLevelHelper;
 import emu.grasscutter.game.battlepass.BattlePassBuyHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.player.Player;
@@ -49,8 +48,6 @@ import emu.grasscutter.server.game.GameSession;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMaps;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
-import it.unimi.dsi.fastutil.ints.Int2ObjectMap;
-import java.lang.reflect.Field;
 import java.util.Map;
 
 public final class DomainDungeonHelper {
@@ -485,26 +482,9 @@ public final class DomainDungeonHelper {
             GameSession gameSession,
             int n,
             byte[] byArray) {
-        if (gameSession != null
+        return gameSession != null
                 && byArray != null
-                && BattlePassBuyHelper.tryHandle(gameSession.getPlayer(), n, byArray)) {
-            return true;
-        }
-        if (gameSession == null || byArray == null) {
-            return false;
-        }
-        try {
-            Field field = GameServerPacketHandler.class.getDeclaredField("handlers");
-            field.setAccessible(true);
-            Int2ObjectMap int2ObjectMap = (Int2ObjectMap) field.get(gameServerPacketHandler);
-            if (int2ObjectMap.containsKey(n)) {
-                return false;
-            }
-        } catch (ReflectiveOperationException reflectiveOperationException) {
-            return false;
-        }
-        return AvatarExtraLevelHelper.tryHandleUnregisteredPacket(
-                gameSession.getPlayer(), n, byArray);
+                && BattlePassBuyHelper.tryHandle(gameSession.getPlayer(), n, byArray);
     }
 
     public static boolean tryHandleUnknownQuickOpen(Player player, int n, byte[] byArray) {

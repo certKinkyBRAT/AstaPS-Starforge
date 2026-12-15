@@ -1,22 +1,27 @@
-/*
- * Decompiled with CFR 0.152.
- */
 package emu.grasscutter.server.packet.recv;
 
+import com.google.protobuf.InvalidProtocolBufferException;
 import emu.grasscutter.game.avatar.AvatarExtraLevelHelper;
-import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.Opcodes;
 import emu.grasscutter.net.packet.PacketHandler;
+import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.AvatarExtraLevelUpgradeReqOuterClass.AvatarExtraLevelUpgradeReq;
+import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.send.PacketAvatarExtraLevelUpgradeRsp;
 
-@Opcodes(value = 25098)
+@Opcodes(PacketOpcodes.AvatarExtraLevelUpgradeReq)
 public class HandlerAvatarExtraLevelUpgradeReq extends PacketHandler {
     @Override
-    public void handle(GameSession gameSession, byte[] byArray, byte[] byArray2) throws Exception {
-        Player player = gameSession.getPlayer();
-        if (player == null || byArray2 == null || byArray2.length == 0) {
-            return;
+    public void handle(GameSession session, byte[] header, byte[] payload) {
+        var player = session.getPlayer();
+        if (player == null) return;
+        try {
+            var request = AvatarExtraLevelUpgradeReq.parseFrom(payload);
+            AvatarExtraLevelHelper.handleRequest(
+                    player, request.getAvatarGuid(), request.getOldLevel());
+        } catch (InvalidProtocolBufferException invalid) {
+            session.send(new PacketAvatarExtraLevelUpgradeRsp(0, 0, 0, Retcode.RET_FAIL_VALUE));
         }
-        AvatarExtraLevelHelper.tryHandleUnregisteredPacket(player, 25098, byArray2);
     }
 }
