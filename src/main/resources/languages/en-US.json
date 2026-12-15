@@ -299,6 +299,9 @@
     "lookup": {
       "description": "Search game content names and IDs; paginate with --page N."
     },
+    "reputation": {
+      "description": "Use /rep list to see regional ranks and /rep for requests, bounties and reward claims."
+    },
     "reload": {
       "reload_start": "Reloading config.",
       "reload_done": "Reload complete.",
