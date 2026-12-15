@@ -376,15 +376,57 @@ public final class QuestManager extends BasePlayerManager {
         return REPUTATION_GUIDES.containsValue(parentId);
     }
 
+    private boolean finishedStory(int parentId) {
+        var story = getMainQuestById(parentId);
+        return story != null
+                && (story.isFinished()
+                        || story.getState() == ParentQuestState.PARENT_QUEST_STATE_FINISHED);
+    }
+
+    List<Integer> eligibleReputationGuides() {
+        var guides = new ArrayList<Integer>();
+        if (player.getLevel() >= 25) {
+            REPUTATION_GUIDES.forEach((story, guide) -> {
+                if (finishedStory(story)) guides.add(guide);
+            });
+        }
+        // The six first TribalQuestChapter rows share the Pilgrimage prerequisite.
+        // 1502408 has an additional waypoint or local story flag before the first talk.
+        if (player.getLevel() >= 28 && finishedStory(5001)) {
+            guides.addAll(List.of(15000, 15005, 15012, 15019, 15018));
+            if (player.getUnlockedScenePoints(3).contains(1232)
+                    || player.getQuestGlobalVariables().getOrDefault(7509702, 0) == 1)
+                guides.add(15024);
+        }
+        // FlowerLand tasks 101 and 102. The first is hidden and checks 600803 itself.
+        if (finishedStory(6008)) {
+            guides.add(76006);
+            if (finishedStory(76006)) guides.add(76035);
+        }
+        // ReputationSnezOverall guide and the first invitation from ReputationSnezQuest.
+        if (finishedStory(7009)) guides.add(77657);
+        if (finishedStory(7017) && finishedStory(77657)) guides.add(77664);
+        return guides;
+    }
+
     void offerReputationGuides() {
-        if (!isQuestingActive() || player.getLevel() < 25) return;
-        REPUTATION_GUIDES.forEach((storyId, guideId) -> {
-            var story = getMainQuestById(storyId);
-            if (story != null
-                    && (story.isFinished()
-                            || story.getState() == ParentQuestState.PARENT_QUEST_STATE_FINISHED))
-                startMainQuestIfUnlinked(guideId);
-        });
+        if (isQuestingActive()) eligibleReputationGuides().forEach(this::startMainQuestIfUnlinked);
+    }
+
+    private static boolean affectsReputationGuide(QuestContent type, int[] params) {
+        if (params == null || params.length == 0) return false;
+        return switch (type) {
+            case QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL ->
+                    REPUTATION_GUIDES.containsKey(params[0])
+                            || switch (params[0]) {
+                                case 5001, 6008, 76006, 7009, 7017, 77657 -> true;
+                                default -> false;
+                            };
+            case QUEST_CONTENT_UNLOCK_TRANS_POINT ->
+                    params.length > 1 && params[0] == 3 && params[1] == 1232;
+            case QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL -> params[0] == 7509702;
+            default -> false;
+        };
     }
 
     void resumeMainQuestHandoffs() {
@@ -923,9 +965,7 @@ public final class QuestManager extends BasePlayerManager {
     public void triggerEvent(QuestContent condType, String paramStr, int... params) {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
-            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
-                    && params.length > 0
-                    && REPUTATION_GUIDES.containsKey(params[0])) offerReputationGuides();
+            if (affectsReputationGuide(condType, params)) offerReputationGuides();
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 

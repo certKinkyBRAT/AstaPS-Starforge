@@ -8,6 +8,21 @@ Clear the camp or trial that unlocks each monument. Apply Pyro, Electro or Cryo 
 
 From Adventure Rank 25, the first five cities offer their introduction once the relevant story quest is complete. In Mondstadt, look for **Talk to Hertha** after completing the three temple dungeons and the closing conversation. Speak to her again if the follow-up conversation is available. The game requires Mondstadt reputation rank 2 for native bounties and requests. Requests also check the later story step 39604.
 
+### Automatic introductions
+
+The server checks completed story quests at login, when Adventure Rank rises and when the relevant story finishes. Already active or completed introductions keep their progress.
+
+| Area | What starts the introduction |
+| --- | --- |
+| Mondstadt, Liyue, Inazuma, Sumeru, Fontaine | Reach AR25 and finish the corresponding story quest (309, 1016, 2007, 3013 or 4002). |
+| Natlan | Reach AR28 and finish Pilgrimage of the Return of the Sacred Flame. The first Tribal Chronicle for each tribe becomes available. Masters of the Night-Wind also checks waypoint 1232 or its story flag. |
+| Nod-Krai | Finish The Dark Side of Memory. The hidden Silvermoon Hall task checks the story flag and leads to Her Past. |
+| Snezhnaya | Finish story quest 7009 for A Special Selection. Complete that guide and One Move Left to Make for A Letter From Zapolyarny Palace. |
+
+Some opening steps are hidden. They may start a conversation or wait for a story event without creating a visible map marker. These introductions do not automatically complete later requests or grant rank rewards.
+
+### Server commands
+
 Type `/rep list` in server chat for ranks and points. Type `/rep` for current tasks, materials and weekly totals.
 
 | Board ID | Region |

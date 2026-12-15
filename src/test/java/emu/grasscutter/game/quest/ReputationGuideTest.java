@@ -12,6 +12,7 @@ import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.utils.JsonUtils;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicInteger;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -34,6 +35,48 @@ class ReputationGuideTest {
             GAME_OPTIONS.questing.enabled = enabled;
             SERVER.game.enableScriptInBigWorld = scripts;
         }
+    }
+
+    private static void completeStory(TestWorld.TestPlayer player, int storyId) {
+        var story = new GameMainQuest(player, storyId) {
+            @Override
+            public boolean isFinished() {
+                return true;
+            }
+        };
+        player.getQuestManager().getMainQuests().put(storyId, story);
+    }
+
+    @Test
+    void natlanRequiresPilgrimageAndRankAndChecksTheNightWindWaypoint() {
+        var player = new TestWorld.TestPlayer();
+        var manager = player.getQuestManager();
+        assertTrue(manager.eligibleReputationGuides().isEmpty());
+        completeStory(player, 5001);
+        player.level = 27;
+        assertTrue(manager.eligibleReputationGuides().isEmpty());
+        player.level = 28;
+        assertEquals(List.of(15000, 15005, 15012, 15019, 15018), manager.eligibleReputationGuides());
+        player.getUnlockedScenePoints(3).add(1232);
+        assertTrue(manager.eligibleReputationGuides().contains(15024));
+        player.getUnlockedScenePoints(3).remove(1232);
+        player.getQuestGlobalVariables().put(7509702, 1);
+        assertTrue(manager.eligibleReputationGuides().contains(15024));
+    }
+
+    @Test
+    void northernIntroductionsRespectTheirSeparateStoryAndGuideGates() {
+        var player = new TestWorld.TestPlayer();
+        var manager = player.getQuestManager();
+        completeStory(player, 6008);
+        assertEquals(List.of(76006), manager.eligibleReputationGuides());
+        completeStory(player, 76006);
+        assertEquals(List.of(76006, 76035), manager.eligibleReputationGuides());
+        completeStory(player, 7009);
+        completeStory(player, 7017);
+        assertEquals(List.of(76006, 76035, 77657), manager.eligibleReputationGuides());
+        completeStory(player, 77657);
+        assertEquals(List.of(76006, 76035, 77657, 77664), manager.eligibleReputationGuides());
     }
 
     private void checkGuide(int storyId, int guideId, int openState) {
@@ -71,13 +114,7 @@ class ReputationGuideTest {
             player.level = 58;
             manager.offerReputationGuides();
             assertEquals(0, calls.get());
-            var story = new GameMainQuest(player, storyId) {
-                @Override
-                public boolean isFinished() {
-                    return true;
-                }
-            };
-            manager.getMainQuests().put(storyId, story);
+            completeStory(player, storyId);
             player.level = 24;
             manager.offerReputationGuides();
             assertEquals(0, calls.get());
