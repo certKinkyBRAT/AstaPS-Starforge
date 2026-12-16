@@ -466,7 +466,7 @@ public final class InvestigationSpawnHelper {
         return false;
     }
 
-    private static void forceAlertGroupMonsters(Scene scene, SpawnEntry e, Player player) {
+    static void forceAlertGroupMonsters(Scene scene, SpawnEntry e, Player player) {
         for (GameEntity ge : scene.getEntities().values()) {
             if (!(ge instanceof EntityMonster)) continue;
             EntityMonster em = (EntityMonster) ge;
@@ -480,7 +480,8 @@ public final class InvestigationSpawnHelper {
                                     && em.getMonsterData().getId() == e.monsterId
                                     && em.getPosition() != null
                                     && em.getPosition().computeDistance(e.position) < 35.0);
-            if (!match) continue;
+            // The loading radius is much larger than a swimmer's detection range.
+            if (!match || em.isUnderwaterFontemer()) continue;
             if (em.getPoseId() == 121 || em.getPoseId() == 111 || em.getPoseId() == 0) {
                 em.setPoseId(201);
             }
@@ -563,11 +564,15 @@ public final class InvestigationSpawnHelper {
                 }
                 GameEntity existing = scene.getEntityByConfigId(smon.config_id, e.groupId);
                 if (existing != null) continue;
-                if (smon.pose_id == 121 || smon.pose_id == 111 || smon.pose_id == 0) {
-                    smon.pose_id = 201;
-                }
                 EntityMonster em = sm.createMonster(group.id, block.id, smon);
                 if (em != null) {
+                    // Keep the authored swimming pose (including pose 0) and let the client
+                    // report its first alert once it has acquired a reachable target.
+                    if (em.isUnderwaterFontemer()) {
+                        scene.addEntity(em);
+                        spawned++;
+                        continue;
+                    }
                     if (em.getPoseId() == 121 || em.getPoseId() == 111 || em.getPoseId() == 0) {
                         em.setPoseId(201);
                     }

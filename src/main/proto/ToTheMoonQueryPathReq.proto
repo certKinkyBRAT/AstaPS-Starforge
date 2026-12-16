@@ -1,0 +1,14 @@
+syntax = "proto3";
+
+option java_package = "emu.grasscutter.net.proto";
+
+import "Vector.proto";
+
+// 7.2 opcode 6111. Only the fields needed for direct 3D routes are decoded.
+message ToTheMoonQueryPathReq {
+  int32 query_id = 1;
+  uint32 scene_id = 4;
+  Vector source_pos = 6;
+  Vector destination_pos = 9;
+  repeated Vector destination_candidates = 10;
+}

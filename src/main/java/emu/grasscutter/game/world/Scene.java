@@ -18,6 +18,7 @@ import emu.grasscutter.game.ability.ArlecchinoBoLUtil;
 import emu.grasscutter.game.ability.ArlecchinoBurstBoL;
 import emu.grasscutter.game.ability.PartyReviveHelper;
 import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.drop.MonsterLoot;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.DungeonSettleListener;
@@ -431,12 +432,12 @@ public class Scene {
             float range = 1.5f + (.05f * count);
             for (int j = 0; j < count; j++) {
                 Position pos = bornForm.getPosition().nearby2d(range).addY(0.5f);
-                addEntity(new EntityItem(this, player, itemData, pos, 1, share));
+                addEntity(EntityItem.fromDrop(bornForm, player, itemData, pos, 1, share));
             }
         } else {
             addEntity(
-                    new EntityItem(
-                            this,
+                    EntityItem.fromDrop(
+                            bornForm,
                             player,
                             itemData,
                             bornForm.getPosition().clone().addY(0.5f),
@@ -848,7 +849,8 @@ public class Scene {
                 && this.getSceneType() != SceneType.SCENE_DUNGEON
                 && !monster.isQuestEncounter()) {
             if (getId() == 3) localLegends.onMonsterDeath(this, monster);
-            boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster);
+            var recipient = MonsterLoot.recipient(monster, attacker);
+            boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster, recipient);
             if (!handled) {
                 if (monster.getMetaMonster() != null) {
                     Grasscutter.getLogger()
@@ -858,7 +860,7 @@ public class Scene {
                                     monster.getMetaMonster().drop_id,
                                     monster.getMetaMonster().drop_tag);
                 }
-                world.getServer().getDropSystemLegacy().callDrop(monster);
+                world.getServer().getDropSystemLegacy().callDrop(monster, recipient);
             }
         }
 
@@ -1818,16 +1820,17 @@ public class Scene {
             float range = 1.5f + (.05f * amount);
             for (int i = 0; i < amount; i++) {
                 Position pos = bornFrom.getPosition().nearby2d(range).addZ(.9f);
-                items.add(new EntityItem(this, null, itemData, pos, 1));
+                items.add(EntityItem.fromDrop(bornFrom, null, itemData, pos, 1, true));
             }
         } else {
             items.add(
-                    new EntityItem(
-                            this,
+                    EntityItem.fromDrop(
+                            bornFrom,
                             null,
                             itemData,
                             bornFrom.getPosition().clone().addZ(.9f),
-                            amount));
+                            amount,
+                            true));
         }
         // Force serialization before admission, so malformed pickup metadata fails before payouts.
         items.forEach(EntityItem::toProto);

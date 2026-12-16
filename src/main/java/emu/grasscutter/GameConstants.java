@@ -47,15 +47,14 @@ public final class GameConstants {
 
     /** Avatar-side dive combat — dynamic only (see DiveAbilityHelper). */
     public static final String[] DIVE_AVATAR_ABILITIES = {
-        "Avatar_PlayerBoy_DiveStamina_Reduction",
-        "Ability_Avatar_Dive_SealEcho",
-        "Absorb_SealEcho_Bullet_01",
-        "Absorb_SealEcho_Bullet_02",
-        "Ability_Avatar_Dive_CrabShield",
+        // DynamicAbility_FondanieAreaAbility_Avatar in AbilityGroup/0a1f3738.json.
         "ActivityAbility_Absorb_Shoot",
-        "Avatar_PlayerGirl_DiveStamina_Reduction",
-        "Avatar_Absorb_TrackingMissile",
-        "Avatar_Absorb_SwordFishSlash"
+        "Avatar_Absorb_SwordFishSlash",
+        "Ability_Avatar_Dive_CrabShield",
+        "Ability_Avatar_Dive_SealEcho",
+        "Avatar_DiveSkill_Octopus",
+        "Ability_Avatar_Dive_JellyfishBomb",
+        "Ability_Avatar_Dive_JellyfishBomb_Trigger"
     };
 
     public static final String[] DEFAULT_ABILITY_STRINGS = {

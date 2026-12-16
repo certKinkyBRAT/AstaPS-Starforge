@@ -122,8 +122,12 @@ public class ActionCreateGadget extends AbilityActionHandler {
 
         // Light-guide effects need a server gadget at the current avatar. The existing
         // per-owner replacement below keeps repeated create invocations to one follower.
-        final var entity =
-                action.gadgetID == 70950005 && "CurLocalAvatar".equals(action.target)
+        // Dive_Team is a scene-less team entity. Its absorption follower belongs to the
+        // on-field diver, whose scene and position are needed before any scene checks.
+        boolean diveFollower = action.gadgetID == 40034001 && ability.getOwner() instanceof EntityTeam;
+        final var entity = diveFollower
+                ? resolveTarget(ability, target, "CurLocalAvatar")
+                : action.gadgetID == 70950005 && "CurLocalAvatar".equals(action.target)
                         ? resolveTarget(ability, target, action.target)
                         : ability.getOwner();
         if (entity == null) return false;

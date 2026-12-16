@@ -182,6 +182,7 @@ public final class UnlockAllCommand implements CommandHandler {
                 if (unlockedAreas.add(area)) areaFlags++;
             }
         }
+        player.getProgressManager().unlockDivingFromStatues(true);
         MapAreaStates.clearWaypointFog(player);
         if (player.getSotsManager() != null)
             player.getSotsManager().refreshNearbyStatueInteractions();

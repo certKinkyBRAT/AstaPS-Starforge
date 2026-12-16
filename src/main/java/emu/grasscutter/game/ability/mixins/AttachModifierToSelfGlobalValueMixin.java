@@ -27,6 +27,7 @@ public class AttachModifierToSelfGlobalValueMixin extends AbilityMixinHandler {
             return false;
         }
         String string = abilityMixinData.globalValueKey;
+        if (emu.grasscutter.game.player.DiveSkills.isSelection(string)) return true;
         if (HymnOfTheMaelstrom.isClientOwnedGlobal(ability, string)) return true;
         Map<String, Float> map = gameEntity2.getGlobalAbilityValues();
         if (map == null) {

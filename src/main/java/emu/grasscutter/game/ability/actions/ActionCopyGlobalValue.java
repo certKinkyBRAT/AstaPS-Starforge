@@ -16,6 +16,7 @@ public final class ActionCopyGlobalValue extends AbilityActionHandler {
             ByteString abilityData,
             GameEntity entity) {
         if (PolestarField.owns(ability, action.dstKey)) return true;
+        if (emu.grasscutter.game.player.DiveSkills.isSelection(action.dstKey)) return true;
         // Get the entities referred to.
         var source = this.getTarget(ability, entity, action.srcTarget);
         var destination = this.getTarget(ability, entity, action.dstTarget);

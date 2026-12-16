@@ -99,6 +99,7 @@ public final class WaypointsCommand implements CommandHandler {
             int fresh =
                     (int) points.stream().filter(point -> !alreadyUnlocked.contains(point)).count();
             alreadyUnlocked.addAll(points);
+            if (sceneId == 3) targetPlayer.getProgressManager().unlockDivingFromStatues(true);
 
             var unlockedAreas = targetPlayer.getUnlockedSceneAreas(sceneId);
             int newAreas =

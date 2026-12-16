@@ -530,6 +530,7 @@ public final class AbilityManager extends BasePlayerManager {
                 try {
                     var scalar = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
                     if (PolestarField.consumeReport(player, entity, scalar, clear)) return false;
+                    if (DiveSkills.observe(player, entity, scalar, clear)) return true;
                 } catch (InvalidProtocolBufferException ignored) {
                     // Some actions carry their own payload instead of a scalar.
                 }
@@ -623,6 +624,7 @@ public final class AbilityManager extends BasePlayerManager {
         var entry = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
 
         if (PolestarField.consumeReport(player, entity, entry, true)) return false;
+        if (DiveSkills.observe(player, entity, entry, true)) return true;
         String key = null;
 
         if (entry.getKey().hasStr()) {
@@ -791,8 +793,11 @@ public final class AbilityManager extends BasePlayerManager {
             ability = recentlyRemovedModifierAbility(entity.getId(), head.getInstancedModifierId());
         }
 
+        if (ability == null) {
+            ability = DiveAbilityHelper.resolveTeamDive(player, entity, head.getInstancedAbilityId());
+        }
         if (ability == null
-                && head.getInstancedAbilityId() != 0
+                && head.getInstancedAbilityId() > 0
                 && (head.getInstancedAbilityId() - 1) < entity.getInstancedAbilities().size()) {
             ability = entity.getInstancedAbilities().get(head.getInstancedAbilityId() - 1);
         }
@@ -1805,6 +1810,7 @@ public final class AbilityManager extends BasePlayerManager {
 
         var entry = AbilityScalarValueEntry.parseFrom(invoke.getAbilityData());
         if (PolestarField.consumeReport(player, entity, entry, false)) return false;
+        if (DiveSkills.observe(player, entity, entry, false)) return true;
 
         String key = null;
         if (entry.getKey().hasStr()) {
@@ -2010,6 +2016,7 @@ public final class AbilityManager extends BasePlayerManager {
             avatar.getInstancedAbilities()
                     .add(data != null ? new Ability(data, avatar, player) : null);
         }
+        DiveAbilityHelper.addDiveInstancedAbilities(player, avatar);
         emu.grasscutter.game.icecreature.IceCreatureAbilities.addInstances(player, avatar);
         player.getBuffManager().getJinrenFlight().addInstances(avatar);
     }
@@ -2055,6 +2062,15 @@ public final class AbilityManager extends BasePlayerManager {
         var abilities = entity.getInstancedAbilities();
         int targetIndex = invoke.getHead().getInstancedAbilityId() - 1;
         if (targetIndex < 0) return;
+
+        if (GameConstants.DIVE_TEAM_ABILITY.equals(abilityName)
+                && DiveAbilityHelper.resolveTeamDive(player, entity, targetIndex + 1) != null) return;
+        if (entity instanceof EntityAvatar avatar && avatar.getPlayer() == player
+                && abilityData != null && DiveAbilityHelper.isAttached(player)
+                && Arrays.asList(GameConstants.DIVE_AVATAR_ABILITIES).contains(abilityName)) {
+            var current = targetIndex < abilities.size() ? abilities.get(targetIndex) : null;
+            if (current != null && current.getData() == abilityData) return;
+        }
 
         if (entity instanceof EntityAvatar avatar && player.getBuffManager().getJinrenFlight()
                 .confirmAbility(avatar, targetIndex, abilityName)) return;

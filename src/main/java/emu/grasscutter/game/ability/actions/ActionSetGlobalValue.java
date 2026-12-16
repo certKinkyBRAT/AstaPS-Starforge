@@ -37,6 +37,7 @@ public final class ActionSetGlobalValue extends AbilityActionHandler {
             ByteString abilityData,
             GameEntity target) {
         var valueKey = action.key;
+        if (emu.grasscutter.game.player.DiveSkills.isSelection(valueKey)) return true;
         if (PolestarField.owns(ability, valueKey)) return true;
         if (HymnOfTheMaelstrom.isClientOwnedGlobal(ability, valueKey)) return true;
         var properties = propertiesFor(ability);

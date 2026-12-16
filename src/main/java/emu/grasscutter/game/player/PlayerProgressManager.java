@@ -7,7 +7,10 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.excels.OpenStateData;
 import emu.grasscutter.game.dungeons.TrouncePhaseTags;
+import emu.grasscutter.game.managers.StatueTalkQuests;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.props.ElementType;
+import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
@@ -1023,6 +1026,20 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
         return true;
     }
 
+    /** Recover the Fontaine unlock without replaying statue quests or first-activation rewards. */
+    public void unlockDivingFromStatues(boolean notify) {
+        if (player.getProperty(PlayerProperty.PROP_PLAYER_CAN_DIVE) != 0) return;
+        for (int pointId : player.getUnlockedScenePoints(3)) {
+            var entry = GameData.getScenePointEntryById(3, pointId);
+            if (entry == null || !StatueTalkQuests.isStatuePoint(entry.getPointData())) continue;
+            if (!player.isScenePointForceLocked(3, pointId)
+                    && resolveStatueElement(entry.getPointData().getAreaId()) == ElementType.Water) {
+                player.setProperty(PlayerProperty.PROP_PLAYER_CAN_DIVE, 1, notify);
+                return;
+            }
+        }
+    }
+
     public boolean unlockTransPoint(int sceneId, int pointId, boolean isStatue) {
         ScenePointEntry scenePointEntry = GameData.getScenePointEntryById(sceneId, pointId);
         if (scenePointEntry == null) {
@@ -1041,9 +1058,10 @@ public final class PlayerProgressManager extends BasePlayerDataManager {
         boolean newlyUnlocked = transition.newlyUnlocked();
 
         var pointData = scenePointEntry.getPointData();
-        if (!isStatue && emu.grasscutter.game.managers.StatueTalkQuests.isStatuePoint(pointData)) {
+        if (!isStatue && StatueTalkQuests.isStatuePoint(pointData)) {
             isStatue = true;
         }
+        if (isStatue && sceneId == 3) unlockDivingFromStatues(true);
 
         // An eligible first-unlock creates a pending reward, not a prerequisite
         // for permanent progress. Domain rewards begin on client activation.

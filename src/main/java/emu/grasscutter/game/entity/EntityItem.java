@@ -1,7 +1,9 @@
 package emu.grasscutter.game.entity;
 
+import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.game.inventory.GameItem;
+import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.world.*;
@@ -9,18 +11,20 @@ import emu.grasscutter.net.proto.AbilitySyncStateInfoOuterClass.AbilitySyncState
 import emu.grasscutter.net.proto.AnimatorParameterValueInfoPairOuterClass.AnimatorParameterValueInfoPair;
 import emu.grasscutter.net.proto.EntityAuthorityInfoOuterClass.EntityAuthorityInfo;
 import emu.grasscutter.net.proto.EntityClientDataOuterClass.EntityClientData;
+import emu.grasscutter.net.proto.EntityMoveInfoOuterClass.EntityMoveInfo;
 import emu.grasscutter.net.proto.EntityRendererChangedInfoOuterClass.EntityRendererChangedInfo;
 import emu.grasscutter.net.proto.GadgetBornTypeOuterClass.GadgetBornType;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.MotionInfoOuterClass.MotionInfo;
+import emu.grasscutter.net.proto.MotionStateOuterClass.MotionState;
 import emu.grasscutter.net.proto.PropPairOuterClass.PropPair;
 import emu.grasscutter.net.proto.ProtEntityTypeOuterClass.ProtEntityType;
 import emu.grasscutter.net.proto.SceneEntityInfoOuterClass.SceneEntityInfo;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass.SceneGadgetInfo;
 import emu.grasscutter.net.proto.TrifleGadgetInfo._TrifleGadgetInfo;
-import emu.grasscutter.net.proto.VectorOuterClass.Vector;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
+import emu.grasscutter.server.packet.send.PacketSceneEntityMoveNotify;
 import emu.grasscutter.utils.helpers.ProtoHelper;
 import it.unimi.dsi.fastutil.ints.Int2FloatMap;
 import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
@@ -30,6 +34,27 @@ public class EntityItem extends EntityBaseGadget {
     @Getter private final GameItem item;
     @Getter private final long guid;
     @Getter private final boolean share;
+    @Getter private final boolean floating;
+    private long lastCorrectionNanos;
+
+    /** Only physical loot follows the defeated enemy's depth. Currency and energy still attract. */
+    public static EntityItem fromDrop(
+            GameEntity source, Player player, ItemData data, Position pos, int count, boolean share) {
+        boolean floating = source instanceof EntityMonster monster
+                && monster.dropsUnderwater()
+                && (data.getItemType() == ItemType.ITEM_MATERIAL || data.isEquip());
+        if (floating) {
+            // Preserve horizontal scatter, but discard land launch height (up to 3 m).
+            pos = pos.clone().setY(source.getPosition().getY());
+        }
+        var drop = new EntityItem(source.getScene(), player, data, pos, null, count, share, floating);
+        if (floating) {
+            Grasscutter.getLogger().info(
+                    "Underwater loot created entity={} monster={} item={} count={} y={}",
+                    drop.getId(), source.getEntityTypeId(), data.getId(), count, pos.getY());
+        }
+        return drop;
+    }
 
     public EntityItem(Scene scene, Player player, ItemData itemData, Position pos, int count) {
         this(scene, player, itemData, pos, count, true);
@@ -63,7 +88,15 @@ public class EntityItem extends EntityBaseGadget {
             Position rotation,
             int count,
             boolean share) {
+        this(scene, player, itemData, pos, rotation, count, share, false);
+    }
+
+    private EntityItem(
+            Scene scene, Player player, ItemData itemData, Position pos, Position rotation,
+            int count, boolean share, boolean floating) {
         super(scene, pos, rotation);
+        this.floating = floating;
+        if (floating) setMotionState(MotionState.MotionState_MOTION_STANDBY);
         this.id = getScene().getWorld().getNextEntityId(EntityIdType.GADGET);
         this.guid =
                 player == null
@@ -71,6 +104,26 @@ public class EntityItem extends EntityBaseGadget {
                         : player.getNextGameGuid();
         this.item = new GameItem(itemData, count);
         this.share = share;
+    }
+
+    /** Small local bobbing does not need a correction. */
+    public boolean hasDrifted(MotionInfo motion) {
+        return floating && motion.hasPos()
+                && getPosition().computeDistance(new Position(motion.getPos())) > 0.35;
+    }
+
+    /** Keep a client-side fall local and limit corrections even if the client omits scene time. */
+    public void correctDrift(Player player, EntityMoveInfo move) {
+        if (!hasDrifted(move.getMotionInfo())) return;
+        long now = System.nanoTime();
+        if (lastCorrectionNanos != 0 && now - lastCorrectionNanos < 500_000_000L) return;
+        if (lastCorrectionNanos == 0) {
+            Grasscutter.getLogger().info("Underwater loot drift entity={} y={} reportedY={}",
+                    getId(), getPosition().getY(), move.getMotionInfo().getPos().getY());
+        }
+        lastCorrectionNanos = now;
+        player.sendPacket(new PacketSceneEntityMoveNotify(
+                move.toBuilder().setMotionInfo(getMotionInfo()).build()));
     }
 
     public ItemData getItemData() {
@@ -83,7 +136,7 @@ public class EntityItem extends EntityBaseGadget {
 
     @Override
     public int getGadgetId() {
-        return this.getItemData().getGadgetId();
+        return getItemData().getGadgetId();
     }
 
     /**
@@ -116,18 +169,15 @@ public class EntityItem extends EntityBaseGadget {
         }
 
         player.onGadgetInteracted(getGadgetId());
+        if (floating) {
+            Grasscutter.getLogger().info("Underwater loot collected entity={} y={} playerY={}",
+                    getId(), getPosition().getY(), player.getPosition().getY());
+        }
         this.getScene().removeEntity(this);
 
-        if (!this.isShare()) { // not shared drop
-            player.sendPacket(
-                    new PacketGadgetInteractRsp(
-                            this, InteractType.InteractType_INTERACT_PICK_ITEM));
-        } else {
-            this.getScene()
-                    .broadcastPacket(
-                            new PacketGadgetInteractRsp(
-                                    this, InteractType.InteractType_INTERACT_PICK_ITEM));
-        }
+        var response = new PacketGadgetInteractRsp(this, InteractType.InteractType_INTERACT_PICK_ITEM);
+        if (isShare()) getScene().broadcastPacket(response);
+        else player.sendPacket(response);
     }
 
     @Override
@@ -147,11 +197,7 @@ public class EntityItem extends EntityBaseGadget {
                 SceneEntityInfo.newBuilder()
                         .setEntityId(getId())
                         .setEntityType(ProtEntityType.ProtEntityType_PROT_ENTITY_GADGET)
-                        .setMotionInfo(
-                                MotionInfo.newBuilder()
-                                        .setPos(getPosition().toProto())
-                                        .setRot(getRotation().toProto())
-                                        .setSpeed(Vector.newBuilder()))
+                        .setMotionInfo(getMotionInfo())
                         .addAnimatorParaList(AnimatorParameterValueInfoPair.newBuilder())
                         .setEntityClientData(EntityClientData.newBuilder())
                         .setEntityAuthorityInfo(authority)
@@ -166,15 +212,15 @@ public class EntityItem extends EntityBaseGadget {
                         .build();
         entityInfo.addPropList(pair);
 
+        // Use the material's own drop model and item payload for both the name and rarity.
+        // GROUND denotes a settled pickup. Keep its Y coordinate at the kill depth.
         SceneGadgetInfo.Builder gadgetInfo =
                 SceneGadgetInfo.newBuilder()
-                        .setGadgetId(this.getItemData().getGadgetId())
-                        // Carries which item the drop actually is. gadgetId alone only picks the
-                        // model, so without this the client has nothing to hand the player and the
-                        // drop just sits there.
-                        .setTrifleGadget(
-                                _TrifleGadgetInfo.newBuilder().setItem(this.getItem().toProto()))
-                        .setBornType(GadgetBornType.GadgetBornType_GADGET_BORN_IN_AIR)
+                        .setGadgetId(getGadgetId())
+                        .setTrifleGadget(_TrifleGadgetInfo.newBuilder().setItem(item.toProto()))
+                        .setBornType(floating
+                                ? GadgetBornType.GadgetBornType_GADGET_BORN_GROUND
+                                : GadgetBornType.GadgetBornType_GADGET_BORN_IN_AIR)
                         .setAuthorityPeerId(this.getWorld().getHostPeerId())
                         .setIsEnableInteract(true);
 
@@ -185,7 +231,6 @@ public class EntityItem extends EntityBaseGadget {
 
     @Override
     public void initAbilities() {
-        // A dropped item is a trifle gadget with no config abilities. This used to throw, so any
-        // generic pass over scene entities died on the first item lying on the ground.
+        // Dropped items have no server abilities.
     }
 }

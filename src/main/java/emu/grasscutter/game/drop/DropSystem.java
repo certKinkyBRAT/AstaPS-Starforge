@@ -183,6 +183,10 @@ public final class DropSystem extends BaseGameSystem {
     }
 
     public boolean handleMonsterDrop(EntityMonster monster) {
+        return handleMonsterDrop(monster, MonsterLoot.recipient(monster, null));
+    }
+
+    public boolean handleMonsterDrop(EntityMonster monster, Player recipient) {
         // Training pad spawns set killDropId=99900001; without this they still get
         // InvestigationMonsterDropHelper materials, and missing drop-table entries
         // fall back to DropSystemLegacy (more materials).
@@ -242,25 +246,25 @@ public final class DropSystem extends BaseGameSystem {
             if (killDropUsable) {
                 dropId = killDropId;
             } else {
-                boolean gathered = applyEnvAnimalGatherDrop(monster);
+                boolean gathered = applyEnvAnimalGatherDrop(monster, recipient);
                 try {
-                    InvestigationMonsterDropHelper.tryDrop(monster);
+                    InvestigationMonsterDropHelper.tryDrop(monster, recipient);
                 } catch (Throwable ignored) {
                 }
                 return gathered;
             }
         }
 
-        boolean handled = applyMonsterDropTable(dropId, monster);
+        boolean handled = applyMonsterDropTable(dropId, monster, recipient);
 
         // Still nothing (e.g. energy-only killDrop with empty process result): gather fallback.
         if (!handled) {
-            handled = applyEnvAnimalGatherDrop(monster);
+            handled = applyEnvAnimalGatherDrop(monster, recipient);
         }
 
         // Official killDrop / script drop_id are often energy-only; grant bounty materials.
         try {
-            InvestigationMonsterDropHelper.tryDrop(monster);
+            InvestigationMonsterDropHelper.tryDrop(monster, recipient);
         } catch (Throwable ignored) {
         }
         return handled;
@@ -270,7 +274,7 @@ public final class DropSystem extends BaseGameSystem {
      * Apply a DropTableExcel row. Empty stub tables (null/empty/zero-weight dropVec) return false
      * so callers can fall back to killDropId / EnvAnimal gather / legacy Drop.json.
      */
-    private boolean applyMonsterDropTable(int dropId, EntityMonster monster) {
+    private boolean applyMonsterDropTable(int dropId, EntityMonster monster, Player recipient) {
         if (dropId <= 0 || !dropTable.containsKey(dropId)) {
             return false;
         }
@@ -284,9 +288,8 @@ public final class DropSystem extends BaseGameSystem {
             return false;
         }
         if (dropData.isFallToGround()) {
-            List<Player> players = monster.getScene().getPlayers();
-            if (!players.isEmpty()) {
-                dropItems(items, ActionReason.MonsterDie, monster, players.get(0), true);
+            if (recipient != null) {
+                dropItems(items, ActionReason.MonsterDie, monster, recipient, true);
             }
         } else {
             for (Player p : monster.getScene().getPlayers()) {
@@ -296,8 +299,8 @@ public final class DropSystem extends BaseGameSystem {
         return true;
     }
 
-    /** Ground-drop gather items when killing env animals that have no killDrop table. */
-    private boolean applyEnvAnimalGatherDrop(EntityMonster monster) {
+    /** Award gather items when killing env animals that have no killDrop table. */
+    private boolean applyEnvAnimalGatherDrop(EntityMonster monster, Player recipient) {
         // Interact path already granted gather items before killEntity.
         if (monster.isEnvGatherRewarded()) {
             return true;
@@ -330,11 +333,10 @@ public final class DropSystem extends BaseGameSystem {
         if (items.isEmpty()) {
             return false;
         }
-        List<Player> players = monster.getScene().getPlayers();
-        if (players.isEmpty()) {
+        if (recipient == null) {
             return false;
         }
-        dropItems(items, ActionReason.MonsterEnvAnimal, monster, players.get(0), true);
+        dropItems(items, ActionReason.MonsterEnvAnimal, monster, recipient, true);
         return true;
     }
 
@@ -598,8 +600,7 @@ public final class DropSystem extends BaseGameSystem {
                 || (item.getItemData().getItemType() == ItemType.ITEM_VIRTUAL
                         && item.getItemData().getGadgetId() == 0)) {
             giveItem(item, reason, player, share);
-        } else {
-            // TODO:solve share problem
+        } else if (!(bornFrom instanceof EntityMonster) || !MonsterLoot.collect(player, item, reason)) {
             player.getScene().addDropEntity(item, bornFrom, player, share);
         }
     }

@@ -2047,6 +2047,7 @@ public class Player implements PlayerHook, FieldFetch {
         getQuestManager().onLogin();
 
         getStaminaManager().onPlayerLogin();
+        getProgressManager().unlockDivingFromStatues(false);
         syncWorldLevelLimit(false);
         session.send(new PacketPlayerDataNotify(this));
         session.send(new PacketStoreWeightLimitNotify());
