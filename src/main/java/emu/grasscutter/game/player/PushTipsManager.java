@@ -47,6 +47,7 @@ public final class PushTipsManager {
 
     private static final int ARTIFACT_RESHAPING_TIP = 11069;
     private static final int ARTIFACT_TRANSMUTER_TIP = 7013;
+    private static final int MASTERLESS_STELLA_FORTUNA_TIP = 7016;
 
     /** Static data the rules need. */
     public interface Catalog {
@@ -148,14 +149,13 @@ public final class PushTipsManager {
 
     // ---------------------------------------------------------------- unlocking
 
-    /**
-     * Finish the automatic artifact tutorials before the login codex and tip snapshots are sent.
-     */
-    void suppressArtifactTutorials() {
+    /** Finish selected automatic tutorials before sending the login codex and tip snapshots. */
+    void suppressAutomaticTutorials() {
         boolean changed = false;
         synchronized (this.codex()) {
             var state = this.codex().getPushTipsState();
-            for (int tipId : List.of(ARTIFACT_RESHAPING_TIP, ARTIFACT_TRANSMUTER_TIP)) {
+            for (int tipId : List.of(
+                    ARTIFACT_RESHAPING_TIP, ARTIFACT_TRANSMUTER_TIP, MASTERLESS_STELLA_FORTUNA_TIP)) {
                 if (this.catalog.tip(tipId) == null || state.getOrDefault(tipId, 0) >= STATE_FINISH)
                     continue;
                 state.put(tipId, STATE_FINISH);

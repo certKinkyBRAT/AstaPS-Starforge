@@ -2082,7 +2082,7 @@ public class Player implements PlayerHook, FieldFetch {
         var pushTips = PushTipsManager.of(this);
         // Tips met before they were tracked, so the codex matches this account's progress.
         try {
-            pushTips.suppressArtifactTutorials();
+            pushTips.suppressAutomaticTutorials();
             pushTips.backfill(
                     subQuestId -> {
                         var quest = this.getQuestManager().getQuestById(subQuestId);
