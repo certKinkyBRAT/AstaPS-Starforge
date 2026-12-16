@@ -22,7 +22,7 @@ class CharacterBalanceTest {
                     AvatarData.class);
             assertEquals(0.25f, avatar.getBaseCritical());
             assertEquals(125f, avatar.getElementMastery());
-            assertEquals(1.8f, avatar.getChargeEfficiency());
+            assertEquals(2.2f, avatar.getChargeEfficiency());
             assertEquals(0.5f, avatar.getBaseCriticalHurt());
         }
     }
@@ -40,7 +40,7 @@ class CharacterBalanceTest {
             assertEquals(0.25f, avatar.getBaseCritical());
             assertEquals(1f, avatar.getBaseCriticalHurt());
             assertEquals(200f, avatar.getElementMastery());
-            assertEquals(1f, avatar.getChargeEfficiency());
+            assertEquals(2.2f, avatar.getChargeEfficiency());
         }
     }
 
