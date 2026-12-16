@@ -1,0 +1,18 @@
+syntax = "proto3";
+
+option java_package = "emu.grasscutter.net.proto";
+
+import "Vector.proto";
+
+// 7.2 opcode 6156 uses a different status field from QueryPathRsp.
+message ToTheMoonQueryPathRsp {
+  enum PathStatusType {
+    STATUS_FAIL = 0;
+    STATUS_SUCC = 1;
+    STATUS_PARTIAL = 2;
+  }
+  repeated Vector corners = 4;
+  int32 query_id = 8;
+  int32 retcode = 13;
+  PathStatusType query_status = 14;
+}

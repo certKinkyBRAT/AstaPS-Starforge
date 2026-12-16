@@ -541,6 +541,18 @@ public class EntityMonster extends GameEntity {
         return this.getMonsterData().getId();
     }
 
+    // Sea variants only. Land, fishing event and power-granting creatures have separate IDs.
+    public boolean isUnderwaterFontemer() {
+        return getScene().getId() == 3 && switch (getMonsterId()) {
+            case 26151001, 26151002, 26151101, 26151102, 26152101, 26152201,
+                    26153101, 26153102, 26154101, 26154102, 26154201, 26154202,
+                    26155101, 26155201, 26155301, 26156101, 26156201, 26157101, 26157201,
+                    26160101, 26160201, 26160301, 26162101, 26162201, 26162301,
+                    26162401, 26162501 -> true;
+            default -> false;
+        };
+    }
+
     @Override
     public boolean isAlive() {
         return this.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) > 0f;
@@ -936,7 +948,8 @@ public class EntityMonster extends GameEntity {
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
         boolean apepIntro = isWeeklyApepOpening();
-        boolean needsFirstAlert = apepIntro || signoraIntro || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
+        boolean needsFirstAlert = isUnderwaterFontemer() || apepIntro || signoraIntro
+                || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
                 || isMoonwitherShade()

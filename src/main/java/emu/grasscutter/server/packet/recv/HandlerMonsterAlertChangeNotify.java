@@ -16,21 +16,23 @@ public class HandlerMonsterAlertChangeNotify extends PacketHandler {
 
         var player = session.getPlayer();
 
-        if (notify.getIsAlert() != 0) {
-            for (var monsterId : notify.getMonsterEntityListList()) {
-                var monster = (EntityMonster) player.getScene().getEntityById(monsterId);
-                if (monster != null && monster.getPlayerOnBattle().isEmpty()) {
-                    monster.getScene()
-                            .getScriptManager()
-                            .callEvent(
-                                    new ScriptArgs(
-                                            monster.getGroupId(),
-                                            EventType.EVENT_MONSTER_BATTLE,
-                                            monster.getConfigId()));
-                }
-
-                if (monster != null) monster.getPlayerOnBattle().add(player);
+        for (var monsterId : notify.getMonsterEntityListList()) {
+            if (!(player.getScene().getEntityById(monsterId) instanceof EntityMonster monster)) continue;
+            var participants = monster.getPlayerOnBattle();
+            if (notify.getIsAlert() == 0) {
+                if (monster.isUnderwaterFontemer()) participants.remove(player);
+                continue;
             }
+            if (participants.isEmpty()) {
+                monster.getScene()
+                        .getScriptManager()
+                        .callEvent(
+                                new ScriptArgs(
+                                        monster.getGroupId(),
+                                        EventType.EVENT_MONSTER_BATTLE,
+                                        monster.getConfigId()));
+            }
+            if (!participants.contains(player)) participants.add(player);
         }
 
         // TODO: Research invisible monsters
