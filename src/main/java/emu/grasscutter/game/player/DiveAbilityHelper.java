@@ -4,6 +4,7 @@ import emu.grasscutter.GameConstants;
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.AbilityData;
+import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityTeam;
 import emu.grasscutter.game.entity.GameEntity;
@@ -27,8 +28,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * motions (STANDBY/RUN/SWIM/…). Do NOT detach on FIGHT/NOTIFY/unknown — DiveCast aim briefly leaves
  * MOTION_DIVE_* and must keep the embryos.
  *
- * <p>Avatar embryo push does not rely on EntityAvatar source hooks (remote jar may lack them):
- * {@link #attach} builds AbilityControlBlock and sends AbilityChangeNotify itself.
+ * <p>Never initialize a benched avatar with only the dive skills. Its first invocation needs
+ * the regular avatar abilities in front of the dive group.
  */
 public final class DiveAbilityHelper {
     private static final ConcurrentHashMap<Integer, Boolean> ATTACHED = new ConcurrentHashMap<>();
@@ -159,8 +160,8 @@ public final class DiveAbilityHelper {
         }
         boolean was = isAttached(player);
         ATTACHED.put(player.getUid(), true);
-        ensureTeamDiveAbility(player);
         ensureAvatarDiveAbilities(player);
+        ensureTeamDiveAbility(player);
         if (!was) {
             Grasscutter.getLogger().debug("[DiveAbility] attach uid={}", player.getUid());
         }
@@ -172,6 +173,7 @@ public final class DiveAbilityHelper {
         }
         boolean was = isAttached(player);
         ATTACHED.put(player.getUid(), false);
+        if (was) DiveSkills.clearSelection(player);
         removeTeamDiveAbility(player, was);
         removeAvatarDiveAbilities(player, was);
         if (was) {
@@ -214,16 +216,9 @@ public final class DiveAbilityHelper {
             if (entity == null) {
                 continue;
             }
-            addDiveInstancedAbilities(player, entity);
-            try {
-                AbilityControlBlock base = entity.getAbilityControlBlock();
-                AbilityControlBlock.Builder builder = base.toBuilder();
-                int embryoId = base.getAbilityEmbryoListCount();
-                appendDiveEmbryos(entity, builder, embryoId);
-                player.sendPacket(new PacketAbilityChangeNotify(entity.getId(), builder.build()));
-            } catch (Throwable t) {
-                player.sendPacket(new PacketAbilityChangeNotify(entity));
-            }
+            if (!entity.getInstancedAbilities().isEmpty()) addDiveInstancedAbilities(player, entity);
+            player.sendPacket(new PacketAbilityChangeNotify(entity));
+            player.sendPacket(DiveSkills.skillInfo(entity.getAvatar().getGuid()));
         }
     }
 
@@ -264,7 +259,8 @@ public final class DiveAbilityHelper {
         }
     }
 
-    private static void addDiveInstancedAbilities(Player player, EntityAvatar entity) {
+    public static void addDiveInstancedAbilities(Player player, EntityAvatar entity) {
+        if (!isAttached(player)) return;
         for (String name : GameConstants.DIVE_AVATAR_ABILITIES) {
             AbilityData data = GameData.getAbilityData(name);
             if (data == null) {
@@ -280,6 +276,25 @@ public final class DiveAbilityHelper {
                 player.getAbilityManager().addAbilityToEntity(entity, data);
             }
         }
+    }
+
+    // Team instances contain only loaded definitions. The wire block also counts defaults
+    // and level abilities, so its dive ID need not be the index in the server's list.
+    public static Ability resolveTeamDive(Player player, GameEntity entity, int id) {
+        if (!(entity instanceof EntityTeam) || id <= 0 || !isAttached(player)
+                || entity != player.getTeamManager().getEntity()
+                || !isDiveSlot(player.getTeamManager().getAbilityControlBlock(), id)) return null;
+        for (var ability : entity.getInstancedAbilities()) {
+            if (ability != null && ability.getData() != null
+                    && GameConstants.DIVE_TEAM_ABILITY.equals(ability.getData().abilityName)) return ability;
+        }
+        return null;
+    }
+
+    static boolean isDiveSlot(AbilityControlBlock block, int id) {
+        int hash = Utils.abilityHash(GameConstants.DIVE_TEAM_ABILITY);
+        return block.getAbilityEmbryoListList().stream()
+                .anyMatch(e -> e.getAbilityId() == id && e.getAbilityNameHash() == hash);
     }
 
     private static boolean isDiveAvatarAbility(String name) {

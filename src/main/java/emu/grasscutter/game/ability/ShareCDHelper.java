@@ -120,6 +120,11 @@ public final class ShareCDHelper {
             return;
         }
         long endMs = nowSceneMs(player) + Math.round(seconds * 1000.0);
+        if (skillId == 20050 || skillId == 20059 || skillId == 20060
+                || skillId == 20062 || skillId == 20063) {
+            Grasscutter.getLogger().info("Fontaine cast uid={} skill={} cooldown={}s",
+                    player.getUid(), skillId, seconds);
+        }
         Int2LongMap ends =
                 PLAYER_ENDS.computeIfAbsent(player.getUid(), u -> new Int2LongOpenHashMap());
         ends.put(skillId, endMs);
