@@ -1,11 +1,13 @@
 package emu.grasscutter.server.packet.recv;
 
+import emu.grasscutter.game.entity.EntityItem;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.EntityForceSyncReqOuterClass.EntityForceSyncReq;
+import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketEntityForceSyncRsp;
 
@@ -41,6 +43,16 @@ public class HandlerEntityForceSyncReq extends PacketHandler {
             session.send(
                     new PacketEntityForceSyncRsp(
                             RET_ENTITY_NOT_EXIST, req.getEntityId(), req.getSceneTime(), entity));
+            return;
+        }
+
+        if (entity instanceof EntityItem item && item.isFloating()) {
+            if (item.hasDrifted(req.getMotionInfo())) {
+                session.send(new PacketEntityForceSyncRsp(Retcode.RET_POS_ROT_INVALID.getNumber(),
+                        item.getId(), req.getSceneTime(), item));
+            } else {
+                session.send(new PacketEntityForceSyncRsp(item.getId(), req.getSceneTime()));
+            }
             return;
         }
 

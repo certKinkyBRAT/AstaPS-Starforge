@@ -431,12 +431,12 @@ public class Scene {
             float range = 1.5f + (.05f * count);
             for (int j = 0; j < count; j++) {
                 Position pos = bornForm.getPosition().nearby2d(range).addY(0.5f);
-                addEntity(new EntityItem(this, player, itemData, pos, 1, share));
+                addEntity(EntityItem.fromDrop(bornForm, player, itemData, pos, 1, share));
             }
         } else {
             addEntity(
-                    new EntityItem(
-                            this,
+                    EntityItem.fromDrop(
+                            bornForm,
                             player,
                             itemData,
                             bornForm.getPosition().clone().addY(0.5f),
@@ -1818,16 +1818,17 @@ public class Scene {
             float range = 1.5f + (.05f * amount);
             for (int i = 0; i < amount; i++) {
                 Position pos = bornFrom.getPosition().nearby2d(range).addZ(.9f);
-                items.add(new EntityItem(this, null, itemData, pos, 1));
+                items.add(EntityItem.fromDrop(bornFrom, null, itemData, pos, 1, true));
             }
         } else {
             items.add(
-                    new EntityItem(
-                            this,
+                    EntityItem.fromDrop(
+                            bornFrom,
                             null,
                             itemData,
                             bornFrom.getPosition().clone().addZ(.9f),
-                            amount));
+                            amount,
+                            true));
         }
         // Force serialization before admission, so malformed pickup metadata fails before payouts.
         items.forEach(EntityItem::toProto);

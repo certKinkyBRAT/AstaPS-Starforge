@@ -45,11 +45,12 @@ public class DropSystemLegacy extends BaseGameSystem {
     }
 
     private void addDropEntity(
-            DropData dd, Scene dropScene, ItemData itemData, Position pos, int num, Player target) {
+            DropData dd, EntityMonster source, ItemData itemData, Position pos, int num, Player target) {
+        Scene dropScene = source.getScene();
         if (!dd.isGive()
                 && (itemData.getItemType() != ItemType.ITEM_VIRTUAL
                         || itemData.getGadgetId() != 0)) {
-            EntityItem entity = new EntityItem(dropScene, target, itemData, pos, num, dd.isShare());
+            EntityItem entity = EntityItem.fromDrop(source, target, itemData, pos, num, dd.isShare());
             if (!dd.isShare()) dropScene.addEntityToSingleClient(target, entity);
             else dropScene.addEntity(entity);
         } else {
@@ -92,11 +93,11 @@ public class DropSystemLegacy extends BaseGameSystem {
                 for (int i = 0; i < num; i++) {
                     float range = (2.5f + (.05f * num));
                     Position pos = em.getPosition().nearby2d(range).addY(3f);
-                    addDropEntity(dd, em.getScene(), itemData, pos, 1, gp);
+                    addDropEntity(dd, em, itemData, pos, 1, gp);
                 }
             } else {
                 Position pos = em.getPosition().clone().addY(3f);
-                addDropEntity(dd, em.getScene(), itemData, pos, num, gp);
+                addDropEntity(dd, em, itemData, pos, num, gp);
             }
         }
     }

@@ -1,5 +1,6 @@
 package emu.grasscutter.server.packet.send;
 
+import emu.grasscutter.game.entity.EntityItem;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
@@ -10,14 +11,8 @@ import java.util.Collection;
 public class PacketSceneEntityAppearNotify extends BasePacket {
 
     public PacketSceneEntityAppearNotify(GameEntity entity) {
-        super(PacketOpcodes.SceneEntityAppearNotify, true);
-
-        SceneEntityAppearNotify.Builder proto =
-                SceneEntityAppearNotify.newBuilder()
-                        .setAppearType(VisionType.VisionType_VISION_BORN)
-                        .addEntityList(entity.toProto());
-
-        this.setData(proto.build());
+        this(entity, entity instanceof EntityItem item && item.isFloating()
+                ? VisionType.VisionType_VISION_MEET : VisionType.VisionType_VISION_BORN, 0);
     }
 
     public PacketSceneEntityAppearNotify(GameEntity entity, VisionType vision, int param) {
@@ -40,6 +35,11 @@ public class PacketSceneEntityAppearNotify extends BasePacket {
             Collection<? extends GameEntity> entities, VisionType visionType) {
         super(PacketOpcodes.SceneEntityAppearNotify, true);
 
+        // Announce suspended loot as already placed, skipping the airborne spawn animation.
+        if (visionType == VisionType.VisionType_VISION_BORN && !entities.isEmpty()
+                && entities.stream().allMatch(e -> e instanceof EntityItem item && item.isFloating())) {
+            visionType = VisionType.VisionType_VISION_MEET;
+        }
         SceneEntityAppearNotify.Builder proto =
                 SceneEntityAppearNotify.newBuilder().setAppearType(visionType);
 

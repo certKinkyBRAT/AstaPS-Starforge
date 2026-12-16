@@ -987,8 +987,8 @@ public abstract class GameEntity {
 
         for (var entry : itemsToDrop.int2ObjectEntrySet()) {
             var item =
-                    new EntityItem(
-                            scene,
+                    EntityItem.fromDrop(
+                            this,
                             null,
                             GameData.getItemDataMap().get(entry.getIntKey()),
                             getPosition().nearby2d(1f).addY(0.5f),

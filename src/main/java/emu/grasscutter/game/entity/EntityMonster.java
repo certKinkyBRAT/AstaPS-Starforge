@@ -541,6 +541,16 @@ public class EntityMonster extends GameEntity {
         return this.getMonsterData().getId();
     }
 
+    public boolean dropsUnderwater() {
+        if (isUnderwaterFontemer()) return true;
+        // Recon, Nautilus and Frigate meks use Dive navigation in the 7.2 monster configs.
+        return getScene().getId() == 3 && switch (getMonsterId()) {
+            case 24060301, 24060302, 24065301, 24065302, 24060501, 24060502,
+                    24065501, 24065502, 24060601, 24060602, 24065601, 24065602 -> true;
+            default -> false;
+        };
+    }
+
     // Sea variants only. Land, fishing event and power-granting creatures have separate IDs.
     public boolean isUnderwaterFontemer() {
         return getScene().getId() == 3 && switch (getMonsterId()) {

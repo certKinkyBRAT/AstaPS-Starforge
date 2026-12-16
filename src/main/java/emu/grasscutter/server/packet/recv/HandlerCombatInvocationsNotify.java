@@ -4,6 +4,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.game.dps.DPSAttackContext;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
+import emu.grasscutter.game.entity.EntityItem;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
@@ -218,6 +219,12 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                     EntityMoveInfo moveInfo = EntityMoveInfo.parseFrom(entry.getCombatData());
                     GameEntity entity =
                             session.getPlayer().getScene().getEntityById(moveInfo.getEntityId());
+                    if (entity instanceof EntityItem item && item.isFloating()) {
+                        if (session.getPlayer().getSceneLoadState() != Player.SceneLoadState.LOADING) {
+                            item.correctDrift(session.getPlayer(), moveInfo);
+                        }
+                        continue;
+                    }
                     if (entity != null
                             && session.getPlayer().getSceneLoadState()
                                     != Player.SceneLoadState.LOADING) {
