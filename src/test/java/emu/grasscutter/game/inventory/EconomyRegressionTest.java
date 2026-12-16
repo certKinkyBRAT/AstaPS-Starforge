@@ -41,6 +41,55 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 class EconomyRegressionTest {
     @Test
+    void hiisiIslandPaysTheCompletedMiningAssignmentOnlyOnce() throws Exception {
+        var server = TestPlayers.server();
+        setServerSystem(server, "expeditionSystem", new ExpeditionSystem(server));
+        var player = new RecordingPlayer();
+        var session = player.session(server);
+        var items = GameData.getItemDataMap();
+        var iron = items.put(101001, material(101001));
+        var whiteIron = items.put(101002, material(101002));
+        var ore = items.put(101010, material(101010));
+        try {
+            player.addExpeditionInfo(11, 702, 20, 0);
+            player.getExpeditionInfo(11).setState(2);
+            var request = AvatarExpeditionGetRewardReq.newBuilder().setAvatarGuid(11).build();
+            var handler = new HandlerAvatarExpeditionGetRewardReq();
+            handler.handle(session, null, request.toByteArray());
+
+            var result =
+                    AvatarExpeditionGetRewardRsp.parseFrom(player.packets.getFirst().getData());
+            assertEquals(Retcode.RET_SUCC_VALUE, result.getRetcode());
+            assertNull(player.getExpeditionInfo(11));
+            assertEquals(1, result.getExpeditionRewardListCount());
+            var reward = result.getExpeditionRewardList(0);
+            assertEquals(702, reward.getBasicInfo().getExpId());
+            assertEquals(20, reward.getBasicInfo().getHourTime());
+            assertEquals(3, reward.getItemListCount());
+            var minimums = new java.util.HashMap<>(Map.of(101001, 21, 101002, 9, 101010, 21));
+            for (var item : reward.getItemListList()) {
+                var min = minimums.remove(item.getItemId());
+                assertNotNull(min);
+                assertTrue(item.getCount() == min || item.getCount() == min + 3);
+            }
+            assertTrue(minimums.isEmpty());
+
+            player.packets.clear();
+            handler.handle(session, null, request.toByteArray());
+            var retry =
+                    AvatarExpeditionGetRewardRsp.parseFrom(player.packets.getFirst().getData());
+            assertEquals(
+                    Retcode.RET_AVATAR_EXPEDITION_NO_AVATAR_CAN_TAKE_REWARD_VALUE,
+                    retry.getRetcode());
+            assertEquals(0, retry.getExpeditionRewardListCount());
+        } finally {
+            restore(items, 101001, iron);
+            restore(items, 101002, whiteIron);
+            restore(items, 101010, ore);
+        }
+    }
+
+    @Test
     void rewardClaimUsesTheNativeExpeditionDurationAndKeepsMissingPayoutPending() throws Exception {
         var server = TestPlayers.server();
         var expeditions = new ExpeditionSystem(server);
