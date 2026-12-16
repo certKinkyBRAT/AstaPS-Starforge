@@ -151,8 +151,8 @@ final class PushTipsManagerTest {
         codex.getPushTipsState().put(11069, PushTipsManager.STATE_START);
         codex.getPushTipsState().put(1144, PushTipsManager.STATE_START);
 
-        manager.suppressArtifactTutorials();
-        manager.suppressArtifactTutorials();
+        manager.suppressAutomaticTutorials();
+        manager.suppressAutomaticTutorials();
 
         var packet = new PacketPushTipsAllDataNotify(manager.states());
         var snapshot = PushTipsAllDataNotify.parseFrom(packet.getData());
@@ -176,6 +176,29 @@ final class PushTipsManagerTest {
         assertEquals(1, saves);
         assertTrue(granted.isEmpty());
         assertTrue(sent.isEmpty());
+    }
+
+    @Test
+    void masterlessStellaPopupIsFinishedOnFirstLoginAndAfterAnUnreadSave() throws Exception {
+        catalog.addTip(
+                "{\"pushTipsId\":7016,\"codexType\":\"CODEX_UNRECORDED\",\"showImmediately\":true}",
+                0);
+        manager.suppressAutomaticTutorials();
+        var packet = new PacketPushTipsAllDataNotify(manager.states());
+        var snapshot = PushTipsAllDataNotify.parseFrom(packet.getData());
+        assertEquals(1, snapshot.getPushTipsListCount());
+        assertEquals(7016, snapshot.getPushTipsList(0).getPushTipsId());
+        assertEquals(PushTipsManager.STATE_FINISH, snapshot.getPushTipsList(0).getState());
+        assertTrue(manager.unlockedCodexIds().isEmpty());
+
+        codex.getPushTipsState().put(7016, PushTipsManager.STATE_START);
+        manager.suppressAutomaticTutorials();
+        manager.suppressAutomaticTutorials();
+        assertEquals(PushTipsManager.STATE_FINISH, manager.states().get(7016));
+        assertFalse(manager.unlock(7016, "client watcher"));
+        assertEquals(2, saves);
+        assertTrue(sent.isEmpty());
+        assertTrue(granted.isEmpty());
     }
 
     @Test
