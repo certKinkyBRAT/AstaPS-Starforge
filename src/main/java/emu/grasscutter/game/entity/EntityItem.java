@@ -1,5 +1,6 @@
 package emu.grasscutter.game.entity;
 
+import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.ItemType;
@@ -14,6 +15,7 @@ import emu.grasscutter.net.proto.EntityMoveInfoOuterClass.EntityMoveInfo;
 import emu.grasscutter.net.proto.EntityRendererChangedInfoOuterClass.EntityRendererChangedInfo;
 import emu.grasscutter.net.proto.GadgetBornTypeOuterClass.GadgetBornType;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
+import emu.grasscutter.net.proto.GatherGadgetInfoOuterClass.GatherGadgetInfo;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.MotionInfoOuterClass.MotionInfo;
 import emu.grasscutter.net.proto.PropPairOuterClass.PropPair;
@@ -30,6 +32,9 @@ import it.unimi.dsi.fastutil.ints.Int2FloatOpenHashMap;
 import lombok.Getter;
 
 public class EntityItem extends EntityBaseGadget {
+    // 7.2 SceneObj_Gather_Default_Gather with Default_NoDrop_Item and the SearchPoint prefab.
+    // Normal Lv*_Item gadgets can fall locally without sending an entity move to the server.
+    private static final int SUSPENDED_PICKUP = 70300043;
     @Getter private final GameItem item;
     @Getter private final long guid;
     @Getter private final boolean share;
@@ -46,7 +51,13 @@ public class EntityItem extends EntityBaseGadget {
             // Preserve horizontal scatter, but discard land launch height (up to 3 m).
             pos = pos.clone().setY(source.getPosition().getY());
         }
-        return new EntityItem(source.getScene(), player, data, pos, null, count, share, floating);
+        var drop = new EntityItem(source.getScene(), player, data, pos, null, count, share, floating);
+        if (floating) {
+            Grasscutter.getLogger().info(
+                    "Underwater loot created entity={} monster={} item={} count={} y={}",
+                    drop.getId(), source.getEntityTypeId(), data.getId(), count, pos.getY());
+        }
+        return drop;
     }
 
     public EntityItem(Scene scene, Player player, ItemData itemData, Position pos, int count) {
@@ -124,7 +135,7 @@ public class EntityItem extends EntityBaseGadget {
 
     @Override
     public int getGadgetId() {
-        return this.getItemData().getGadgetId();
+        return floating ? SUSPENDED_PICKUP : getItemData().getGadgetId();
     }
 
     /**
@@ -156,19 +167,19 @@ public class EntityItem extends EntityBaseGadget {
             return;
         }
 
-        player.onGadgetInteracted(getGadgetId());
+        // The marker is only a presentation choice. Keep quest credit on the original gadget.
+        player.onGadgetInteracted(getItemData().getGadgetId());
+        if (floating) {
+            Grasscutter.getLogger().info("Underwater loot collected entity={} y={} playerY={}",
+                    getId(), getPosition().getY(), player.getPosition().getY());
+        }
         this.getScene().removeEntity(this);
 
-        if (!this.isShare()) { // not shared drop
-            player.sendPacket(
-                    new PacketGadgetInteractRsp(
-                            this, InteractType.InteractType_INTERACT_PICK_ITEM));
-        } else {
-            this.getScene()
-                    .broadcastPacket(
-                            new PacketGadgetInteractRsp(
-                                    this, InteractType.InteractType_INTERACT_PICK_ITEM));
-        }
+        var response = new PacketGadgetInteractRsp(this, floating
+                ? InteractType.InteractType_INTERACT_GATHER
+                : InteractType.InteractType_INTERACT_PICK_ITEM);
+        if (isShare()) getScene().broadcastPacket(response);
+        else player.sendPacket(response);
     }
 
     @Override
@@ -209,17 +220,17 @@ public class EntityItem extends EntityBaseGadget {
 
         SceneGadgetInfo.Builder gadgetInfo =
                 SceneGadgetInfo.newBuilder()
-                        .setGadgetId(this.getItemData().getGadgetId())
-                        // Carries which item the drop actually is. gadgetId alone only picks the
-                        // model, so without this the client has nothing to hand the player and the
-                        // drop just sits there.
-                        .setTrifleGadget(
-                                _TrifleGadgetInfo.newBuilder().setItem(this.getItem().toProto()))
-                        .setBornType(floating ? GadgetBornType.GadgetBornType_GADGET_BORN_NONE
-                                : GadgetBornType.GadgetBornType_GADGET_BORN_IN_AIR)
+                        .setGadgetId(getGadgetId())
                         .setAuthorityPeerId(this.getWorld().getHostPeerId())
                         .setIsEnableInteract(true);
 
+        if (floating) {
+            // Gather markers carry the item ID. The full stack and ownership stay on EntityItem.
+            gadgetInfo.setGatherGadget(GatherGadgetInfo.newBuilder().setItemId(item.getItemId()));
+        } else {
+            gadgetInfo.setTrifleGadget(_TrifleGadgetInfo.newBuilder().setItem(item.toProto()))
+                    .setBornType(GadgetBornType.GadgetBornType_GADGET_BORN_IN_AIR);
+        }
         entityInfo.setGadget(gadgetInfo);
 
         return entityInfo.build();
@@ -227,7 +238,6 @@ public class EntityItem extends EntityBaseGadget {
 
     @Override
     public void initAbilities() {
-        // A dropped item is a trifle gadget with no config abilities. This used to throw, so any
-        // generic pass over scene entities died on the first item lying on the ground.
+        // Neither ordinary loot nor its underwater marker needs server abilities.
     }
 }
