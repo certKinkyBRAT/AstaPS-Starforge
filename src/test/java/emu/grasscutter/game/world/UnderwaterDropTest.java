@@ -28,6 +28,7 @@ import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.GadgetInteractRspOuterClass.GadgetInteractRsp;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.MotionInfoOuterClass.MotionInfo;
+import emu.grasscutter.net.proto.MotionStateOuterClass.MotionState;
 import emu.grasscutter.net.proto.SceneEntityAppearNotifyOuterClass.SceneEntityAppearNotify;
 import emu.grasscutter.net.proto.SceneEntityMoveNotifyOuterClass.SceneEntityMoveNotify;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
@@ -82,11 +83,15 @@ class UnderwaterDropTest {
         assertEquals(421f, entity.getMotionInfo().getPos().getY());
         assertEquals(entity.getMotionInfo().getPos(), entity.getEntityAuthorityInfo().getBornPos());
         var gadget = entity.getGadget();
-        assertEquals(GadgetBornType.GadgetBornType_GADGET_BORN_NONE, gadget.getBornType());
+        assertEquals(GadgetBornType.GadgetBornType_GADGET_BORN_GROUND, gadget.getBornType());
+        assertEquals(MotionState.MotionState_MOTION_STANDBY, entity.getMotionInfo().getState());
+        assertEquals(entity.getMotionInfo().getState(), entity.getInterpolateMoveInfo().getState());
+        assertEquals(421000, entity.getInterpolateMoveInfo().getPos().getY());
         assertTrue(gadget.getIsEnableInteract());
-        assertEquals(70300043, gadget.getGadgetId());
-        assertFalse(gadget.hasTrifleGadget());
-        assertEquals(112080, gadget.getGatherGadget().getItemId());
+        assertEquals(70600051, gadget.getGadgetId());
+        assertFalse(gadget.hasGatherGadget());
+        assertEquals(112080, gadget.getTrifleGadget().getItem().getItemId());
+        assertEquals(3, gadget.getTrifleGadget().getItem().getMaterial().getCount());
         var drop = (EntityItem) scene.getEntityById(entity.getEntityId());
         assertEquals(3, drop.getCount());
         assertEquals(70600051, drop.getItemData().getGadgetId());
@@ -94,7 +99,23 @@ class UnderwaterDropTest {
     }
 
     @Test
-    void gatheringTheMarkerPaysTheOriginalStackOnceAndKeepsItWhenFull() throws Exception {
+    void allThreeFontemerMaterialsRetainTheirOwnRarityModelAndIdentity() {
+        var ray = monster(26151101);
+        for (int i = 0; i < 3; i++) {
+            int itemId = 112080 + i;
+            int model = 70600051 + i;
+            var data = JsonUtils.decode("{id:" + itemId + ",itemType:'ITEM_MATERIAL',gadgetId:"
+                    + model + ",stackLimit:9999}", ItemData.class);
+            var drop = EntityItem.fromDrop(ray, player, data, new Position(3331, 424, 4094), 1, true);
+            var gadget = drop.toProto().getGadget();
+            assertEquals(model, gadget.getGadgetId());
+            assertEquals(itemId, gadget.getTrifleGadget().getItem().getItemId());
+            assertEquals(GadgetBornType.GadgetBornType_GADGET_BORN_GROUND, gadget.getBornType());
+        }
+    }
+
+    @Test
+    void pickingUpLootPaysTheOriginalStackOnceAndKeepsItWhenFull() throws Exception {
         var collector = new Player() {
             boolean full = true;
             int received;
@@ -115,7 +136,7 @@ class UnderwaterDropTest {
         scene.addItemEntity(material.getId(), 3, monster(26153101));
         var drop = (EntityItem) scene.getEntities().values().iterator().next();
         var request = GadgetInteractReq.newBuilder().setGadgetEntityId(drop.getId())
-                .setGadgetId(70300043).build();
+                .setGadgetId(70600051).build();
         collector.interactWith(drop.getId(), request);
         assertSame(drop, scene.getEntityById(drop.getId()));
         assertEquals(0, collector.received);
@@ -126,9 +147,9 @@ class UnderwaterDropTest {
         assertEquals(70600051, collector.credit);
         assertNull(scene.getEntityById(drop.getId()));
         var reply = GadgetInteractRsp.parseFrom(player.sent.getLast().getData());
-        assertEquals(70300043, reply.getGadgetId());
+        assertEquals(70600051, reply.getGadgetId());
         assertEquals(drop.getId(), reply.getGadgetEntityId());
-        assertEquals(InteractType.InteractType_INTERACT_GATHER, reply.getInteractType());
+        assertEquals(InteractType.InteractType_INTERACT_PICK_ITEM, reply.getInteractType());
     }
 
     @Test
@@ -194,6 +215,7 @@ class UnderwaterDropTest {
         assertEquals(1, player.sent.size());
         var correction = SceneEntityMoveNotify.parseFrom(player.sent.getFirst().getData());
         assertEquals(421f, correction.getMotionInfo().getPos().getY());
+        assertEquals(MotionState.MotionState_MOTION_STANDBY, correction.getMotionInfo().getState());
         assertEquals(15, correction.getReliableSeq());
         var sync = EntityForceSyncReq.newBuilder().setEntityId(drop.getId())
                 .setSceneTime(1456).setMotionInfo(below).build();
@@ -201,6 +223,7 @@ class UnderwaterDropTest {
         var reply = EntityForceSyncRsp.parseFrom(player.sent.getLast().getData());
         assertNotEquals(0, reply.getRetcode());
         assertEquals(421f, reply.getFailMotion().getPos().getY());
+        assertEquals(MotionState.MotionState_MOTION_STANDBY, reply.getFailMotion().getState());
         assertEquals(421f, drop.getPosition().getY());
     }
 }
