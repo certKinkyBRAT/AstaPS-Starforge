@@ -99,8 +99,8 @@ public class AvatarData extends GameResource {
     }
 
     public float getChargeEfficiency() {
-        if (this.id == YOIMIYA_ID) return 1f;
-        return isPlayableAvatar() ? 1.8f : this.chargeEfficiency;
+        // All playable characters start at 220% before ascension and equipment bonuses.
+        return isPlayableAvatar() ? 2.2f : this.chargeEfficiency;
     }
 
     public float getElementMastery() {
@@ -110,6 +110,44 @@ public class AvatarData extends GameResource {
 
     private boolean isPlayableAvatar() {
         return "AVATAR_FORMAL".equals(this.useType);
+    }
+
+    public enum BonusScaling {
+        NONE, ATK, DEF, EM, HP
+    }
+
+    /** Only the listed characters receive half of their custom stat bonuses. */
+    public float getCharacterBonusMultiplier() {
+        return switch (id) {
+            // Ineffa (both rows), Flins, Aino, Jahoda, Zibai, Illuga, Linnea
+            case 10000116, 10000120, 10000121, 10000124, 10000126,
+                    10000127, 10000130, 10000903 -> 0.5f;
+            // Sandrone, Mitya, Valeriy, Vodyanitsa, Alyosha
+            case 10000133, 10000136, 10000137, 10000140, 10000148 -> 0.5f;
+            default -> 1f;
+        };
+    }
+
+    /** One package per playable character, including alternate rows of the same character. */
+    public BonusScaling getBonusScaling() {
+        if (!isPlayableAvatar() || id == YOIMIYA_ID) return BonusScaling.NONE;
+        return switch (id) {
+            // Lauma, Nefer, Columbina (both rows), Vesna and Odette keep their existing stats.
+            case 10000119, 10000122, 10000125, 10000143, 10000150, 10000904 -> BonusScaling.NONE;
+            // Includes Zibai's Lunar Phase Shift and Linnea's damage and healing.
+            case 10000034, 10000038, 10000044, 10000055, 10000057, 10000064, 10000094,
+                    10000100, 10000103, 10000126, 10000130 -> BonusScaling.DEF;
+            // Aino's Burst, Illuga's party buffs and Mitya's enhanced attacks scale with EM.
+            case 10000043, 10000047, 10000053, 10000058, 10000069, 10000071, 10000073,
+                    10000078, 10000081, 10000097, 10000107, 10000109, 10000113, 10000121,
+                    10000127, 10000136 -> BonusScaling.EM;
+            // Includes Vodyanitsa and both versions of Hu Tao.
+            case 10000014, 10000030, 10000039, 10000046, 10000050, 10000054, 10000060,
+                    10000061, 10000065, 10000068, 10000070, 10000072, 10000074, 10000077,
+                    10000079, 10000080, 10000082, 10000087, 10000089, 10000090, 10000095,
+                    10000102, 10000115, 10000140, 10000902 -> BonusScaling.HP;
+            default -> BonusScaling.ATK;
+        };
     }
 
     public float getGrowthCurveById(int level, FightProperty prop) {

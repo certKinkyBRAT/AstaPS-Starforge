@@ -777,6 +777,7 @@ public class Avatar {
         }
 
         applyYoimiyaBonuses();
+        applyCharacterBonuses(data);
 
         // Set energy usage
         setCurrentEnergy(currentEnergy);
@@ -1051,6 +1052,31 @@ public class Avatar {
             } else {
                 Grasscutter.getLogger().debug(line);
             }
+        }
+    }
+
+    // Only base bonuses scale with equipment percentages. Ascension bonuses are flat.
+    private void applyCharacterBonuses(AvatarData data) {
+        var scaling = data.getBonusScaling();
+        if (scaling == AvatarData.BonusScaling.NONE) return;
+        float base = data.getCharacterBonusMultiplier();
+        float ranks = base * Math.clamp(getPromoteLevel(), 0, 6);
+        boolean attack = scaling == AvatarData.BonusScaling.ATK;
+        addFightProperty(FightProperty.FIGHT_PROP_BASE_ATTACK, (attack ? 300f : 100f) * base);
+        addFightProperty(FightProperty.FIGHT_PROP_ATTACK, (attack ? 100f : 25f) * ranks);
+        addFightProperty(FightProperty.FIGHT_PROP_CRITICAL, 0.20f * base);
+        addFightProperty(FightProperty.FIGHT_PROP_CRITICAL_HURT, 0.80f * base + 0.25f * ranks);
+        addFightProperty(FightProperty.FIGHT_PROP_ELEMENT_MASTERY, 50f * base + 25f * ranks);
+        switch (scaling) {
+            case DEF -> {
+                addFightProperty(FightProperty.FIGHT_PROP_BASE_DEFENSE, 500f * base);
+                addFightProperty(FightProperty.FIGHT_PROP_DEFENSE, 150f * ranks);
+            }
+            case HP -> {
+                addFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 25_000f * base);
+                addFightProperty(FightProperty.FIGHT_PROP_HP, 5_000f * ranks);
+            }
+            case EM -> addFightProperty(FightProperty.FIGHT_PROP_ELEMENT_MASTERY, 250f * base + 75f * ranks);
         }
     }
 
