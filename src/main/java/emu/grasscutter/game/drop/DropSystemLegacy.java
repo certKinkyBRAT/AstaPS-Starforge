@@ -50,18 +50,18 @@ public class DropSystemLegacy extends BaseGameSystem {
         if (!dd.isGive()
                 && (itemData.getItemType() != ItemType.ITEM_VIRTUAL
                         || itemData.getGadgetId() != 0)) {
+            if (MonsterLoot.collect(target, new GameItem(itemData, num), ActionReason.SubfieldDrop)) {
+                return;
+            }
             EntityItem entity = EntityItem.fromDrop(source, target, itemData, pos, num, dd.isShare());
             if (!dd.isShare()) dropScene.addEntityToSingleClient(target, entity);
             else dropScene.addEntity(entity);
         } else {
-            if (target != null) {
+            if (!dd.isShare()) {
                 target.getInventory()
                         .addItem(new GameItem(itemData, num), ActionReason.SubfieldDrop, true);
             } else {
-                // target is null if items will be added are shared. no one could pick it up because
-                // of the
-                // combination(give + shared)
-                // so it will be sent to all players' inventories directly.
+                // Explicit shared grants already pay every player.
                 dropScene
                         .getPlayers()
                         .forEach(x ->
@@ -103,10 +103,14 @@ public class DropSystemLegacy extends BaseGameSystem {
     }
 
     public void callDrop(EntityMonster em) {
+        callDrop(em, MonsterLoot.recipient(em, null));
+    }
+
+    public void callDrop(EntityMonster em, Player recipient) {
         int id = em.getMonsterData().getId();
         if (getDropData().containsKey(id)) {
             for (DropData dd : getDropData().get(id)) {
-                if (dd.isShare()) processDrop(dd, em, null);
+                if (dd.isShare()) processDrop(dd, em, recipient);
                 else {
                     for (Player gp : em.getScene().getPlayers()) {
                         processDrop(dd, em, gp);

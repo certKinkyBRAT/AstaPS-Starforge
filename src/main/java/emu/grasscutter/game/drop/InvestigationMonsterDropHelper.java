@@ -9,7 +9,6 @@ import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
-import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.utils.FileUtils;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -143,6 +142,11 @@ public final class InvestigationMonsterDropHelper {
     }
 
     public static void tryDrop(EntityMonster monster) {
+        if (monster == null || monster.getScene() == null) return;
+        tryDrop(monster, MonsterLoot.recipient(monster, null));
+    }
+
+    static void tryDrop(EntityMonster monster, Player recipient) {
         if (monster == null || monster.getScene() == null || monster.getMonsterData() == null) {
             return;
         }
@@ -163,15 +167,7 @@ public final class InvestigationMonsterDropHelper {
         if (rates == null || rates.isEmpty()) {
             return;
         }
-        Scene scene = monster.getScene();
-        List<Player> players = scene.getPlayers();
-        if (players == null || players.isEmpty()) {
-            return;
-        }
-        Player host = scene.getWorld() != null ? scene.getWorld().getHost() : players.get(0);
-        if (host == null) {
-            host = players.get(0);
-        }
+        if (recipient == null) return;
 
         List<GameItem> items = new ArrayList<>();
         int mora = moraForLevel(monster.getLevel());
@@ -185,30 +181,19 @@ public final class InvestigationMonsterDropHelper {
                 items.add(new GameItem(rate.itemId, amount));
             }
         }
-        if (items.isEmpty()) {
-            return;
-        }
-        try {
-            // Ground drops for the host (same as DropSystem fallToGround path).
-            for (GameItem item : items) {
-                scene.addItemEntity(item.getItemId(), item.getCount(), monster);
-            }
-            Grasscutter.getLogger()
-                    .debug(
-                            "InvestigationMonsterDrop monster={} level={} items={}",
-                            monster.getMonsterData().getId(),
-                            monster.getLevel(),
-                            items.size());
-        } catch (Throwable t) {
-            // Fallback: inventory grant
+        deliver(monster, recipient, items);
+    }
+
+    static void deliver(EntityMonster monster, Player recipient, List<GameItem> items) {
+        for (var item : items) {
             try {
-                host.getInventory().addItems(items, ActionReason.MonsterDie);
-            } catch (Throwable t2) {
-                Grasscutter.getLogger()
-                        .warn(
-                                "InvestigationMonsterDrop failed monster={}: {}",
-                                monster.getMonsterData().getId(),
-                                t2.toString());
+                if (!MonsterLoot.collect(recipient, item, ActionReason.MonsterDie)) {
+                    monster.getScene().addItemEntity(item.getItemId(), item.getCount(), monster);
+                }
+            } catch (RuntimeException e) {
+                // Never replay a batch after a grant that may already have been persisted.
+                Grasscutter.getLogger().warn("Monster drop failed monster={} item={} uid={}",
+                        monster.getEntityTypeId(), item.getItemId(), recipient.getUid(), e);
             }
         }
     }

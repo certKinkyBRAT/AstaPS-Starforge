@@ -9,6 +9,7 @@ import emu.grasscutter.*;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.*;
 import emu.grasscutter.game.ability.*;
+import emu.grasscutter.game.drop.MonsterLoot;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.world.*;
@@ -995,6 +996,9 @@ public abstract class GameEntity {
                             entry.getValue(),
                             true);
 
+            if (this instanceof EntityMonster monster
+                    && MonsterLoot.collect(MonsterLoot.recipient(monster, null),
+                            item.getItem(), ActionReason.SubfieldDrop)) continue;
             scene.addEntity(item);
         }
 

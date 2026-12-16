@@ -18,6 +18,7 @@ import emu.grasscutter.game.ability.ArlecchinoBoLUtil;
 import emu.grasscutter.game.ability.ArlecchinoBurstBoL;
 import emu.grasscutter.game.ability.PartyReviveHelper;
 import emu.grasscutter.game.avatar.Avatar;
+import emu.grasscutter.game.drop.MonsterLoot;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.DungeonSettleListener;
@@ -848,7 +849,8 @@ public class Scene {
                 && this.getSceneType() != SceneType.SCENE_DUNGEON
                 && !monster.isQuestEncounter()) {
             if (getId() == 3) localLegends.onMonsterDeath(this, monster);
-            boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster);
+            var recipient = MonsterLoot.recipient(monster, attacker);
+            boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster, recipient);
             if (!handled) {
                 if (monster.getMetaMonster() != null) {
                     Grasscutter.getLogger()
@@ -858,7 +860,7 @@ public class Scene {
                                     monster.getMetaMonster().drop_id,
                                     monster.getMetaMonster().drop_tag);
                 }
-                world.getServer().getDropSystemLegacy().callDrop(monster);
+                world.getServer().getDropSystemLegacy().callDrop(monster, recipient);
             }
         }
 
