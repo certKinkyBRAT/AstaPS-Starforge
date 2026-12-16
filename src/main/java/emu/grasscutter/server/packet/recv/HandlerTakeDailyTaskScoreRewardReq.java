@@ -8,11 +8,7 @@ import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketTakeDailyTaskScoreRewardRsp;
 import java.util.List;
 
-/**
- * Claims the bonus for finishing the day's four commissions.
- *
- * <p>A successful automatic claim also needs a confirmation when the player presses the button.
- */
+/** Katheryne's commission claim. Retries return the original receipt without paying twice. */
 @Opcodes(PacketOpcodes.TakeDailyTaskScoreRewardReq)
 public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
 
@@ -20,6 +16,12 @@ public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         var req = _TakeDailyTaskScoreRewardReq.parseFrom(payload);
         boolean fromAttendance = req.getIsClaimDailyAttendance();
+        if (fromAttendance) {
+            session.send(
+                    new PacketTakeDailyTaskScoreRewardRsp(
+                            Retcode.RET_DAILY_ATTENDANCE_NOT_OPEN_VALUE, true));
+            return;
+        }
 
         var manager = session.getPlayer().getDailyTaskManager();
         if (manager == null) {

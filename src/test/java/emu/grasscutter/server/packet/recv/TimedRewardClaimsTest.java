@@ -20,6 +20,7 @@ import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.systems.ArtifactTransmuterSystem;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.DailyTaskDataNotifyOuterClass.DailyTaskDataNotify;
 import emu.grasscutter.net.proto.AvatarExpeditionCallBackReqOuterClass.AvatarExpeditionCallBackReq;
 import emu.grasscutter.net.proto.AvatarExpeditionCallBackRspOuterClass.AvatarExpeditionCallBackRsp;
 import emu.grasscutter.net.proto.AvatarExpeditionGetRewardReqOuterClass.AvatarExpeditionGetRewardReq;
@@ -29,6 +30,7 @@ import emu.grasscutter.net.proto.TakeDailyTaskScoreRewardReq._TakeDailyTaskScore
 import emu.grasscutter.net.proto.TakeDailyTaskScoreRewardRsp._TakeDailyTaskScoreRewardRsp;
 import emu.grasscutter.server.game.GameServer;
 import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.send.PacketDailyTaskDataNotify;
 import emu.grasscutter.utils.GameDay;
 import emu.grasscutter.utils.Utils;
 import java.util.ArrayList;
@@ -168,13 +170,26 @@ class TimedRewardClaimsTest {
                                 {"id":981052,"previewItemsArray":[{"id":107004,"count":0},{"id":201,"count":8000}]}
                                 """,
                                 RewardPreviewData.class));
-        for (int i = 0; i < 4; i++) {
+        for (int i = 0; i < 3; i++) {
             player.daily.getDailyTasks().add(GSON.fromJson("{\"finished\":true}", DailyTask.class));
         }
+        player.daily.getDailyTasks().add(GSON.fromJson("{taskId:10105,finishProgress:1}", DailyTask.class));
         var generationDate = DailyTaskManager.class.getDeclaredField("lastGenerationDate");
         generationDate.setAccessible(true);
         generationDate.setInt(player.daily, GameDay.dateKey(Utils.getCurrentSeconds()));
 
+        player.inventory.accept = true;
+        assertEquals(Retcode.RET_DAILY_TASK_NOT_FINISH_VALUE, claimDailyBonus().getRetcode());
+        assertTrue(player.daily.finishDailyTask(10105));
+        player.daily.onPlayerLogin();
+        var pending = DailyTaskDataNotify.parseFrom(new PacketDailyTaskDataNotify(player).getData());
+        assertEquals(4, pending.getFinishedNum());
+        assertEquals(SCORE_REWARD, pending.getScoreRewardId());
+        assertFalse(pending.getIsTakenScoreReward());
+        assertEquals(Retcode.RET_DAILY_ATTENDANCE_NOT_OPEN_VALUE, claimDailyBonus(true).getRetcode());
+        assertEquals(0, player.inventory.delivered);
+
+        player.inventory.accept = false;
         var blocked = claimDailyBonus();
         assertEquals(Retcode.RET_FAIL_VALUE, blocked.getRetcode());
         assertEquals(0, blocked.getItemListCount());
@@ -190,6 +205,8 @@ class TimedRewardClaimsTest {
         assertEquals(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, paid.getItemList(1).getItemId());
         assertEquals(1, paid.getItemList(1).getCount());
         assertTrue(player.daily.isScoreRewardTaken());
+        assertTrue(DailyTaskDataNotify.parseFrom(new PacketDailyTaskDataNotify(player).getData())
+                .getIsTakenScoreReward());
         var repeat = claimDailyBonus();
         assertEquals(Retcode.RET_SUCC_VALUE, repeat.getRetcode());
         assertEquals(paid.getItemListList(), repeat.getItemListList());
@@ -213,12 +230,19 @@ class TimedRewardClaimsTest {
     }
 
     private _TakeDailyTaskScoreRewardRsp claimDailyBonus() throws Exception {
+        return claimDailyBonus(false);
+    }
+
+    private _TakeDailyTaskScoreRewardRsp claimDailyBonus(boolean attendance) throws Exception {
         sent.clear();
         new HandlerTakeDailyTaskScoreRewardReq()
                 .handle(
                         session,
                         null,
-                        _TakeDailyTaskScoreRewardReq.getDefaultInstance().toByteArray());
+                        _TakeDailyTaskScoreRewardReq.newBuilder()
+                                .setIsClaimDailyAttendance(attendance)
+                                .build()
+                                .toByteArray());
         assertEquals(PacketOpcodes.TakeDailyTaskScoreRewardRsp, sent.getFirst().getOpcode());
         return _TakeDailyTaskScoreRewardRsp.parseFrom(sent.getFirst().getData());
     }
