@@ -101,6 +101,10 @@ public class Scene {
     @Getter @Setter private int prevScenePoint;
     @Getter @Setter private int killedMonsterCount;
     private Set<SceneNpcBornEntry> npcBornEntrySet;
+    // Scene 3 ReadableNPCs whose manual talks open synthesis via dialog 400060101.
+    private static final Set<Integer> CRAFTING_BENCH_NPCS =
+            Set.of(10256, 10216, 3225, 4378, 5025, 6000, 30048, 11004);
+    private final Map<Integer, Integer> nearbyCraftingBench = new ConcurrentHashMap<>();
     @Getter private boolean finishedLoading = false;
     private int lastReportedSceneTime = Integer.MIN_VALUE;
     private String lastReportedFrozenState = null;
@@ -297,6 +301,7 @@ public class Scene {
         }
 
         getPlayers().remove(player);
+        nearbyCraftingBench.remove(player.getUid());
         polestar.leave(player);
         localLegends.leave(player);
         this.playerEntryCallbacks.leave(player.getUid());
@@ -1196,10 +1201,40 @@ public class Scene {
     public void checkNpcGroup() {
         Set<SceneNpcBornEntry> npcBornEntries = ConcurrentHashMap.newKeySet();
         for (Player player : this.getPlayers()) {
-            npcBornEntries.addAll(loadNpcForPlayer(player));
+            var nearby = loadNpcForPlayer(player);
+            npcBornEntries.addAll(nearby);
+            if (getId() == 3) refreshCraftingBench(player, nearby);
         }
 
         this.npcBornEntrySet = npcBornEntries;
+    }
+
+    // "Craft" is a client-side ReadableNPC. The scene-wide NPC cache can already contain
+    // its group during loading, or because another player is in town. Remind this client
+    // once on approach without refreshing Lua, spawning a duplicate or forcing a dialogue.
+    private void refreshCraftingBench(Player player, List<SceneNpcBornEntry> nearby) {
+        int uid = player.getUid();
+        if (player.getSceneLoadState() == Player.SceneLoadState.LOADED) {
+            for (var npc : nearby) {
+                if (!CRAFTING_BENCH_NPCS.contains(npc.getConfigId())) continue;
+                int group = npc.getGroupId();
+                var suites = npc.getSuiteIdList();
+                if (group <= 0
+                        || suites == null
+                        || suites.isEmpty()
+                        || player.getPosition().computeDistance(npc.getPos()) > 15) continue;
+                var instance = scriptManager.getGroupInstanceById(group);
+                // Never guess a quest-dependent suite when its script isn't available.
+                if (instance == null && suites.size() != 1) continue;
+                int suite = instance == null ? suites.getFirst() : instance.getActiveSuiteId();
+                if (suite <= 0 || !suites.contains(suite)) continue;
+                if (!Objects.equals(nearbyCraftingBench.put(uid, group), group)) {
+                    player.sendPacket(new PacketGroupSuiteNotify(group, suite));
+                }
+                return;
+            }
+        }
+        nearbyCraftingBench.remove(uid);
     }
 
     private boolean usesTimedGridRespawn(SpawnDataEntry entry) {
@@ -1838,6 +1873,7 @@ public class Scene {
     }
 
     public void loadNpcForPlayerEnter(Player player) {
+        nearbyCraftingBench.remove(player.getUid());
         this.npcBornEntrySet.addAll(loadNpcForPlayer(player));
     }
 
