@@ -1,0 +1,2613 @@
+[
+  {
+    "id": 99,
+    "date": "2024-09-16",
+    "version": "5.0",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Koholasaurus Warrior: Waveshuttler",
+            "Flowing Blade Harpoon-Thrower ×2",
+            "Flowing Blade Skirmisher",
+            "Flowing Blade Grease-Saw",
+            "Forged Sand Interrogator ×2",
+            "Forged Sand Shieldbreaker ×2",
+            "Tepetlisaurus Warrior: Shard Striker",
+            "Forged Sand Javelineer ×2",
+            "Swiftstep Armed Courier",
+            "Swiftstep Storm Scout ×2",
+            "Yumkasaurus Warrior: Flowing Skyfire",
+            "Swiftstep Seeker ×2"
+          ],
+          [
+            "Ruin Guard ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Yumkasaurus ×3",
+            "Grounded Geoshroom",
+            "Winged Dendroshroom",
+            "Winged Cryoshroom",
+            "Electro Specter ×3",
+            "Anemo Specter ×3",
+            "Geo Specter ×3"
+          ],
+          [
+            "Mirror Maiden",
+            "Consecrated Horned Crocodile"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Fluid Avatar of Lava ×2",
+            "Tepetlisaurus Warrior: Rockbreaker Blade",
+            "Tepetlisaurus Warrior: Shard Striker",
+            "Yumkasaurus Warrior: Flowing Skyfire"
+          ],
+          [
+            "Battle-Hardened Waveshuttler"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Veteran Fatui Skirmisher - Pyroslinger Bracer",
+            "Veteran Fatui Skirmisher - Cryogunner Legionnaire",
+            "Kairagi: Fiery Might",
+            "Nobushi: Jintouban ×2"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm",
+            "Eremite Scorching Loremaster",
+            "Ruin Drake: Skywatch"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Jadeplume Terrorshroom",
+            "Winged Cryoshroom",
+            "Winged Dendroshroom",
+            "Grounded Geoshroom"
+          ],
+          [
+            "Maguu Kenki",
+            "Black Serpent Knight: Windcutter"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Gluttonous Yumkasaur Mountain King"
+          ],
+          [
+            "Perpetual Mechanical Array"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 100,
+    "date": "2024-10-16",
+    "version": "5.1",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Yumkasaurus ×2",
+            "Koholasaurus ×2"
+          ],
+          [
+            "Fluid Avatar of Lava ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Sunfrost",
+            "Eremite Daythunder",
+            "Nobushi: Jintouban ×2",
+            "Kairagi: Dancing Thunder",
+            "Kairagi: Fiery Might"
+          ],
+          [
+            "Recon Log Mek - Ousia ×3",
+            "Construction Specialist Mek - Ousia",
+            "Arithmetic Enhancer Mek - Ousia ×2",
+            "Assault Specialist Mek - Ousia",
+            "Suppression Specialist Mek - Ousia"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Mirror Maiden",
+            "Primordial Bathysmal Vishap"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm",
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Consecrated Scorpion",
+            "Consecrated Red Vulture"
+          ],
+          [
+            "Large Shatterstone Breacher Primus ×2",
+            "Praetorian Golem ×2",
+            "Primordial Bathysmal Vishap Hatchling ×2"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader ×2",
+            "Blazing Axe Mitachurl",
+            "Crackling Axe Mitachurl"
+          ],
+          [
+            "Veteran Arithmetic Enhancer Mek"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Earthguard ×2"
+          ],
+          [
+            "Legatus Golem"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 101,
+    "date": "2024-11-16",
+    "version": "5.1",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Koholasaurus Warrior: Waveshuttler",
+            "Yumkasaurus Warrior: Whirling Leaves",
+            "Tepetlisaurus Warrior: Shard Striker",
+            "Tepetlisaurus Warrior: Rockbreaker Blade",
+            "Yumkasaurus Warrior: Flowing Skyfire",
+            "Koholasaurus Warrior: Reefsplitter"
+          ],
+          [
+            "Ruin Drake: Skywatch",
+            "Frostarm Lawachurl"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Xuanwen Beast ×2",
+            "Yumkasaurus",
+            "Koholasaurus",
+            "Ruin Destroyer ×2"
+          ],
+          [
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Rock-Cavernous Wayob Manifestation",
+            "Ruin Grader"
+          ],
+          [
+            "Primo Geovishap"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Eroding Avatar of Lava ×2",
+            "Consecrated Horned Crocodile"
+          ],
+          [
+            "Experimental Field Generator",
+            "Tepetlisaurus ×2"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Consecrated Fanged Beast"
+          ],
+          [
+            "Aeonblight Drake"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Fluid Avatar of Lava ×2",
+            "Eremite Stone Enchanter"
+          ],
+          [
+            "Hydro Tulpa"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 102,
+    "date": "2024-12-16",
+    "version": "5.2",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Forged Sand Interrogator ×2",
+            "Winged Warrior: Skysoarer ×2",
+            "Winged Warrior: Feathershedder ×2",
+            "Swiftstep Seeker ×2",
+            "Spiritspeaker Warrior: Determinator ×2",
+            "Spiritspeaker Warrior: Contemplator ×2",
+            "Yumkasaurus Warrior: Flowing Skyfire",
+            "Qucusaurus Warrior: Blazing Sky",
+            "Tepetlisaurus Warrior: Shard Striker"
+          ],
+          [
+            "Yumkasaurus",
+            "Tepetlisaurus",
+            "Iktomisaurus",
+            "Koholasaurus"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Pyro Agent ×3",
+            "Ruin Destroyer ×2",
+            "Ruin Scout",
+            "Qucusaurus",
+            "Yumkasaurus",
+            "Iktomisaurus"
+          ],
+          [
+            "Ruin Drake: Skywatch ×2",
+            "Eroding Avatar of Lava"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Kairagi: Dancing Thunder",
+            "Eremite Sunfrost",
+            "Eremite Daythunder",
+            "Kairagi: Fiery Might"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm",
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Consecrated Red Vulture",
+            "Consecrated Horned Crocodile",
+            "Fluid Avatar of Lava ×2",
+            "Eremite Floral Ring-Dancer",
+            "Eremite Scorching Loremaster"
+          ],
+          [
+            "Primo Geovishap",
+            "Geovishap ×2"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Goldflame Qucusaur Tyrant"
+          ],
+          [
+            "Tenebrous Papilla: Type I"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Golden Wolflord"
+          ],
+          [
+            "Aeonblight Drake"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 103,
+    "date": "2025-01-16",
+    "version": "5.3",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Spiritspeaker Warrior: Determinator ×2",
+            "Spiritspeaker Warrior: Contemplator ×3",
+            "Yumkasaurus Warrior: Flowing Skyfire",
+            "Spiritspeaker Warrior: Psychokinetic ×2",
+            "Swiftstep Seeker ×2",
+            "Swiftstep Storm Scout ×2",
+            "Swiftstep Armed Courier ×3",
+            "Winged Warrior: Skysoarer ×5",
+            "Winged Warrior: Skymaster ×2",
+            "Iktomisaurus Warrior: Icy Tidebearer",
+            "Qucusaurus Warrior: Heartstar Hammer"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Ruin Drake: Earthguard ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue ×2",
+            "Tenebrous Mimesis - Crackling Axe Mitachurl ×2"
+          ],
+          [
+            "Primordial Bathysmal Vishap ×3",
+            "Eroding Avatar of Lava ×2"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Abyss Herald: Frost Fall",
+            "Cryo Abyss Mage ×2"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Gluttonous Yumkasaur Mountain King",
+            "Yumkasaurus ×3"
+          ],
+          [
+            "Wayward Hermetic Spiritspeaker",
+            "Iktomisaurus ×3"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Solitary Suanni",
+            "Xuanwen Beast ×3"
+          ],
+          [
+            "Tenebrous Mimesis - Ruin Guard",
+            "Tenebrous Mimesis - Secret Source Automaton: Hunter-Seeker"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Biting-Cold Wayob Manifestation",
+            "Construction Specialist Mek - Pneuma"
+          ],
+          [
+            "Tenebrous Papilla: Type III"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 104,
+    "date": "2025-02-16",
+    "version": "5.4",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Large Pyro Slime ×6",
+            "Large Cryo Slime ×6",
+            "Hilichurl Fighter ×18"
+          ],
+          [
+            "Suppression Specialist Mek - Pneuma",
+            "Assault Specialist Mek - Pneuma",
+            "Construction Specialist Mek - Pneuma"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Grounded Geoshroom ×4",
+            "Grounded Hydroshroom ×4"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Veteran Fatui Skirmisher - Electrohammer Vanguard",
+            "Veteran Fatui Skirmisher - Pyroslinger Bracer"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Cherubic Sea Hare ×5",
+            "Sternshield Crab ×7",
+            "Bubbler Seahorse ×3"
+          ],
+          [
+            "Thunderhelm Lawachurl",
+            "Consecrated Horned Crocodile",
+            "Consecrated Scorpion"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Sunfrost ×3",
+            "Eremite Daythunder ×3",
+            "Eremite Desert Clearwater ×3"
+          ],
+          [
+            "Ruin Guard ×3",
+            "Ruin Grader ×2"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue ×4",
+            "Blazing Axe Mitachurl ×3",
+            "Crackling Axe Mitachurl ×3",
+            "Hilichurl Berserker ×12"
+          ],
+          [
+            "Experimental Field Generator"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Earthguard ×4"
+          ],
+          [
+            "Solitary Suanni"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 105,
+    "date": "2025-03-16",
+    "version": "5.4",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Stonehide Lawachurl",
+            "Thunderhelm Lawachurl"
+          ],
+          [
+            "Nobushi: Jintouban",
+            "Nobushi: Hitsukeban",
+            "Nobushi: Kikouban",
+            "Kairagi: Fiery Might",
+            "Kairagi: Dancing Thunder",
+            "Eremite Daythunder",
+            "Eremite Sunfrost",
+            "Mirror Maiden"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Geovishap",
+            "Construction Specialist Mek - Ousia"
+          ],
+          [
+            "Yumkasaurus Warrior: Whirling Leaves",
+            "Qucusaurus Warrior: Heartstar Hammer",
+            "Tepetlisaurus Warrior: Rockbreaker Blade",
+            "Veteran Frost Operative",
+            "Veteran Wind Operative"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader",
+            "Ruin Drake: Earthguard"
+          ],
+          [
+            "Veteran Arithmetic Enhancer Mek"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Large Shatterstone Breacher Primus",
+            "Abyss Lector: Violet Lightning",
+            "Abyss Lector: Fathomless Flames",
+            "Burning-Aflame Wayob Manifestation"
+          ],
+          [
+            "Eremite Floral Ring-Dancer",
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Perpetual Mechanical Array",
+            "Ruin Scout",
+            "Ruin Grader"
+          ],
+          [
+            "Algorithm of Semi-Intransient Matrix of Overseer Network"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Emperor of Fire and Iron",
+            "Fluid Avatar of Lava",
+            "Eremite Desert Clearwater",
+            "Eremite Sunfrost"
+          ],
+          [
+            "Secret Source Automaton: Configuration Device"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 106,
+    "date": "2025-04-16",
+    "version": "5.5",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Ferocious Warrior: Human Ram ×2",
+            "Swiftstep Seeker ×2",
+            "Swiftstep Storm Scout ×2",
+            "Ferocious Warrior: Wrestler ×2",
+            "Winged Warrior: Skysoarer ×2",
+            "Winged Warrior: Skymaster ×2",
+            "Winged Warrior: Feathershedder ×2",
+            "Spiritspeaker Warrior: Psychokinetic ×2",
+            "Spiritspeaker Warrior: Contemplator ×2",
+            "Ferocious Warrior: Grappler ×2",
+            "Forged Sand Interrogator ×2",
+            "Forged Sand Shieldbreaker ×2"
+          ],
+          [
+            "Thunderhelm Lawachurl",
+            "Ruin Guard",
+            "Ruin Grader"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Large Hydro Slime ×16",
+            "Large Pyro Slime ×16"
+          ],
+          [
+            "Construction Specialist Mek - Pneuma",
+            "Eremite Stone Enchanter",
+            "Consecrated Red Vulture"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Axe Vanguard ×12",
+            "Eremite Linebreaker ×12",
+            "Eremite Ravenbeak Halberdier ×12",
+            "Eremite Crossbow ×12",
+            "Eremite Sword-Dancer ×12"
+          ],
+          [
+            "Wind Operative",
+            "Veteran Fatui Skirmisher - Electrohammer Vanguard",
+            "Veteran Fatui Skirmisher - Pyroslinger Bracer"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Tulpa"
+          ],
+          [
+            "Abyss Lector: Violet Lightning",
+            "Millennial Pearl Seahorse"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Secret Source Automaton: Configuration Device"
+          ],
+          [
+            "Suppression Specialist Mek - Pneuma",
+            "Fluid Avatar of Lava",
+            "Thundering Wayob Manifestation"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Mimic Boar ×2",
+            "Veteran Tainted Water-Spouting Phantasm",
+            "Veteran Tainted Water-Splitting Phantasm"
+          ],
+          [
+            "Xuanwen Beast ×2",
+            "Primordial Bathysmal Vishap",
+            "Consecrated Horned Crocodile"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 107,
+    "date": "2025-05-16",
+    "version": "5.6",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Large Pyro Slime ×8",
+            "Large Hydro Slime ×8"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter",
+            "Kairagi: Dancing Thunder",
+            "Kairagi: Fiery Might"
+          ],
+          [
+            "Tenebrous Mimesis - Crackling Axe Mitachurl",
+            "Ruin Drake: Earthguard"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Geological Survey Mek - Pneuma ×2",
+            "Suppression Specialist Mek - Pneuma",
+            "Arithmetic Enhancer Mek - Pneuma",
+            "Construction Specialist Mek - Pneuma"
+          ],
+          [
+            "Flow-Inverted Wayob Manifestation",
+            "Maguu Kenki"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter",
+            "Veteran Wind Operative ×2"
+          ],
+          [
+            "Lava Dragon Statue"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Recon Log Mek - Pneuma ×2",
+            "Geological Survey Mek - Pneuma ×2",
+            "Perpetual Mechanical Array"
+          ],
+          [
+            "Tenebrous Mimesis - Anemo Hilichurl Rogue",
+            "Tenebrous Mimesis - Ruin Guard"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader",
+            "Thundering Wayob Manifestation"
+          ],
+          [
+            "Tenebrous Papilla: Type II"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 108,
+    "date": "2025-06-16",
+    "version": "5.6",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Grounded Geoshroom",
+            "Grounded Hydroshroom",
+            "Winged Cryoshroom",
+            "Winged Dendroshroom",
+            "Bubbler Seahorse",
+            "Sternshield Crab",
+            "Thunderhelm Lawachurl"
+          ],
+          [
+            "Tainted Water-Spouting Phantasm ×2",
+            "Primordial Bathysmal Vishap ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Black Serpent Knight: Windcutter ×2",
+            "Shadowy Husk: Line Breaker",
+            "Shadowy Husk: Defender",
+            "Shadowy Husk: Standard Bearer"
+          ],
+          [
+            "Veteran Fatui Skirmisher - Cryogunner Legionnaire",
+            "Veteran Fatui Skirmisher - Electrohammer Vanguard",
+            "Biting-Cold Wayob Manifestation"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Abyss Lector: Violet Lightning",
+            "Burning-Aflame Wayob Manifestation"
+          ],
+          [
+            "Battle-Hardened Tent Tortoise"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Cryo Cicin Mage ×2",
+            "Wayward Hermetic Spiritspeaker"
+          ],
+          [
+            "Ruin Scout",
+            "Ruin Defender",
+            "Perpetual Mechanical Array"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Yumkasaurus ×3",
+            "Gluttonous Yumkasaur Mountain King"
+          ],
+          [
+            "Abyss Lector: Violet Lightning",
+            "Millennial Pearl Seahorse"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Nimble Harvester Mek - Pneuma ×3",
+            "Icewind Suite: Nemesis of Coppelius"
+          ],
+          [
+            "Secret Source Automaton: Overseer Device"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 109,
+    "date": "2025-07-16",
+    "version": "5.7",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Qucusaurus Warrior: Heartstar Hammer",
+            "Qucusaurus Warrior: Blazing Sky",
+            "Yumkasaurus Warrior: Whirling Leaves",
+            "Yumkasaurus Warrior: Flowing Skyfire",
+            "Tepetlisaurus Warrior: Shard Striker",
+            "Tepetlisaurus Warrior: Rockbreaker Blade",
+            "Tatankasaurus Warrior: Skybreaker",
+            "Tatankasaurus Warrior: Spiritlight Chaser"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Grounded Geoshroom",
+            "Sternshield Crab",
+            "Grounded Hydroshroom",
+            "Bubbler Seahorse",
+            "Stonehide Lawachurl",
+            "Thunderhelm Lawachurl"
+          ],
+          [
+            "Frostarm Lawachurl",
+            "Veteran Tainted Water-Spouting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Maguu Kenki"
+          ],
+          [
+            "Mirror Maiden",
+            "Consecrated Horned Crocodile",
+            "Eremite Scorching Loremaster"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Secret Source Automaton: Overseer Device"
+          ],
+          [
+            "Iktomisaurus ×3",
+            "Wayward Hermetic Spiritspeaker"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader",
+            "Ruin Drake: Earthguard",
+            "Construction Specialist Mek - Pneuma"
+          ],
+          [
+            "Eremite Stone Enchanter",
+            "Biting-Cold Wayob Manifestation",
+            "Eroding Avatar of Lava ×2"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Rock-Cavernous Wayob Manifestation",
+            "Thundering Wayob Manifestation"
+          ],
+          [
+            "Yumkasaurus ×3",
+            "Gluttonous Yumkasaur Mountain King"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 110,
+    "date": "2025-08-16",
+    "version": "5.8",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Treasure Hoarders: Crusher ×14",
+            "Treasure Hoarders: Pugilist ×14",
+            "Treasure Hoarders: Scout ×14"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker ×3"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Recon Log Mek - Ousia ×8",
+            "Suppression Specialist Mek - Ousia ×4"
+          ],
+          [
+            "Fluid Avatar of Lava",
+            "Construction Specialist Mek - Ousia"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Nobushi: Jintouban ×9",
+            "Kairagi: Dancing Thunder ×2",
+            "Kairagi: Fiery Might ×2"
+          ],
+          [
+            "Ruin Grader ×2",
+            "Ruin Guard ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter ×2",
+            "Eremite Floral Ring-Dancer ×2",
+            "Eremite Desert Clearwater ×4",
+            "Eremite Sunfrost ×2",
+            "Eremite Daythunder ×2"
+          ],
+          [
+            "Fluid Avatar of Lava",
+            "Gluttonous Yumkasaur Mountain King"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Scout ×3",
+            "Ruin Cruiser ×4",
+            "Ruin Destroyer ×2",
+            "Ruin Drake: Earthguard ×3"
+          ],
+          [
+            "Burning-Aflame Wayob Manifestation",
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Pipilpan Idol"
+          ],
+          [
+            "Secret Source Automaton: Configuration Device"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 111,
+    "date": "2025-09-16",
+    "version": "6.0",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Nobushi: Jintouban ×2",
+            "Kairagi: Dancing Thunder",
+            "Kairagi: Fiery Might",
+            "Assault Specialist Mek - Pneuma ×2"
+          ],
+          [
+            "Grounded Geoshroom",
+            "Grounded Hydroshroom ×2",
+            "Primordial Bathysmal Vishap ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Consecrated Horned Crocodile",
+            "Consecrated Fanged Beast"
+          ],
+          [
+            "Primal Construct: Reshaper",
+            "Primal Construct: Prospector",
+            "Cutting Edge All-Purpose Scout Landcruiser",
+            "Cutting Edge All-Purpose Storm Landcruiser",
+            "Ruin Grader ×2"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Cutting Edge All-Purpose Scout Landcruiser",
+            "Oprichniki Support Trooper",
+            "Construction Specialist Mek - Pneuma"
+          ],
+          [
+            "Ruin Defender",
+            "Ruin Cruiser ×2",
+            "Ruin Guard ×2",
+            "Ruin Drake: Earthguard ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Mirror Maiden",
+            "Battle-Hardened Pipilpan Idol"
+          ],
+          [
+            "Tainted Water-Spouting Phantasm ×2",
+            "Hydro Tulpa"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue ×2",
+            "Radiant Moonfly"
+          ],
+          [
+            "Thundercraven Rifthound ×2",
+            "Assault Specialist Mek - Ousia ×2",
+            "Eremite Floral Ring-Dancer",
+            "Eremite Stone Enchanter"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Oprichniki Thunderblitz Gvardiya",
+            "Knuckle Duckle"
+          ],
+          [
+            "Shadowy Husk: Standard Bearer",
+            "Shadowy Husk: Line Breaker",
+            "Shadowy Husk: Defender",
+            "Maguu Kenki: Mask of Terror",
+            "Maguu Kenki: Lone Gale",
+            "Maguu Kenki: Galloping Frost"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 112,
+    "date": "2025-10-16",
+    "version": "6.0",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Lunapod"
+          ],
+          [
+            "Oprichniki Hailstorm Cannoneer",
+            "Oprichniki Fireblade Shock Trooper ×2",
+            "Oprichniki Vanguard ×2",
+            "Oprichniki Medic"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Wind Operative",
+            "Thundering Wayob Manifestation"
+          ],
+          [
+            "Wilderness Exile ×4",
+            "Tainted Water-Spouting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Wilderness Exile ×4",
+            "Cutting Edge All-Purpose Storm Landcruiser",
+            "Close Combat Scout Landcruiser ×2"
+          ],
+          [
+            "Construction Specialist Mek - Pneuma",
+            "Foliar-Swift Wayob Manifestation"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Tainted Water-Splitting Phantasm",
+            "Assault Specialist Mek - Pneuma",
+            "Radiant Antelope"
+          ],
+          [
+            "Battle-Hardened Lightkeeper"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Primordial Bathysmal Vishap"
+          ],
+          [
+            "Wilderness Hunter ×2"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Scarred Rock Crab"
+          ],
+          [
+            "Battle-Hardened Fireblade Shock Trooper"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 113,
+    "date": "2025-11-16",
+    "version": "6.1",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Cutting Edge All-Purpose Storm Landcruiser ×2"
+          ],
+          [
+            "Eroding Avatar of Lava"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader",
+            "Flow-Inverted Wayob Manifestation"
+          ],
+          [
+            "Ruin Drake: Earthguard",
+            "Biting-Cold Wayob Manifestation"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Veteran Tainted Water-Splitting Phantasm"
+          ],
+          [
+            "Frostarm Lawachurl",
+            "Stonehide Lawachurl",
+            "Assault Specialist Mek - Ousia"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Sternshield Crab",
+            "Battle-Scarred Rock Crab"
+          ],
+          [
+            "Suppression Specialist Mek - Pneuma",
+            "Construction Specialist Mek - Ousia",
+            "Icewind Suite: Nemesis of Coppelius"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Frostnight Herra"
+          ],
+          [
+            "Gluttonous Yumkasaur Mountain King"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Wilderness Exile",
+            "Wilderness Hunter"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Primo Geovishap"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 114,
+    "date": "2025-12-16",
+    "version": "6.2",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Cryo Slime ×30",
+            "Large Hydro Slime ×3",
+            "Hydro Slime ×30",
+            "Large Cryo Slime ×2"
+          ],
+          [
+            "Nobushi: Jintouban ×10"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Cryo Specter ×15",
+            "Hydro Specter ×15"
+          ],
+          [
+            "Eroding Avatar of Lava ×2"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Cryo Cicin Mage ×2",
+            "Fatui Skirmisher - Cryogunner Legionnaire ×2",
+            "Oprichniki Thunderblitz Gvardiya",
+            "Mirror Maiden"
+          ],
+          [
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Construction Specialist Mek - Pneuma",
+            "Recon Log Mek - Pneuma ×25",
+            "Fatui Cryo Cicin Mage ×15"
+          ],
+          [
+            "Furnace Shell Mountain Weasel ×2"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Oprichniki Fireblade Shock Trooper",
+            "Oprichniki Line Trooper ×2",
+            "Kairagi: Dancing Thunder",
+            "Kairagi: Fiery Might",
+            "Ruin Guard",
+            "Ruin Drake: Skywatch"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm",
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Super-Heavy Landrover: Mechanized Fortress"
+          ],
+          [
+            "Veteran Arithmetic Enhancer Mek"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 115,
+    "date": "2026-01-16",
+    "version": "6.3",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter ×2"
+          ],
+          [
+            "Cutting Edge All-Purpose Storm Landcruiser ×2",
+            "Cutting Edge All-Purpose Scout Landcruiser ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Earthguard ×2"
+          ],
+          [
+            "Wilderness Exile ×6"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Grader ×3"
+          ],
+          [
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Perpetual Mechanical Array"
+          ],
+          [
+            "Wilderness Exile ×2",
+            "Battle-Hardened Lightkeeper"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Construction Specialist Mek - Ousia",
+            "Burning-Aflame Wayob Manifestation ×2"
+          ],
+          [
+            "Battle-Hardened Pipilpan Idol"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Antelope",
+            "Radiant Glacial Wolf"
+          ],
+          [
+            "Knuckle Duckle"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 116,
+    "date": "2026-02-16",
+    "version": "6.3",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Large Pyro Slime ×12",
+            "Pyro Slime ×36"
+          ],
+          [
+            "Primordial Bathysmal Vishap Hatchling ×12"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Assault Specialist Mek - Pneuma ×2",
+            "Eremite Stone Enchanter",
+            "Eremite Galehunter"
+          ],
+          [
+            "Praetorian Golem ×6"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Glacial Wolf"
+          ],
+          [
+            "Veteran Tainted Water-Spouting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Fisher of Hidden Depths ×15"
+          ],
+          [
+            "Frostnight Herra"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Sternshield Crab ×2",
+            "Emperor of Fire and Iron"
+          ],
+          [
+            "Wilderness Hunter ×4"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Lord of the Hidden Depths: Whisperer of Nightmares"
+          ],
+          [
+            "Legatus Golem"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 117,
+    "date": "2026-03-16",
+    "version": "6.4",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Ice Shieldwall Mitachurl ×8",
+            "Ice Shield Hilichurl Guard ×16"
+          ],
+          [
+            "Large Hydro Slime ×24"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Cryo Cicin Mage ×2",
+            "Oprichniki Fireblade Shock Trooper",
+            "Fatui Skirmisher - Cryogunner Legionnaire",
+            "Eroding Avatar of Lava"
+          ],
+          [
+            "Abyss Lector: Violet Lightning"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Stonehide Lawachurl",
+            "Frostarm Lawachurl",
+            "Ruin Drake: Earthguard"
+          ],
+          [
+            "Radiant Antelope"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Assault Specialist Mek - Ousia",
+            "Perpetual Mechanical Array"
+          ],
+          [
+            "Wind Operative",
+            "Radiant Moonfly"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Gluttonous Yumkasaur Mountain King"
+          ],
+          [
+            "Oprichniki Thunderblitz Gvardiya",
+            "Battle-Hardened Elite Treasure Hoarder"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Glacial Wolf"
+          ],
+          [
+            "Secret Source Automaton: Overseer Device"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 118,
+    "date": "2026-04-16",
+    "version": "6.5",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Nobushi: Jintouban ×8"
+          ],
+          [
+            "Eroding Avatar of Lava ×2"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter ×3"
+          ],
+          [
+            "Ruin Guard ×3"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Veteran Tainted Water-Splitting Phantasm"
+          ],
+          [
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Praetorian Golem ×12"
+          ],
+          [
+            "Tenebrous Mimesis - Tepetlisaurus Warrior: Shard Striker",
+            "Tenebrous Mimesis - Anemo Hilichurl Rogue",
+            "Tenebrous Mimesis - Secret Source Automaton: Hunter-Seeker"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Wilderness Hunter ×2"
+          ],
+          [
+            "Eremite Floral Ring-Dancer",
+            "Maguu Kenki"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Moongecko"
+          ],
+          [
+            "Tenebrous Papilla: Type II"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 119,
+    "date": "2026-05-16",
+    "version": "6.5",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Ice Shieldwall Mitachurl ×4",
+            "Large Cryo Slime ×8"
+          ],
+          [
+            "Primordial Bathysmal Vishap ×4"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Frostarm Lawachurl",
+            "Consecrated Horned Crocodile"
+          ],
+          [
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Cryo Cicin Mage ×2",
+            "Biting-Cold Wayob Manifestation"
+          ],
+          [
+            "Hydro Tulpa"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Super-Heavy Landrover: Mechanized Fortress"
+          ],
+          [
+            "Hydro Hilichurl Rogue",
+            "Lord of the Hidden Depths: Whisperer of Nightmares"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Fatui Electro Cicin Mage",
+            "Ruin Drake: Earthguard",
+            "Primo Geovishap"
+          ],
+          [
+            "Battle-Hardened Grounded Geoshroom"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Hexadecatonic Battle-Hardened Mandragora"
+          ],
+          [
+            "Ruin Guard",
+            "Battle-Scarred Rock Crab"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 120,
+    "date": "2026-06-16",
+    "version": "6.6",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Electro Abyss Mage ×3",
+            "Large Electro Slime ×3",
+            "Mutant Electro Slime ×3"
+          ],
+          [
+            "Cryo Abyss Mage ×2",
+            "Large Cryo Slime ×4"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Earthguard ×2"
+          ],
+          [
+            "Frostarm Lawachurl ×3"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Domain Keeper ×4"
+          ],
+          [
+            "Construction Specialist Mek - Pneuma ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue",
+            "Thundering Wayob Manifestation",
+            "Veteran Tainted Water-Splitting Phantasm"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Secret Source Automaton: Configuration Device"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Abyss Lector: Violet Lightning",
+            "Primo Geovishap"
+          ],
+          [
+            "Mirror Maiden",
+            "Solitary Suanni"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Watcher: Fallen Vigil"
+          ],
+          [
+            "Wayward Hermetic Spiritspeaker"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 121,
+    "date": "2026-07-16",
+    "version": "6.7",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue ×3",
+            "Hilichurl Fighter ×6"
+          ],
+          [
+            "Oprichniki Line Trooper ×3",
+            "Oprichniki Grenadier ×6"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Skywatch ×6"
+          ],
+          [
+            "Nobushi: Jintouban ×6",
+            "Black Serpent Knight: Windcutter"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Precursor's Secret Source Matrix of Overseer Network ×2"
+          ],
+          [
+            "Construction Specialist Mek - Ousia ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Thundering Wayob Manifestation ×4",
+            "Gleaming Charge: Frostnight Scion"
+          ],
+          [
+            "Wilderness Hunter",
+            "Maguu Kenki"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Drake: Earthguard",
+            "Aeonblight Drake"
+          ],
+          [
+            "Grounded Geoshroom ×3",
+            "Grounded Hydroshroom ×3",
+            "Jadeplume Terrorshroom"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Precursor's Secret Source Matrix of Overseer Network"
+          ],
+          [
+            "Iktomisaurus Warrior: Icy Tidebearer",
+            "Battle-Hardened Pipilpan Idol"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 122,
+    "date": "2026-08-16",
+    "version": "7.0",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": false,
+        "halves": [
+          [
+            "Chimeric Armored Beast ×2",
+            "Chimeric Burrowbeast ×2",
+            "Chimeric Winged Elephant ×2",
+            "Mirror Maiden ×2"
+          ],
+          [
+            "Veteran Tainted Water-Splitting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Voywolf Hunter ×2",
+            "Fanged Zealot ×2",
+            "Suppression Specialist Mek - Pneuma"
+          ],
+          [
+            "Frostarm Lawachurl",
+            "Thunderhelm Lawachurl",
+            "Stonehide Lawachurl"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Chimeric Horned Bear",
+            "Thundering Wayob Manifestation"
+          ],
+          [
+            "Construction Specialist Mek - Ousia",
+            "Biting-Cold Wayob Manifestation"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Ruin Cruiser ×4",
+            "Ruin Scout ×8",
+            "Perpetual Mechanical Array"
+          ],
+          [
+            "Construction Specialist Mek - Pneuma",
+            "Icewind Suite: Nemesis of Coppelius"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Chimeric Horned Bear",
+            "Chimeric Winged Lion"
+          ],
+          [
+            "Cryo Abyss Mage",
+            "Iniquitous Baptist - Invoker of Fire, Frost, and Fulmination"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Chimeric Volkodlak Archer"
+          ],
+          [
+            "Secret Source Automaton: Hunter-Seeker",
+            "Gluttonous Yumkasaur Mountain King"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 123,
+    "date": "2026-09-16",
+    "version": "7.0",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Volkodlak Lobber ×10",
+            "Volkodlak Sharpshooter ×20"
+          ],
+          [
+            "Cutting Edge All-Purpose Scout Landcruiser ×8",
+            "Cutting Edge Fire Support Ground Effect Landcruiser ×8",
+            "Force Recon Scout Landcruiser ×8"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Eremite Stone Enchanter",
+            "Glacial Warden",
+            "Glaciomancer ×2",
+            "Rugged Elder Leshy",
+            "Juvenile Tree Segment ×2"
+          ],
+          [
+            "Tainted Water-Splitting Phantasm",
+            "Veteran Tainted Water-Spouting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Construction Specialist Mek - Ousia",
+            "Ruin Drake: Earthguard"
+          ],
+          [
+            "Wilderness Hunter",
+            "Wilderness Exile ×2"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Chimeric Burrowbeast"
+          ],
+          [
+            "Wilderness Exile ×9",
+            "Battle-Hardened Fireblade Shock Trooper"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Immortal Construct"
+          ],
+          [
+            "Fisher of Hidden Depths ×4",
+            "Lord of the Hidden Depths: Whisperer of Nightmares"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Domovoy Sculptor"
+          ],
+          [
+            "Battle-Hardened Lightkeeper"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 124,
+    "date": "2026-10-16",
+    "version": "7.1",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Oprichniki Grenadier ×4",
+            "Oprichniki Line Trooper ×8",
+            "Close Combat Storm Landcruiser ×2",
+            "Force Recon Scout Landcruiser ×2",
+            "Close Combat Scout Landcruiser ×2",
+            "Force Recon Ground Effect Landcruiser ×6"
+          ],
+          [
+            "Large Hydro Slime ×24"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Hydro Hilichurl Rogue ×2",
+            "Radiant Bladehorn"
+          ],
+          [
+            "Rockfond Rifthound",
+            "Thundercraven Rifthound"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Oprichniki Thunderblitz Gvardiya",
+            "Oprichniki Fireblade Shock Trooper",
+            "Radiant Antelope"
+          ],
+          [
+            "Millennial Pearl Seahorse"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Chimeric Volkodlak Archer"
+          ],
+          [
+            "Iniquitous Baptist - Caller of Flood, Flame, and Fulmination",
+            "Shadowy Husk: Standard Bearer",
+            "Shadowy Husk: Defender"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Moonfly"
+          ],
+          [
+            "Battle-Hardened Elite Treasure Hoarder"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Chimeric Winged Lion"
+          ],
+          [
+            "Secret Source Automaton: Overseer Device"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 125,
+    "date": "2026-11-16",
+    "version": "7.2",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Voywolf Hunter",
+            "Fanged Zealot",
+            "Ruin Drake: Earthguard"
+          ],
+          [
+            "Fisher of Hidden Depths ×12"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Rugged Elder Leshy",
+            "Juvenile Tree Segment ×2",
+            "Chimeric Skorp",
+            "Chimeric Crocohoof ×2"
+          ],
+          [
+            "Radiant Glacial Wolf"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Icebound Reflection ×12"
+          ],
+          [
+            "Wilderness Hunter"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Prism Slime"
+          ],
+          [
+            "Wavebinder"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Frostnight Herra"
+          ],
+          [
+            "Guardian Blade of Drifting Snow"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Radiant Moongecko"
+          ],
+          [
+            "Perpetual Mechanical Array"
+          ]
+        ]
+      }
+    ]
+  },
+  {
+    "id": 126,
+    "date": "2026-12-16",
+    "version": "7.3",
+    "chambers": [
+      {
+        "level": 105,
+        "guard": true,
+        "halves": [
+          [
+            "Voywolf Hunter",
+            "Fanged Zealot"
+          ],
+          [
+            "Oprichniki Fireblade Shock Trooper",
+            "Oprichniki Line Trooper",
+            "Oprichniki Thunderblitz Gvardiya",
+            "Oprichniki Grenadier"
+          ]
+        ]
+      },
+      {
+        "level": 108,
+        "guard": false,
+        "halves": [
+          [
+            "Gleaming Charge: Frostnight Scion"
+          ],
+          [
+            "Consecrated Horned Crocodile",
+            "Consecrated Scorpion"
+          ]
+        ]
+      },
+      {
+        "level": 110,
+        "guard": false,
+        "halves": [
+          [
+            "Construction Specialist Mek - Pneuma",
+            "Ruin Drake: Earthguard"
+          ],
+          [
+            "Veteran Tainted Water-Splitting Phantasm",
+            "Veteran Tainted Water-Spouting Phantasm"
+          ]
+        ]
+      },
+      {
+        "level": 112,
+        "guard": false,
+        "halves": [
+          [
+            "Chimeric Winged Lion"
+          ],
+          [
+            "Watcher: Fallen Vigil"
+          ]
+        ]
+      },
+      {
+        "level": 115,
+        "guard": false,
+        "halves": [
+          [
+            "Immortal Construct"
+          ],
+          [
+            "Battle-Hardened Glacial Wolf"
+          ]
+        ]
+      },
+      {
+        "level": 118,
+        "guard": false,
+        "halves": [
+          [
+            "Battle-Hardened Chimeric Volkodlak Archer"
+          ],
+          [
+            "Primo Geovishap"
+          ]
+        ]
+      }
+    ]
+  }
+]

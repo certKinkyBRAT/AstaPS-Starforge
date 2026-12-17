@@ -53,6 +53,13 @@ public class TowerManager extends BasePlayerManager {
     private int lastSettledStars = 0;
 
     private long nextBriefUpdate;
+    public record Rotation(int scheduleId, long endsAt) {}
+    private volatile Rotation rotation;
+
+    /** Detached snapshot for the read-only Highlights page. No player saves on HTTP threads. */
+    public Rotation getRotation() {
+        return rotation;
+    }
 
     public synchronized void refreshScheduleBrief(long now) {
         if (now < nextBriefUpdate) return;
@@ -65,6 +72,7 @@ public class TowerManager extends BasePlayerManager {
             return;
         }
         var window = system.getPlayerWindow(getTowerData(), date);
+        rotation = new Rotation(schedule.getScheduleId(), window.endTime().getTime());
         nextBriefUpdate =
                 TowerSystem.hasResetDeadline() ? Math.max(now + 1000, window.endTime().getTime()) : Long.MAX_VALUE;
         var records = getTowerData().recordMap;
@@ -81,19 +89,19 @@ public class TowerManager extends BasePlayerManager {
                 && (getTowerData().lastRotationPeriod == 0
                         || getTowerData().lastRotationPeriod == system.rotationPeriod(date))) {
             // Entrance records are pre-filled and must not inflate the current rotation's stars.
-            for (int id : TowerSystem.getScheduleFloors(schedule)) {
+            // The Handbook adds the corridor itself. Floor 10 is position 2 in this round.
+            var floors = TowerSystem.getScheduleFloors(schedule);
+            for (int pos = 0; pos < floors.size(); pos++) {
+                int id = floors.get(pos);
                 var record = records.get(id);
-                var floor = GameData.getTowerFloorDataMap().get(id);
-                if (record == null || floor == null) continue;
+                if (record == null) continue;
                 int first = getFirstLevelId(id);
                 if (first <= 0) continue;
                 for (int i = 0; i < LEVELS_PER_FLOOR; i++) {
                     if (!record.hasPassedLevel(first + i)) continue;
                     stars += Math.clamp(record.getLevelStars(first + i), 0, STARS_PER_LEVEL);
-                    if (floor.getFloorIndex() >= lastFloor) {
-                        lastFloor = floor.getFloorIndex();
-                        lastChamber = i + 1;
-                    }
+                    lastFloor = pos + 1;
+                    lastChamber = i + 1;
                 }
             }
         }

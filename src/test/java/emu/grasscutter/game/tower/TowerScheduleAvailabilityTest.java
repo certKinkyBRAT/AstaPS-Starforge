@@ -611,7 +611,7 @@ public final class TowerScheduleAvailabilityTest {
         tower.refreshScheduleBrief(System.currentTimeMillis());
         var brief = TowerBriefDataNotify.parseFrom(player.packets.getLast().getData());
         assertEquals(8, brief.getTotalStarNum());
-        assertEquals(10, brief.getLastFloorIndex());
+        assertEquals(2, brief.getLastFloorIndex());
         assertEquals(1, brief.getLastLevelIndex());
         var router = new GameServerPacketHandler(PacketHandler.class);
         router.handle(session(player), 2594, new byte[0],
@@ -932,6 +932,14 @@ public final class TowerScheduleAvailabilityTest {
             assertEquals(2011, system.getNextFloorId(1008));
             assertTrue(tower.canSelectFloor(2011));
             assertFalse(tower.canSelectFloor(2012));
+            owner.packets = new java.util.ArrayList<>();
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var start = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
+            assertEquals(18, start.getTotalStarNum());
+            assertEquals(2, start.getLastFloorIndex());
+            assertEquals(3, start.getLastLevelIndex());
+            assertEquals(46, tower.getRotation().scheduleId());
+            assertEquals(data.cycleStartMillis + 86_400_000L, tower.getRotation().endsAt());
             records.get(2011).setLevelStars(1101, 3);
             var menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
             assertEquals(11, menu.getSkipToFloorIndex());
@@ -1005,7 +1013,7 @@ public final class TowerScheduleAvailabilityTest {
             tower.refreshScheduleBrief(System.currentTimeMillis());
             var brief = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
             assertEquals(21, brief.getTotalStarNum());
-            assertEquals(11, brief.getLastFloorIndex());
+            assertEquals(3, brief.getLastFloorIndex());
         } finally {
             GAME_OPTIONS.tower.orderedScheduleIds = original;
         }
