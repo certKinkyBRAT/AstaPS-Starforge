@@ -3,6 +3,7 @@ package emu.grasscutter.game.world;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.protobuf.UnknownFieldSet;
+import emu.grasscutter.net.proto.MotionStateOuterClass.MotionState;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.packet.Opcodes;
 import emu.grasscutter.server.packet.recv.HandlerTrackGatherMaterialReq;
@@ -32,7 +33,8 @@ class SpecialtyCollectionTest {
                 .setItemId(101233)
                 .setClientParams("CheckForceBack")
                 .addGatherGroupAreaList(SpecialtyMaterialTrackHelper.collectionCircle(
-                        3, new Position(2353.217f, 485.499f, 4687.916f)))
+                        new SpecialtyMaterialTrackHelper.CollectionPoint(3, 1, 1,
+                                new Position(2353.217f, 485.499f, 4687.916f))))
                 .build();
         var fields = UnknownFieldSet.parseFrom(response.toByteArray());
         assertEquals(23761, PacketOpcodes._TrackGatherGroupRefreshNotify);
@@ -103,4 +105,48 @@ class SpecialtyCollectionTest {
         assertEquals(2063, SpecialtyMaterialTrackHelper.parseAuthoredPoint(
                 romaritime.replace("state = 0", "point_type = 2063")).pointType());
     }
+
+    @Test
+    void southernSpecialtiesUseDistinctSpawnIdsAndTheRightMapFloors() throws Exception {
+        var path = Path.of("data/specialty_materials_points.json");
+        assertEquals(-1L, Files.mismatch(path, Path.of("src/main/resources/defaults").resolve(path)));
+        var ids = new java.util.HashSet<Integer>();
+        var counts = new java.util.HashMap<Integer, Integer>();
+        var layers = new java.util.HashMap<Integer, Integer>();
+        for (var entry : com.google.gson.JsonParser.parseString(Files.readString(path)).getAsJsonArray()) {
+            var row = entry.getAsJsonObject();
+            int id = row.get("id").getAsInt();
+            assertTrue(ids.add(id));
+            int item = row.get("itemId").getAsInt();
+            if (item != 101273 && item != 101274) continue;
+            int layer = row.get("groundLayer").getAsInt();
+            counts.merge(item, 1, Integer::sum);
+            layers.merge(layer, 1, Integer::sum);
+            var pos = new Position(row.get("x").getAsFloat(), row.get("y").getAsFloat(), row.get("z").getAsFloat());
+            var ep = new NodKraiExploreSpawnHelper.ExplorePoint(id, row.get("kind").getAsString(),
+                    row.get("gadgetId").getAsInt(), row.get("pointType").getAsInt(), item, null, pos, layer);
+            assertEquals(item == 101273 ? 73154141 : 73154140, ep.gadgetId);
+            assertEquals(item == 101273 ? 2129 : 2128, ep.pointType);
+            assertTrue(NodKraiExploreSpawnHelper.inSouthernSpecialtyArea(pos));
+            assertTrue(NodKraiExploreSpawnHelper.nearGroundSite(ep, pos));
+            assertFalse(NodKraiExploreSpawnHelper.nearGroundSite(ep, pos.clone().setY(layer == 0 ? -335 : 175)));
+            assertFalse(NodKraiExploreSpawnHelper.nearGroundSite(ep, pos.clone().setX(pos.getX() + 10)));
+            var point = new SpecialtyMaterialTrackHelper.CollectionPoint(
+                    3, NodKraiExploreSpawnHelper.specialtyGroupId(id), id, pos, layer);
+            assertEquals(layer, SpecialtyMaterialTrackHelper.collectionCircle(point).getMapLayerId());
+        }
+        assertEquals(java.util.Map.of(101273, 79, 101274, 75), counts);
+        assertEquals(java.util.Map.of(0, 60, 2901, 61, 3302, 19, 3303, 14), layers);
+    }
+
+    @Test
+    void southernSitesOnlySampleGroundedMotion() {
+        assertTrue(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_RUN));
+        assertTrue(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_STANDBY));
+        assertFalse(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_FLY));
+        assertFalse(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_DROP));
+        assertFalse(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_CLIMB));
+        assertFalse(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_JUMP));
+    }
+
 }

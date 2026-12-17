@@ -13,6 +13,7 @@ import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.net.proto.MotionStateOuterClass.MotionState;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketMonsterForceAlertNotify;
 import emu.grasscutter.scripts.data.SceneGadget;
@@ -211,6 +212,8 @@ public final class NodKraiExploreSpawnHelper {
         public final int itemId;
         public final String sourceRegion;
         public final Position pos;
+        // Nonnegative only for map locations without surveyed ground elevation.
+        final int groundLayer;
 
         public ExplorePoint(int id, String kind, int gadgetId, int pointType, Position pos) {
             this(id, kind, gadgetId, pointType, 0, pos);
@@ -229,6 +232,12 @@ public final class NodKraiExploreSpawnHelper {
                 int itemId,
                 String sourceRegion,
                 Position pos) {
+            this(id, kind, gadgetId, pointType, itemId, sourceRegion, pos, -1);
+        }
+
+        ExplorePoint(int id, String kind, int gadgetId, int pointType, int itemId,
+                String sourceRegion, Position pos, int groundLayer) {
+            this.groundLayer = groundLayer;
             this.id = id;
             this.kind = kind;
             this.gadgetId = gadgetId;
@@ -285,7 +294,8 @@ public final class NodKraiExploreSpawnHelper {
                                 new Position(
                                         o.get("x").getAsFloat(),
                                         o.get("y").getAsFloat(),
-                                        o.get("z").getAsFloat())));
+                                        o.get("z").getAsFloat()),
+                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : -1));
             }
         } catch (Exception e) {
             Grasscutter.getLogger()
@@ -452,21 +462,23 @@ public final class NodKraiExploreSpawnHelper {
         long now = System.currentTimeMillis();
         for (Player player : scene.getPlayers()) {
             if (player == null || player.getPosition() == null) continue;
+            Position ppos = player.getPosition();
+            boolean southernSites = inSouthernSpecialtyArea(ppos);
             Long last = lastCheckMs.get(player.getUid());
-            if (last != null && now - last < CHECK_INTERVAL_MS) continue;
+            if (last != null && now - last < (southernSites ? 500L : CHECK_INTERVAL_MS)) continue;
             lastCheckMs.put(player.getUid(), now);
 
-            Position ppos = player.getPosition();
-            // Nod-Krai (north) or Snezhnaya band
-            if (!inExploreBand(ppos)) continue;
+            if (!southernSites && !inExploreBand(ppos)) continue;
 
             for (ExplorePoint ep : points) {
                 try {
-                    double d = ppos.computeDistance(ep.pos);
-                    if (d > LEAVE_DIST) {
+                    if (ep.groundLayer >= 0) {
+                        if (!southernSites || !nearGroundSite(ep, ppos)) continue;
+                        var avatar = player.getTeamManager().getCurrentAvatarEntity();
+                        if (avatar == null || !grounded(avatar.getMotionState())) continue;
+                    } else if (ppos.computeDistance(ep.pos) > NEAR_DIST) {
                         continue;
                     }
-                    if (d > NEAR_DIST) continue;
 
                     boolean specialty = OpenWorldSpawnHelper.isLocalSpecialty(ep.itemId);
                     if (specialty
@@ -482,7 +494,7 @@ public final class NodKraiExploreSpawnHelper {
                         continue;
                     }
 
-                    if (hasAlive(scene, ep)) {
+                    if (hasAlive(scene, ep, ppos)) {
                         held.add(ep.id);
                         ensureGuards(scene, ep, player);
                         continue;
@@ -886,7 +898,43 @@ public final class NodKraiExploreSpawnHelper {
         }
     }
 
-    private static boolean hasAlive(Scene scene, ExplorePoint ep) {
+    // The map supplies X/Z and floor only. The saved Y is a floor reference for
+    // distance sorting. Sample actual elevation only on foot, close to the point.
+    static boolean inSouthernSpecialtyArea(Position pos) {
+        return pos.getX() >= 9650 && pos.getX() <= 10800
+                && pos.getZ() >= 3650 && pos.getZ() <= 4550;
+    }
+
+    static boolean nearGroundSite(ExplorePoint ep, Position pos) {
+        float dx = ep.pos.getX() - pos.getX();
+        float dz = ep.pos.getZ() - pos.getZ();
+        if (dx * dx + dz * dz > 64) return false;
+        // Waypoints and camps put the surface near +175, the Grotto near -75,
+        // the Waterway near -137 and underground Novokitezhgrad at -310 to -450.
+        float y = pos.getY();
+        return switch (ep.groundLayer) {
+            case 0 -> y >= 50 && y < 400;
+            case 3302 -> y >= -130 && y < 50;
+            case 3303 -> y >= -260 && y < -90;
+            case 2901 -> y >= -480 && y < -230;
+            default -> false;
+        };
+    }
+
+    static boolean grounded(MotionState state) {
+        if (state == null) return false;
+        return switch (state) {
+            case MotionState_MOTION_STANDBY, MotionState_MOTION_STANDBY_MOVE,
+                    MotionState_MOTION_WALK, MotionState_MOTION_RUN, MotionState_MOTION_DASH,
+                    MotionState_MOTION_DANGER_STANDBY, MotionState_MOTION_DANGER_STANDBY_MOVE,
+                    MotionState_MOTION_DANGER_WALK, MotionState_MOTION_DANGER_RUN,
+                    MotionState_MOTION_DANGER_DASH, MotionState_MOTION_FIGHT,
+                    MotionState_MOTION_GO_UPSTAIRS -> true;
+            default -> false;
+        };
+    }
+
+    private static boolean hasAlive(Scene scene, ExplorePoint ep, Position playerPos) {
         int wantGroup = SYNTH_GROUP_BASE + ep.id;
         int wantGadget = resolveGadgetId(ep.gadgetId);
         for (GameEntity ge : scene.getEntities().values()) {
@@ -895,6 +943,13 @@ public final class NodKraiExploreSpawnHelper {
             if (!eg.isAlive()) continue;
             if (eg.getGroupId() == wantGroup
                     && (eg.getGadgetId() == wantGadget || eg.getGadgetId() == ep.gadgetId)) {
+                // Correct a steep slope once the player reaches the plant.
+                if (ep.groundLayer >= 0
+                        && Math.abs(eg.getPosition().getY() - playerPos.getY()) > 1.5f
+                        && Math.hypot(ep.pos.getX() - playerPos.getX(), ep.pos.getZ() - playerPos.getZ()) < 2) {
+                    scene.removeEntity(eg, VisionType.VisionType_VISION_REMOVE);
+                    return false;
+                }
                 return true;
             }
         }
@@ -944,6 +999,7 @@ public final class NodKraiExploreSpawnHelper {
 
     private static void spawnOne(Scene scene, ExplorePoint ep, Player player) {
         Position pos = ep.pos.clone();
+        if (ep.groundLayer >= 0) pos.setY(player.getPosition().getY());
         Position rot = new Position(0.0f, 0.0f, 0.0f);
         int gadgetId = resolveGadgetId(ep.gadgetId);
         EntityGadget gadget = new EntityGadget(scene, gadgetId, pos, rot);

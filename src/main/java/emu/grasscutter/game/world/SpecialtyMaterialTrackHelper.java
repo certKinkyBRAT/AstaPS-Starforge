@@ -87,7 +87,11 @@ public final class SpecialtyMaterialTrackHelper {
     private static final String LEGACY_PREFIX = "mat:";
     private static volatile Map<Integer, List<CollectionPoint>> byItemId;
 
-    record CollectionPoint(int sceneId, int groupId, int configId, Position position) {
+    record CollectionPoint(int sceneId, int groupId, int configId, Position position, int mapLayerId) {
+        CollectionPoint(int sceneId, int groupId, int configId, Position position) {
+            this(sceneId, groupId, configId, position, 0);
+        }
+
         PointLocation location() {
             return new PointLocation(
                     sceneId,
@@ -178,7 +182,7 @@ public final class SpecialtyMaterialTrackHelper {
                 .setClientParams(source);
         for (var point : points) {
             if (isAvailable.test(point)) {
-                response.addGatherGroupAreaList(collectionCircle(point.sceneId(), point.position()));
+                response.addGatherGroupAreaList(collectionCircle(point));
             }
         }
         return response.build();
@@ -190,11 +194,13 @@ public final class SpecialtyMaterialTrackHelper {
         return itemId != ROMARITIME_FLOWER;
     }
 
-    static _GatherGroupArea collectionCircle(int sceneId, Position position) {
+    static _GatherGroupArea collectionCircle(CollectionPoint point) {
+        var position = point.position();
         // Each area represents one available spawn. VectorPlane uses world X and Z.
         return _GatherGroupArea.newBuilder()
                 .setItemCount(1)
-                .setSceneId(sceneId)
+                .setSceneId(point.sceneId())
+                .setMapLayerId(point.mapLayerId())
                 .setRadius(35)
                 .setCenter(VectorPlane.newBuilder().setX(position.getX()).setY(position.getZ()))
                 .build();
@@ -265,7 +271,8 @@ public final class SpecialtyMaterialTrackHelper {
                                                 3,
                                                 NodKraiExploreSpawnHelper.specialtyGroupId(id),
                                                 id,
-                                                new Position(x, y, z)));
+                                                new Position(x, y, z),
+                                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : 0));
                     }
                 }
             } catch (Throwable t) {
@@ -331,6 +338,10 @@ public final class SpecialtyMaterialTrackHelper {
                 return "Icegrass";
             case 101269:
                 return "Pine Amber";
+            case 101273:
+                return "Fairy Wormwood";
+            case 101274:
+                return "Kristallfold";
             case 101231:
                 return "Clearwater Grass";
             case 101232:
@@ -384,6 +395,8 @@ public final class SpecialtyMaterialTrackHelper {
         aliases.put("icelea", 101268);
         aliases.put("pineamber", 101269);
         aliases.put("pine", 101269);
+        aliases.put("fairy wormwood", 101273);
+        aliases.put("kristallfold", 101274);
         Integer id = aliases.get(t);
         if (id != null) return id;
         for (Map.Entry<String, Integer> e : aliases.entrySet()) {
