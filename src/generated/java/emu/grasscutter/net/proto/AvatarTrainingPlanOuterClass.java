@@ -31,62 +31,58 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       com.google.protobuf.MessageOrBuilder {
 
     /**
+     * <code>uint32 weapon_level = 1;</code>
+     * @return The weaponLevel.
+     */
+    int getWeaponLevel();
+
+    /**
+     * <code>uint32 avatar_level = 2;</code>
+     * @return The avatarLevel.
+     */
+    int getAvatarLevel();
+
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @return A list containing the skillLevelList.
+     */
+    java.util.List<java.lang.Integer> getSkillLevelListList();
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @return The count of skillLevelList.
+     */
+    int getSkillLevelListCount();
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @param index The index of the element to return.
+     * @return The skillLevelList at the given index.
+     */
+    int getSkillLevelList(int index);
+
+    /**
      * <code>uint32 avatar_id = 8;</code>
      * @return The avatarId.
      */
     int getAvatarId();
 
     /**
-     * <code>uint32 avatar_level = 4;</code>
-     * @return The avatarLevel.
-     */
-    int getAvatarLevel();
-
-    /**
-     * <code>uint32 weapon_level = 12;</code>
-     * @return The weaponLevel.
-     */
-    int getWeaponLevel();
-
-    /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @return A list containing the skillIdList.
      */
     java.util.List<java.lang.Integer> getSkillIdListList();
     /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @return The count of skillIdList.
      */
     int getSkillIdListCount();
     /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @param index The index of the element to return.
      * @return The skillIdList at the given index.
      */
     int getSkillIdList(int index);
-
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @return A list containing the skillLevelList.
-     */
-    java.util.List<java.lang.Integer> getSkillLevelListList();
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @return The count of skillLevelList.
-     */
-    int getSkillLevelListCount();
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @param index The index of the element to return.
-     * @return The skillLevelList at the given index.
-     */
-    int getSkillLevelList(int index);
   }
   /**
-   * <pre>
-   * OSREL 7.2 PJFKKPNELJI, shared by the single edit and full list.
-   * </pre>
-   *
    * Protobuf type {@code AvatarTrainingPlan}
    */
   public static final class AvatarTrainingPlan extends
@@ -108,8 +104,8 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       super(builder);
     }
     private AvatarTrainingPlan() {
-      skillIdList_ = emptyIntList();
       skillLevelList_ = emptyIntList();
+      skillIdList_ = emptyIntList();
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
@@ -130,6 +126,58 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
               emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.class, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder.class);
     }
 
+    public static final int WEAPON_LEVEL_FIELD_NUMBER = 1;
+    private int weaponLevel_ = 0;
+    /**
+     * <code>uint32 weapon_level = 1;</code>
+     * @return The weaponLevel.
+     */
+    @java.lang.Override
+    public int getWeaponLevel() {
+      return weaponLevel_;
+    }
+
+    public static final int AVATAR_LEVEL_FIELD_NUMBER = 2;
+    private int avatarLevel_ = 0;
+    /**
+     * <code>uint32 avatar_level = 2;</code>
+     * @return The avatarLevel.
+     */
+    @java.lang.Override
+    public int getAvatarLevel() {
+      return avatarLevel_;
+    }
+
+    public static final int SKILL_LEVEL_LIST_FIELD_NUMBER = 7;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.Internal.IntList skillLevelList_ =
+        emptyIntList();
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @return A list containing the skillLevelList.
+     */
+    @java.lang.Override
+    public java.util.List<java.lang.Integer>
+        getSkillLevelListList() {
+      return skillLevelList_;
+    }
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @return The count of skillLevelList.
+     */
+    public int getSkillLevelListCount() {
+      return skillLevelList_.size();
+    }
+    /**
+     * <code>repeated uint32 skill_level_list = 7;</code>
+     * @param index The index of the element to return.
+     * @return The skillLevelList at the given index.
+     */
+    public int getSkillLevelList(int index) {
+      return skillLevelList_.getInt(index);
+    }
+    private int skillLevelListMemoizedSerializedSize = -1;
+
     public static final int AVATAR_ID_FIELD_NUMBER = 8;
     private int avatarId_ = 0;
     /**
@@ -141,34 +189,12 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       return avatarId_;
     }
 
-    public static final int AVATAR_LEVEL_FIELD_NUMBER = 4;
-    private int avatarLevel_ = 0;
-    /**
-     * <code>uint32 avatar_level = 4;</code>
-     * @return The avatarLevel.
-     */
-    @java.lang.Override
-    public int getAvatarLevel() {
-      return avatarLevel_;
-    }
-
-    public static final int WEAPON_LEVEL_FIELD_NUMBER = 12;
-    private int weaponLevel_ = 0;
-    /**
-     * <code>uint32 weapon_level = 12;</code>
-     * @return The weaponLevel.
-     */
-    @java.lang.Override
-    public int getWeaponLevel() {
-      return weaponLevel_;
-    }
-
-    public static final int SKILL_ID_LIST_FIELD_NUMBER = 2;
+    public static final int SKILL_ID_LIST_FIELD_NUMBER = 9;
     @SuppressWarnings("serial")
     private com.google.protobuf.Internal.IntList skillIdList_ =
         emptyIntList();
     /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @return A list containing the skillIdList.
      */
     @java.lang.Override
@@ -177,14 +203,14 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       return skillIdList_;
     }
     /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @return The count of skillIdList.
      */
     public int getSkillIdListCount() {
       return skillIdList_.size();
     }
     /**
-     * <code>repeated uint32 skill_id_list = 2;</code>
+     * <code>repeated uint32 skill_id_list = 9;</code>
      * @param index The index of the element to return.
      * @return The skillIdList at the given index.
      */
@@ -192,36 +218,6 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       return skillIdList_.getInt(index);
     }
     private int skillIdListMemoizedSerializedSize = -1;
-
-    public static final int SKILL_LEVEL_LIST_FIELD_NUMBER = 15;
-    @SuppressWarnings("serial")
-    private com.google.protobuf.Internal.IntList skillLevelList_ =
-        emptyIntList();
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @return A list containing the skillLevelList.
-     */
-    @java.lang.Override
-    public java.util.List<java.lang.Integer>
-        getSkillLevelListList() {
-      return skillLevelList_;
-    }
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @return The count of skillLevelList.
-     */
-    public int getSkillLevelListCount() {
-      return skillLevelList_.size();
-    }
-    /**
-     * <code>repeated uint32 skill_level_list = 15;</code>
-     * @param index The index of the element to return.
-     * @return The skillLevelList at the given index.
-     */
-    public int getSkillLevelList(int index) {
-      return skillLevelList_.getInt(index);
-    }
-    private int skillLevelListMemoizedSerializedSize = -1;
 
     private byte memoizedIsInitialized = -1;
     @java.lang.Override
@@ -238,58 +234,40 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       getSerializedSize();
-      if (getSkillIdListList().size() > 0) {
-        output.writeUInt32NoTag(18);
-        output.writeUInt32NoTag(skillIdListMemoizedSerializedSize);
-      }
-      for (int i = 0; i < skillIdList_.size(); i++) {
-        output.writeUInt32NoTag(skillIdList_.getInt(i));
+      if (weaponLevel_ != 0) {
+        output.writeUInt32(1, weaponLevel_);
       }
       if (avatarLevel_ != 0) {
-        output.writeUInt32(4, avatarLevel_);
-      }
-      if (avatarId_ != 0) {
-        output.writeUInt32(8, avatarId_);
-      }
-      if (weaponLevel_ != 0) {
-        output.writeUInt32(12, weaponLevel_);
+        output.writeUInt32(2, avatarLevel_);
       }
       if (getSkillLevelListList().size() > 0) {
-        output.writeUInt32NoTag(122);
+        output.writeUInt32NoTag(58);
         output.writeUInt32NoTag(skillLevelListMemoizedSerializedSize);
       }
       for (int i = 0; i < skillLevelList_.size(); i++) {
         output.writeUInt32NoTag(skillLevelList_.getInt(i));
       }
+      if (avatarId_ != 0) {
+        output.writeUInt32(8, avatarId_);
+      }
+      if (getSkillIdListList().size() > 0) {
+        output.writeUInt32NoTag(74);
+        output.writeUInt32NoTag(skillIdListMemoizedSerializedSize);
+      }
+      for (int i = 0; i < skillIdList_.size(); i++) {
+        output.writeUInt32NoTag(skillIdList_.getInt(i));
+      }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
       int size = 0;
-      {
-        int dataSize = 0;
-        for (int i = 0; i < skillIdList_.size(); i++) {
-          dataSize += com.google.protobuf.CodedOutputStream
-            .computeUInt32SizeNoTag(skillIdList_.getInt(i));
-        }
-        size += dataSize;
-        if (!getSkillIdListList().isEmpty()) {
-          size += 1;
-          size += com.google.protobuf.CodedOutputStream
-              .computeInt32SizeNoTag(dataSize);
-        }
-        skillIdListMemoizedSerializedSize = dataSize;
+      if (weaponLevel_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(1, weaponLevel_);
       }
       if (avatarLevel_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(4, avatarLevel_);
-      }
-      if (avatarId_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(8, avatarId_);
-      }
-      if (weaponLevel_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(12, weaponLevel_);
+          .computeUInt32Size(2, avatarLevel_);
       }
       {
         int dataSize = 0;
@@ -304,6 +282,24 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
               .computeInt32SizeNoTag(dataSize);
         }
         skillLevelListMemoizedSerializedSize = dataSize;
+      }
+      if (avatarId_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(8, avatarId_);
+      }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < skillIdList_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeUInt32SizeNoTag(skillIdList_.getInt(i));
+        }
+        size += dataSize;
+        if (!getSkillIdListList().isEmpty()) {
+          size += 1;
+          size += com.google.protobuf.CodedOutputStream
+              .computeInt32SizeNoTag(dataSize);
+        }
+        skillIdListMemoizedSerializedSize = dataSize;
       }
       return size;
     }
@@ -329,16 +325,16 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       }
       emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan other = (emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan) obj;
 
-      if (getAvatarId()
-          != other.getAvatarId()) return false;
-      if (getAvatarLevel()
-          != other.getAvatarLevel()) return false;
       if (getWeaponLevel()
           != other.getWeaponLevel()) return false;
-      if (!getSkillIdListList()
-          .equals(other.getSkillIdListList())) return false;
+      if (getAvatarLevel()
+          != other.getAvatarLevel()) return false;
       if (!getSkillLevelListList()
           .equals(other.getSkillLevelListList())) return false;
+      if (getAvatarId()
+          != other.getAvatarId()) return false;
+      if (!getSkillIdListList()
+          .equals(other.getSkillIdListList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -350,19 +346,19 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + AVATAR_ID_FIELD_NUMBER;
-      hash = (53 * hash) + getAvatarId();
-      hash = (37 * hash) + AVATAR_LEVEL_FIELD_NUMBER;
-      hash = (53 * hash) + getAvatarLevel();
       hash = (37 * hash) + WEAPON_LEVEL_FIELD_NUMBER;
       hash = (53 * hash) + getWeaponLevel();
-      if (getSkillIdListCount() > 0) {
-        hash = (37 * hash) + SKILL_ID_LIST_FIELD_NUMBER;
-        hash = (53 * hash) + getSkillIdListList().hashCode();
-      }
+      hash = (37 * hash) + AVATAR_LEVEL_FIELD_NUMBER;
+      hash = (53 * hash) + getAvatarLevel();
       if (getSkillLevelListCount() > 0) {
         hash = (37 * hash) + SKILL_LEVEL_LIST_FIELD_NUMBER;
         hash = (53 * hash) + getSkillLevelListList().hashCode();
+      }
+      hash = (37 * hash) + AVATAR_ID_FIELD_NUMBER;
+      hash = (53 * hash) + getAvatarId();
+      if (getSkillIdListCount() > 0) {
+        hash = (37 * hash) + SKILL_ID_LIST_FIELD_NUMBER;
+        hash = (53 * hash) + getSkillIdListList().hashCode();
       }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
@@ -462,10 +458,6 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       return builder;
     }
     /**
-     * <pre>
-     * OSREL 7.2 PJFKKPNELJI, shared by the single edit and full list.
-     * </pre>
-     *
      * Protobuf type {@code AvatarTrainingPlan}
      */
     public static final class Builder extends
@@ -499,11 +491,11 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
-        avatarId_ = 0;
-        avatarLevel_ = 0;
         weaponLevel_ = 0;
-        skillIdList_ = emptyIntList();
+        avatarLevel_ = 0;
         skillLevelList_ = emptyIntList();
+        avatarId_ = 0;
+        skillIdList_ = emptyIntList();
         return this;
       }
 
@@ -538,21 +530,21 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       private void buildPartial0(emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.avatarId_ = avatarId_;
+          result.weaponLevel_ = weaponLevel_;
         }
         if (((from_bitField0_ & 0x00000002) != 0)) {
           result.avatarLevel_ = avatarLevel_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.weaponLevel_ = weaponLevel_;
-        }
-        if (((from_bitField0_ & 0x00000008) != 0)) {
-          skillIdList_.makeImmutable();
-          result.skillIdList_ = skillIdList_;
-        }
-        if (((from_bitField0_ & 0x00000010) != 0)) {
           skillLevelList_.makeImmutable();
           result.skillLevelList_ = skillLevelList_;
+        }
+        if (((from_bitField0_ & 0x00000008) != 0)) {
+          result.avatarId_ = avatarId_;
+        }
+        if (((from_bitField0_ & 0x00000010) != 0)) {
+          skillIdList_.makeImmutable();
+          result.skillIdList_ = skillIdList_;
         }
       }
 
@@ -568,34 +560,34 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
 
       public Builder mergeFrom(emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan other) {
         if (other == emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.getDefaultInstance()) return this;
-        if (other.getAvatarId() != 0) {
-          setAvatarId(other.getAvatarId());
-        }
-        if (other.getAvatarLevel() != 0) {
-          setAvatarLevel(other.getAvatarLevel());
-        }
         if (other.getWeaponLevel() != 0) {
           setWeaponLevel(other.getWeaponLevel());
         }
-        if (!other.skillIdList_.isEmpty()) {
-          if (skillIdList_.isEmpty()) {
-            skillIdList_ = other.skillIdList_;
-            skillIdList_.makeImmutable();
-            bitField0_ |= 0x00000008;
-          } else {
-            ensureSkillIdListIsMutable();
-            skillIdList_.addAll(other.skillIdList_);
-          }
-          onChanged();
+        if (other.getAvatarLevel() != 0) {
+          setAvatarLevel(other.getAvatarLevel());
         }
         if (!other.skillLevelList_.isEmpty()) {
           if (skillLevelList_.isEmpty()) {
             skillLevelList_ = other.skillLevelList_;
             skillLevelList_.makeImmutable();
-            bitField0_ |= 0x00000010;
+            bitField0_ |= 0x00000004;
           } else {
             ensureSkillLevelListIsMutable();
             skillLevelList_.addAll(other.skillLevelList_);
+          }
+          onChanged();
+        }
+        if (other.getAvatarId() != 0) {
+          setAvatarId(other.getAvatarId());
+        }
+        if (!other.skillIdList_.isEmpty()) {
+          if (skillIdList_.isEmpty()) {
+            skillIdList_ = other.skillIdList_;
+            skillIdList_.makeImmutable();
+            bitField0_ |= 0x00000010;
+          } else {
+            ensureSkillIdListIsMutable();
+            skillIdList_.addAll(other.skillIdList_);
           }
           onChanged();
         }
@@ -623,44 +615,23 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
               case 0:
                 done = true;
                 break;
+              case 8: {
+                weaponLevel_ = input.readUInt32();
+                bitField0_ |= 0x00000001;
+                break;
+              } // case 8
               case 16: {
-                int v = input.readUInt32();
-                ensureSkillIdListIsMutable();
-                skillIdList_.addInt(v);
-                break;
-              } // case 16
-              case 18: {
-                int length = input.readRawVarint32();
-                int limit = input.pushLimit(length);
-                ensureSkillIdListIsMutable();
-                while (input.getBytesUntilLimit() > 0) {
-                  skillIdList_.addInt(input.readUInt32());
-                }
-                input.popLimit(limit);
-                break;
-              } // case 18
-              case 32: {
                 avatarLevel_ = input.readUInt32();
                 bitField0_ |= 0x00000002;
                 break;
-              } // case 32
-              case 64: {
-                avatarId_ = input.readUInt32();
-                bitField0_ |= 0x00000001;
-                break;
-              } // case 64
-              case 96: {
-                weaponLevel_ = input.readUInt32();
-                bitField0_ |= 0x00000004;
-                break;
-              } // case 96
-              case 120: {
+              } // case 16
+              case 56: {
                 int v = input.readUInt32();
                 ensureSkillLevelListIsMutable();
                 skillLevelList_.addInt(v);
                 break;
-              } // case 120
-              case 122: {
+              } // case 56
+              case 58: {
                 int length = input.readRawVarint32();
                 int limit = input.pushLimit(length);
                 ensureSkillLevelListIsMutable();
@@ -669,7 +640,28 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
                 }
                 input.popLimit(limit);
                 break;
-              } // case 122
+              } // case 58
+              case 64: {
+                avatarId_ = input.readUInt32();
+                bitField0_ |= 0x00000008;
+                break;
+              } // case 64
+              case 72: {
+                int v = input.readUInt32();
+                ensureSkillIdListIsMutable();
+                skillIdList_.addInt(v);
+                break;
+              } // case 72
+              case 74: {
+                int length = input.readRawVarint32();
+                int limit = input.pushLimit(length);
+                ensureSkillIdListIsMutable();
+                while (input.getBytesUntilLimit() > 0) {
+                  skillIdList_.addInt(input.readUInt32());
+                }
+                input.popLimit(limit);
+                break;
+              } // case 74
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -686,6 +678,154 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
         return this;
       }
       private int bitField0_;
+
+      private int weaponLevel_ ;
+      /**
+       * <code>uint32 weapon_level = 1;</code>
+       * @return The weaponLevel.
+       */
+      @java.lang.Override
+      public int getWeaponLevel() {
+        return weaponLevel_;
+      }
+      /**
+       * <code>uint32 weapon_level = 1;</code>
+       * @param value The weaponLevel to set.
+       * @return This builder for chaining.
+       */
+      public Builder setWeaponLevel(int value) {
+
+        weaponLevel_ = value;
+        bitField0_ |= 0x00000001;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>uint32 weapon_level = 1;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearWeaponLevel() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        weaponLevel_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int avatarLevel_ ;
+      /**
+       * <code>uint32 avatar_level = 2;</code>
+       * @return The avatarLevel.
+       */
+      @java.lang.Override
+      public int getAvatarLevel() {
+        return avatarLevel_;
+      }
+      /**
+       * <code>uint32 avatar_level = 2;</code>
+       * @param value The avatarLevel to set.
+       * @return This builder for chaining.
+       */
+      public Builder setAvatarLevel(int value) {
+
+        avatarLevel_ = value;
+        bitField0_ |= 0x00000002;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>uint32 avatar_level = 2;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearAvatarLevel() {
+        bitField0_ = (bitField0_ & ~0x00000002);
+        avatarLevel_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private com.google.protobuf.Internal.IntList skillLevelList_ = emptyIntList();
+      private void ensureSkillLevelListIsMutable() {
+        if (!skillLevelList_.isModifiable()) {
+          skillLevelList_ = makeMutableCopy(skillLevelList_);
+        }
+        bitField0_ |= 0x00000004;
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @return A list containing the skillLevelList.
+       */
+      public java.util.List<java.lang.Integer>
+          getSkillLevelListList() {
+        skillLevelList_.makeImmutable();
+        return skillLevelList_;
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @return The count of skillLevelList.
+       */
+      public int getSkillLevelListCount() {
+        return skillLevelList_.size();
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @param index The index of the element to return.
+       * @return The skillLevelList at the given index.
+       */
+      public int getSkillLevelList(int index) {
+        return skillLevelList_.getInt(index);
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @param index The index to set the value at.
+       * @param value The skillLevelList to set.
+       * @return This builder for chaining.
+       */
+      public Builder setSkillLevelList(
+          int index, int value) {
+
+        ensureSkillLevelListIsMutable();
+        skillLevelList_.setInt(index, value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @param value The skillLevelList to add.
+       * @return This builder for chaining.
+       */
+      public Builder addSkillLevelList(int value) {
+
+        ensureSkillLevelListIsMutable();
+        skillLevelList_.addInt(value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @param values The skillLevelList to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllSkillLevelList(
+          java.lang.Iterable<? extends java.lang.Integer> values) {
+        ensureSkillLevelListIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, skillLevelList_);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated uint32 skill_level_list = 7;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearSkillLevelList() {
+        skillLevelList_ = emptyIntList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
 
       private int avatarId_ ;
       /**
@@ -704,7 +844,7 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
       public Builder setAvatarId(int value) {
 
         avatarId_ = value;
-        bitField0_ |= 0x00000001;
+        bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
@@ -713,72 +853,8 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
        * @return This builder for chaining.
        */
       public Builder clearAvatarId() {
-        bitField0_ = (bitField0_ & ~0x00000001);
+        bitField0_ = (bitField0_ & ~0x00000008);
         avatarId_ = 0;
-        onChanged();
-        return this;
-      }
-
-      private int avatarLevel_ ;
-      /**
-       * <code>uint32 avatar_level = 4;</code>
-       * @return The avatarLevel.
-       */
-      @java.lang.Override
-      public int getAvatarLevel() {
-        return avatarLevel_;
-      }
-      /**
-       * <code>uint32 avatar_level = 4;</code>
-       * @param value The avatarLevel to set.
-       * @return This builder for chaining.
-       */
-      public Builder setAvatarLevel(int value) {
-
-        avatarLevel_ = value;
-        bitField0_ |= 0x00000002;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>uint32 avatar_level = 4;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearAvatarLevel() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        avatarLevel_ = 0;
-        onChanged();
-        return this;
-      }
-
-      private int weaponLevel_ ;
-      /**
-       * <code>uint32 weapon_level = 12;</code>
-       * @return The weaponLevel.
-       */
-      @java.lang.Override
-      public int getWeaponLevel() {
-        return weaponLevel_;
-      }
-      /**
-       * <code>uint32 weapon_level = 12;</code>
-       * @param value The weaponLevel to set.
-       * @return This builder for chaining.
-       */
-      public Builder setWeaponLevel(int value) {
-
-        weaponLevel_ = value;
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>uint32 weapon_level = 12;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearWeaponLevel() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        weaponLevel_ = 0;
         onChanged();
         return this;
       }
@@ -788,10 +864,10 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
         if (!skillIdList_.isModifiable()) {
           skillIdList_ = makeMutableCopy(skillIdList_);
         }
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @return A list containing the skillIdList.
        */
       public java.util.List<java.lang.Integer>
@@ -800,14 +876,14 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
         return skillIdList_;
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @return The count of skillIdList.
        */
       public int getSkillIdListCount() {
         return skillIdList_.size();
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @param index The index of the element to return.
        * @return The skillIdList at the given index.
        */
@@ -815,7 +891,7 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
         return skillIdList_.getInt(index);
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @param index The index to set the value at.
        * @param value The skillIdList to set.
        * @return This builder for chaining.
@@ -825,12 +901,12 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
 
         ensureSkillIdListIsMutable();
         skillIdList_.setInt(index, value);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @param value The skillIdList to add.
        * @return This builder for chaining.
        */
@@ -838,12 +914,12 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
 
         ensureSkillIdListIsMutable();
         skillIdList_.addInt(value);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @param values The skillIdList to add.
        * @return This builder for chaining.
        */
@@ -852,100 +928,16 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
         ensureSkillIdListIsMutable();
         com.google.protobuf.AbstractMessageLite.Builder.addAll(
             values, skillIdList_);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
       /**
-       * <code>repeated uint32 skill_id_list = 2;</code>
+       * <code>repeated uint32 skill_id_list = 9;</code>
        * @return This builder for chaining.
        */
       public Builder clearSkillIdList() {
         skillIdList_ = emptyIntList();
-        bitField0_ = (bitField0_ & ~0x00000008);
-        onChanged();
-        return this;
-      }
-
-      private com.google.protobuf.Internal.IntList skillLevelList_ = emptyIntList();
-      private void ensureSkillLevelListIsMutable() {
-        if (!skillLevelList_.isModifiable()) {
-          skillLevelList_ = makeMutableCopy(skillLevelList_);
-        }
-        bitField0_ |= 0x00000010;
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @return A list containing the skillLevelList.
-       */
-      public java.util.List<java.lang.Integer>
-          getSkillLevelListList() {
-        skillLevelList_.makeImmutable();
-        return skillLevelList_;
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @return The count of skillLevelList.
-       */
-      public int getSkillLevelListCount() {
-        return skillLevelList_.size();
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @param index The index of the element to return.
-       * @return The skillLevelList at the given index.
-       */
-      public int getSkillLevelList(int index) {
-        return skillLevelList_.getInt(index);
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @param index The index to set the value at.
-       * @param value The skillLevelList to set.
-       * @return This builder for chaining.
-       */
-      public Builder setSkillLevelList(
-          int index, int value) {
-
-        ensureSkillLevelListIsMutable();
-        skillLevelList_.setInt(index, value);
-        bitField0_ |= 0x00000010;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @param value The skillLevelList to add.
-       * @return This builder for chaining.
-       */
-      public Builder addSkillLevelList(int value) {
-
-        ensureSkillLevelListIsMutable();
-        skillLevelList_.addInt(value);
-        bitField0_ |= 0x00000010;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @param values The skillLevelList to add.
-       * @return This builder for chaining.
-       */
-      public Builder addAllSkillLevelList(
-          java.lang.Iterable<? extends java.lang.Integer> values) {
-        ensureSkillLevelListIsMutable();
-        com.google.protobuf.AbstractMessageLite.Builder.addAll(
-            values, skillLevelList_);
-        bitField0_ |= 0x00000010;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>repeated uint32 skill_level_list = 15;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearSkillLevelList() {
-        skillLevelList_ = emptyIntList();
         bitField0_ = (bitField0_ & ~0x00000010);
         onChanged();
         return this;
@@ -1017,9 +1009,9 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
   static {
     java.lang.String[] descriptorData = {
       "\n\030AvatarTrainingPlan.proto\"\204\001\n\022AvatarTra" +
-      "iningPlan\022\021\n\tavatar_id\030\010 \001(\r\022\024\n\014avatar_l" +
-      "evel\030\004 \001(\r\022\024\n\014weapon_level\030\014 \001(\r\022\025\n\rskil" +
-      "l_id_list\030\002 \003(\r\022\030\n\020skill_level_list\030\017 \003(" +
+      "iningPlan\022\024\n\014weapon_level\030\001 \001(\r\022\024\n\014avata" +
+      "r_level\030\002 \001(\r\022\030\n\020skill_level_list\030\007 \003(\r\022" +
+      "\021\n\tavatar_id\030\010 \001(\r\022\025\n\rskill_id_list\030\t \003(" +
       "\rB\033\n\031emu.grasscutter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
@@ -1031,7 +1023,7 @@ public final class AvatarTrainingPlanOuterClass extends com.google.protobuf.Gene
     internal_static_AvatarTrainingPlan_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_AvatarTrainingPlan_descriptor,
-        new java.lang.String[] { "AvatarId", "AvatarLevel", "WeaponLevel", "SkillIdList", "SkillLevelList", });
+        new java.lang.String[] { "WeaponLevel", "AvatarLevel", "SkillLevelList", "AvatarId", "SkillIdList", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

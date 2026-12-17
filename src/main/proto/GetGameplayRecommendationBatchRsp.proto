@@ -3,12 +3,12 @@ option java_package = "emu.grasscutter.net.proto";
 
 import "GetGameplayRecommendationRsp.proto";
 
-// MMKCGHINFFE
+// CmdId: 9093
 message GetGameplayRecommendationBatchRsp {
-  bool KCHPLNLPHEJ = 1;
-  int32 retcode = 6;
-  uint32 PMLCEACCJEE = 7;
+  bool option_flag = 1;
+  int32 retcode = 9;
+  uint32 source_page = 2;
   uint32 reason = 8;
-  repeated GetGameplayRecommendationRsp responses = 9;
+  repeated GetGameplayRecommendationRsp responses = 6;
   uint32 avatar_id = 12;
 }

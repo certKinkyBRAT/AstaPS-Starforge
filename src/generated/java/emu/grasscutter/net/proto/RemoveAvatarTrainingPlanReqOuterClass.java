@@ -31,12 +31,16 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>uint32 avatar_id = 15;</code>
+     * <code>uint32 avatar_id = 14;</code>
      * @return The avatarId.
      */
     int getAvatarId();
   }
   /**
+   * <pre>
+   * CmdId: 5373
+   * </pre>
+   *
    * Protobuf type {@code RemoveAvatarTrainingPlanReq}
    */
   public static final class RemoveAvatarTrainingPlanReq extends
@@ -78,10 +82,10 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
               emu.grasscutter.net.proto.RemoveAvatarTrainingPlanReqOuterClass.RemoveAvatarTrainingPlanReq.class, emu.grasscutter.net.proto.RemoveAvatarTrainingPlanReqOuterClass.RemoveAvatarTrainingPlanReq.Builder.class);
     }
 
-    public static final int AVATAR_ID_FIELD_NUMBER = 15;
+    public static final int AVATAR_ID_FIELD_NUMBER = 14;
     private int avatarId_ = 0;
     /**
-     * <code>uint32 avatar_id = 15;</code>
+     * <code>uint32 avatar_id = 14;</code>
      * @return The avatarId.
      */
     @java.lang.Override
@@ -104,7 +108,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       if (avatarId_ != 0) {
-        output.writeUInt32(15, avatarId_);
+        output.writeUInt32(14, avatarId_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -112,7 +116,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
       int size = 0;
       if (avatarId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(15, avatarId_);
+          .computeUInt32Size(14, avatarId_);
       }
       return size;
     }
@@ -251,6 +255,10 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
       return builder;
     }
     /**
+     * <pre>
+     * CmdId: 5373
+     * </pre>
+     *
      * Protobuf type {@code RemoveAvatarTrainingPlanReq}
      */
     public static final class Builder extends
@@ -362,11 +370,11 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
               case 0:
                 done = true;
                 break;
-              case 120: {
+              case 112: {
                 avatarId_ = input.readUInt32();
                 bitField0_ |= 0x00000001;
                 break;
-              } // case 120
+              } // case 112
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -386,7 +394,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
 
       private int avatarId_ ;
       /**
-       * <code>uint32 avatar_id = 15;</code>
+       * <code>uint32 avatar_id = 14;</code>
        * @return The avatarId.
        */
       @java.lang.Override
@@ -394,7 +402,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
         return avatarId_;
       }
       /**
-       * <code>uint32 avatar_id = 15;</code>
+       * <code>uint32 avatar_id = 14;</code>
        * @param value The avatarId to set.
        * @return This builder for chaining.
        */
@@ -406,7 +414,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
         return this;
       }
       /**
-       * <code>uint32 avatar_id = 15;</code>
+       * <code>uint32 avatar_id = 14;</code>
        * @return This builder for chaining.
        */
       public Builder clearAvatarId() {
@@ -483,7 +491,7 @@ public final class RemoveAvatarTrainingPlanReqOuterClass extends com.google.prot
     java.lang.String[] descriptorData = {
       "\n!RemoveAvatarTrainingPlanReq.proto\"0\n\033R" +
       "emoveAvatarTrainingPlanReq\022\021\n\tavatar_id\030" +
-      "\017 \001(\rB\033\n\031emu.grasscutter.net.protob\006prot" +
+      "\016 \001(\rB\033\n\031emu.grasscutter.net.protob\006prot" +
       "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor

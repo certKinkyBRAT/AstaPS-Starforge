@@ -78,10 +78,11 @@ The server uses MeChen’s 7.3 command registry. Starforge retains 18 additional
 
 The following features have one or more unbound commands. The server skips network registration and transmission for nonpositive IDs in PacketOpcodes. Tests of local handler logic do not establish client support.
 
-- Avatar training plan edits and updates, saved party presets, and local specialty tracking
+- Saved party presets and local specialty tracking
 - City request acceptance and cancellation, opening the bounty list, and claiming a dungeon entrance first-clear reward
 - Tower result choices, the transmuter guide indicator, artifact auto-lock, deleting artifact set schemes, and the general lock option acknowledgement
-- Batch training recommendations. Individual gameplay and artifact recommendations use the 7.3 messages.
+
+The [Training Guide](training-guide.md) uses the 7.3 recommendation batch, bookmark toggles, plan edit and login snapshot. These six command bindings are Starforge additions to the upstream import.
 
 The upstream registry also leaves UnfreezeGroupLimitNotify unbound. Solved puzzle entrances are included in the next scene point snapshot. Immediate unlock display needs a client check.
 

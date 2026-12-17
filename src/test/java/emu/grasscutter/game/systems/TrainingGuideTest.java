@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.Gson;
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.avatar.AvatarSkillDepotData;
 import emu.grasscutter.data.excels.reliquary.ReliquarySetData;
 import emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
@@ -18,6 +19,7 @@ import emu.grasscutter.net.proto.GameplayRecommendationSkillRequestOuterClass.Ga
 import emu.grasscutter.net.proto.GameplayRecommendationWeaponRequest._GameplayRecommendationWeaponRequest;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
+import java.util.HexFormat;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,9 +27,69 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 final class TrainingGuideTest {
     @Test
+    void replay73PaimonSkillBatch() throws Exception {
+        byte[] wire = java.util.HexFormat.of().parseHex(
+                "5a0d20033896aee2048a1e037099755a0d2003388caee2048a1e0370b16d"
+                + "5a0d20033883aee2048a1e0370ad665a0d2003388faee2048a1e0370dd6f6002");
+        var player = new TestPlayers.TestPlayer(TestPlayers.server(), 10);
+        new ReliquarySystem(player, 73).handle(1182, wire);
+        assertEquals(1, player.sent.size());
+        var packet = player.sent.getFirst();
+        assertEquals(73, PacketHead.parseFrom(packet.getHeader()).getClientSequenceId());
+        var batch = GetGameplayRecommendationBatchRsp.parseFrom(packet.getData());
+        var fields = com.google.protobuf.UnknownFieldSet.parseFrom(packet.getData());
+        assertEquals(List.of(2L), fields.getField(2).getVarintList());
+        assertEquals(4, fields.getField(6).getLengthDelimitedList().size());
+        assertFalse(fields.hasField(9));
+        assertEquals(2, batch.getSourcePage());
+        assertEquals(0, batch.getReason());
+        assertEquals(9093, packet.getOpcode());
+        assertEquals(4, batch.getResponsesCount());
+        int[] expected = {150, 140, 131, 143};
+        for (int i = 0; i < expected.length; i++) {
+            var rsp = batch.getResponses(i);
+            assertEquals(10000000 + expected[i], rsp.getAvatarId());
+            assertEquals(3, rsp.getType());
+            assertEquals(expected[i] * 100 + 1, rsp.getSkillResponse().getSkillDepotId());
+            assertFalse(rsp.getSkillResponse().getSkillIdListList().isEmpty());
+        }
+    }
+
+    @Test
+    void menuSelectionAndFlagsUse73WireFields() throws Exception {
+        var hex = HexFormat.of();
+        assertEquals(1182, PacketOpcodes.GetGameplayRecommendationBatchReq);
+        var request = GetGameplayRecommendationBatchReq.parseFrom(hex.parseHex("28ccade20430015a0060026803"));
+        assertEquals(10000076, request.getAvatarId());
+        assertEquals(1, request.getRequestsCount());
+        assertTrue(request.getOptionFlag());
+        assertEquals(2, request.getSourcePage());
+        assertEquals(3, request.getReason());
+        assertEquals(9093, PacketOpcodes.GetGameplayRecommendationBatchRsp);
+        var response = GetGameplayRecommendationBatchRsp.newBuilder()
+                .setAvatarId(request.getAvatarId()).setReason(request.getReason())
+                .setOptionFlag(request.getOptionFlag()).setSourcePage(request.getSourcePage())
+                .setRetcode(1).addResponses(GetGameplayRecommendationRsp.getDefaultInstance()).build();
+        assertArrayEquals(hex.parseHex("0801100232004003480160ccade204"), response.toByteArray());
+    }
+
+    @Test
+    void unrankedDanicaUsesHerOwnDepotSlots() {
+        var depots = GameData.getAvatarSkillDepotDataMap();
+        var previous = depots.put(14701, new Gson().fromJson(
+                "{\"id\":14701,\"skills\":[11471,11472,0,0],\"energySkill\":11475}", AvatarSkillDepotData.class));
+        try {
+            assertEquals(List.of(11471, 11472, 11475), TrainingGuide.talentSlots(10000147, 14701));
+        } finally {
+            if (previous == null) depots.remove(14701);
+            else depots.put(14701, previous);
+        }
+    }
+
+    @Test
     void replayMenuOpenWithFourPartyMembersAndSelectedCharacterSet() throws Exception {
         var menu = GetGameplayRecommendationBatchReq.newBuilder().setAvatarId(10000076)
-                .setReason(3).setPMLCEACCJEE(3).setKCHPLNLPHEJ(true);
+                .setReason(3).setSourcePage(3).setOptionFlag(true);
         for (int avatar : List.of(10000150, 10000140, 10000076, 10000143)) {
             menu.addRequests(GetGameplayRecommendationReq.newBuilder().setAvatarId(avatar).setType(3)
                     .setSkillRequest(GameplayRecommendationSkillRequest.newBuilder()
@@ -49,8 +111,8 @@ final class TrainingGuideTest {
             var batch = GetGameplayRecommendationBatchRsp.parseFrom(packet.getData());
             assertEquals(10000076, batch.getAvatarId());
             assertEquals(3, batch.getReason());
-            assertEquals(3, batch.getPMLCEACCJEE());
-            assertTrue(batch.getKCHPLNLPHEJ());
+            assertEquals(3, batch.getSourcePage());
+            assertTrue(batch.getOptionFlag());
             assertEquals(5, batch.getResponsesCount());
             var ids = List.of(10000150, 10000140, 10000076, 10000143);
             for (int i = 0; i < ids.size(); i++) {

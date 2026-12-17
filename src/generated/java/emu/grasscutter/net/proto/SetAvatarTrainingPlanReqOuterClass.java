@@ -31,21 +31,25 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      * @return Whether the plan field is set.
      */
     boolean hasPlan();
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      * @return The plan.
      */
     emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan getPlan();
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      */
     emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanOrBuilder();
   }
   /**
+   * <pre>
+   * CmdId: 4539
+   * </pre>
+   *
    * Protobuf type {@code SetAvatarTrainingPlanReq}
    */
   public static final class SetAvatarTrainingPlanReq extends
@@ -88,10 +92,10 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
     }
 
     private int bitField0_;
-    public static final int PLAN_FIELD_NUMBER = 9;
+    public static final int PLAN_FIELD_NUMBER = 1;
     private emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan plan_;
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      * @return Whether the plan field is set.
      */
     @java.lang.Override
@@ -99,7 +103,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       return ((bitField0_ & 0x00000001) != 0);
     }
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      * @return The plan.
      */
     @java.lang.Override
@@ -107,7 +111,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       return plan_ == null ? emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.getDefaultInstance() : plan_;
     }
     /**
-     * <code>.AvatarTrainingPlan plan = 9;</code>
+     * <code>.AvatarTrainingPlan plan = 1;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanOrBuilder() {
@@ -129,7 +133,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       if (((bitField0_ & 0x00000001) != 0)) {
-        output.writeMessage(9, getPlan());
+        output.writeMessage(1, getPlan());
       }
       getUnknownFields().writeTo(output);
     }
@@ -137,7 +141,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       int size = 0;
       if (((bitField0_ & 0x00000001) != 0)) {
         size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(9, getPlan());
+          .computeMessageSize(1, getPlan());
       }
       return size;
     }
@@ -281,6 +285,10 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       return builder;
     }
     /**
+     * <pre>
+     * CmdId: 4539
+     * </pre>
+     *
      * Protobuf type {@code SetAvatarTrainingPlanReq}
      */
     public static final class Builder extends
@@ -407,13 +415,13 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
               case 0:
                 done = true;
                 break;
-              case 74: {
+              case 10: {
                 input.readMessage(
                     internalGetPlanFieldBuilder().getBuilder(),
                     extensionRegistry);
                 bitField0_ |= 0x00000001;
                 break;
-              } // case 74
+              } // case 10
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -435,14 +443,14 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
       private com.google.protobuf.SingleFieldBuilder<
           emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> planBuilder_;
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        * @return Whether the plan field is set.
        */
       public boolean hasPlan() {
         return ((bitField0_ & 0x00000001) != 0);
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        * @return The plan.
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan getPlan() {
@@ -453,7 +461,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         }
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public Builder setPlan(emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan value) {
         if (planBuilder_ == null) {
@@ -467,7 +475,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         return this;
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public Builder setPlan(
           emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder builderForValue) {
@@ -481,7 +489,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         return this;
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public Builder mergePlan(emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan value) {
         if (planBuilder_ == null) {
@@ -502,7 +510,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         return this;
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public Builder clearPlan() {
         bitField0_ = (bitField0_ & ~0x00000001);
@@ -515,7 +523,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         return this;
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder getPlanBuilder() {
         bitField0_ |= 0x00000001;
@@ -523,7 +531,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         return internalGetPlanFieldBuilder().getBuilder();
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanOrBuilder() {
         if (planBuilder_ != null) {
@@ -534,7 +542,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
         }
       }
       /**
-       * <code>.AvatarTrainingPlan plan = 9;</code>
+       * <code>.AvatarTrainingPlan plan = 1;</code>
        */
       private com.google.protobuf.SingleFieldBuilder<
           emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> 
@@ -617,7 +625,7 @@ public final class SetAvatarTrainingPlanReqOuterClass extends com.google.protobu
     java.lang.String[] descriptorData = {
       "\n\036SetAvatarTrainingPlanReq.proto\032\030Avatar" +
       "TrainingPlan.proto\"=\n\030SetAvatarTrainingP" +
-      "lanReq\022!\n\004plan\030\t \001(\0132\023.AvatarTrainingPla" +
+      "lanReq\022!\n\004plan\030\001 \001(\0132\023.AvatarTrainingPla" +
       "nB\033\n\031emu.grasscutter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor

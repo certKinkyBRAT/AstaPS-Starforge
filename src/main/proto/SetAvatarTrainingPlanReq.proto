@@ -3,6 +3,7 @@ option java_package = "emu.grasscutter.net.proto";
 
 import "AvatarTrainingPlan.proto";
 
+// CmdId: 4539
 message SetAvatarTrainingPlanReq {
-  AvatarTrainingPlan plan = 9;
+  AvatarTrainingPlan plan = 1;
 }

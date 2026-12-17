@@ -171,8 +171,8 @@ public final class ReliquarySystem {
                     var result = GetGameplayRecommendationBatchRsp.newBuilder()
                             .setAvatarId(batch.getAvatarId())
                             .setReason(batch.getReason())
-                            .setPMLCEACCJEE(batch.getPMLCEACCJEE())
-                            .setKCHPLNLPHEJ(batch.getKCHPLNLPHEJ());
+                            .setSourcePage(batch.getSourcePage())
+                            .setOptionFlag(batch.getOptionFlag());
                     for (var request : batch.getRequestsList()) {
                         result.addResponses(gameplay(request));
                     }

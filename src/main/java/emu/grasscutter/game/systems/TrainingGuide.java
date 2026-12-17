@@ -87,7 +87,13 @@ public final class TrainingGuide {
 
     public static List<Integer> talentSlots(int id, int depot) {
         var profile = find(id, 0, depot);
-        return profile == null ? List.of() : List.copyOf(profile.talents());
+        if (profile != null) return List.copyOf(profile.talents());
+        // New characters can be bookmarked before a ranked build is available.
+        var data = GameData.getAvatarSkillDepotDataMap().get(depot);
+        if (data == null || data.getSkills() == null || data.getSkills().size() < 2
+                || data.getEnergySkill() <= 0) return List.of();
+        var slots = List.of(data.getSkills().get(0), data.getSkills().get(1), data.getEnergySkill());
+        return slots.stream().allMatch(skill -> skill > 0) ? slots : List.of();
     }
 
     static GetGameplayRecommendationRsp gameplay(
@@ -99,7 +105,7 @@ public final class TrainingGuide {
                 int depot = req.getSkillRequest().getSkillDepotId();
                 var profile = find(id, avatarElement, depot);
                 var skills = GameplayRecommendationSkillResponse.newBuilder().setSkillDepotId(depot);
-                if (profile != null) skills.addAllSkillIdList(profile.rankedTalents());
+                skills.addAllSkillIdList(profile == null ? talentSlots(id, depot) : profile.rankedTalents());
                 response.setSkillResponse(skills);
             }
             case WEAPONREQUEST -> response.setWeaponResponse(

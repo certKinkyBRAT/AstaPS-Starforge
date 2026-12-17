@@ -37,6 +37,10 @@ public final class AddAvatarTrainingPlanReqOuterClass extends com.google.protobu
     int getAvatarId();
   }
   /**
+   * <pre>
+   * CmdId: 23884
+   * </pre>
+   *
    * Protobuf type {@code AddAvatarTrainingPlanReq}
    */
   public static final class AddAvatarTrainingPlanReq extends
@@ -251,6 +255,10 @@ public final class AddAvatarTrainingPlanReqOuterClass extends com.google.protobu
       return builder;
     }
     /**
+     * <pre>
+     * CmdId: 23884
+     * </pre>
+     *
      * Protobuf type {@code AddAvatarTrainingPlanReq}
      */
     public static final class Builder extends

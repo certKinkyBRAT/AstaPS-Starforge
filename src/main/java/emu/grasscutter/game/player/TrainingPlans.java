@@ -89,7 +89,10 @@ public final class TrainingPlans {
         var progress = player.getPlayerProgress();
         var avatar = player.getAvatars().getAvatarById(id);
         if (avatar == null || avatar.isTrialAvatar()) return;
-        if (progress.trainingPlans().containsKey(id) == add) return;
+        if (progress.trainingPlans().containsKey(id) == add) {
+            player.sendPacket(snapshot(player));
+            return;
+        }
 
         Goal goal = null;
         if (add) {
@@ -125,6 +128,12 @@ public final class TrainingPlans {
         int id = plan.getAvatarId();
         var avatar = player.getAvatars().getAvatarById(id);
         if (avatar == null || avatar.isTrialAvatar() || avatar.getSkillDepot() == null) return false;
+        // The 7.3 editor sends targets in slot order without the skill IDs in the login snapshot.
+        if (plan.getSkillIdListCount() == 0 && plan.getSkillLevelListCount() != 0) {
+            var slots = TrainingGuide.talentSlots(id, avatar.getSkillDepotId());
+            if (slots.size() != plan.getSkillLevelListCount()) return false;
+            plan = plan.toBuilder().addAllSkillIdList(slots).build();
+        }
         var skills = new HashSet<Integer>();
         avatar.getSkillDepot().getSkillsAndEnergySkill().forEach(skills::add);
         if (!valid(plan, skills)) return false;
