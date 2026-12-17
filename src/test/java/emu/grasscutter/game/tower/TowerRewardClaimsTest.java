@@ -137,16 +137,16 @@ final class TowerRewardClaimsTest {
     void starClaimPaysRotationRewardsAndDoesNotPayTwice() {
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(5000, player.inventory.total());
+        assertEquals(2000, player.inventory.total());
         assertEquals(9, record.getFloorStarRewardProgress());
         assertEquals(ActionReason.TowerFloorStarReward, player.inventory.reason);
         assertFalse(manager.claimFloorStarReward(1044));
-        assertEquals(5000, player.inventory.total());
+        assertEquals(2000, player.inventory.total());
         assertEquals(1, player.saves);
     }
 
     @Test
-    void bothFloorCurrenciesAreMultiplied() {
+    void fixedPrimogemsAndTripledMora() {
         var oldMora =
                 GameData.getItemDataMap()
                         .put(
@@ -158,7 +158,7 @@ final class TowerRewardClaimsTest {
             record.setLevelStars(130, 3);
             assertTrue(manager.claimFloorStarReward(1044));
             for (var item : player.inventory.grants) {
-                assertEquals(item.getItemId() == 201 ? 1000 : 300_000, item.getCount());
+                assertEquals(item.getItemId() == 201 ? 500 : 45_000, item.getCount());
             }
             assertEquals(2, player.inventory.grants.size());
         } finally {
@@ -178,7 +178,7 @@ final class TowerRewardClaimsTest {
 
         player.inventory.allowGrant = true;
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(5000, player.inventory.total());
+        assertEquals(2000, player.inventory.total());
         assertEquals(9, record.getFloorStarRewardProgress());
         assertFalse(manager.claimFloorStarReward(1044));
     }
@@ -187,10 +187,10 @@ final class TowerRewardClaimsTest {
     void earlyClaimOnlyPaysNewlyEarnedTiers() {
         record.setLevelStars(130, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(1000, player.inventory.total());
+        assertEquals(500, player.inventory.total());
         record.setLevelStars(131, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(3000, player.inventory.total());
+        assertEquals(1000, player.inventory.total());
         assertEquals(6, record.getFloorStarRewardProgress());
     }
 
@@ -199,7 +199,7 @@ final class TowerRewardClaimsTest {
         player.tower.schedule = json("{\"rewardGroup\":4}", TowerScheduleData.class);
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(3000, player.inventory.total());
+        assertEquals(2000, player.inventory.total());
     }
 
     @Test
@@ -208,7 +208,7 @@ final class TowerRewardClaimsTest {
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
         assertEquals(3, record.getFloorStarRewardProgress());
-        assertEquals(1000, player.inventory.total());
+        assertEquals(500, player.inventory.total());
     }
 
     @Test
@@ -219,11 +219,11 @@ final class TowerRewardClaimsTest {
         method.setAccessible(true);
         var items = (List<?>) method.invoke(null, manager, 131);
         assertEquals(1, items.size());
-        assertEquals(40, player.inventory.total());
+        assertEquals(6, player.inventory.total());
         assertEquals(ActionReason.TowerFirstPassReward, player.inventory.reason);
         record.setLevelStars(131, 0);
         assertTrue(((List<?>) method.invoke(null, manager, 131)).isEmpty());
-        assertEquals(40, player.inventory.total());
+        assertEquals(6, player.inventory.total());
     }
 
     @Test
@@ -238,11 +238,11 @@ final class TowerRewardClaimsTest {
         player.inventory.allowGrant = true;
         method.invoke(null, manager, 131);
         method.invoke(null, manager, 131);
-        assertEquals(40, player.inventory.total());
+        assertEquals(6, player.inventory.total());
     }
 
     @Test
-    void finalChamberPaysTwoEachEvenAtZeroStarsAndRetriesOnlyOnce() throws Exception {
+    void finalChamberExcludesStarMaterialsAndRetriesOnlyOnce() throws Exception {
         var method = TowerDungeonSettleListener.class.getDeclaredMethod(
                 "grantFirstPassRewards", TowerManager.class, int.class);
         method.setAccessible(true);
@@ -259,7 +259,7 @@ final class TowerRewardClaimsTest {
         method.invoke(null, manager, 132);
         assertFalse(record.isChamberRewardPending(132));
         assertTrue(((List<?>) method.invoke(null, manager, 132)).isEmpty());
-        assertEquals(Map.of(201, 60, 105005, 2, 105006, 2),
+        assertEquals(Map.of(201, 9),
                 player.inventory.grants.stream().collect(java.util.stream.Collectors.toMap(
                         GameItem::getItemId, GameItem::getCount)));
     }
@@ -273,8 +273,21 @@ final class TowerRewardClaimsTest {
         }
         record.setLevelStars(130, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(20, player.inventory.total());
-        assertEquals(Map.of(201, 6, 105005, 2, 105006, 2), skippedFloorLoot());
+        assertEquals(500, player.inventory.total());
+        assertEquals(Map.of(201, 6), skippedFloorLoot());
+    }
+
+    @Test
+    void onlyNineStarsOnTheLastTwoFloorsGiveMaterials() {
+        for (int floor = 9; floor <= 12; floor++) {
+            var totals = new HashMap<Integer, Integer>();
+            TowerRewards.addStarTier(totals, floor, 3);
+            TowerRewards.addStarTier(totals, floor, 6);
+            assertEquals(Map.of(201, 1000), totals);
+            TowerRewards.addStarTier(totals, floor, 9);
+            assertEquals(floor >= 11 ? Map.of(201, 2000, 105005, 1, 105006, 2)
+                    : Map.of(201, 2000), totals);
+        }
     }
 
     private Map<Integer, Integer> skippedFloorLoot() throws Exception {

@@ -7,6 +7,10 @@ import java.util.Map;
 
 @Entity
 public class TowerData {
+    /** Separate save slot so enabling the ordered cycle preserves pinned and legacy runs. */
+    TowerData orderedProgress;
+    long cycleStartMillis;
+
     /** the floor players chose */
     int currentFloorId;
 

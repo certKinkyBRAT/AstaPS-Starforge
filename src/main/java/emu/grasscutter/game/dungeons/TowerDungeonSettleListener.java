@@ -161,7 +161,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
 
         List<GameItem> items = new ArrayList<>();
         try {
-            TowerRewards.chamberItems(reward, levelData, 20).forEach((id, count) ->
+            TowerRewards.chamberItems(reward, TowerRewards.LOOT_MULTIPLIER).forEach((id, count) ->
                     items.addAll(InventoryGrantBuilder.create(
                             GameData.getItemDataMap().get(id.intValue()), count, 1)));
         } catch (IllegalArgumentException | ArithmeticException invalidReward) {

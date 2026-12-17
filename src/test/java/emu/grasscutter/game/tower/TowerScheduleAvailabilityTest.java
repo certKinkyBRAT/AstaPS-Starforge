@@ -832,7 +832,7 @@ public final class TowerScheduleAvailabilityTest {
         var winnerPlayer = player(system);
         var winner = new TowerManager(winnerPlayer);
         var otherPlayer = new TowerManager(player(system));
-        var expectedBonus = Map.of(104319, 1, 105006, 5, 105005, 2);
+        var expectedBonus = Map.of(104319, 1);
         var paid = new HashMap<Integer, Integer>();
         isolate(GameData.getItemDataMap());
         for (int id : expectedBonus.keySet()) {
@@ -912,6 +912,40 @@ public final class TowerScheduleAvailabilityTest {
         data.lastRotationPeriod = period;
         assertSame(personal, system.getPlayerSchedule(data, new Date(period + 86_399_999)));
         assertSame(global, system.getPlayerSchedule(data, new Date(period + 86_400_000)));
+    }
+
+    @Test
+    void orderedCycleKeepsSharedFloorsButResetsTheirProgressAndClock() throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 45};
+            var system = system(schedule("schedules"));
+            GameData.getTowerScheduleDataMap().put(46, schedule("schedules", 46, SCHEDULE_FLOORS));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.getTowerData().lastScheduleId = 123;
+            var tower = new TowerManager(owner);
+            var records = tower.getRecordMap();
+            var data = tower.getTowerData();
+            assertEquals(46, data.lastScheduleId);
+            records.get(2009).setLevelStars(901, 3);
+            var menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
+            assertEquals(86_400, menu.getNextScheduleChangeTime() - menu.getScheduleStartTime());
+            data.cycleStartMillis -= 3 * 86_400_000L;
+            menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
+            assertEquals(45, menu.getTowerScheduleId());
+            assertEquals(0, records.get(2009).getStarCount());
+            assertEquals(9, records.get(1008).getStarCount());
+            assertEquals(123, owner.getTowerData().lastScheduleId);
+            data.cycleStartMillis -= 86_400_000L;
+            tower.getRecordMap();
+            assertEquals(46, data.lastScheduleId);
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 47};
+            assertNull(tower.getCurrentSchedule());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
     }
 
     private static TowerScheduleData schedule(String key) {

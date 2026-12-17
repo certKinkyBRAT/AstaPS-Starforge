@@ -23,18 +23,29 @@ public final class TowerRewards {
         return itemId >= 117001 && itemId <= 117031;
     }
 
-    /** Shared by normal first clears and schedule skips. Fixed floor bonuses never scale. */
+    public static final int LOOT_MULTIPLIER = 3;
+
+    /** Keep each star chest individually claimable, including claims made before nine stars. */
+    static void addStarTier(Map<Integer, Integer> totals, int floor, int tier) {
+        totals.merge(201, tier == 9 ? 1_000 : 500, Math::addExact);
+        if (tier == 9 && (floor == 11 || floor == 12)) {
+            totals.merge(ReliquaryDustSystem.DUST_ITEM_ID, 2, Math::addExact);
+            totals.merge(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, 1, Math::addExact);
+        }
+    }
+
+    static boolean isFloorMaterial(int id) {
+        return id == ReliquaryDustSystem.DUST_ITEM_ID || id == ArtifactTransmuterSystem.ELIXIR_ITEM_ID;
+    }
+
+    /** Chamber clears and skips must never pay the nine-star materials. */
     public static Map<Integer, Integer> chamberItems(
-            RewardData reward, TowerLevelData level, int multiplier) {
+            RewardData reward, int multiplier) {
         var items = new LinkedHashMap<Integer, Integer>();
         for (var param : reward.getRewardItemList()) {
             if (param == null || param.getId() <= 0 || param.getCount() <= 0
-                    || isReliquary(param.getId())) continue;
+                    || isReliquary(param.getId()) || isFloorMaterial(param.getId())) continue;
             items.merge(param.getId(), Math.multiplyExact(param.getCount(), multiplier), Math::addExact);
-        }
-        if (level.getLevelIndex() == 3) {
-            items.put(ReliquaryDustSystem.DUST_ITEM_ID, 2);
-            items.put(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, 2);
         }
         return items;
     }

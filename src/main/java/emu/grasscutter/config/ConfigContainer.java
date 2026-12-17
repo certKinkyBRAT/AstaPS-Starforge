@@ -566,6 +566,9 @@ public class ConfigContainer {
 
         /** Spiral Abyss. */
         public static class TowerOptions {
+            /** Personal, chronological daily cycle. Empty keeps the legacy rotation rules. */
+            public int[] orderedScheduleIds = {};
+
             /**
              * Which rotation to serve, or 0 to let the server select from the installed scripts.
              *
