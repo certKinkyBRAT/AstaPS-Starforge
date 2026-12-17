@@ -14,6 +14,11 @@ on:
       - "src/test/java/emu/grasscutter/net/ProtocolGenerationTest.java"
       - ".github/workflows/protocol-generation.yml"
   workflow_dispatch:
+    inputs:
+      upload_jar:
+        description: Upload JARs from both platforms as GitHub Actions artifacts
+        type: boolean
+        default: false
 
 concurrency:
   group: protocol-generation-${{ github.ref }}
@@ -71,7 +76,7 @@ jobs:
           echo "$(find src/generated/java -name '*.java' | wc -l | tr -d '[:space:]') protocol Java files match src/main/proto."
 
       - name: Upload jar
-        if: success()
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_jar
         uses: actions/upload-artifact@v7
         with:
           name: protocol-grasscutter-${{ matrix.os }}

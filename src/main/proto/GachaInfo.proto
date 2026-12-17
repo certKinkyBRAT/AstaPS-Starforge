@@ -6,9 +6,9 @@ import "GachaUpInfo.proto";
 
 message GachaInfo {
   uint32 gacha_times_limit = 1;
-  string gacha_record_url = 2;
+  string gacha_prob_url = 2;
   uint32 cost_item_id = 3;
-  string gacha_prob_url = 4;
+  string gacha_record_url = 4;
   uint32 left_gacha_times = 5;
   uint32 begin_time = 6;
   uint32 ten_cost_item_id = 7;
@@ -22,12 +22,12 @@ message GachaInfo {
   uint32 schedule_id = 15;
   uint32 wish_max_progress = 97;
   repeated uint32 display_up4_item_list = 472;
-  string gacha_record_url_oversea = 540;
+  string gacha_prob_url_oversea = 540;
   uint32 cur_schedule_daily_gacha_times = 558;
   bool is_new_wish = 769;
   repeated uint32 wish_item_id_list = 829;
   repeated uint32 display_up5_item_list = 981;
-  string gacha_prob_url_oversea = 1171;
+  string gacha_record_url_oversea = 1171;
   uint32 wish_item_id = 1447;
   uint32 wish_progress = 1617;
   string title_textmap = 1709;

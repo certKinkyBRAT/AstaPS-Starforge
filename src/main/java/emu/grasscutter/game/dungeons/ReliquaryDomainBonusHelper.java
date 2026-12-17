@@ -39,10 +39,10 @@ final class ReliquaryDomainBonusHelper {
     static void rollBonusMaterials(List<GameItem> rewards, RandomGenerator random) {
         rewards.removeIf(item ->
                 item.getItemId() == DUST_OF_ENLIGHTENMENT || item.getItemId() == SANCTIFYING_ELIXIR);
-        if (random.nextInt(100) < 25) {
+        if (random.nextInt(100) < 10) {
             rewards.add(new GameItem(DUST_OF_ENLIGHTENMENT, 1));
         }
-        if (random.nextInt(100) < 10) {
+        if (random.nextInt(100) < 5) {
             rewards.add(new GameItem(SANCTIFYING_ELIXIR, 1));
         }
     }

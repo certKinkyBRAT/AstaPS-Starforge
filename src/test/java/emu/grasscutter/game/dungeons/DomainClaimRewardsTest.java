@@ -60,7 +60,7 @@ final class DomainClaimRewardsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"24,9,1,1", "24,10,1,0", "25,9,0,1", "25,10,0,0"})
+    @CsvSource({"9,4,1,1", "9,5,1,0", "10,4,0,1", "10,5,0,0"})
     void bonusMaterialsRollIndependentlyAndAwardAtMostOneEach(
             int dustRoll, int elixirRoll, int expectedDust, int expectedElixir) {
         var dust = item("{\"id\":105006,\"itemType\":\"ITEM_MATERIAL\"}", 3);
