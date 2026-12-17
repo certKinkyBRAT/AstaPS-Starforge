@@ -49,9 +49,10 @@ public final class GadgetGatherPoint extends GadgetContent implements CreditsOwn
 
     @Override
     public synchronized boolean onInteract(Player player, GadgetInteractReq req) {
-        // Both the parent and its visible child can receive the pickup. Share the child's
-        // one-shot guard and permanent gather bookkeeping.
-        if (getItemId() == 107010) {
+        // Glaze Lily, Starconch and Nilotpala Lotus can be targeted through either entity.
+        // Share the child's one-shot guard and gather bookkeeping.
+        int itemId = getItemId();
+        if (itemId == 107010 || itemId == 100030 || itemId == 100033 || itemId == 101215) {
             if (getGadget().getScene().getEntityById(gatherObjectChild.getId())
                     == gatherObjectChild) gatherObjectChild.onInteract(player, req);
             return false;
