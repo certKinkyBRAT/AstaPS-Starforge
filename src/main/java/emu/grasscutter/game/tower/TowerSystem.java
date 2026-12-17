@@ -276,7 +276,7 @@ public class TowerSystem extends BaseGameSystem {
         return ordered() || !isCompletionResetEnabled() || isRotating();
     }
 
-    TowerScheduleData getPlayerSchedule(TowerData data, Date now) {
+    TowerScheduleData getPlayerSchedule(TowerProgress data, Date now) {
         if (ordered()) {
             var pool = getRotationPool();
             if (pool.isEmpty()) return null;
@@ -308,7 +308,7 @@ public class TowerSystem extends BaseGameSystem {
 
     public record ScheduleWindow(Date startTime, Date endTime) {}
 
-    public ScheduleWindow getPlayerWindow(TowerData data, Date now) {
+    public ScheduleWindow getPlayerWindow(TowerProgress data, Date now) {
         if (!ordered()) return getScheduleWindow(now);
         long start = data != null && data.cycleStartMillis > 0 ? data.cycleStartMillis : now.getTime();
         return new ScheduleWindow(new Date(start), new Date(start + 86_400_000L));

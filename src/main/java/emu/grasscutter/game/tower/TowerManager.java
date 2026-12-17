@@ -131,10 +131,10 @@ public class TowerManager extends BasePlayerManager {
         super(player);
     }
 
-    public synchronized TowerData getTowerData() {
+    public synchronized TowerProgress getTowerData() {
         var base = this.getPlayer().getTowerData();
         if (!TowerSystem.ordered()) return base;
-        if (base.orderedProgress == null) base.orderedProgress = new TowerData();
+        if (base.orderedProgress == null) base.orderedProgress = new TowerProgress();
         return base.orderedProgress;
     }
 
@@ -651,7 +651,7 @@ public class TowerManager extends BasePlayerManager {
         return result;
     }
 
-    private Retcode grantPendingSkipReward(TowerData data) {
+    private Retcode grantPendingSkipReward(TowerProgress data) {
         if (data.skipFloorState == 3) return Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN;
         var rewards = data.skipFloorGrantedRewards;
         if (data.skipFloorState != 2 || rewards == null || rewards.isEmpty()) {
