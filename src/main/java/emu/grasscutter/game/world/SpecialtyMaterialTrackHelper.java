@@ -87,9 +87,9 @@ public final class SpecialtyMaterialTrackHelper {
     private static final String LEGACY_PREFIX = "mat:";
     private static volatile Map<Integer, List<CollectionPoint>> byItemId;
 
-    record CollectionPoint(int sceneId, int groupId, int configId, Position position, int mapLayerId) {
+    record CollectionPoint(int sceneId, int groupId, int configId, Position position, int groundLayer) {
         CollectionPoint(int sceneId, int groupId, int configId, Position position) {
-            this(sceneId, groupId, configId, position, 0);
+            this(sceneId, groupId, configId, position, -1);
         }
 
         PointLocation location() {
@@ -200,8 +200,8 @@ public final class SpecialtyMaterialTrackHelper {
         return _GatherGroupArea.newBuilder()
                 .setItemCount(1)
                 .setSceneId(point.sceneId())
-                .setMapLayerId(point.mapLayerId())
-                .setRadius(35)
+                .setMapLayerId(Math.max(0, point.groundLayer()))
+                .setRadius(point.groundLayer() >= 0 ? NodKraiExploreSpawnHelper.GROUND_SITE_RADIUS : 35)
                 .setCenter(VectorPlane.newBuilder().setX(position.getX()).setY(position.getZ()))
                 .build();
     }
@@ -272,7 +272,7 @@ public final class SpecialtyMaterialTrackHelper {
                                                 NodKraiExploreSpawnHelper.specialtyGroupId(id),
                                                 id,
                                                 new Position(x, y, z),
-                                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : 0));
+                                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : -1));
                     }
                 }
             } catch (Throwable t) {

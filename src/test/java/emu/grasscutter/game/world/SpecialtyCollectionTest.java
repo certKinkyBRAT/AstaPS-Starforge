@@ -134,13 +134,31 @@ class SpecialtyCollectionTest {
             var point = new SpecialtyMaterialTrackHelper.CollectionPoint(
                     3, NodKraiExploreSpawnHelper.specialtyGroupId(id), id, pos, layer);
             assertEquals(layer, SpecialtyMaterialTrackHelper.collectionCircle(point).getMapLayerId());
+            assertEquals(8f, SpecialtyMaterialTrackHelper.collectionCircle(point).getRadius());
+            assertTrue(NodKraiExploreSpawnHelper.nearGroundSite(ep, pos.clone().setX(pos.getX() + 8)));
+            assertFalse(NodKraiExploreSpawnHelper.nearGroundSite(ep, pos.clone().setX(pos.getX() + 8.1f)));
         }
         assertEquals(java.util.Map.of(101273, 79, 101274, 75), counts);
         assertEquals(java.util.Map.of(0, 60, 2901, 61, 3302, 19, 3303, 14), layers);
     }
 
     @Test
+    void aCloserGroundSampleCorrectsWormwoodOnTheSlopeWithoutFollowingThePlayer() {
+        var site = new Position(10182.25f, 175f, 3959.125f);
+        var approach = new Position(10177.7f, 169.7f, 3963.2f);
+        var closer = new Position(10184.7f, 171.4f, 3961.1f);
+        double first = NodKraiExploreSpawnHelper.groundDistance(site, approach);
+        double next = NodKraiExploreSpawnHelper.groundDistance(site, closer);
+        assertTrue(NodKraiExploreSpawnHelper.improveGroundHeight(first, next, -1.7f));
+        assertFalse(NodKraiExploreSpawnHelper.improveGroundHeight(next, first, 1.7f));
+        assertFalse(NodKraiExploreSpawnHelper.improveGroundHeight(next, next, 2f));
+        assertFalse(NodKraiExploreSpawnHelper.improveGroundHeight(next, 1, 0.1f));
+        assertTrue(NodKraiExploreSpawnHelper.improveGroundHeight(next, 1, 0.5f));
+    }
+
+    @Test
     void southernSitesOnlySampleGroundedMotion() {
+        assertTrue(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_DASH_BEFORE_SHAKE));
         assertTrue(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_RUN));
         assertTrue(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_STANDBY));
         assertFalse(NodKraiExploreSpawnHelper.grounded(MotionState.MotionState_MOTION_FLY));

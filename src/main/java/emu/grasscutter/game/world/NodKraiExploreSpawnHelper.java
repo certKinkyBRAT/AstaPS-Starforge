@@ -27,6 +27,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.WeakHashMap;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
@@ -36,6 +37,10 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class NodKraiExploreSpawnHelper {
     private static final double NEAR_DIST = 120.0;
+    static final int GROUND_SITE_RADIUS = 8;
+    // Height estimates belong to one live gadget, never to another world or respawn.
+    private static final Map<EntityGadget, Double> closestGroundSample =
+            Collections.synchronizedMap(new WeakHashMap<>());
     private static final double LEAVE_DIST = 200.0;
     private static final long CHECK_INTERVAL_MS = 2500L;
     private static final int SYNTH_GROUP_BASE = 910700000;
@@ -295,7 +300,8 @@ public final class NodKraiExploreSpawnHelper {
                                         o.get("x").getAsFloat(),
                                         o.get("y").getAsFloat(),
                                         o.get("z").getAsFloat()),
-                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : -1));
+                                o.has("groundLayer") && !(o.has("fixedHeight") && o.get("fixedHeight").getAsBoolean())
+                                        ? o.get("groundLayer").getAsInt() : -1));
             }
         } catch (Exception e) {
             Grasscutter.getLogger()
@@ -908,7 +914,7 @@ public final class NodKraiExploreSpawnHelper {
     static boolean nearGroundSite(ExplorePoint ep, Position pos) {
         float dx = ep.pos.getX() - pos.getX();
         float dz = ep.pos.getZ() - pos.getZ();
-        if (dx * dx + dz * dz > 64) return false;
+        if (dx * dx + dz * dz > GROUND_SITE_RADIUS * GROUND_SITE_RADIUS) return false;
         // Waypoints and camps put the surface near +175, the Grotto near -75,
         // the Waterway near -137 and underground Novokitezhgrad at -310 to -450.
         float y = pos.getY();
@@ -926,12 +932,24 @@ public final class NodKraiExploreSpawnHelper {
         return switch (state) {
             case MotionState_MOTION_STANDBY, MotionState_MOTION_STANDBY_MOVE,
                     MotionState_MOTION_WALK, MotionState_MOTION_RUN, MotionState_MOTION_DASH,
+                    MotionState_MOTION_DASH_BEFORE_SHAKE, MotionState_MOTION_FALL_ON_GROUND,
                     MotionState_MOTION_DANGER_STANDBY, MotionState_MOTION_DANGER_STANDBY_MOVE,
                     MotionState_MOTION_DANGER_WALK, MotionState_MOTION_DANGER_RUN,
                     MotionState_MOTION_DANGER_DASH, MotionState_MOTION_FIGHT,
                     MotionState_MOTION_GO_UPSTAIRS -> true;
             default -> false;
         };
+    }
+
+    static double groundDistance(Position site, Position sample) {
+        return Math.hypot(site.getX() - sample.getX(), site.getZ() - sample.getZ());
+    }
+
+    // A sample closer to the stem is more useful on slopes. Do not move a plant
+    // back up or down a hill as the player walks away or a distant guest arrives.
+    static boolean improveGroundHeight(double bestDistance, double distance, float deltaY) {
+        return distance < bestDistance && distance <= 5
+                && Math.abs(deltaY) >= (distance <= 2 ? 0.35f : 0.65f);
     }
 
     private static boolean hasAlive(Scene scene, ExplorePoint ep, Position playerPos) {
@@ -943,12 +961,14 @@ public final class NodKraiExploreSpawnHelper {
             if (!eg.isAlive()) continue;
             if (eg.getGroupId() == wantGroup
                     && (eg.getGadgetId() == wantGadget || eg.getGadgetId() == ep.gadgetId)) {
-                // Correct a steep slope once the player reaches the plant.
-                if (ep.groundLayer >= 0
-                        && Math.abs(eg.getPosition().getY() - playerPos.getY()) > 1.5f
-                        && Math.hypot(ep.pos.getX() - playerPos.getX(), ep.pos.getZ() - playerPos.getZ()) < 2) {
-                    scene.removeEntity(eg, VisionType.VisionType_VISION_REMOVE);
-                    return false;
+                if (ep.groundLayer >= 0) {
+                    double distance = groundDistance(ep.pos, playerPos);
+                    double best = closestGroundSample.getOrDefault(eg, Double.POSITIVE_INFINITY);
+                    if (improveGroundHeight(best, distance, eg.getPosition().getY() - playerPos.getY())) {
+                        scene.removeEntity(eg, VisionType.VisionType_VISION_REMOVE);
+                        return false;
+                    }
+                    if (distance < best) closestGroundSample.put(eg, distance);
                 }
                 return true;
             }
@@ -999,7 +1019,8 @@ public final class NodKraiExploreSpawnHelper {
 
     private static void spawnOne(Scene scene, ExplorePoint ep, Player player) {
         Position pos = ep.pos.clone();
-        if (ep.groundLayer >= 0) pos.setY(player.getPosition().getY());
+        var sample = ep.groundLayer >= 0 ? player.getPosition().clone() : null;
+        if (sample != null) pos.setY(sample.getY());
         Position rot = new Position(0.0f, 0.0f, 0.0f);
         int gadgetId = resolveGadgetId(ep.gadgetId);
         EntityGadget gadget = new EntityGadget(scene, gadgetId, pos, rot);
@@ -1039,6 +1060,7 @@ public final class NodKraiExploreSpawnHelper {
         }
         gadget.setInteractEnabled(true);
         gadget.buildContent();
+        if (sample != null) closestGroundSample.put(gadget, groundDistance(ep.pos, sample));
         scene.addEntity(gadget);
         held.add(ep.id);
         ensureGuards(scene, ep, player);

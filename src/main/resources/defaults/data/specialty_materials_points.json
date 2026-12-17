@@ -6167,9 +6167,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10015.125,
-    "y": 175,
+    "y": 174.377,
     "z": 3991.25,
-    "name": "Fairy Wormwood#50001"
+    "name": "Fairy Wormwood#50001",
+    "fixedHeight": true
   },
   {
     "id": 50002,
@@ -6179,9 +6180,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10012.875,
-    "y": 175,
+    "y": 174.377,
     "z": 3991.75,
-    "name": "Fairy Wormwood#50002"
+    "name": "Fairy Wormwood#50002",
+    "fixedHeight": true
   },
   {
     "id": 50003,
@@ -6395,9 +6397,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10138.5,
-    "y": 175,
+    "y": 166.1,
     "z": 3957.875,
-    "name": "Fairy Wormwood#50020"
+    "name": "Fairy Wormwood#50020",
+    "fixedHeight": true
   },
   {
     "id": 50021,
@@ -6455,9 +6458,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10190.125,
-    "y": 175,
+    "y": 171.2,
     "z": 3950.5,
-    "name": "Fairy Wormwood#50025"
+    "name": "Fairy Wormwood#50025",
+    "fixedHeight": true
   },
   {
     "id": 50026,
@@ -6467,9 +6471,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10188.125,
-    "y": 175,
+    "y": 171.1,
     "z": 3949.125,
-    "name": "Fairy Wormwood#50026"
+    "name": "Fairy Wormwood#50026",
+    "fixedHeight": true
   },
   {
     "id": 50027,
@@ -6491,9 +6496,10 @@
     "itemId": 101273,
     "groundLayer": 0,
     "x": 10168.75,
-    "y": 175,
+    "y": 168.8,
     "z": 3965,
-    "name": "Fairy Wormwood#50028"
+    "name": "Fairy Wormwood#50028",
+    "fixedHeight": true
   },
   {
     "id": 50029,
