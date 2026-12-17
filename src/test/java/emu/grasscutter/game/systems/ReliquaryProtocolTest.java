@@ -23,6 +23,8 @@ import emu.grasscutter.server.packet.send.*;
 import java.io.ByteArrayOutputStream;
 import java.util.*;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.api.parallel.Resources;
 
 final class ReliquaryProtocolTest {
     @Test
@@ -72,6 +74,25 @@ final class ReliquaryProtocolTest {
         assertEquals(3, rsp.getTotalRandomItemList(0).getCount());
         assertEquals(4, rsp.getTotalReturnItemList(0).getCount());
         assertEquals(5, rsp.getTotalExtraItemList(0).getCount());
+    }
+
+    @Test
+    @ResourceLock(Resources.SYSTEM_PROPERTIES)
+    void transmuterGuideCandidateRequiresOptInAndKeepsTheSameFlags() {
+        String property = "astaps.legacy72Packets";
+        String previous = System.getProperty(property);
+        try {
+            System.clearProperty(property);
+            var normal = new PacketServerRedPointStateNotify();
+            assertEquals(PacketOpcodes.ServerRedPointStateNotify, normal.getOpcode());
+            System.setProperty(property, "true");
+            var candidate = new PacketServerRedPointStateNotify();
+            assertEquals(7248, candidate.getOpcode());
+            assertArrayEquals(normal.getData(), candidate.getData());
+        } finally {
+            if (previous == null) System.clearProperty(property);
+            else System.setProperty(property, previous);
+        }
     }
 
     @Test

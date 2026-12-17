@@ -2050,6 +2050,7 @@ public class Player implements PlayerHook, FieldFetch {
         getProgressManager().unlockDivingFromStatues(false);
         syncWorldLevelLimit(false);
         session.send(new PacketPlayerDataNotify(this));
+        PushTipsManager.sendInventoryTutorialsFinished(this);
         session.send(new PacketStoreWeightLimitNotify());
         session.send(new PacketPlayerStoreNotify(this));
         var reliquarySystem = new ReliquarySystem(this, 0);

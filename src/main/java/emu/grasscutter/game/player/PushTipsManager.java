@@ -149,6 +149,16 @@ public final class PushTipsManager {
 
     // ---------------------------------------------------------------- unlocking
 
+    /**
+     * The 7.3 client can queue immediate tips as soon as it receives the inventory or offer.
+     * Send only these two changes, even for saves already marked finished. A partial
+     * PushTipsAllDataNotify would replace unrelated tips from the login snapshot.
+     */
+    public static void sendInventoryTutorialsFinished(Player player) {
+        player.sendPacket(new PacketPushTipsChangeNotify(ARTIFACT_TRANSMUTER_TIP, STATE_FINISH));
+        player.sendPacket(new PacketPushTipsChangeNotify(MASTERLESS_STELLA_FORTUNA_TIP, STATE_FINISH));
+    }
+
     /** Finish selected automatic tutorials before sending the login codex and tip snapshots. */
     void suppressAutomaticTutorials() {
         boolean changed = false;
