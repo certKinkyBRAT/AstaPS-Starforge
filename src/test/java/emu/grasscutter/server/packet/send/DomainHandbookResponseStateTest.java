@@ -15,10 +15,13 @@ import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.net.proto.DailyDungeonEntryInfoOuterClass.DailyDungeonEntryInfo;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoRspOuterClass.GetDailyDungeonEntryInfoRsp;
 import java.time.Instant;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.parallel.ResourceLock;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ResourceLock("GameData")
 @ExtendWith(ServerResourceFixture.class)
@@ -108,8 +111,10 @@ final class DomainHandbookResponseStateTest {
         }
     }
 
-    @Test
-    void previewUsesTodaysHighestEligibleTierAtTheServerReset() throws Exception {
+    @ParameterizedTest
+    @ValueSource(strings = {"DUNGEN_ENTRY_TYPE_WEAPON_PROMOTE", "DUNGEN_ENTRY_TYPE_AVATAR_TALENT",
+            "DUNGEN_ENTRY_TYPE_NONE"})
+    void onlyMaterialPreviewsKeepAllRotationsAcrossResets(String type) throws Exception {
         int sceneId = 992, pointId = 774, configId = 990892, rotationId = 990893;
         int pointKey = (sceneId << 16) + pointId;
         var rotation =
@@ -133,7 +138,7 @@ final class DomainHandbookResponseStateTest {
                     configId,
                     GSON.fromJson(
                             "{\"id\":990892,\"sceneId\":992,\"dungeonEntryId\":774,"
-                                    + "\"isShowInAdvHandbook\":true}",
+                                    + "\"type\":\"" + type + "\",\"isShowInAdvHandbook\":true}",
                             DungeonEntryData.class));
             rotations.put(rotationId, rotation);
             dungeons.put(990894, dungeon(990894, 20));
@@ -147,6 +152,20 @@ final class DomainHandbookResponseStateTest {
             player.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, 40, false);
             var sunday = response(player, sceneId, "2026-12-06T19:59:59Z");
             assertEquals(4, sunday.getDungeonIdListCount());
+            if (!type.equals("DUNGEN_ENTRY_TYPE_NONE")) {
+                var mondayReset = Instant.parse("2026-12-06T20:00:00Z");
+                for (int day = 0; day < 7; day++) {
+                    var instant = mondayReset.plus(day, ChronoUnit.DAYS).toString();
+                    assertEquals(sunday, response(player, sceneId, instant));
+                }
+                assertEquals(List.of(990894, 990895, 990896, 990897), sunday.getDungeonIdListList());
+                assertEquals(990894, sunday.getRecommendDungeonEntryInfo().getDungeonId());
+                player.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, 45, false);
+                var higher = response(player, sceneId, "2026-12-07T20:00:00Z");
+                assertEquals(List.of(990895, 990894, 990896, 990897), higher.getDungeonIdListList());
+                assertEquals(990895, higher.getRecommendDungeonId());
+                return;
+            }
             var monday = response(player, sceneId, "2026-12-06T20:00:00Z");
             assertEquals(List.of(990894, 990895), monday.getDungeonIdListList());
             assertEquals(990894, monday.getRecommendDungeonEntryInfo().getDungeonId());
