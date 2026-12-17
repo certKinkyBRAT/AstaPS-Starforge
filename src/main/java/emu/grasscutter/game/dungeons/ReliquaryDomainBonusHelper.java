@@ -1,5 +1,6 @@
 package emu.grasscutter.game.dungeons;
 
+import emu.grasscutter.game.dungeons.DomainStatueClaimHelper.ClaimMode;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.ItemType;
@@ -15,7 +16,7 @@ final class ReliquaryDomainBonusHelper {
 
     private ReliquaryDomainBonusHelper() {}
 
-    static int prepareRewards(DungeonManager dungeon, List<GameItem> rewards) {
+    static int prepareRewards(DungeonManager dungeon, List<GameItem> rewards, ClaimMode mode) {
         MaterialDomainTripleHelper.multiplyRewards(dungeon, rewards);
         if (dungeon.getDungeonData().getSubType() != DungeonSubType.DUNGEON_SUB_RELIQUARY) {
             return 0;
@@ -31,20 +32,27 @@ final class ReliquaryDomainBonusHelper {
             rewards.add(new GameItem(SANCTIFYING_ESSENCE, random.nextInt(6, 13)));
             rewards.add(new GameItem(SANCTIFYING_UNCTION, random.nextInt(7, 11)));
         }
-        rollBonusMaterials(rewards, random);
+        rollBonusMaterials(rewards, mode, random);
         return convertedExp;
     }
 
-    /** Roll once per claim, after the regular rewards have been multiplied. */
-    static void rollBonusMaterials(List<GameItem> rewards, RandomGenerator random) {
+    static void rollBonusMaterials(List<GameItem> rewards, ClaimMode mode, RandomGenerator random) {
+        // Condensed Resin has two bonus rolls even when the tree grants triple regular rewards.
+        int rolls = switch (mode) {
+            case FRAGILE -> 3;
+            case CONDENSE -> 2;
+            case NORMAL_1X, NORMAL_2X, HCOIN -> 1;
+        };
         rewards.removeIf(item ->
                 item.getItemId() == DUST_OF_ENLIGHTENMENT || item.getItemId() == SANCTIFYING_ELIXIR);
-        if (random.nextInt(100) < 10) {
-            rewards.add(new GameItem(DUST_OF_ENLIGHTENMENT, 1));
+        int dust = 0;
+        int elixir = 0;
+        for (int i = 0; i < rolls; i++) {
+            if (random.nextInt(100) < 10) dust++;
+            if (random.nextInt(100) < 5) elixir++;
         }
-        if (random.nextInt(100) < 5) {
-            rewards.add(new GameItem(SANCTIFYING_ELIXIR, 1));
-        }
+        if (dust > 0) rewards.add(new GameItem(DUST_OF_ENLIGHTENMENT, dust));
+        if (elixir > 0) rewards.add(new GameItem(SANCTIFYING_ELIXIR, elixir));
     }
 
     static int replaceLowRarityArtifacts(List<GameItem> rewards) {
