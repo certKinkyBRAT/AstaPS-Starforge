@@ -2,9 +2,42 @@ package emu.grasscutter.game.world;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.excels.InvestigationMonsterData;
+import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
 
+@ExtendWith(ServerResourceFixture.class)
 final class WorldBossEncounterTest {
+    @Test
+    void missingArenaScriptsStillProduceNativeHandbookAndMapDetails() {
+        assertBossMarker(104, 133719015, 25134601, 3801);
+        assertBossMarker(106, 133720005, 26311001, 0);
+        assertNull(WorldBossSpawnHelper.getPatchedBossSpawn(139000001));
+    }
+
+    private static void assertBossMarker(int id, int group, int monster, int layer) {
+        var row = JsonUtils.decode(
+                """
+                {"id":%d,"cityId":1,"monsterCategory":"Boss","groupIdList":[%d],
+                 "monsterIdList":[%d],"mapMarkCreateType":"ExtraConditions"}
+                """.formatted(id, group, monster), InvestigationMonsterData.class);
+        var marker = InvestigationTrackHelper.buildInvestigationMonster(null, row);
+        assertNotNull(marker);
+        assertEquals(id, marker.getId());
+        assertEquals(1, marker.getInvestigationMonsterDetailListCount());
+        var detail = marker.getInvestigationMonsterDetailList(0);
+        assertEquals(3, detail.getMonsterConfig().getSceneId());
+        assertEquals(group, detail.getMonsterConfig().getGroupId());
+        assertEquals(monster, detail.getMonsterConfig().getMonsterId());
+        assertEquals(layer, detail.getMapLayerId());
+        assertEquals(40, detail.getResin());
+        var spawn = WorldBossSpawnHelper.getPatchedBossSpawn(group);
+        assertEquals(id, spawn.investigationId);
+        assertEquals(spawn.position.toProto(), detail.getPos());
+    }
+
     @Test
     void lockedBossSuitesResolveToTheirAuthoredFights() {
         assertEquals(1, WorldBossSpawnHelper.selectEncounterSuite(133008657, 0));

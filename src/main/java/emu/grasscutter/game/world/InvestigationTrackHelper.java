@@ -171,7 +171,8 @@ public final class InvestigationTrackHelper {
             TrackTarget t = new TrackTarget();
             t.sceneId = sid;
             t.groupId = patched.groupId > 0 ? patched.groupId : patchedGid;
-            t.group = loadGroup(t.sceneId, t.groupId);
+            t.synthetic = WorldBossSpawnHelper.usesFallbackSpawn(t.groupId);
+            if (!t.synthetic) t.group = loadGroup(t.sceneId, t.groupId);
             t.allOnCooldown = allCd;
             if (allCd) {
                 try {

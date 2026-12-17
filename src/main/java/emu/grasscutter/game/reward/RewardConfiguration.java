@@ -342,12 +342,12 @@ public final class RewardConfiguration {
     public Map<Integer, Integer> rollWorldBoss(
             String tag, int nativeBossLevel, RandomGenerator random) {
         String identity = cssBossTag(tag);
-        // These 7.2 encounters use the existing single-element world-boss tiers.
-        // Select the matching Cryo/Hydro table and substitute the encounter's native material.
+        // Reuse the tier with the same ascension gems and substitute the encounter's material.
         String tier =
                 switch (identity) {
                     case "guardian_blade_of_drifting_snow" -> "cryo_regisvine";
                     case "wavebinder" -> "oceanid";
+                    case "chimeric_shellspinner" -> "precision_clockwork";
                     default -> identity;
                 };
         var attributes =
@@ -368,6 +368,7 @@ public final class RewardConfiguration {
             case "frostnight_scion" -> replaceBossMaterial(payout, 112130, 113079);
             case "guardian_blade_of_drifting_snow" -> replaceBossMaterial(payout, 113010, 113092);
             case "wavebinder" -> replaceBossMaterial(payout, 113012, 113093);
+            case "chimeric_shellspinner" -> replaceBossMaterial(payout, 113080, 113097);
             default -> payout;
         };
     }
