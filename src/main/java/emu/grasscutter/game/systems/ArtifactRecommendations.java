@@ -214,9 +214,10 @@ final class ArtifactRecommendations {
             var result = new ArrayList<FNPNKNGFGFN>();
             for (int index = 0; index < ids.size(); index++) {
                 result.add(FNPNKNGFGFN.newBuilder()
-                        // The client looks up minor affixes by FightProperty, unlike main affixes.
-                        .setPGLKBCEHBBA(ids.get(index))
-                        .setPLODDNPCDBK(share(ids.size(), index))
+                        // 7.3 minor entries use tag 8 for weight and tag 12 for FightProperty.
+                        // Main entries instead identify a slot-specific reliquary affix.
+                        .setPGLKBCEHBBA(share(ids.size(), index))
+                        .setPLODDNPCDBK(ids.get(index))
                         .build());
             }
             return result;
@@ -263,9 +264,13 @@ final class ArtifactRecommendations {
             return result;
         }
 
-        // The wire format expects a share. Each listed guide option contributes one vote.
+        // Give the first choice the most weight, even in unordered Fast Equip maps.
+        // Difference of cumulative shares keeps the total exactly 1000 after rounding.
         private static int share(int total, int index) {
-            return 1000 / total + (index < 1000 % total ? 1 : 0);
+            int rank = total - index;
+            int denominator = total * (total + 1);
+            return 1000 * rank * (rank + 1) / denominator
+                    - 1000 * rank * (rank - 1) / denominator;
         }
     }
 }

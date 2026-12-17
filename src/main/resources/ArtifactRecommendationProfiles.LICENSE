@@ -2,13 +2,16 @@ ArtifactRecommendationProfiles.json adapts the artifact set and stat selections 
 Genshin Combat Optimizer at revision 04f50bc04c12574a9bb1882684b5b0d56b8fa964:
 https://github.com/VinnyT456/Genshin-Combat-Optimizer/blob/04f50bc04c12574a9bb1882684b5b0d56b8fa964/src/game-data/characters/recommendedBuildsData.ts
 
-AstaPS maintains individual profiles for the installed 7.2 roster. Its review
-uses these character guides as references:
+AstaPS maintains guide profiles for the installed 7.3 roster. Its review
+on 18 December 2026 used these character guides as references:
 https://genshin-impact-helper-team.github.io/genshin-builds/en/
 https://keqingmains.com/
 
-The file contains guide profiles. Values sent in permillage fields are shares
-of the available guide options. They do not measure player equip rates.
+The Helper Team default build sets the role and first artifact set. The list
+includes up to three ranked set options, with representative pairs for
+two-piece bonuses. KQM informs stat alternatives for the same role.
+Permillage values represent descending rank weights normalized to 1000.
+They do not measure player equip rates.
 
 MIT License
 
