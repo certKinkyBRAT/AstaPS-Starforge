@@ -100,7 +100,7 @@ final class DailyTaskScorePreviewTest {
 
     private static RewardPreviewData preview(int id, int mora) {
         return GSON.fromJson(
-                "{id:%d,previewItemsArray:[{id:202,count:%d},{id:201,count:8000}]}"
+                "{id:%d,previewItemsArray:[{id:202,count:%d},{id:201,count:8000},{id:105005,count:1}]}"
                         .formatted(id, mora),
                 RewardPreviewData.class);
     }

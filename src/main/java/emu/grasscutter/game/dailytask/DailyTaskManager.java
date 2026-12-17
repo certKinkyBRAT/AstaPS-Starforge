@@ -31,7 +31,6 @@ import emu.grasscutter.utils.GameDay;
 import emu.grasscutter.utils.Utils;
 import java.nio.file.Files;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
@@ -1118,7 +1117,7 @@ public class DailyTaskManager {
 
         var items = !this.scoreRewardTaken || this.claimedScoreRewardIncludesElixir
                 ? withCommissionBonus(reward.getPreviewItems(), ArtifactTransmuterSystem.ELIXIR_ITEM_ID)
-                : Arrays.asList(reward.getPreviewItems());
+                : commissionItems(reward.getPreviewItems(), ArtifactTransmuterSystem.ELIXIR_ITEM_ID, false);
         return items.stream()
                 .filter(item -> item != null && item.getId() > 0 && item.getCount() > 0)
                 .map(item -> item.getId() == PRIMOGEM_ITEM_ID
@@ -1128,8 +1127,17 @@ public class DailyTaskManager {
     }
 
     private static List<ItemParamData> withCommissionBonus(ItemParamData[] items, int bonusItemId) {
-        var rewards = new ArrayList<>(Arrays.asList(items));
-        rewards.add(new ItemParamData(bonusItemId, 1));
+        return commissionItems(items, bonusItemId, true);
+    }
+
+    // Packs can advertise the bonus themselves. Keep one grant, and preserve pre-bonus receipts.
+    private static List<ItemParamData> commissionItems(
+            ItemParamData[] items, int bonusItemId, boolean includeBonus) {
+        var rewards = new ArrayList<ItemParamData>(items.length + 1);
+        for (var item : items) {
+            if (item == null || item.getId() != bonusItemId) rewards.add(item);
+        }
+        if (includeBonus) rewards.add(new ItemParamData(bonusItemId, 1));
         return rewards;
     }
 
