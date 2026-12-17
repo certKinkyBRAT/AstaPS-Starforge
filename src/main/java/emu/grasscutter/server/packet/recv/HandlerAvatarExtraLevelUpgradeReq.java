@@ -19,8 +19,9 @@ public class HandlerAvatarExtraLevelUpgradeReq extends PacketHandler {
         if (player == null) return;
         try {
             var request = AvatarPromotionLevelReq.parseFrom(payload);
+            // The 7.3 client sends the current level in field 14 despite its generated name.
             AvatarExtraLevelHelper.handleRequest(
-                    player, AvatarGuidCodec.resolve(player, request.getAvatarGuid()), request.getTargetLevel() - 5);
+                    player, AvatarGuidCodec.resolve(player, request.getAvatarGuid()), request.getTargetLevel());
         } catch (InvalidProtocolBufferException invalid) {
             session.send(new PacketAvatarExtraLevelUpgradeRsp(0, 0, 0, Retcode.RET_FAIL_VALUE));
         }
