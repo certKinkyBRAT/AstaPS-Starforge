@@ -9,6 +9,11 @@ on:
       # main is covered by the release workflow, which builds the same way.
       - "!main"
   workflow_dispatch:
+    inputs:
+      upload_jar:
+        description: Upload JAR as a GitHub Actions artifact
+        type: boolean
+        default: false
 
 concurrency:
   group: build-${{ github.ref }}
@@ -39,3 +44,11 @@ jobs:
 
       - name: Build jar
         run: ./gradlew jar -PskipHandbook=1 -Dorg.gradle.jvmargs=-Xmx4g
+
+      - name: Upload jar
+        if: github.event_name == 'workflow_dispatch' && inputs.upload_jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: grasscutter
+          path: grasscutter-7.3.0.jar
+          retention-days: 14
