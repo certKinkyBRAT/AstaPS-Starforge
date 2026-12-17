@@ -66,7 +66,10 @@ public class GameQuest {
         if (!this.getMainQuest().prepareRewardIndexActions(this.questData.getBeginExec())) return;
         this.acceptTime = Utils.getCurrentSeconds();
         this.startTime = this.acceptTime;
-        this.startGameDay = getOwner().getWorld().getTotalGameTimeDays();
+        var world = getOwner() == null ? null : getOwner().getWorld();
+        if (world != null) {
+            this.startGameDay = world.getTotalGameTimeDays();
+        }
         this.state = QuestState.QUEST_STATE_UNFINISHED;
 
         for (var newTrigger : this.restoreTriggerData()) {

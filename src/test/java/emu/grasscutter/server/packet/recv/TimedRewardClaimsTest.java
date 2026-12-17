@@ -243,7 +243,7 @@ class TimedRewardClaimsTest {
                                 .setIsClaimDailyAttendance(attendance)
                                 .build()
                                 .toByteArray());
-        assertEquals(PacketOpcodes.TakeDailyTaskScoreRewardRsp, sent.getFirst().getOpcode());
+        assertEquals(PacketOpcodes._TakeDailyTaskScoreRewardRsp, sent.getFirst().getOpcode());
         return _TakeDailyTaskScoreRewardRsp.parseFrom(sent.getFirst().getData());
     }
 

@@ -14,7 +14,7 @@ import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
 
-@Opcodes(PacketOpcodes.DungeonQuickOpenReq)
+@Opcodes(PacketOpcodes._DungeonQuickOpenReq)
 public class HandlerDungeonQuickOpenReq extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
@@ -29,7 +29,7 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
             session.requestDomainHandbookRefresh();
         }
         var code = accepted ? Retcode.RET_SUCC : Retcode.RET_DUNGEON_ENTER_FAIL;
-        var response = new BasePacket(PacketOpcodes.DungeonQuickOpenRsp);
+        var response = new BasePacket(PacketOpcodes._DungeonQuickOpenRsp);
         response.setData(
                 _DungeonQuickOpenRsp.newBuilder()
                         .setRetcode(code.getNumber())

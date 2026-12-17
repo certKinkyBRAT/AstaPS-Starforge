@@ -133,8 +133,9 @@ final class WeeklyBossDropResolverTest {
                             "boss material and billet for " + dungeon.getId());
                 }
             }
-            assertEquals(66, released.size());
-            assertEquals(13, identities.size());
+            assertEquals(70, released.size());
+            assertEquals(14, identities.size());
+            assertTrue(identities.contains(113094));
             verifyEncounterResources(resources, released);
         } finally {
             dungeonMap.clear();
@@ -185,7 +186,7 @@ final class WeeklyBossDropResolverTest {
             rosterMap.putAll(oldRosters);
         }
         // Only one set of four Azhdaha difficulties appears in the entrance menu at a time.
-        assertEquals(54, activeEntries.size());
+        assertEquals(58, activeEntries.size());
 
         var passRules = new java.util.HashMap<Integer, DungeonPassConfigData>();
         JsonUtils.loadToList(
@@ -266,6 +267,6 @@ final class WeeklyBossDropResolverTest {
                                     }),
                     "completion target for " + sceneId);
         }
-        assertEquals(16, scenes.size());
+        assertEquals(17, scenes.size());
     }
 }

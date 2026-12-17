@@ -66,7 +66,7 @@ final class ShopPurchaseProtocolTest {
                 assertEquals(0, entry.getBuyLimit());
                 assertEquals(0, entry.getBoughtNum());
                 assertEquals(9_999, entry.getSingleLimit());
-                assertEquals(9_999, readVarints(entry.toByteArray()).get(1983));
+                assertEquals(9_999, readVarints(entry.toByteArray()).get(14));
                 assertEquals(1, entry.getCostItemListCount());
                 assertEquals(201, entry.getCostItemList(0).getItemId());
                 assertEquals(10_000, entry.getCostItemList(0).getCount());
@@ -76,12 +76,12 @@ final class ShopPurchaseProtocolTest {
     }
 
     @Test
-    void advertisesRemainingPacksOnThe72Wire() throws Exception {
+    void advertisesRemainingPacksOnThe73Wire() throws Exception {
         var goods = ShopGoodsBuilder.fromShopInfo(stardustGoods(), 27, 0).build();
         var fields = readVarints(goods.toByteArray());
-        assertEquals(30, fields.get(11), "period limit");
-        assertEquals(27, fields.get(15), "packs already exchanged");
-        assertEquals(3, fields.get(1983), "maximum for the next exchange");
+        assertEquals(30, fields.get(4), "period limit");
+        assertEquals(27, fields.get(10), "packs already exchanged");
+        assertEquals(3, fields.get(14), "maximum for the next exchange");
         assertEquals(3, goods.getGoodsItem().getCount(), "materials in one pack");
     }
 

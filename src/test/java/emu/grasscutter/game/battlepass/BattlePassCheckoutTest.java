@@ -181,7 +181,7 @@ class BattlePassCheckoutTest {
         var rewards = GameData.getRewardDataMap();
         var previous = new HashMap<Integer, ItemData>();
         var reward = gson.fromJson("""
-                {"rewardId":1000067,"rewardItemList":[{"id":210286,"count":1},
+                {"rewardId":1000073,"rewardItemList":[{"id":210286,"count":1},
                 {"id":394843,"count":1},{"id":105006,"count":1},{"id":107009,"count":5}]}
                 """, RewardData.class);
         var old = rewards.put(reward.getId(), reward);

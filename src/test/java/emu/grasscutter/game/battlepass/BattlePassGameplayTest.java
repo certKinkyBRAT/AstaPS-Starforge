@@ -37,8 +37,8 @@ class BattlePassGameplayTest {
     @Test
     void configuredScheduleMissionIsShownAndCanEarnPoints() throws Exception {
         var definitions = GameData.getBattlePassMissionDataMap();
-        var current = seasonMission(40011, 6700);
-        var previous = seasonMission(49998, 2701);
+        var current = seasonMission(40011, 7300);
+        var previous = seasonMission(49998, 6700);
         var originalCurrent = definitions.put(current.getId(), current);
         var originalPrevious = definitions.put(previous.getId(), previous);
         try {
@@ -150,7 +150,7 @@ class BattlePassGameplayTest {
         var response =
                 emu.grasscutter.net.proto.BattlePassSetRewardPlanRsp._BattlePassSetRewardPlanRsp
                         .parseFrom(packets.getFirst().getData());
-        assertTrue(response.getHBHFBAGFADF());
+        assertTrue(response.getABLMPALDOFI());
         assertEquals(4, response.getBattlePassPlan());
         packets.clear();
         BattlePassCompatHelper.clearPlayerState(player.getUid());
@@ -160,25 +160,28 @@ class BattlePassGameplayTest {
                     BattlePassAllDataNotify.parseFrom(
                             new PacketBattlePassAllDataNotify(player).getData());
             assertTrue(login.getHaveCurSchedule() && login.getIsViewed());
-            assertTrue(login.getHBHFBAGFADF());
+            assertTrue(login.getABLMPALDOFI());
             assertEquals(4, login.getBattlePassPlan());
             assertEquals(5, login.getCurSchedule().getRewardPlanOptionListCount());
             for (int i = 0; i < 5; i++) {
                 var tier = login.getCurSchedule().getRewardPlanOptionList(i);
                 var fields = com.google.protobuf.UnknownFieldSet.parseFrom(tier.toByteArray());
-                assertEquals(List.of(i + 1L), fields.getField(7).getVarintList());
-                assertEquals(List.of(4L), fields.getField(11).getVarintList());
+                assertEquals(List.of(i + 1L), fields.getField(9).getVarintList());
+                assertEquals(List.of(4L), fields.getField(15).getVarintList());
             }
-            var request = SetBattlePassViewedReq.newBuilder().setScheduleId(6700).build();
+            var request = SetBattlePassViewedReq.newBuilder().setScheduleId(7300).build();
             new HandlerSetBattlePassViewedReq().handle(session, new byte[0], request.toByteArray());
             assertTrue(player.pass.isViewed());
             assertEquals(1, packets.size());
             assertEquals(
-                    PacketOpcodes.BattlePassCurScheduleUpdateNotify,
+                    PacketOpcodes.SetBattlePassViewedRsp,
                     packets.getFirst().getOpcode());
-            var update = BattlePassCurScheduleUpdateNotify.parseFrom(packets.getFirst().getData());
+            var viewed = emu.grasscutter.net.proto.SetBattlePassViewedRspOuterClass.SetBattlePassViewedRsp.parseFrom(packets.getFirst().getData());
+            assertEquals(7300, viewed.getScheduleId());
+            var update = BattlePassCurScheduleUpdateNotify.parseFrom(
+                    new emu.grasscutter.server.packet.send.PacketBattlePassCurScheduleUpdateNotify(player).getData());
             assertTrue(update.getHaveCurSchedule() && update.getIsViewed());
-            assertTrue(update.getHBHFBAGFADF());
+            assertTrue(update.getABLMPALDOFI());
             assertEquals(4, update.getBattlePassPlan());
             assertEquals(
                     login.getCurSchedule().getRewardPlanOptionListList(),

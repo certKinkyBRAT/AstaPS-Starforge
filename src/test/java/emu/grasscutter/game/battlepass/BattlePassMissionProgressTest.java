@@ -50,7 +50,7 @@ class BattlePassMissionProgressTest {
                 {"id":%d,"progress":%d,"addPoint":450,"scheduleId":%d,
                  "refreshType":"BATTLE_PASS_MISSION_REFRESH_%s",
                  "triggerConfig":{"triggerType":"%s","paramList":["%s","","",""]}}
-                """.formatted(id, goal, refresh.equals("SCHEDULE") ? 6700 : 0, refresh, type, parameter),
+                """.formatted(id, goal, refresh.equals("SCHEDULE") ? 7300 : 0, refresh, type, parameter),
                 BattlePassMissionData.class);
         data.onLoad();
         originals.put(id, GameData.getBattlePassMissionDataMap().put(id, data));

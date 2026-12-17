@@ -9,7 +9,7 @@ import emu.grasscutter.server.packet.send.PacketTakeDailyTaskScoreRewardRsp;
 import java.util.List;
 
 /** Katheryne's commission claim. Retries return the original receipt without paying twice. */
-@Opcodes(PacketOpcodes.TakeDailyTaskScoreRewardReq)
+@Opcodes(PacketOpcodes._TakeDailyTaskScoreRewardReq)
 public class HandlerTakeDailyTaskScoreRewardReq extends PacketHandler {
 
     @Override

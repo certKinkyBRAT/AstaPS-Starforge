@@ -15,9 +15,9 @@ import java.util.List;
 import java.util.concurrent.ConcurrentHashMap;
 
 public final class BattlePassCompatHelper {
-    public static final int SCHEDULE_ID = 6700;
+    public static final int SCHEDULE_ID = SafeBattlePassSchedule.SCHEDULE_ID;
     public static final int DEFAULT_PLAN = 1;
-    public static final int BEYOND_SCHEDULE_ID = 6700;
+    public static final int BEYOND_SCHEDULE_ID = SafeBattlePassSchedule.SCHEDULE_ID;
     public static final int PLAN_SEGMENT_COUNT = 5;
     public static final int BEYOND_LEVEL = 30;
     public static final boolean DISABLE_UI = false;
@@ -25,27 +25,7 @@ public final class BattlePassCompatHelper {
     public static final int DISPLAY_TEST_ROUND = 2;
     public static final boolean RESET_TAKEN_FOR_UI_CLAIM = false;
     public static final boolean AUTO_CLAIM_ON_LOGIN = false;
-    private static final int[] BEYOND_ALL_DATA_PROBES =
-            new int[] {
-                28050, 28051, 28052, 28053, 28054, 28055, 28056, 28057, 28059, 28060, 28061, 28062,
-                28063, 28064, 28065, 28066, 28067, 28068, 28069, 28070, 28071, 28072, 28073, 28074,
-                28075, 28076, 28077, 28078, 28079, 28080, 28510, 28511, 28512, 28513, 28514, 28515,
-                28516, 28517, 28518, 28519, 28520, 28522, 28523, 28524, 28525, 28526, 28527, 28528,
-                28529, 28530, 28531, 28532, 28600, 28601, 28602, 28603, 28604, 28605, 28610, 28611,
-                28612, 28613, 28614, 28615, 27980, 27981, 27982, 27983, 27984, 27985, 27986, 27987,
-                27988, 27989, 27990, 6260, 6270, 6280, 6288, 6289, 6290, 6292, 6294, 6295, 6296,
-                6297, 6298, 6299, 6300, 7090, 7100, 7105, 7108, 7109, 7111, 7112, 7113, 7114, 7115,
-                7116, 7117, 7118, 7119, 7120, 25690, 25691, 25692, 25693, 25694, 25695, 25696,
-                25697, 25699, 25700, 25701, 25702
-            };
-    private static final int[] BEYOND_CUR_UPDATE_PROBES =
-            new int[] {
-                28081, 28082, 28083, 28084, 28085, 28533, 28534, 28535, 28536, 28537, 6301, 7121,
-                7122, 7123, 25703, 25704
-            };
     private static final ConcurrentHashMap<Integer, Boolean> CLAIMED_THIS_SESSION =
-            new ConcurrentHashMap();
-    private static final ConcurrentHashMap<Integer, Boolean> PROBED_THIS_SESSION =
             new ConcurrentHashMap();
     private static final ConcurrentHashMap<Integer, Boolean> CLEARED_TAKEN_ONCE =
             new ConcurrentHashMap();
@@ -154,16 +134,11 @@ public final class BattlePassCompatHelper {
 
     public static void clearSession(int n) {
         CLAIMED_THIS_SESSION.remove(n);
-        PROBED_THIS_SESSION.remove(n);
     }
 
     public static void clearPlayerState(int uid) {
         clearSession(uid);
         CLEARED_TAKEN_ONCE.remove(uid);
-    }
-
-    public static void clearBeyondProbe(int n) {
-        PROBED_THIS_SESSION.remove(n);
     }
 
     public static int beginTime() {
@@ -277,7 +252,7 @@ public final class BattlePassCompatHelper {
                 .info(
                         "BattlePassCompat {} uid={} uiDisabled={} displayTest={} r{} schedule={}",
                         new Object[] {
-                            string, player != null ? player.getUid() : 0, false, false, 2, 6700
+                            string, player != null ? player.getUid() : 0, false, false, 2, SCHEDULE_ID
                         });
     }
 

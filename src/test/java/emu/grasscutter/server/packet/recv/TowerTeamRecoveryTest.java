@@ -19,16 +19,7 @@ import java.util.List;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
-/**
- * Pins TowerTeamSelectReq's field numbers to what the 7.2 client writes.
- *
- * <p>A dump that reads fields out of the client's parse routine alone loses this message's team
- * list - the client only ever sends it - and the abyss then silently gets no team. In 7.2,
- * tower_team_list is field 1 and floor_id is field 11.
- *
- * <p>These cases build the payload by hand at those numbers rather than through the generated
- * builder, so a regeneration that dropped tower_team_list again would fail here instead of in game.
- */
+/** Pin the floor and repeated teams with independently encoded 7.3 requests. */
 public class TowerTeamRecoveryTest {
 
     private static final long AMBER = 4294967297L;
@@ -42,12 +33,12 @@ public class TowerTeamRecoveryTest {
         return b.build().toByteArray();
     }
 
-    /** The request as the 7.2 client lays it out: teams at field 1, floor at field 11. */
+    /** Teams use field 3 and the floor uses field 2. */
     private static TowerTeamSelectReq onTheWire(int floorId, byte[]... teams) throws Exception {
         var baos = new ByteArrayOutputStream();
         var cos = CodedOutputStream.newInstance(baos);
-        for (byte[] t : teams) cos.writeByteArray(1, t);
-        cos.writeUInt32(11, floorId);
+        for (byte[] t : teams) cos.writeByteArray(3, t);
+        cos.writeUInt32(2, floorId);
         cos.flush();
         return TowerTeamSelectReq.parseFrom(baos.toByteArray());
     }
@@ -85,7 +76,7 @@ public class TowerTeamRecoveryTest {
     }
 
     @Test
-    @DisplayName("floor_id is field 11 and not confused with the team list")
+    @DisplayName("floor_id is field 2 and not confused with the team list")
     public void floorIdIsIndependentOfTheTeamList() throws Exception {
         var req = onTheWire(1025);
         assertEquals(1025, req.getFloorId());
@@ -106,15 +97,15 @@ public class TowerTeamRecoveryTest {
     }
 
     @Test
-    void chamberUiUses72FieldNumbersAndConfiguredStarThresholds() throws Exception {
+    void chamberUiUses73FieldNumbersAndConfiguredStarThresholds() throws Exception {
         var record = TowerCurLevelRecord.getDescriptor();
-        assertEquals(3, record.findFieldByName("cur_level_index").getNumber());
-        assertEquals(8, record.findFieldByName("cur_floor_id").getNumber());
+        assertEquals(9, record.findFieldByName("cur_level_index").getNumber());
+        assertEquals(12, record.findFieldByName("cur_floor_id").getNumber());
 
         var schedule = TowerAllDataRsp.getDescriptor();
-        assertEquals(2, schedule.findFieldByName("floor_open_time_map").getNumber());
-        assertEquals(5, schedule.findFieldByName("next_schedule_change_time").getNumber());
-        assertEquals(257, schedule.findFieldByName("schedule_start_time").getNumber());
+        assertEquals(14, schedule.findFieldByName("floor_open_time_map").getNumber());
+        assertEquals(3, schedule.findFieldByName("next_schedule_change_time").getNumber());
+        assertEquals(1849, schedule.findFieldByName("schedule_start_time").getNumber());
 
         var level =
                 JsonUtils.decode(
@@ -132,11 +123,11 @@ public class TowerTeamRecoveryTest {
         assertEquals(1, objectives.getLevelIndex());
         var conditions = objectives.getCondDataListList();
         var condition = conditions.getFirst().getDescriptorForType();
-        assertEquals(5, condition.findFieldByName("star_cond_index").getNumber());
-        assertEquals(14, condition.findFieldByName("cond_value").getNumber());
+        assertEquals(7, condition.findFieldByName("star_cond_index").getNumber());
+        assertEquals(2, condition.findFieldByName("EKCBFEGPFEB").getNumber());
         assertEquals(List.of(1, 2, 3), conditions.stream().map(c -> c.getStarCondIndex()).toList());
         assertEquals(
-                List.of(180, 40, 420), conditions.stream().map(c -> c.getCondValue()).toList());
+                List.of(180, 40, 420), conditions.stream().map(c -> c.getEKCBFEGPFEB()).toList());
         assertFalse(conditions.getLast().getIsFail());
 
         var update = new PacketTowerLevelStarCondNotify(1044, 1, level, 2, 3);
@@ -156,11 +147,11 @@ public class TowerTeamRecoveryTest {
         assertEquals(2, record.getCurLevelIndex());
 
         var wire = CodedInputStream.newInstance(packet.getData());
-        assertEquals((14 << 3) | 2, wire.readTag());
+        assertEquals((10 << 3) | 2, wire.readTag());
         var recordWire = CodedInputStream.newInstance(wire.readByteArray());
         boolean sawHalf = false;
         for (int tag; (tag = recordWire.readTag()) != 0; ) {
-            if (tag == (2 << 3)) {
+            if (tag == (14 << 3)) {
                 assertFalse(recordWire.readBool());
                 sawHalf = true;
             } else {

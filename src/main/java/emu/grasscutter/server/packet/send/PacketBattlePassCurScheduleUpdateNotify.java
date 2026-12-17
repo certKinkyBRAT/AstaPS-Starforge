@@ -15,7 +15,7 @@ public class PacketBattlePassCurScheduleUpdateNotify extends BasePacket {
         proto.setHaveCurSchedule(true)
                 .setCurSchedule(schedule)
                 .setBattlePassPlan(player.getBattlePassManager().getSelectedPlan())
-                .setHBHFBAGFADF(player.getBattlePassManager().isAutoUsePlan())
+                .setABLMPALDOFI(player.getBattlePassManager().isAutoUsePlan())
                 .setIsViewed(schedule.getIsViewed());
 
         setData(proto.build());

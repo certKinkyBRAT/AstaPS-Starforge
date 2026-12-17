@@ -2,14 +2,12 @@ syntax = "proto3";
 
 option java_package = "emu.grasscutter.net.proto";
 
+// CmdId: 21187
 message EvtBeingHealedNotify {
-  // 7.2 KAGHFCGJBBN.DFJPMBFADFG; the sole string is the authored heal tag.
-  string heal_tag = 2;
-  uint32 target_id = 8;
-  uint32 source_id = 4;
-  // 7.2 uses floats 9 and 12. Their requested/actual order is provisional until
-  // a reference capture with a capped heal distinguishes them.
-  float real_heal_amount = 9;
-  bool is_mute = 13;
-  float heal_amount = 12;
+  uint32 source_id = 1;
+  float real_heal_amount = 4;
+  uint32 target_id = 7;
+  string heal_tag = 10;
+  bool is_mute = 11;
+  float heal_amount = 15;
 }

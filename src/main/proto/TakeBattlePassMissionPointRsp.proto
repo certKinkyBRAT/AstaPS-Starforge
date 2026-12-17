@@ -2,8 +2,8 @@ syntax = "proto3";
 
 option java_package = "emu.grasscutter.net.proto";
 
-// 7.2 command 21012 returns the IDs that were actually claimed.
+// CmdId: 22463
 message TakeBattlePassMissionPointRsp {
   repeated uint32 mission_id_list = 3;
-  int32 retcode = 6;
+  int32 retcode = 15;
 }

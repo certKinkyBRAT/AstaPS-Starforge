@@ -31,31 +31,62 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>int32 query_id = 1;</code>
-     * @return The queryId.
+     * <code>.FilterType filter_type = 1;</code>
+     * @return The enum numeric value on the wire for filterType.
      */
-    int getQueryId();
+    int getFilterTypeValue();
+    /**
+     * <code>.FilterType filter_type = 1;</code>
+     * @return The filterType.
+     */
+    emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType getFilterType();
 
     /**
-     * <code>uint32 scene_id = 4;</code>
-     * @return The sceneId.
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
      */
-    int getSceneId();
+    java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> 
+        getFBGIMHKFEAMList();
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    emu.grasscutter.net.proto.VectorOuterClass.Vector getFBGIMHKFEAM(int index);
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    int getFBGIMHKFEAMCount();
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
+        getFBGIMHKFEAMOrBuilderList();
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getFBGIMHKFEAMOrBuilder(
+        int index);
 
     /**
-     * <code>.Vector source_pos = 6;</code>
-     * @return Whether the sourcePos field is set.
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @return A list containing the hOCKDKHIDHP.
      */
-    boolean hasSourcePos();
+    java.util.List<java.lang.Integer> getHOCKDKHIDHPList();
     /**
-     * <code>.Vector source_pos = 6;</code>
-     * @return The sourcePos.
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @return The count of hOCKDKHIDHP.
      */
-    emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos();
+    int getHOCKDKHIDHPCount();
     /**
-     * <code>.Vector source_pos = 6;</code>
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @param index The index of the element to return.
+     * @return The hOCKDKHIDHP at the given index.
      */
-    emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder();
+    int getHOCKDKHIDHP(int index);
+
+    /**
+     * <code>bool refined = 8;</code>
+     * @return The refined.
+     */
+    boolean getRefined();
 
     /**
      * <code>.Vector destination_pos = 9;</code>
@@ -73,32 +104,63 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
     emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getDestinationPosOrBuilder();
 
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>uint32 scene_id = 10;</code>
+     * @return The sceneId.
      */
-    java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> 
-        getDestinationCandidatesList();
+    int getSceneId();
+
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>int32 query_id = 11;</code>
+     * @return The queryId.
      */
-    emu.grasscutter.net.proto.VectorOuterClass.Vector getDestinationCandidates(int index);
+    int getQueryId();
+
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+     * @return The enum numeric value on the wire for queryType.
      */
-    int getDestinationCandidatesCount();
+    int getQueryTypeValue();
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+     * @return The queryType.
      */
-    java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
-        getDestinationCandidatesOrBuilderList();
+    emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType getQueryType();
+
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>int32 fuzzy_range = 13;</code>
+     * @return The fuzzyRange.
      */
-    emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getDestinationCandidatesOrBuilder(
-        int index);
+    int getFuzzyRange();
+
+    /**
+     * <code>.AStarMethod astar_method = 14;</code>
+     * @return The enum numeric value on the wire for astarMethod.
+     */
+    int getAstarMethodValue();
+    /**
+     * <code>.AStarMethod astar_method = 14;</code>
+     * @return The astarMethod.
+     */
+    emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod getAstarMethod();
+
+    /**
+     * <code>.Vector source_pos = 15;</code>
+     * @return Whether the sourcePos field is set.
+     */
+    boolean hasSourcePos();
+    /**
+     * <code>.Vector source_pos = 15;</code>
+     * @return The sourcePos.
+     */
+    emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos();
+    /**
+     * <code>.Vector source_pos = 15;</code>
+     */
+    emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder();
   }
   /**
    * <pre>
-   * 7.2 opcode 6111. Only the fields needed for direct 3D routes are decoded.
+   * CmdId: 6114
    * </pre>
    *
    * Protobuf type {@code ToTheMoonQueryPathReq}
@@ -122,7 +184,11 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       super(builder);
     }
     private ToTheMoonQueryPathReq() {
-      destinationCandidates_ = java.util.Collections.emptyList();
+      filterType_ = 0;
+      fBGIMHKFEAM_ = java.util.Collections.emptyList();
+      hOCKDKHIDHP_ = emptyIntList();
+      queryType_ = 0;
+      astarMethod_ = 0;
     }
 
     public static final com.google.protobuf.Descriptors.Descriptor
@@ -143,53 +209,231 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
               emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.class, emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.Builder.class);
     }
 
+    /**
+     * Protobuf enum {@code ToTheMoonQueryPathReq.OptionType}
+     */
+    public enum OptionType
+        implements com.google.protobuf.ProtocolMessageEnum {
+      /**
+       * <code>OptionType_OPTION_NONE = 0;</code>
+       */
+      OptionType_OPTION_NONE(0),
+      /**
+       * <code>OptionType_OPTION_NORMAL = 1;</code>
+       */
+      OptionType_OPTION_NORMAL(1),
+      /**
+       * <code>OptionType_OPTION_FIRST_CAN_GO = 2;</code>
+       */
+      OptionType_OPTION_FIRST_CAN_GO(2),
+      UNRECOGNIZED(-1),
+      ;
+
+      static {
+        com.google.protobuf.RuntimeVersion.validateProtobufGencodeVersion(
+          com.google.protobuf.RuntimeVersion.RuntimeDomain.PUBLIC,
+          /* major= */ 4,
+          /* minor= */ 36,
+          /* patch= */ 2,
+          /* suffix= */ "",
+          "OptionType");
+      }
+      /**
+       * <code>OptionType_OPTION_NONE = 0;</code>
+       */
+      public static final int OptionType_OPTION_NONE_VALUE = 0;
+      /**
+       * <code>OptionType_OPTION_NORMAL = 1;</code>
+       */
+      public static final int OptionType_OPTION_NORMAL_VALUE = 1;
+      /**
+       * <code>OptionType_OPTION_FIRST_CAN_GO = 2;</code>
+       */
+      public static final int OptionType_OPTION_FIRST_CAN_GO_VALUE = 2;
+
+
+      public final int getNumber() {
+        if (this == UNRECOGNIZED) {
+          throw new java.lang.IllegalArgumentException(
+              "Can't get the number of an unknown enum value.");
+        }
+        return value;
+      }
+
+      /**
+       * @param value The numeric wire value of the corresponding enum entry.
+       * @return The enum associated with the given numeric wire value.
+       * @deprecated Use {@link #forNumber(int)} instead.
+       */
+      @java.lang.Deprecated
+      public static OptionType valueOf(int value) {
+        return forNumber(value);
+      }
+
+      /**
+       * @param value The numeric wire value of the corresponding enum entry.
+       * @return The enum associated with the given numeric wire value.
+       */
+      public static OptionType forNumber(int value) {
+        switch (value) {
+          case 0: return OptionType_OPTION_NONE;
+          case 1: return OptionType_OPTION_NORMAL;
+          case 2: return OptionType_OPTION_FIRST_CAN_GO;
+          default: return null;
+        }
+      }
+
+      public static com.google.protobuf.Internal.EnumLiteMap<OptionType>
+          internalGetValueMap() {
+        return internalValueMap;
+      }
+      private static final com.google.protobuf.Internal.EnumLiteMap<
+          OptionType> internalValueMap =
+            new com.google.protobuf.Internal.EnumLiteMap<OptionType>() {
+              public OptionType findValueByNumber(int number) {
+                return OptionType.forNumber(number);
+              }
+            };
+
+      public final com.google.protobuf.Descriptors.EnumValueDescriptor
+          getValueDescriptor() {
+        if (this == UNRECOGNIZED) {
+          throw new java.lang.IllegalStateException(
+              "Can't get the descriptor of an unrecognized enum value.");
+        }
+        return getDescriptor().getValue(ordinal());
+      }
+      public final com.google.protobuf.Descriptors.EnumDescriptor
+          getDescriptorForType() {
+        return getDescriptor();
+      }
+      public static com.google.protobuf.Descriptors.EnumDescriptor
+          getDescriptor() {
+        return emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.getDescriptor().getEnumType(0);
+      }
+
+      private static final OptionType[] VALUES = values();
+
+      public static OptionType valueOf(
+          com.google.protobuf.Descriptors.EnumValueDescriptor desc) {
+        if (desc.getType() != getDescriptor()) {
+          throw new java.lang.IllegalArgumentException(
+            "EnumValueDescriptor is not for this type.");
+        }
+        if (desc.getIndex() == -1) {
+          return UNRECOGNIZED;
+        }
+        return VALUES[desc.getIndex()];
+      }
+
+      private final int value;
+
+      private OptionType(int value) {
+        this.value = value;
+      }
+
+      // @@protoc_insertion_point(enum_scope:ToTheMoonQueryPathReq.OptionType)
+    }
+
     private int bitField0_;
-    public static final int QUERY_ID_FIELD_NUMBER = 1;
-    private int queryId_ = 0;
+    public static final int FILTER_TYPE_FIELD_NUMBER = 1;
+    private int filterType_ = 0;
     /**
-     * <code>int32 query_id = 1;</code>
-     * @return The queryId.
+     * <code>.FilterType filter_type = 1;</code>
+     * @return The enum numeric value on the wire for filterType.
      */
-    @java.lang.Override
-    public int getQueryId() {
-      return queryId_;
+    @java.lang.Override public int getFilterTypeValue() {
+      return filterType_;
+    }
+    /**
+     * <code>.FilterType filter_type = 1;</code>
+     * @return The filterType.
+     */
+    @java.lang.Override public emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType getFilterType() {
+      emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType result = emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.forNumber(filterType_);
+      return result == null ? emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.UNRECOGNIZED : result;
     }
 
-    public static final int SCENE_ID_FIELD_NUMBER = 4;
-    private int sceneId_ = 0;
+    public static final int FBGIMHKFEAM_FIELD_NUMBER = 3;
+    @SuppressWarnings("serial")
+    private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> fBGIMHKFEAM_;
     /**
-     * <code>uint32 scene_id = 4;</code>
-     * @return The sceneId.
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
      */
     @java.lang.Override
-    public int getSceneId() {
-      return sceneId_;
+    public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getFBGIMHKFEAMList() {
+      return fBGIMHKFEAM_;
+    }
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    @java.lang.Override
+    public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
+        getFBGIMHKFEAMOrBuilderList() {
+      return fBGIMHKFEAM_;
+    }
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    @java.lang.Override
+    public int getFBGIMHKFEAMCount() {
+      return fBGIMHKFEAM_.size();
+    }
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    @java.lang.Override
+    public emu.grasscutter.net.proto.VectorOuterClass.Vector getFBGIMHKFEAM(int index) {
+      return fBGIMHKFEAM_.get(index);
+    }
+    /**
+     * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+     */
+    @java.lang.Override
+    public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getFBGIMHKFEAMOrBuilder(
+        int index) {
+      return fBGIMHKFEAM_.get(index);
     }
 
-    public static final int SOURCE_POS_FIELD_NUMBER = 6;
-    private emu.grasscutter.net.proto.VectorOuterClass.Vector sourcePos_;
+    public static final int HOCKDKHIDHP_FIELD_NUMBER = 4;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.Internal.IntList hOCKDKHIDHP_ =
+        emptyIntList();
     /**
-     * <code>.Vector source_pos = 6;</code>
-     * @return Whether the sourcePos field is set.
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @return A list containing the hOCKDKHIDHP.
      */
     @java.lang.Override
-    public boolean hasSourcePos() {
-      return ((bitField0_ & 0x00000001) != 0);
+    public java.util.List<java.lang.Integer>
+        getHOCKDKHIDHPList() {
+      return hOCKDKHIDHP_;
     }
     /**
-     * <code>.Vector source_pos = 6;</code>
-     * @return The sourcePos.
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @return The count of hOCKDKHIDHP.
      */
-    @java.lang.Override
-    public emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos() {
-      return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
+    public int getHOCKDKHIDHPCount() {
+      return hOCKDKHIDHP_.size();
     }
     /**
-     * <code>.Vector source_pos = 6;</code>
+     * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+     * @param index The index of the element to return.
+     * @return The hOCKDKHIDHP at the given index.
+     */
+    public int getHOCKDKHIDHP(int index) {
+      return hOCKDKHIDHP_.getInt(index);
+    }
+    private int hOCKDKHIDHPMemoizedSerializedSize = -1;
+
+    public static final int REFINED_FIELD_NUMBER = 8;
+    private boolean refined_ = false;
+    /**
+     * <code>bool refined = 8;</code>
+     * @return The refined.
      */
     @java.lang.Override
-    public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder() {
-      return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
+    public boolean getRefined() {
+      return refined_;
     }
 
     public static final int DESTINATION_POS_FIELD_NUMBER = 9;
@@ -200,7 +444,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
      */
     @java.lang.Override
     public boolean hasDestinationPos() {
-      return ((bitField0_ & 0x00000002) != 0);
+      return ((bitField0_ & 0x00000001) != 0);
     }
     /**
      * <code>.Vector destination_pos = 9;</code>
@@ -218,45 +462,99 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       return destinationPos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : destinationPos_;
     }
 
-    public static final int DESTINATION_CANDIDATES_FIELD_NUMBER = 10;
-    @SuppressWarnings("serial")
-    private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> destinationCandidates_;
+    public static final int SCENE_ID_FIELD_NUMBER = 10;
+    private int sceneId_ = 0;
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>uint32 scene_id = 10;</code>
+     * @return The sceneId.
      */
     @java.lang.Override
-    public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getDestinationCandidatesList() {
-      return destinationCandidates_;
+    public int getSceneId() {
+      return sceneId_;
+    }
+
+    public static final int QUERY_ID_FIELD_NUMBER = 11;
+    private int queryId_ = 0;
+    /**
+     * <code>int32 query_id = 11;</code>
+     * @return The queryId.
+     */
+    @java.lang.Override
+    public int getQueryId() {
+      return queryId_;
+    }
+
+    public static final int QUERY_TYPE_FIELD_NUMBER = 12;
+    private int queryType_ = 0;
+    /**
+     * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+     * @return The enum numeric value on the wire for queryType.
+     */
+    @java.lang.Override public int getQueryTypeValue() {
+      return queryType_;
     }
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+     * @return The queryType.
+     */
+    @java.lang.Override public emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType getQueryType() {
+      emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType result = emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.forNumber(queryType_);
+      return result == null ? emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.UNRECOGNIZED : result;
+    }
+
+    public static final int FUZZY_RANGE_FIELD_NUMBER = 13;
+    private int fuzzyRange_ = 0;
+    /**
+     * <code>int32 fuzzy_range = 13;</code>
+     * @return The fuzzyRange.
      */
     @java.lang.Override
-    public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
-        getDestinationCandidatesOrBuilderList() {
-      return destinationCandidates_;
+    public int getFuzzyRange() {
+      return fuzzyRange_;
+    }
+
+    public static final int ASTAR_METHOD_FIELD_NUMBER = 14;
+    private int astarMethod_ = 0;
+    /**
+     * <code>.AStarMethod astar_method = 14;</code>
+     * @return The enum numeric value on the wire for astarMethod.
+     */
+    @java.lang.Override public int getAstarMethodValue() {
+      return astarMethod_;
     }
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.AStarMethod astar_method = 14;</code>
+     * @return The astarMethod.
+     */
+    @java.lang.Override public emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod getAstarMethod() {
+      emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod result = emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.forNumber(astarMethod_);
+      return result == null ? emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.UNRECOGNIZED : result;
+    }
+
+    public static final int SOURCE_POS_FIELD_NUMBER = 15;
+    private emu.grasscutter.net.proto.VectorOuterClass.Vector sourcePos_;
+    /**
+     * <code>.Vector source_pos = 15;</code>
+     * @return Whether the sourcePos field is set.
      */
     @java.lang.Override
-    public int getDestinationCandidatesCount() {
-      return destinationCandidates_.size();
+    public boolean hasSourcePos() {
+      return ((bitField0_ & 0x00000002) != 0);
     }
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.Vector source_pos = 15;</code>
+     * @return The sourcePos.
      */
     @java.lang.Override
-    public emu.grasscutter.net.proto.VectorOuterClass.Vector getDestinationCandidates(int index) {
-      return destinationCandidates_.get(index);
+    public emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos() {
+      return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
     }
     /**
-     * <code>repeated .Vector destination_candidates = 10;</code>
+     * <code>.Vector source_pos = 15;</code>
      */
     @java.lang.Override
-    public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getDestinationCandidatesOrBuilder(
-        int index) {
-      return destinationCandidates_.get(index);
+    public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder() {
+      return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
     }
 
     private byte memoizedIsInitialized = -1;
@@ -273,50 +571,107 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (queryId_ != 0) {
-        output.writeInt32(1, queryId_);
+      getSerializedSize();
+      if (filterType_ != emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.FilterType_ALL.getNumber()) {
+        output.writeEnum(1, filterType_);
       }
-      if (sceneId_ != 0) {
-        output.writeUInt32(4, sceneId_);
+      for (int i = 0; i < fBGIMHKFEAM_.size(); i++) {
+        output.writeMessage(3, fBGIMHKFEAM_.get(i));
+      }
+      if (getHOCKDKHIDHPList().size() > 0) {
+        output.writeUInt32NoTag(34);
+        output.writeUInt32NoTag(hOCKDKHIDHPMemoizedSerializedSize);
+      }
+      for (int i = 0; i < hOCKDKHIDHP_.size(); i++) {
+        output.writeInt32NoTag(hOCKDKHIDHP_.getInt(i));
+      }
+      if (refined_ != false) {
+        output.writeBool(8, refined_);
       }
       if (((bitField0_ & 0x00000001) != 0)) {
-        output.writeMessage(6, getSourcePos());
-      }
-      if (((bitField0_ & 0x00000002) != 0)) {
         output.writeMessage(9, getDestinationPos());
       }
-      for (int i = 0; i < destinationCandidates_.size(); i++) {
-        output.writeMessage(10, destinationCandidates_.get(i));
+      if (sceneId_ != 0) {
+        output.writeUInt32(10, sceneId_);
+      }
+      if (queryId_ != 0) {
+        output.writeInt32(11, queryId_);
+      }
+      if (queryType_ != emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.OptionType_OPTION_NONE.getNumber()) {
+        output.writeEnum(12, queryType_);
+      }
+      if (fuzzyRange_ != 0) {
+        output.writeInt32(13, fuzzyRange_);
+      }
+      if (astarMethod_ != emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.AStarMethod_CLASSIC.getNumber()) {
+        output.writeEnum(14, astarMethod_);
+      }
+      if (((bitField0_ & 0x00000002) != 0)) {
+        output.writeMessage(15, getSourcePos());
       }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
       int size = 0;
-      if (queryId_ != 0) {
+      if (filterType_ != emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.FilterType_ALL.getNumber()) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(1, queryId_);
-      }
-      if (sceneId_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(4, sceneId_);
-      }
-      if (((bitField0_ & 0x00000001) != 0)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(6, getSourcePos());
-      }
-      if (((bitField0_ & 0x00000002) != 0)) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeMessageSize(9, getDestinationPos());
+          .computeEnumSize(1, filterType_);
       }
 
           {
-            final int count = destinationCandidates_.size();
+            final int count = fBGIMHKFEAM_.size();
             for (int i = 0; i < count; i++) {
               size += com.google.protobuf.CodedOutputStream
-                .computeMessageSizeNoTag(destinationCandidates_.get(i));
+                .computeMessageSizeNoTag(fBGIMHKFEAM_.get(i));
             }
             size += 1 * count;
           }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < hOCKDKHIDHP_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeInt32SizeNoTag(hOCKDKHIDHP_.getInt(i));
+        }
+        size += dataSize;
+        if (!getHOCKDKHIDHPList().isEmpty()) {
+          size += 1;
+          size += com.google.protobuf.CodedOutputStream
+              .computeInt32SizeNoTag(dataSize);
+        }
+        hOCKDKHIDHPMemoizedSerializedSize = dataSize;
+      }
+      if (refined_ != false) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBoolSize(8, refined_);
+      }
+      if (((bitField0_ & 0x00000001) != 0)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(9, getDestinationPos());
+      }
+      if (sceneId_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(10, sceneId_);
+      }
+      if (queryId_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(11, queryId_);
+      }
+      if (queryType_ != emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.OptionType_OPTION_NONE.getNumber()) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(12, queryType_);
+      }
+      if (fuzzyRange_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(13, fuzzyRange_);
+      }
+      if (astarMethod_ != emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.AStarMethod_CLASSIC.getNumber()) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeEnumSize(14, astarMethod_);
+      }
+      if (((bitField0_ & 0x00000002) != 0)) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeMessageSize(15, getSourcePos());
+      }
       return size;
     }
     @java.lang.Override
@@ -341,22 +696,31 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       }
       emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq other = (emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq) obj;
 
-      if (getQueryId()
-          != other.getQueryId()) return false;
-      if (getSceneId()
-          != other.getSceneId()) return false;
-      if (hasSourcePos() != other.hasSourcePos()) return false;
-      if (hasSourcePos()) {
-        if (!getSourcePos()
-            .equals(other.getSourcePos())) return false;
-      }
+      if (filterType_ != other.filterType_) return false;
+      if (!getFBGIMHKFEAMList()
+          .equals(other.getFBGIMHKFEAMList())) return false;
+      if (!getHOCKDKHIDHPList()
+          .equals(other.getHOCKDKHIDHPList())) return false;
+      if (getRefined()
+          != other.getRefined()) return false;
       if (hasDestinationPos() != other.hasDestinationPos()) return false;
       if (hasDestinationPos()) {
         if (!getDestinationPos()
             .equals(other.getDestinationPos())) return false;
       }
-      if (!getDestinationCandidatesList()
-          .equals(other.getDestinationCandidatesList())) return false;
+      if (getSceneId()
+          != other.getSceneId()) return false;
+      if (getQueryId()
+          != other.getQueryId()) return false;
+      if (queryType_ != other.queryType_) return false;
+      if (getFuzzyRange()
+          != other.getFuzzyRange()) return false;
+      if (astarMethod_ != other.astarMethod_) return false;
+      if (hasSourcePos() != other.hasSourcePos()) return false;
+      if (hasSourcePos()) {
+        if (!getSourcePos()
+            .equals(other.getSourcePos())) return false;
+      }
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -368,21 +732,36 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + QUERY_ID_FIELD_NUMBER;
-      hash = (53 * hash) + getQueryId();
-      hash = (37 * hash) + SCENE_ID_FIELD_NUMBER;
-      hash = (53 * hash) + getSceneId();
-      if (hasSourcePos()) {
-        hash = (37 * hash) + SOURCE_POS_FIELD_NUMBER;
-        hash = (53 * hash) + getSourcePos().hashCode();
+      hash = (37 * hash) + FILTER_TYPE_FIELD_NUMBER;
+      hash = (53 * hash) + filterType_;
+      if (getFBGIMHKFEAMCount() > 0) {
+        hash = (37 * hash) + FBGIMHKFEAM_FIELD_NUMBER;
+        hash = (53 * hash) + getFBGIMHKFEAMList().hashCode();
       }
+      if (getHOCKDKHIDHPCount() > 0) {
+        hash = (37 * hash) + HOCKDKHIDHP_FIELD_NUMBER;
+        hash = (53 * hash) + getHOCKDKHIDHPList().hashCode();
+      }
+      hash = (37 * hash) + REFINED_FIELD_NUMBER;
+      hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
+          getRefined());
       if (hasDestinationPos()) {
         hash = (37 * hash) + DESTINATION_POS_FIELD_NUMBER;
         hash = (53 * hash) + getDestinationPos().hashCode();
       }
-      if (getDestinationCandidatesCount() > 0) {
-        hash = (37 * hash) + DESTINATION_CANDIDATES_FIELD_NUMBER;
-        hash = (53 * hash) + getDestinationCandidatesList().hashCode();
+      hash = (37 * hash) + SCENE_ID_FIELD_NUMBER;
+      hash = (53 * hash) + getSceneId();
+      hash = (37 * hash) + QUERY_ID_FIELD_NUMBER;
+      hash = (53 * hash) + getQueryId();
+      hash = (37 * hash) + QUERY_TYPE_FIELD_NUMBER;
+      hash = (53 * hash) + queryType_;
+      hash = (37 * hash) + FUZZY_RANGE_FIELD_NUMBER;
+      hash = (53 * hash) + getFuzzyRange();
+      hash = (37 * hash) + ASTAR_METHOD_FIELD_NUMBER;
+      hash = (53 * hash) + astarMethod_;
+      if (hasSourcePos()) {
+        hash = (37 * hash) + SOURCE_POS_FIELD_NUMBER;
+        hash = (53 * hash) + getSourcePos().hashCode();
       }
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
@@ -483,7 +862,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
     }
     /**
      * <pre>
-     * 7.2 opcode 6111. Only the fields needed for direct 3D routes are decoded.
+     * CmdId: 6114
      * </pre>
      *
      * Protobuf type {@code ToTheMoonQueryPathReq}
@@ -518,34 +897,40 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       private void maybeForceBuilderInitialization() {
         if (com.google.protobuf.GeneratedMessage
                 .alwaysUseFieldBuilders) {
-          internalGetSourcePosFieldBuilder();
+          internalGetFBGIMHKFEAMFieldBuilder();
           internalGetDestinationPosFieldBuilder();
-          internalGetDestinationCandidatesFieldBuilder();
+          internalGetSourcePosFieldBuilder();
         }
       }
       @java.lang.Override
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
-        queryId_ = 0;
-        sceneId_ = 0;
-        sourcePos_ = null;
-        if (sourcePosBuilder_ != null) {
-          sourcePosBuilder_.dispose();
-          sourcePosBuilder_ = null;
+        filterType_ = 0;
+        if (fBGIMHKFEAMBuilder_ == null) {
+          fBGIMHKFEAM_ = java.util.Collections.emptyList();
+        } else {
+          fBGIMHKFEAM_ = null;
+          fBGIMHKFEAMBuilder_.clear();
         }
+        bitField0_ = (bitField0_ & ~0x00000002);
+        hOCKDKHIDHP_ = emptyIntList();
+        refined_ = false;
         destinationPos_ = null;
         if (destinationPosBuilder_ != null) {
           destinationPosBuilder_.dispose();
           destinationPosBuilder_ = null;
         }
-        if (destinationCandidatesBuilder_ == null) {
-          destinationCandidates_ = java.util.Collections.emptyList();
-        } else {
-          destinationCandidates_ = null;
-          destinationCandidatesBuilder_.clear();
+        sceneId_ = 0;
+        queryId_ = 0;
+        queryType_ = 0;
+        fuzzyRange_ = 0;
+        astarMethod_ = 0;
+        sourcePos_ = null;
+        if (sourcePosBuilder_ != null) {
+          sourcePosBuilder_.dispose();
+          sourcePosBuilder_ = null;
         }
-        bitField0_ = (bitField0_ & ~0x00000010);
         return this;
       }
 
@@ -579,36 +964,55 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       }
 
       private void buildPartialRepeatedFields(emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq result) {
-        if (destinationCandidatesBuilder_ == null) {
-          if (((bitField0_ & 0x00000010) != 0)) {
-            destinationCandidates_ = java.util.Collections.unmodifiableList(destinationCandidates_);
-            bitField0_ = (bitField0_ & ~0x00000010);
+        if (fBGIMHKFEAMBuilder_ == null) {
+          if (((bitField0_ & 0x00000002) != 0)) {
+            fBGIMHKFEAM_ = java.util.Collections.unmodifiableList(fBGIMHKFEAM_);
+            bitField0_ = (bitField0_ & ~0x00000002);
           }
-          result.destinationCandidates_ = destinationCandidates_;
+          result.fBGIMHKFEAM_ = fBGIMHKFEAM_;
         } else {
-          result.destinationCandidates_ = destinationCandidatesBuilder_.build();
+          result.fBGIMHKFEAM_ = fBGIMHKFEAMBuilder_.build();
         }
       }
 
       private void buildPartial0(emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.queryId_ = queryId_;
+          result.filterType_ = filterType_;
         }
-        if (((from_bitField0_ & 0x00000002) != 0)) {
-          result.sceneId_ = sceneId_;
-        }
-        int to_bitField0_ = 0;
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.sourcePos_ = sourcePosBuilder_ == null
-              ? sourcePos_
-              : sourcePosBuilder_.build();
-          to_bitField0_ |= 0x00000001;
+          hOCKDKHIDHP_.makeImmutable();
+          result.hOCKDKHIDHP_ = hOCKDKHIDHP_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
+          result.refined_ = refined_;
+        }
+        int to_bitField0_ = 0;
+        if (((from_bitField0_ & 0x00000010) != 0)) {
           result.destinationPos_ = destinationPosBuilder_ == null
               ? destinationPos_
               : destinationPosBuilder_.build();
+          to_bitField0_ |= 0x00000001;
+        }
+        if (((from_bitField0_ & 0x00000020) != 0)) {
+          result.sceneId_ = sceneId_;
+        }
+        if (((from_bitField0_ & 0x00000040) != 0)) {
+          result.queryId_ = queryId_;
+        }
+        if (((from_bitField0_ & 0x00000080) != 0)) {
+          result.queryType_ = queryType_;
+        }
+        if (((from_bitField0_ & 0x00000100) != 0)) {
+          result.fuzzyRange_ = fuzzyRange_;
+        }
+        if (((from_bitField0_ & 0x00000200) != 0)) {
+          result.astarMethod_ = astarMethod_;
+        }
+        if (((from_bitField0_ & 0x00000400) != 0)) {
+          result.sourcePos_ = sourcePosBuilder_ == null
+              ? sourcePos_
+              : sourcePosBuilder_.build();
           to_bitField0_ |= 0x00000002;
         }
         result.bitField0_ |= to_bitField0_;
@@ -626,43 +1030,69 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
 
       public Builder mergeFrom(emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq other) {
         if (other == emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.getDefaultInstance()) return this;
-        if (other.getQueryId() != 0) {
-          setQueryId(other.getQueryId());
+        if (other.filterType_ != 0) {
+          setFilterTypeValue(other.getFilterTypeValue());
         }
-        if (other.getSceneId() != 0) {
-          setSceneId(other.getSceneId());
-        }
-        if (other.hasSourcePos()) {
-          mergeSourcePos(other.getSourcePos());
-        }
-        if (other.hasDestinationPos()) {
-          mergeDestinationPos(other.getDestinationPos());
-        }
-        if (destinationCandidatesBuilder_ == null) {
-          if (!other.destinationCandidates_.isEmpty()) {
-            if (destinationCandidates_.isEmpty()) {
-              destinationCandidates_ = other.destinationCandidates_;
-              bitField0_ = (bitField0_ & ~0x00000010);
+        if (fBGIMHKFEAMBuilder_ == null) {
+          if (!other.fBGIMHKFEAM_.isEmpty()) {
+            if (fBGIMHKFEAM_.isEmpty()) {
+              fBGIMHKFEAM_ = other.fBGIMHKFEAM_;
+              bitField0_ = (bitField0_ & ~0x00000002);
             } else {
-              ensureDestinationCandidatesIsMutable();
-              destinationCandidates_.addAll(other.destinationCandidates_);
+              ensureFBGIMHKFEAMIsMutable();
+              fBGIMHKFEAM_.addAll(other.fBGIMHKFEAM_);
             }
             onChanged();
           }
         } else {
-          if (!other.destinationCandidates_.isEmpty()) {
-            if (destinationCandidatesBuilder_.isEmpty()) {
-              destinationCandidatesBuilder_.dispose();
-              destinationCandidatesBuilder_ = null;
-              destinationCandidates_ = other.destinationCandidates_;
-              bitField0_ = (bitField0_ & ~0x00000010);
-              destinationCandidatesBuilder_ = 
+          if (!other.fBGIMHKFEAM_.isEmpty()) {
+            if (fBGIMHKFEAMBuilder_.isEmpty()) {
+              fBGIMHKFEAMBuilder_.dispose();
+              fBGIMHKFEAMBuilder_ = null;
+              fBGIMHKFEAM_ = other.fBGIMHKFEAM_;
+              bitField0_ = (bitField0_ & ~0x00000002);
+              fBGIMHKFEAMBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
-                   internalGetDestinationCandidatesFieldBuilder() : null;
+                   internalGetFBGIMHKFEAMFieldBuilder() : null;
             } else {
-              destinationCandidatesBuilder_.addAllMessages(other.destinationCandidates_);
+              fBGIMHKFEAMBuilder_.addAllMessages(other.fBGIMHKFEAM_);
             }
           }
+        }
+        if (!other.hOCKDKHIDHP_.isEmpty()) {
+          if (hOCKDKHIDHP_.isEmpty()) {
+            hOCKDKHIDHP_ = other.hOCKDKHIDHP_;
+            hOCKDKHIDHP_.makeImmutable();
+            bitField0_ |= 0x00000004;
+          } else {
+            ensureHOCKDKHIDHPIsMutable();
+            hOCKDKHIDHP_.addAll(other.hOCKDKHIDHP_);
+          }
+          onChanged();
+        }
+        if (other.getRefined() != false) {
+          setRefined(other.getRefined());
+        }
+        if (other.hasDestinationPos()) {
+          mergeDestinationPos(other.getDestinationPos());
+        }
+        if (other.getSceneId() != 0) {
+          setSceneId(other.getSceneId());
+        }
+        if (other.getQueryId() != 0) {
+          setQueryId(other.getQueryId());
+        }
+        if (other.queryType_ != 0) {
+          setQueryTypeValue(other.getQueryTypeValue());
+        }
+        if (other.getFuzzyRange() != 0) {
+          setFuzzyRange(other.getFuzzyRange());
+        }
+        if (other.astarMethod_ != 0) {
+          setAstarMethodValue(other.getAstarMethodValue());
+        }
+        if (other.hasSourcePos()) {
+          mergeSourcePos(other.getSourcePos());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
@@ -689,42 +1119,83 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
                 done = true;
                 break;
               case 8: {
-                queryId_ = input.readInt32();
+                filterType_ = input.readEnum();
                 bitField0_ |= 0x00000001;
                 break;
               } // case 8
-              case 32: {
-                sceneId_ = input.readUInt32();
-                bitField0_ |= 0x00000002;
-                break;
-              } // case 32
-              case 50: {
-                input.readMessage(
-                    internalGetSourcePosFieldBuilder().getBuilder(),
-                    extensionRegistry);
-                bitField0_ |= 0x00000004;
-                break;
-              } // case 50
-              case 74: {
-                input.readMessage(
-                    internalGetDestinationPosFieldBuilder().getBuilder(),
-                    extensionRegistry);
-                bitField0_ |= 0x00000008;
-                break;
-              } // case 74
-              case 82: {
+              case 26: {
                 emu.grasscutter.net.proto.VectorOuterClass.Vector m =
                     input.readMessage(
                         emu.grasscutter.net.proto.VectorOuterClass.Vector.parser(),
                         extensionRegistry);
-                if (destinationCandidatesBuilder_ == null) {
-                  ensureDestinationCandidatesIsMutable();
-                  destinationCandidates_.add(m);
+                if (fBGIMHKFEAMBuilder_ == null) {
+                  ensureFBGIMHKFEAMIsMutable();
+                  fBGIMHKFEAM_.add(m);
                 } else {
-                  destinationCandidatesBuilder_.addMessage(m);
+                  fBGIMHKFEAMBuilder_.addMessage(m);
                 }
                 break;
-              } // case 82
+              } // case 26
+              case 32: {
+                int v = input.readInt32();
+                ensureHOCKDKHIDHPIsMutable();
+                hOCKDKHIDHP_.addInt(v);
+                break;
+              } // case 32
+              case 34: {
+                int length = input.readRawVarint32();
+                int limit = input.pushLimit(length);
+                ensureHOCKDKHIDHPIsMutable();
+                while (input.getBytesUntilLimit() > 0) {
+                  hOCKDKHIDHP_.addInt(input.readInt32());
+                }
+                input.popLimit(limit);
+                break;
+              } // case 34
+              case 64: {
+                refined_ = input.readBool();
+                bitField0_ |= 0x00000008;
+                break;
+              } // case 64
+              case 74: {
+                input.readMessage(
+                    internalGetDestinationPosFieldBuilder().getBuilder(),
+                    extensionRegistry);
+                bitField0_ |= 0x00000010;
+                break;
+              } // case 74
+              case 80: {
+                sceneId_ = input.readUInt32();
+                bitField0_ |= 0x00000020;
+                break;
+              } // case 80
+              case 88: {
+                queryId_ = input.readInt32();
+                bitField0_ |= 0x00000040;
+                break;
+              } // case 88
+              case 96: {
+                queryType_ = input.readEnum();
+                bitField0_ |= 0x00000080;
+                break;
+              } // case 96
+              case 104: {
+                fuzzyRange_ = input.readInt32();
+                bitField0_ |= 0x00000100;
+                break;
+              } // case 104
+              case 112: {
+                astarMethod_ = input.readEnum();
+                bitField0_ |= 0x00000200;
+                break;
+              } // case 112
+              case 122: {
+                input.readMessage(
+                    internalGetSourcePosFieldBuilder().getBuilder(),
+                    extensionRegistry);
+                bitField0_ |= 0x00000400;
+                break;
+              } // case 122
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -742,187 +1213,406 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       }
       private int bitField0_;
 
-      private int queryId_ ;
+      private int filterType_ = 0;
       /**
-       * <code>int32 query_id = 1;</code>
-       * @return The queryId.
+       * <code>.FilterType filter_type = 1;</code>
+       * @return The enum numeric value on the wire for filterType.
        */
-      @java.lang.Override
-      public int getQueryId() {
-        return queryId_;
+      @java.lang.Override public int getFilterTypeValue() {
+        return filterType_;
       }
       /**
-       * <code>int32 query_id = 1;</code>
-       * @param value The queryId to set.
+       * <code>.FilterType filter_type = 1;</code>
+       * @param value The enum numeric value on the wire for filterType to set.
        * @return This builder for chaining.
        */
-      public Builder setQueryId(int value) {
-
-        queryId_ = value;
+      public Builder setFilterTypeValue(int value) {
+        filterType_ = value;
         bitField0_ |= 0x00000001;
         onChanged();
         return this;
       }
       /**
-       * <code>int32 query_id = 1;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearQueryId() {
-        bitField0_ = (bitField0_ & ~0x00000001);
-        queryId_ = 0;
-        onChanged();
-        return this;
-      }
-
-      private int sceneId_ ;
-      /**
-       * <code>uint32 scene_id = 4;</code>
-       * @return The sceneId.
+       * <code>.FilterType filter_type = 1;</code>
+       * @return The filterType.
        */
       @java.lang.Override
-      public int getSceneId() {
-        return sceneId_;
+      public emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType getFilterType() {
+        emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType result = emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.forNumber(filterType_);
+        return result == null ? emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType.UNRECOGNIZED : result;
       }
       /**
-       * <code>uint32 scene_id = 4;</code>
-       * @param value The sceneId to set.
+       * <code>.FilterType filter_type = 1;</code>
+       * @param value The filterType to set.
+       * @throws IllegalArgumentException if UNRECOGNIZED is provided.
        * @return This builder for chaining.
        */
-      public Builder setSceneId(int value) {
-
-        sceneId_ = value;
-        bitField0_ |= 0x00000002;
+      public Builder setFilterType(emu.grasscutter.net.proto.FilterTypeOuterClass.FilterType value) {
+        java.util.Objects.requireNonNull(value);
+        bitField0_ |= 0x00000001;
+        filterType_ = value.getNumber();
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 scene_id = 4;</code>
+       * <code>.FilterType filter_type = 1;</code>
        * @return This builder for chaining.
        */
-      public Builder clearSceneId() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        sceneId_ = 0;
+      public Builder clearFilterType() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        filterType_ = 0;
         onChanged();
         return this;
       }
 
-      private emu.grasscutter.net.proto.VectorOuterClass.Vector sourcePos_;
-      private com.google.protobuf.SingleFieldBuilder<
-          emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> sourcePosBuilder_;
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       * @return Whether the sourcePos field is set.
-       */
-      public boolean hasSourcePos() {
-        return ((bitField0_ & 0x00000004) != 0);
+      private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> fBGIMHKFEAM_ =
+        java.util.Collections.emptyList();
+      private void ensureFBGIMHKFEAMIsMutable() {
+        if (!((bitField0_ & 0x00000002) != 0)) {
+          fBGIMHKFEAM_ = new java.util.ArrayList<emu.grasscutter.net.proto.VectorOuterClass.Vector>(fBGIMHKFEAM_);
+          bitField0_ |= 0x00000002;
+         }
       }
+
+      private com.google.protobuf.RepeatedFieldBuilder<
+          emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> fBGIMHKFEAMBuilder_;
+
       /**
-       * <code>.Vector source_pos = 6;</code>
-       * @return The sourcePos.
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
        */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos() {
-        if (sourcePosBuilder_ == null) {
-          return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
+      public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getFBGIMHKFEAMList() {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          return java.util.Collections.unmodifiableList(fBGIMHKFEAM_);
         } else {
-          return sourcePosBuilder_.getMessage();
+          return fBGIMHKFEAMBuilder_.getMessageList();
         }
       }
       /**
-       * <code>.Vector source_pos = 6;</code>
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
        */
-      public Builder setSourcePos(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
-        if (sourcePosBuilder_ == null) {
+      public int getFBGIMHKFEAMCount() {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          return fBGIMHKFEAM_.size();
+        } else {
+          return fBGIMHKFEAMBuilder_.getCount();
+        }
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector getFBGIMHKFEAM(int index) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          return fBGIMHKFEAM_.get(index);
+        } else {
+          return fBGIMHKFEAMBuilder_.getMessage(index);
+        }
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder setFBGIMHKFEAM(
+          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
+        if (fBGIMHKFEAMBuilder_ == null) {
           java.util.Objects.requireNonNull(value);
-          sourcePos_ = value;
-        } else {
-          sourcePosBuilder_.setMessage(value);
-        }
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       */
-      public Builder setSourcePos(
-          emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
-        if (sourcePosBuilder_ == null) {
-          sourcePos_ = builderForValue.build();
-        } else {
-          sourcePosBuilder_.setMessage(builderForValue.build());
-        }
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       */
-      public Builder mergeSourcePos(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
-        if (sourcePosBuilder_ == null) {
-          if (((bitField0_ & 0x00000004) != 0) &&
-            sourcePos_ != null &&
-            sourcePos_ != emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance()) {
-            getSourcePosBuilder().mergeFrom(value);
-          } else {
-            sourcePos_ = value;
-          }
-        } else {
-          sourcePosBuilder_.mergeFrom(value);
-        }
-        if (sourcePos_ != null) {
-          bitField0_ |= 0x00000004;
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.set(index, value);
           onChanged();
-        }
-        return this;
-      }
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       */
-      public Builder clearSourcePos() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        sourcePos_ = null;
-        if (sourcePosBuilder_ != null) {
-          sourcePosBuilder_.dispose();
-          sourcePosBuilder_ = null;
-        }
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getSourcePosBuilder() {
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return internalGetSourcePosFieldBuilder().getBuilder();
-      }
-      /**
-       * <code>.Vector source_pos = 6;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder() {
-        if (sourcePosBuilder_ != null) {
-          return sourcePosBuilder_.getMessageOrBuilder();
         } else {
-          return sourcePos_ == null ?
-              emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
+          fBGIMHKFEAMBuilder_.setMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder setFBGIMHKFEAM(
+          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.set(index, builderForValue.build());
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.setMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder addFBGIMHKFEAM(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          java.util.Objects.requireNonNull(value);
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.add(value);
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.addMessage(value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder addFBGIMHKFEAM(
+          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          java.util.Objects.requireNonNull(value);
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.add(index, value);
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.addMessage(index, value);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder addFBGIMHKFEAM(
+          emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.add(builderForValue.build());
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.addMessage(builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder addFBGIMHKFEAM(
+          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.add(index, builderForValue.build());
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.addMessage(index, builderForValue.build());
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder addAllFBGIMHKFEAM(
+          java.lang.Iterable<? extends emu.grasscutter.net.proto.VectorOuterClass.Vector> values) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          ensureFBGIMHKFEAMIsMutable();
+          com.google.protobuf.AbstractMessageLite.Builder.addAll(
+              values, fBGIMHKFEAM_);
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.addAllMessages(values);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder clearFBGIMHKFEAM() {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          fBGIMHKFEAM_ = java.util.Collections.emptyList();
+          bitField0_ = (bitField0_ & ~0x00000002);
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.clear();
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public Builder removeFBGIMHKFEAM(int index) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          ensureFBGIMHKFEAMIsMutable();
+          fBGIMHKFEAM_.remove(index);
+          onChanged();
+        } else {
+          fBGIMHKFEAMBuilder_.remove(index);
+        }
+        return this;
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getFBGIMHKFEAMBuilder(
+          int index) {
+        return internalGetFBGIMHKFEAMFieldBuilder().getBuilder(index);
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getFBGIMHKFEAMOrBuilder(
+          int index) {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          return fBGIMHKFEAM_.get(index);  } else {
+          return fBGIMHKFEAMBuilder_.getMessageOrBuilder(index);
         }
       }
       /**
-       * <code>.Vector source_pos = 6;</code>
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
        */
-      private com.google.protobuf.SingleFieldBuilder<
+      public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
+           getFBGIMHKFEAMOrBuilderList() {
+        if (fBGIMHKFEAMBuilder_ != null) {
+          return fBGIMHKFEAMBuilder_.getMessageOrBuilderList();
+        } else {
+          return java.util.Collections.unmodifiableList(fBGIMHKFEAM_);
+        }
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addFBGIMHKFEAMBuilder() {
+        return internalGetFBGIMHKFEAMFieldBuilder().addBuilder(
+            emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addFBGIMHKFEAMBuilder(
+          int index) {
+        return internalGetFBGIMHKFEAMFieldBuilder().addBuilder(
+            index, emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
+      }
+      /**
+       * <code>repeated .Vector FBGIMHKFEAM = 3;</code>
+       */
+      public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder> 
+           getFBGIMHKFEAMBuilderList() {
+        return internalGetFBGIMHKFEAMFieldBuilder().getBuilderList();
+      }
+      private com.google.protobuf.RepeatedFieldBuilder<
           emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
-          internalGetSourcePosFieldBuilder() {
-        if (sourcePosBuilder_ == null) {
-          sourcePosBuilder_ = new com.google.protobuf.SingleFieldBuilder<
+          internalGetFBGIMHKFEAMFieldBuilder() {
+        if (fBGIMHKFEAMBuilder_ == null) {
+          fBGIMHKFEAMBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder>(
-                  getSourcePos(),
+                  fBGIMHKFEAM_,
+                  ((bitField0_ & 0x00000002) != 0),
                   getParentForChildren(),
                   isClean());
-          sourcePos_ = null;
+          fBGIMHKFEAM_ = null;
         }
-        return sourcePosBuilder_;
+        return fBGIMHKFEAMBuilder_;
+      }
+
+      private com.google.protobuf.Internal.IntList hOCKDKHIDHP_ = emptyIntList();
+      private void ensureHOCKDKHIDHPIsMutable() {
+        if (!hOCKDKHIDHP_.isModifiable()) {
+          hOCKDKHIDHP_ = makeMutableCopy(hOCKDKHIDHP_);
+        }
+        bitField0_ |= 0x00000004;
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @return A list containing the hOCKDKHIDHP.
+       */
+      public java.util.List<java.lang.Integer>
+          getHOCKDKHIDHPList() {
+        hOCKDKHIDHP_.makeImmutable();
+        return hOCKDKHIDHP_;
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @return The count of hOCKDKHIDHP.
+       */
+      public int getHOCKDKHIDHPCount() {
+        return hOCKDKHIDHP_.size();
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @param index The index of the element to return.
+       * @return The hOCKDKHIDHP at the given index.
+       */
+      public int getHOCKDKHIDHP(int index) {
+        return hOCKDKHIDHP_.getInt(index);
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @param index The index to set the value at.
+       * @param value The hOCKDKHIDHP to set.
+       * @return This builder for chaining.
+       */
+      public Builder setHOCKDKHIDHP(
+          int index, int value) {
+
+        ensureHOCKDKHIDHPIsMutable();
+        hOCKDKHIDHP_.setInt(index, value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @param value The hOCKDKHIDHP to add.
+       * @return This builder for chaining.
+       */
+      public Builder addHOCKDKHIDHP(int value) {
+
+        ensureHOCKDKHIDHPIsMutable();
+        hOCKDKHIDHP_.addInt(value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @param values The hOCKDKHIDHP to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllHOCKDKHIDHP(
+          java.lang.Iterable<? extends java.lang.Integer> values) {
+        ensureHOCKDKHIDHPIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, hOCKDKHIDHP_);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 HOCKDKHIDHP = 4;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearHOCKDKHIDHP() {
+        hOCKDKHIDHP_ = emptyIntList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+
+      private boolean refined_ ;
+      /**
+       * <code>bool refined = 8;</code>
+       * @return The refined.
+       */
+      @java.lang.Override
+      public boolean getRefined() {
+        return refined_;
+      }
+      /**
+       * <code>bool refined = 8;</code>
+       * @param value The refined to set.
+       * @return This builder for chaining.
+       */
+      public Builder setRefined(boolean value) {
+
+        refined_ = value;
+        bitField0_ |= 0x00000008;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>bool refined = 8;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearRefined() {
+        bitField0_ = (bitField0_ & ~0x00000008);
+        refined_ = false;
+        onChanged();
+        return this;
       }
 
       private emu.grasscutter.net.proto.VectorOuterClass.Vector destinationPos_;
@@ -933,7 +1623,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
        * @return Whether the destinationPos field is set.
        */
       public boolean hasDestinationPos() {
-        return ((bitField0_ & 0x00000008) != 0);
+        return ((bitField0_ & 0x00000010) != 0);
       }
       /**
        * <code>.Vector destination_pos = 9;</code>
@@ -956,7 +1646,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
         } else {
           destinationPosBuilder_.setMessage(value);
         }
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
@@ -970,7 +1660,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
         } else {
           destinationPosBuilder_.setMessage(builderForValue.build());
         }
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
@@ -979,7 +1669,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
        */
       public Builder mergeDestinationPos(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
         if (destinationPosBuilder_ == null) {
-          if (((bitField0_ & 0x00000008) != 0) &&
+          if (((bitField0_ & 0x00000010) != 0) &&
             destinationPos_ != null &&
             destinationPos_ != emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance()) {
             getDestinationPosBuilder().mergeFrom(value);
@@ -990,7 +1680,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
           destinationPosBuilder_.mergeFrom(value);
         }
         if (destinationPos_ != null) {
-          bitField0_ |= 0x00000008;
+          bitField0_ |= 0x00000010;
           onChanged();
         }
         return this;
@@ -999,7 +1689,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
        * <code>.Vector destination_pos = 9;</code>
        */
       public Builder clearDestinationPos() {
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000010);
         destinationPos_ = null;
         if (destinationPosBuilder_ != null) {
           destinationPosBuilder_.dispose();
@@ -1012,7 +1702,7 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
        * <code>.Vector destination_pos = 9;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getDestinationPosBuilder() {
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000010;
         onChanged();
         return internalGetDestinationPosFieldBuilder().getBuilder();
       }
@@ -1044,238 +1734,323 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
         return destinationPosBuilder_;
       }
 
-      private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> destinationCandidates_ =
-        java.util.Collections.emptyList();
-      private void ensureDestinationCandidatesIsMutable() {
-        if (!((bitField0_ & 0x00000010) != 0)) {
-          destinationCandidates_ = new java.util.ArrayList<emu.grasscutter.net.proto.VectorOuterClass.Vector>(destinationCandidates_);
-          bitField0_ |= 0x00000010;
-         }
+      private int sceneId_ ;
+      /**
+       * <code>uint32 scene_id = 10;</code>
+       * @return The sceneId.
+       */
+      @java.lang.Override
+      public int getSceneId() {
+        return sceneId_;
+      }
+      /**
+       * <code>uint32 scene_id = 10;</code>
+       * @param value The sceneId to set.
+       * @return This builder for chaining.
+       */
+      public Builder setSceneId(int value) {
+
+        sceneId_ = value;
+        bitField0_ |= 0x00000020;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>uint32 scene_id = 10;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearSceneId() {
+        bitField0_ = (bitField0_ & ~0x00000020);
+        sceneId_ = 0;
+        onChanged();
+        return this;
       }
 
-      private com.google.protobuf.RepeatedFieldBuilder<
-          emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> destinationCandidatesBuilder_;
+      private int queryId_ ;
+      /**
+       * <code>int32 query_id = 11;</code>
+       * @return The queryId.
+       */
+      @java.lang.Override
+      public int getQueryId() {
+        return queryId_;
+      }
+      /**
+       * <code>int32 query_id = 11;</code>
+       * @param value The queryId to set.
+       * @return This builder for chaining.
+       */
+      public Builder setQueryId(int value) {
 
+        queryId_ = value;
+        bitField0_ |= 0x00000040;
+        onChanged();
+        return this;
+      }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>int32 query_id = 11;</code>
+       * @return This builder for chaining.
        */
-      public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getDestinationCandidatesList() {
-        if (destinationCandidatesBuilder_ == null) {
-          return java.util.Collections.unmodifiableList(destinationCandidates_);
+      public Builder clearQueryId() {
+        bitField0_ = (bitField0_ & ~0x00000040);
+        queryId_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int queryType_ = 0;
+      /**
+       * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+       * @return The enum numeric value on the wire for queryType.
+       */
+      @java.lang.Override public int getQueryTypeValue() {
+        return queryType_;
+      }
+      /**
+       * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+       * @param value The enum numeric value on the wire for queryType to set.
+       * @return This builder for chaining.
+       */
+      public Builder setQueryTypeValue(int value) {
+        queryType_ = value;
+        bitField0_ |= 0x00000080;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+       * @return The queryType.
+       */
+      @java.lang.Override
+      public emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType getQueryType() {
+        emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType result = emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.forNumber(queryType_);
+        return result == null ? emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType.UNRECOGNIZED : result;
+      }
+      /**
+       * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+       * @param value The queryType to set.
+       * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+       * @return This builder for chaining.
+       */
+      public Builder setQueryType(emu.grasscutter.net.proto.ToTheMoonQueryPathReqOuterClass.ToTheMoonQueryPathReq.OptionType value) {
+        java.util.Objects.requireNonNull(value);
+        bitField0_ |= 0x00000080;
+        queryType_ = value.getNumber();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>.ToTheMoonQueryPathReq.OptionType query_type = 12;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearQueryType() {
+        bitField0_ = (bitField0_ & ~0x00000080);
+        queryType_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int fuzzyRange_ ;
+      /**
+       * <code>int32 fuzzy_range = 13;</code>
+       * @return The fuzzyRange.
+       */
+      @java.lang.Override
+      public int getFuzzyRange() {
+        return fuzzyRange_;
+      }
+      /**
+       * <code>int32 fuzzy_range = 13;</code>
+       * @param value The fuzzyRange to set.
+       * @return This builder for chaining.
+       */
+      public Builder setFuzzyRange(int value) {
+
+        fuzzyRange_ = value;
+        bitField0_ |= 0x00000100;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>int32 fuzzy_range = 13;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearFuzzyRange() {
+        bitField0_ = (bitField0_ & ~0x00000100);
+        fuzzyRange_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int astarMethod_ = 0;
+      /**
+       * <code>.AStarMethod astar_method = 14;</code>
+       * @return The enum numeric value on the wire for astarMethod.
+       */
+      @java.lang.Override public int getAstarMethodValue() {
+        return astarMethod_;
+      }
+      /**
+       * <code>.AStarMethod astar_method = 14;</code>
+       * @param value The enum numeric value on the wire for astarMethod to set.
+       * @return This builder for chaining.
+       */
+      public Builder setAstarMethodValue(int value) {
+        astarMethod_ = value;
+        bitField0_ |= 0x00000200;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>.AStarMethod astar_method = 14;</code>
+       * @return The astarMethod.
+       */
+      @java.lang.Override
+      public emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod getAstarMethod() {
+        emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod result = emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.forNumber(astarMethod_);
+        return result == null ? emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod.UNRECOGNIZED : result;
+      }
+      /**
+       * <code>.AStarMethod astar_method = 14;</code>
+       * @param value The astarMethod to set.
+       * @throws IllegalArgumentException if UNRECOGNIZED is provided.
+       * @return This builder for chaining.
+       */
+      public Builder setAstarMethod(emu.grasscutter.net.proto.AStarMethodOuterClass.AStarMethod value) {
+        java.util.Objects.requireNonNull(value);
+        bitField0_ |= 0x00000200;
+        astarMethod_ = value.getNumber();
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>.AStarMethod astar_method = 14;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearAstarMethod() {
+        bitField0_ = (bitField0_ & ~0x00000200);
+        astarMethod_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private emu.grasscutter.net.proto.VectorOuterClass.Vector sourcePos_;
+      private com.google.protobuf.SingleFieldBuilder<
+          emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> sourcePosBuilder_;
+      /**
+       * <code>.Vector source_pos = 15;</code>
+       * @return Whether the sourcePos field is set.
+       */
+      public boolean hasSourcePos() {
+        return ((bitField0_ & 0x00000400) != 0);
+      }
+      /**
+       * <code>.Vector source_pos = 15;</code>
+       * @return The sourcePos.
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector getSourcePos() {
+        if (sourcePosBuilder_ == null) {
+          return sourcePos_ == null ? emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
         } else {
-          return destinationCandidatesBuilder_.getMessageList();
+          return sourcePosBuilder_.getMessage();
         }
       }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>.Vector source_pos = 15;</code>
        */
-      public int getDestinationCandidatesCount() {
-        if (destinationCandidatesBuilder_ == null) {
-          return destinationCandidates_.size();
-        } else {
-          return destinationCandidatesBuilder_.getCount();
-        }
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector getDestinationCandidates(int index) {
-        if (destinationCandidatesBuilder_ == null) {
-          return destinationCandidates_.get(index);
-        } else {
-          return destinationCandidatesBuilder_.getMessage(index);
-        }
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder setDestinationCandidates(
-          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
-        if (destinationCandidatesBuilder_ == null) {
+      public Builder setSourcePos(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
+        if (sourcePosBuilder_ == null) {
           java.util.Objects.requireNonNull(value);
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.set(index, value);
-          onChanged();
+          sourcePos_ = value;
         } else {
-          destinationCandidatesBuilder_.setMessage(index, value);
+          sourcePosBuilder_.setMessage(value);
         }
+        bitField0_ |= 0x00000400;
+        onChanged();
         return this;
       }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>.Vector source_pos = 15;</code>
        */
-      public Builder setDestinationCandidates(
-          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
-        if (destinationCandidatesBuilder_ == null) {
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.set(index, builderForValue.build());
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.setMessage(index, builderForValue.build());
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder addDestinationCandidates(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
-        if (destinationCandidatesBuilder_ == null) {
-          java.util.Objects.requireNonNull(value);
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.add(value);
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.addMessage(value);
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder addDestinationCandidates(
-          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
-        if (destinationCandidatesBuilder_ == null) {
-          java.util.Objects.requireNonNull(value);
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.add(index, value);
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.addMessage(index, value);
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder addDestinationCandidates(
+      public Builder setSourcePos(
           emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
-        if (destinationCandidatesBuilder_ == null) {
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.add(builderForValue.build());
-          onChanged();
+        if (sourcePosBuilder_ == null) {
+          sourcePos_ = builderForValue.build();
         } else {
-          destinationCandidatesBuilder_.addMessage(builderForValue.build());
+          sourcePosBuilder_.setMessage(builderForValue.build());
+        }
+        bitField0_ |= 0x00000400;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>.Vector source_pos = 15;</code>
+       */
+      public Builder mergeSourcePos(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
+        if (sourcePosBuilder_ == null) {
+          if (((bitField0_ & 0x00000400) != 0) &&
+            sourcePos_ != null &&
+            sourcePos_ != emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance()) {
+            getSourcePosBuilder().mergeFrom(value);
+          } else {
+            sourcePos_ = value;
+          }
+        } else {
+          sourcePosBuilder_.mergeFrom(value);
+        }
+        if (sourcePos_ != null) {
+          bitField0_ |= 0x00000400;
+          onChanged();
         }
         return this;
       }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>.Vector source_pos = 15;</code>
        */
-      public Builder addDestinationCandidates(
-          int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
-        if (destinationCandidatesBuilder_ == null) {
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.add(index, builderForValue.build());
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.addMessage(index, builderForValue.build());
+      public Builder clearSourcePos() {
+        bitField0_ = (bitField0_ & ~0x00000400);
+        sourcePos_ = null;
+        if (sourcePosBuilder_ != null) {
+          sourcePosBuilder_.dispose();
+          sourcePosBuilder_ = null;
         }
+        onChanged();
         return this;
       }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>.Vector source_pos = 15;</code>
        */
-      public Builder addAllDestinationCandidates(
-          java.lang.Iterable<? extends emu.grasscutter.net.proto.VectorOuterClass.Vector> values) {
-        if (destinationCandidatesBuilder_ == null) {
-          ensureDestinationCandidatesIsMutable();
-          com.google.protobuf.AbstractMessageLite.Builder.addAll(
-              values, destinationCandidates_);
-          onChanged();
+      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getSourcePosBuilder() {
+        bitField0_ |= 0x00000400;
+        onChanged();
+        return internalGetSourcePosFieldBuilder().getBuilder();
+      }
+      /**
+       * <code>.Vector source_pos = 15;</code>
+       */
+      public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getSourcePosOrBuilder() {
+        if (sourcePosBuilder_ != null) {
+          return sourcePosBuilder_.getMessageOrBuilder();
         } else {
-          destinationCandidatesBuilder_.addAllMessages(values);
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder clearDestinationCandidates() {
-        if (destinationCandidatesBuilder_ == null) {
-          destinationCandidates_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000010);
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.clear();
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public Builder removeDestinationCandidates(int index) {
-        if (destinationCandidatesBuilder_ == null) {
-          ensureDestinationCandidatesIsMutable();
-          destinationCandidates_.remove(index);
-          onChanged();
-        } else {
-          destinationCandidatesBuilder_.remove(index);
-        }
-        return this;
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getDestinationCandidatesBuilder(
-          int index) {
-        return internalGetDestinationCandidatesFieldBuilder().getBuilder(index);
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getDestinationCandidatesOrBuilder(
-          int index) {
-        if (destinationCandidatesBuilder_ == null) {
-          return destinationCandidates_.get(index);  } else {
-          return destinationCandidatesBuilder_.getMessageOrBuilder(index);
+          return sourcePos_ == null ?
+              emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance() : sourcePos_;
         }
       }
       /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
+       * <code>.Vector source_pos = 15;</code>
        */
-      public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
-           getDestinationCandidatesOrBuilderList() {
-        if (destinationCandidatesBuilder_ != null) {
-          return destinationCandidatesBuilder_.getMessageOrBuilderList();
-        } else {
-          return java.util.Collections.unmodifiableList(destinationCandidates_);
-        }
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addDestinationCandidatesBuilder() {
-        return internalGetDestinationCandidatesFieldBuilder().addBuilder(
-            emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addDestinationCandidatesBuilder(
-          int index) {
-        return internalGetDestinationCandidatesFieldBuilder().addBuilder(
-            index, emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
-      }
-      /**
-       * <code>repeated .Vector destination_candidates = 10;</code>
-       */
-      public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder> 
-           getDestinationCandidatesBuilderList() {
-        return internalGetDestinationCandidatesFieldBuilder().getBuilderList();
-      }
-      private com.google.protobuf.RepeatedFieldBuilder<
+      private com.google.protobuf.SingleFieldBuilder<
           emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
-          internalGetDestinationCandidatesFieldBuilder() {
-        if (destinationCandidatesBuilder_ == null) {
-          destinationCandidatesBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
+          internalGetSourcePosFieldBuilder() {
+        if (sourcePosBuilder_ == null) {
+          sourcePosBuilder_ = new com.google.protobuf.SingleFieldBuilder<
               emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder>(
-                  destinationCandidates_,
-                  ((bitField0_ & 0x00000010) != 0),
+                  getSourcePos(),
                   getParentForChildren(),
                   isClean());
-          destinationCandidates_ = null;
+          sourcePos_ = null;
         }
-        return destinationCandidatesBuilder_;
+        return sourcePosBuilder_;
       }
 
       // @@protoc_insertion_point(builder_scope:ToTheMoonQueryPathReq)
@@ -1343,17 +2118,27 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
       descriptor;
   static {
     java.lang.String[] descriptorData = {
-      "\n\033ToTheMoonQueryPathReq.proto\032\014Vector.pr" +
-      "oto\"\243\001\n\025ToTheMoonQueryPathReq\022\020\n\010query_i" +
-      "d\030\001 \001(\005\022\020\n\010scene_id\030\004 \001(\r\022\033\n\nsource_pos\030" +
-      "\006 \001(\0132\007.Vector\022 \n\017destination_pos\030\t \001(\0132" +
-      "\007.Vector\022\'\n\026destination_candidates\030\n \003(\013" +
-      "2\007.VectorB\033\n\031emu.grasscutter.net.protob\006" +
-      "proto3"
+      "\n\033ToTheMoonQueryPathReq.proto\032\021AStarMeth" +
+      "od.proto\032\020FilterType.proto\032\014Vector.proto" +
+      "\"\274\003\n\025ToTheMoonQueryPathReq\022 \n\013filter_typ" +
+      "e\030\001 \001(\0162\013.FilterType\022\034\n\013FBGIMHKFEAM\030\003 \003(" +
+      "\0132\007.Vector\022\023\n\013HOCKDKHIDHP\030\004 \003(\005\022\017\n\007refin" +
+      "ed\030\010 \001(\010\022 \n\017destination_pos\030\t \001(\0132\007.Vect" +
+      "or\022\020\n\010scene_id\030\n \001(\r\022\020\n\010query_id\030\013 \001(\005\0225" +
+      "\n\nquery_type\030\014 \001(\0162!.ToTheMoonQueryPathR" +
+      "eq.OptionType\022\023\n\013fuzzy_range\030\r \001(\005\022\"\n\014as" +
+      "tar_method\030\016 \001(\0162\014.AStarMethod\022\033\n\nsource" +
+      "_pos\030\017 \001(\0132\007.Vector\"j\n\nOptionType\022\032\n\026Opt" +
+      "ionType_OPTION_NONE\020\000\022\034\n\030OptionType_OPTI" +
+      "ON_NORMAL\020\001\022\"\n\036OptionType_OPTION_FIRST_C" +
+      "AN_GO\020\002B\033\n\031emu.grasscutter.net.protob\006pr" +
+      "oto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
         new com.google.protobuf.Descriptors.FileDescriptor[] {
+          emu.grasscutter.net.proto.AStarMethodOuterClass.getDescriptor(),
+          emu.grasscutter.net.proto.FilterTypeOuterClass.getDescriptor(),
           emu.grasscutter.net.proto.VectorOuterClass.getDescriptor(),
         });
     internal_static_ToTheMoonQueryPathReq_descriptor =
@@ -1361,8 +2146,10 @@ public final class ToTheMoonQueryPathReqOuterClass extends com.google.protobuf.G
     internal_static_ToTheMoonQueryPathReq_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_ToTheMoonQueryPathReq_descriptor,
-        new java.lang.String[] { "QueryId", "SceneId", "SourcePos", "DestinationPos", "DestinationCandidates", });
+        new java.lang.String[] { "FilterType", "FBGIMHKFEAM", "HOCKDKHIDHP", "Refined", "DestinationPos", "SceneId", "QueryId", "QueryType", "FuzzyRange", "AstarMethod", "SourcePos", });
     descriptor.resolveAllFeaturesImmutable();
+    emu.grasscutter.net.proto.AStarMethodOuterClass.getDescriptor();
+    emu.grasscutter.net.proto.FilterTypeOuterClass.getDescriptor();
     emu.grasscutter.net.proto.VectorOuterClass.getDescriptor();
   }
 

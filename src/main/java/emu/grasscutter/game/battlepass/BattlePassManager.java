@@ -32,11 +32,11 @@ public class BattlePassManager extends BasePlayerDataManager {
     @Getter private int level;
 
     @Getter private boolean viewed;
-    // Schedule 6700 repeats. Its period start identifies a purchase.
+    // Schedule 7300 repeats. Its period start identifies a purchase.
     private int personalPeriodStart; // Zero for saves still using the shared calendar.
     private int chorusPeriod;
     private static final int CHORUS_PRICE = 5_000;
-    private static final int CHORUS_REWARD = 1000067; // Schedule 6700
+    private static final int CHORUS_REWARD = 1000073; // Schedule 7300
     private int selectedPlan = BattlePassCompatHelper.DEFAULT_PLAN;
 
     @Getter private boolean autoUsePlan;
@@ -474,8 +474,6 @@ public class BattlePassManager extends BasePlayerDataManager {
 
     //
     public BattlePassSchedule getScheduleProto() {
-        // LunaGC/0be043a path: schedule 6700 + reward plans. The old inline 2700 proto had no
-        // reward-plan options, so the client showed an empty track and a ~3000-day timer.
         return SafeBattlePassSchedule.build(this);
     }
 

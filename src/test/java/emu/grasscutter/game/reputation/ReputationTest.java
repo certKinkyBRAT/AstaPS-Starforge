@@ -146,15 +146,15 @@ class ReputationTest {
     void boardReadsAreIndependentAndEveryCityIncludesAllFourSections() {
         for (int id = 1; id <= 5; id++) {
             ReputationPackets.list(player, null, new byte[] {0x50, (byte) id}, true);
-            assertEquals(22960, last.getOpcode());
-            assertEquals(3, ProtoWire.parse(last.getData()).get(9).size());
-            ReputationPackets.list(player, null, new byte[] {0x20, (byte) id}, false);
-            assertEquals(21262, last.getOpcode());
+            assertEquals(22403, last.getOpcode());
+            assertEquals(3, ProtoWire.parse(last.getData()).get(5).size());
+            ReputationPackets.list(player, null, new byte[] {0x50, (byte) id}, false);
+            assertEquals(23019, last.getOpcode());
             var page = ProtoWire.parse(last.getData());
-            assertEquals(List.of(id), ProtoWire.asUint32List(page.get(8)));
-            var info = ProtoWire.parse((byte[]) page.get(12).getFirst());
-            assertEquals(List.of(1), ProtoWire.asUint32List(info.get(12)));
-            for (int tag : new int[] {7, 8, 10, 13})
+            assertEquals(List.of(id), ProtoWire.asUint32List(page.get(5)));
+            var info = ProtoWire.parse((byte[]) page.get(4).getFirst());
+            assertEquals(List.of(1), ProtoWire.asUint32List(info.get(8)));
+            for (int tag : new int[] {3, 6, 11, 13})
                 assertFalse(ProtoWire.parse((byte[]) info.get(tag).getFirst()).isEmpty());
         }
     }
@@ -180,21 +180,21 @@ class ReputationTest {
             var rep = player.getReputation();
             assertTrue(rep.completedQuests(get(1)).containsAll(ids));
             var before = ProtoWire.parse(ReputationPackets.info(rep, get(1)));
-            var quests = ProtoWire.parse((byte[]) before.get(10).getFirst());
-            assertEquals(ids, ProtoWire.asUint32List(quests.get(6)));
-            assertFalse(quests.containsKey(8));
+            var quests = ProtoWire.parse((byte[]) before.get(6).getFirst());
+            assertEquals(ids, ProtoWire.asUint32List(quests.get(2)));
+            assertFalse(quests.containsKey(12));
             assertEquals(0, rep.claimQuests(get(2), ids));
             assertEquals(0, rep.claimQuests(get(1), List.of(311, 311)));
             assertEquals(0, rep.claimQuests(get(1), List.of(311, 9999999)));
             var req = new java.io.ByteArrayOutputStream();
-            ProtoWire.writePackedUint32(req, 14, ids);
-            ProtoWire.writeUint32(req, 15, 1);
+            ProtoWire.writePackedUint32(req, 5, ids);
+            ProtoWire.writeUint32(req, 4, 1);
             ReputationPackets.claimQuests(player, null, req.toByteArray());
-            assertEquals(8748, last.getOpcode());
-            assertEquals(ids, ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(13)));
+            assertEquals(5577, last.getOpcode());
+            assertEquals(ids, ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(1)));
             var after = ProtoWire.parse(ReputationPackets.info(rep, get(1)));
-            quests = ProtoWire.parse((byte[]) after.get(10).getFirst());
-            assertEquals(ids, ProtoWire.asUint32List(quests.get(8)));
+            quests = ProtoWire.parse((byte[]) after.get(6).getFirst());
+            assertEquals(ids, ProtoWire.asUint32List(quests.get(12)));
             assertEquals(0, rep.claimAvailableQuests(get(1)));
             assertEquals(new Rank(2, 200, 420), rep.rank(get(1)));
             assertEquals(0, rep.claimQuests(get(1), ids));
@@ -242,11 +242,11 @@ class ReputationTest {
 
         rep = new Reputation(player, new HashMap<>(state));
         var info = ProtoWire.parse(ReputationPackets.info(rep, board));
-        assertEquals(List.of(3), ProtoWire.asUint32List(info.get(2)));
-        var rows = ProtoWire.parse((byte[]) info.get(7).getFirst()).get(3);
+        assertEquals(List.of(3), ProtoWire.asUint32List(info.get(5)));
+        var rows = ProtoWire.parse((byte[]) info.get(11).getFirst()).get(13);
         for (int i = 0; i < 3; i++) {
             var row = ProtoWire.parse((byte[]) rows.get(i));
-            assertEquals(List.of(board.requests().get(i).quest()), ProtoWire.asUint32List(row.get(12)));
+            assertEquals(List.of(board.requests().get(i).quest()), ProtoWire.asUint32List(row.get(2)));
         }
         rep.questFinished(7070001);
         rep.questFinished(7070001);
@@ -290,7 +290,7 @@ class ReputationTest {
         assertTrue(rep.startRequest(get(1), 3));
         var helen = HexFormat.of().parseHex("200178a608");
         ReputationPackets.request(player, null, helen, false);
-        assertEquals(24345, last.getOpcode());
+        assertEquals(emu.grasscutter.net.packet.PacketOpcodes.AcceptCityReputationRequestRsp, last.getOpcode());
         assertFalse(ProtoWire.parse(last.getData()).containsKey(11));
         ReputationPackets.request(player, null, helen, false);
         assertEquals(List.of(7106), ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(11)));
@@ -298,7 +298,7 @@ class ReputationTest {
         ReputationPackets.request(player, null, HexFormat.of().parseHex("200178a508"), false);
         assertEquals(List.of(7108), ProtoWire.asUint32List(ProtoWire.parse(last.getData()).get(11)));
         ReputationPackets.request(player, null, HexFormat.of().parseHex("780158a608"), true);
-        assertEquals(7298, last.getOpcode());
+        assertEquals(emu.grasscutter.net.packet.PacketOpcodes.CancelCityReputationRequestRsp, last.getOpcode());
         assertFalse(rep.accepted(get(1), 2));
         assertTrue(rep.accepted(get(1), 3));
         assertTrue(rep.accepted(get(2), 2));
@@ -375,8 +375,8 @@ class ReputationTest {
         var reload = new Reputation(player, new HashMap<>(state));
         assertTrue(reload.claim(1, 1).isEmpty());
         var info = ProtoWire.parse(ReputationPackets.info(reload, get(1)));
-        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(5)));
-        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(12)));
+        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(14)));
+        assertEquals(List.of(1), ProtoWire.asUint32List(info.get(8)));
         assertTrue(reload.claim(6, 1).isEmpty());
     }
 
@@ -395,14 +395,14 @@ class ReputationTest {
                 continue;
             }
             assertTrue(board.area().contains(board.site()));
-            assertEquals(20887, last.getOpcode());
+            assertEquals(599, last.getOpcode());
             var ongoing = ProtoWire.parse(last.getData());
+            assertFalse(ongoing.containsKey(1));
             assertFalse(ongoing.containsKey(3));
-            assertFalse(ongoing.containsKey(7));
-            assertFalse(ongoing.containsKey(9));
-            assertArrayEquals(board.area().center().toProto().toByteArray(), (byte[]) ongoing.get(6).getFirst());
-            var pair = ProtoWire.parse((byte[]) ongoing.get(14).getFirst());
-            assertEquals(List.of(board.hunts().get(2).config()), ProtoWire.asUint32List(pair.get(3)));
+            assertFalse(ongoing.containsKey(4));
+            assertArrayEquals(board.area().center().toProto().toByteArray(), (byte[]) ongoing.get(5).getFirst());
+            var pair = ProtoWire.parse((byte[]) ongoing.get(11).getFirst());
+            assertEquals(List.of(board.hunts().get(2).config()), ProtoWire.asUint32List(pair.get(12)));
             assertEquals(List.of(board.hunts().get(2).refresh()), ProtoWire.asUint32List(pair.get(4)));
 
             int deadline = (int) java.time.Instant.now().getEpochSecond() + 300;
@@ -410,15 +410,15 @@ class ReputationTest {
             rep = new Reputation(player, data);
             rep.syncBounty();
             ongoing = ProtoWire.parse(last.getData());
-            assertEquals(List.of(deadline), ProtoWire.asUint32List(ongoing.get(3)));
-            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(7)));
-            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(9)));
-            assertArrayEquals(board.site().toProto().toByteArray(), (byte[]) ongoing.get(6).getFirst());
+            assertEquals(List.of(deadline), ProtoWire.asUint32List(ongoing.get(1)));
+            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(3)));
+            assertEquals(List.of(1), ProtoWire.asUint32List(ongoing.get(4)));
+            assertArrayEquals(board.site().toProto().toByteArray(), (byte[]) ongoing.get(5).getFirst());
             data.put("jobDeadline", 1);
             rep.syncBounty();
-            assertEquals(24546, last.getOpcode());
-            assertArrayEquals((byte[]) ongoing.get(14).getFirst(),
-                    (byte[]) ProtoWire.parse(last.getData()).get(7).getFirst());
+            assertEquals(29889, last.getOpcode());
+            assertArrayEquals((byte[]) ongoing.get(11).getFirst(),
+                    (byte[]) ProtoWire.parse(last.getData()).get(3).getFirst());
             assertNull(rep.hunt());
             last = null;
             rep.syncBounty();
@@ -429,11 +429,11 @@ class ReputationTest {
     private static byte[] bountyRequest(Board board, int slot, boolean claim) {
         var job = board.hunts().get(slot - 1);
         var pair = new java.io.ByteArrayOutputStream();
-        ProtoWire.writeUint32(pair, 3, job.config());
+        ProtoWire.writeUint32(pair, 12, job.config());
         ProtoWire.writeUint32(pair, 4, job.refresh());
         var out = new java.io.ByteArrayOutputStream();
-        ProtoWire.writeUint32(out, claim ? 7 : 1, board.id());
-        ProtoWire.writeBytes(out, claim ? 6 : 4, pair.toByteArray());
+        ProtoWire.writeUint32(out, claim ? 3 : 12, board.id());
+        ProtoWire.writeBytes(out, claim ? 1 : 15, pair.toByteArray());
         return out.toByteArray();
     }
 
@@ -445,34 +445,34 @@ class ReputationTest {
         var claim = bountyRequest(city, 3, true);
         state.put("jobRegion", 1);
         state.put("jobDifficulty", 3);
-        assertTrue(ReputationPackets.handle(player, 25097, null, claim));
+        assertTrue(ReputationPackets.handle(player, 9219, null, claim));
         assertEquals(0, grants);
         state.put("jobDefeated", 1);
-        assertTrue(ReputationPackets.handle(player, 22553, null, bountyRequest(city, 3, false)));
-        assertTrue(ReputationPackets.handle(player, 25097, null, bountyRequest(city, 2, true)));
-        assertTrue(ReputationPackets.handle(player, 25097, null, bountyRequest(get(2), 3, true)));
+        assertTrue(ReputationPackets.handle(player, 21311, null, bountyRequest(city, 3, false)));
+        assertTrue(ReputationPackets.handle(player, 9219, null, bountyRequest(city, 2, true)));
+        assertTrue(ReputationPackets.handle(player, 9219, null, bountyRequest(get(2), 3, true)));
         reject = true;
-        assertTrue(ReputationPackets.handle(player, 25097, null, claim));
+        assertTrue(ReputationPackets.handle(player, 9219, null, claim));
         assertEquals(0, grants);
         assertEquals(0, rep.rank(city).exp());
         assertEquals(1, state.get("jobDefeated"));
         reject = false;
         sent.clear();
-        assertTrue(ReputationPackets.handle(player, 25097, new byte[] {1}, claim));
-        assertEquals(List.of(20985, 22960), sent.stream().map(BasePacket::getOpcode).toList());
+        assertTrue(ReputationPackets.handle(player, 9219, new byte[] {1}, claim));
+        assertEquals(List.of(28891, 22403), sent.stream().map(BasePacket::getOpcode).toList());
         assertArrayEquals(new byte[] {1}, sent.getFirst().getHeader());
         assertFalse(ProtoWire.parse(sent.getFirst().getData()).containsKey(2));
         var offers = ProtoWire.parse(last.getData());
-        assertEquals(3, offers.get(9).size());
+        assertEquals(3, offers.get(5).size());
         for (int i = 0; i < 3; i++) {
-            var row = ProtoWire.parse((byte[]) offers.get(9).get(i));
-            assertEquals(List.of(2), ProtoWire.asUint32List(row.get(12)));
-            var pair = ProtoWire.parse((byte[]) row.get(1).getFirst());
+            var row = ProtoWire.parse((byte[]) offers.get(5).get(i));
+            assertEquals(List.of(2), ProtoWire.asUint32List(row.get(14)));
+            var pair = ProtoWire.parse((byte[]) row.get(9).getFirst());
             assertEquals(List.of(4 + i), ProtoWire.asUint32List(pair.get(4)));
         }
         assertFalse(offers.containsKey(2));
-        assertTrue(ReputationPackets.handle(player, 25097, null, claim));
-        assertTrue(ReputationPackets.handle(player, 22553, null, bountyRequest(city, 3, false)));
+        assertTrue(ReputationPackets.handle(player, 9219, null, claim));
+        assertTrue(ReputationPackets.handle(player, 21311, null, bountyRequest(city, 3, false)));
         assertEquals(rotation(1, 1), rep.offersFor(city));
         assertNull(rep.bountyBoard());
         assertEquals(1, grants);
@@ -513,15 +513,15 @@ class ReputationTest {
                     rep.tick();
                     assertTrue(scene.getEntities().isEmpty());
                     if (b.city()) {
-                        assertEquals(20887, last.getOpcode());
+                        assertEquals(599, last.getOpcode());
                         player.getPosition().set(b.area().center());
                     } else player.getPosition().set(b.site());
                     rep.tick();
                     if (b.city()) {
-                        assertEquals(9151, last.getOpcode());
+                        assertEquals(28157, last.getOpcode());
                         var start = ProtoWire.parse(last.getData());
-                        assertEquals(List.of(jobState.get("jobDeadline")), ProtoWire.asUint32List(start.get(1)));
-                        assertEquals(List.of(1), ProtoWire.asUint32List(start.get(5)));
+                        assertEquals(List.of(jobState.get("jobDeadline")), ProtoWire.asUint32List(start.get(8)));
+                        assertEquals(List.of(1), ProtoWire.asUint32List(start.get(13)));
                         assertArrayEquals(b.site().toProto().toByteArray(), (byte[]) start.get(7).getFirst());
                     }
                     last = null;
@@ -547,15 +547,15 @@ class ReputationTest {
                     assertFalse(jobState.containsKey("jobDeadline"));
                     assertEquals(1, jobState.get("jobDefeated"));
                     if (b.city()) {
-                        assertEquals(List.of(23514, 22960),
+                        assertEquals(List.of(3285, 22403),
                                 sent.stream().map(BasePacket::getOpcode).toList());
                         var success = ProtoWire.parse(sent.getFirst().getData());
-                        assertEquals(22960, last.getOpcode());
+                        assertEquals(22403, last.getOpcode());
                         var offers = ProtoWire.parse(last.getData());
-                        assertFalse(offers.containsKey(2));
-                        var row = ProtoWire.parse((byte[]) offers.get(9).get(slot - 1));
-                        assertEquals(List.of(3), ProtoWire.asUint32List(row.get(12)));
-                        assertArrayEquals((byte[]) row.get(1).getFirst(), (byte[]) success.get(4).getFirst());
+                        assertFalse(offers.containsKey(11));
+                        var row = ProtoWire.parse((byte[]) offers.get(5).get(slot - 1));
+                        assertEquals(List.of(3), ProtoWire.asUint32List(row.get(14)));
+                        assertArrayEquals((byte[]) row.get(9).getFirst(), (byte[]) success.get(8).getFirst());
                     } else {
                         assertTrue(sent.isEmpty());
                     }
@@ -597,18 +597,18 @@ class ReputationTest {
                 var old = GameData.getMonsterDataMap().put(id, JsonUtils.decode(
                         "{id:" + id + ",hpBase:50,type:MONSTER_ORDINARY}", MonsterData.class));
                 try {
-                    assertTrue(ReputationPackets.handle(player, 22553, null, bountyRequest(board, 3, false)));
+                    assertTrue(ReputationPackets.handle(player, 21311, null, bountyRequest(board, 3, false)));
                     assertEquals(hunt, rep.hunt());
                     assertEquals(board, new Reputation(player, new HashMap<>(state)).bountyBoard());
-                    assertEquals(20887, last.getOpcode());
+                    assertEquals(599, last.getOpcode());
                     assertArrayEquals(board.area().center().toProto().toByteArray(),
-                            (byte[]) ProtoWire.parse(last.getData()).get(6).getFirst());
+                            (byte[]) ProtoWire.parse(last.getData()).get(5).getFirst());
                     state.put("jobDefeated", 1);
                     assertEquals(board, rep.offersFor(get(city)));
-                    assertTrue(ReputationPackets.handle(player, 25097, null, bountyRequest(board, 3, true)));
+                    assertTrue(ReputationPackets.handle(player, 9219, null, bountyRequest(board, 3, true)));
                     assertEquals(round + 1, rep.bountyCount());
                     assertNull(rep.hunt());
-                    assertEquals(3, ProtoWire.parse(last.getData()).get(9).size());
+                    assertEquals(3, ProtoWire.parse(last.getData()).get(5).size());
                 } finally {
                     if (old == null) GameData.getMonsterDataMap().remove(id);
                     else GameData.getMonsterDataMap().put(id, old);

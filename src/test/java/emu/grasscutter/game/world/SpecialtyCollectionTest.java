@@ -19,7 +19,7 @@ class SpecialtyCollectionTest {
     void parsesTheCapturedGoCollectRequest() throws Exception {
         var request = TrackGatherMaterialReq.parseFrom(
                 HexFormat.of().parseHex("50f19606620e436865636b466f7263654261636b"));
-        assertEquals(9469, PacketOpcodes.TrackGatherMaterialReq);
+        assertTrue(PacketOpcodes.TrackGatherMaterialReq <= 0);
         assertEquals(101233, request.getMaterialId());
         assertEquals("CheckForceBack", request.getSource());
     }
@@ -33,7 +33,7 @@ class SpecialtyCollectionTest {
                         1, 3, new Position(2353.217f, 485.499f, 4687.916f)))
                 .build();
         var fields = UnknownFieldSet.parseFrom(response.toByteArray());
-        assertEquals(7240, PacketOpcodes.TrackGatherMaterialRsp);
+        assertTrue(PacketOpcodes.TrackGatherMaterialRsp <= 0);
         assertEquals(101233L, fields.getField(10).getVarintList().getFirst());
         assertEquals("CheckForceBack", fields.getField(12).getLengthDelimitedList().getFirst().toStringUtf8());
         var circle = UnknownFieldSet.parseFrom(fields.getField(5).getLengthDelimitedList().getFirst());

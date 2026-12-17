@@ -16,6 +16,7 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.GadgetChainLevelChangeNotifyOuterClass.GadgetChainLevelChangeNotify;
 import emu.grasscutter.net.proto.GadgetChainLevelUpdateNotifyOuterClass.GadgetChainLevelUpdateNotify;
+import emu.grasscutter.net.proto.ItemParamOuterClass.ItemParam;
 import emu.grasscutter.net.proto.OfferingInfoOuterClass.OfferingInfo;
 import emu.grasscutter.net.proto.PlayerOfferingDataNotifyOuterClass.PlayerOfferingDataNotify;
 import emu.grasscutter.net.proto.PlayerOfferingDataOuterClass.PlayerOfferingData;
@@ -348,10 +349,7 @@ public final class OfferingHelper {
     }
 
     private static byte[] wireItemParam(int itemId, int count) {
-        ByteArrayOutputStream out = new ByteArrayOutputStream();
-        ProtoWire.writeUint32(out, 1, itemId);
-        ProtoWire.writeUint32(out, 2, count);
-        return out.toByteArray();
+        return ItemParam.newBuilder().setItemId(itemId).setCount(count).build().toByteArray();
     }
 
     /**
@@ -765,7 +763,7 @@ public final class OfferingHelper {
                     GadgetChainLevelChangeNotify.newBuilder().putAllGadgetChainLevelMap(chains);
             sendMessage(player, PacketOpcodes.GadgetChainLevelChangeNotify, change.build());
             if (ownsScene) {
-                var packet = new BasePacket(PacketOpcodes._SceneOwnerGadgetChainLevelNotify);
+                var packet = new BasePacket(PacketOpcodes.SceneOwnerGadgetChainLevelNotify);
                 packet.setData(
                         SceneOwnerGadgetChainLevelNotify.newBuilder()
                                 .putAllGadgetChainLevelMap(chains));
@@ -810,7 +808,7 @@ public final class OfferingHelper {
             return;
         sendMessage(
                 player,
-                PacketOpcodes._SceneOwnerGadgetChainLevelNotify,
+                PacketOpcodes.SceneOwnerGadgetChainLevelNotify,
                 SceneOwnerGadgetChainLevelNotify.newBuilder()
                         .setIsEnterWorld(entering)
                         .putAllGadgetChainLevelMap(

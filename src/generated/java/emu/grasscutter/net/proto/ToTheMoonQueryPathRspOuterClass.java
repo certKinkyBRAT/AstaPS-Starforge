@@ -31,34 +31,68 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>int32 query_id = 2;</code>
+     * @return The queryId.
+     */
+    int getQueryId();
+
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @return A list containing the index.
+     */
+    java.util.List<java.lang.Long> getIndexList();
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @return The count of index.
+     */
+    int getIndexCount();
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @param index The index of the element to return.
+     * @return The index at the given index.
+     */
+    long getIndex(int index);
+
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @return A list containing the level.
+     */
+    java.util.List<java.lang.Integer> getLevelList();
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @return The count of level.
+     */
+    int getLevelCount();
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @param index The index of the element to return.
+     * @return The level at the given index.
+     */
+    int getLevel(int index);
+
+    /**
+     * <code>repeated .Vector corners = 12;</code>
      */
     java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> 
         getCornersList();
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     emu.grasscutter.net.proto.VectorOuterClass.Vector getCorners(int index);
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     int getCornersCount();
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
         getCornersOrBuilderList();
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getCornersOrBuilder(
         int index);
-
-    /**
-     * <code>int32 query_id = 8;</code>
-     * @return The queryId.
-     */
-    int getQueryId();
 
     /**
      * <code>int32 retcode = 13;</code>
@@ -79,7 +113,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
   }
   /**
    * <pre>
-   * 7.2 opcode 6156 uses a different status field from QueryPathRsp.
+   * CmdId: 6118
    * </pre>
    *
    * Protobuf type {@code ToTheMoonQueryPathRsp}
@@ -103,6 +137,8 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       super(builder);
     }
     private ToTheMoonQueryPathRsp() {
+      index_ = emptyLongList();
+      level_ = emptyIntList();
       corners_ = java.util.Collections.emptyList();
       queryStatus_ = 0;
     }
@@ -131,17 +167,17 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
     public enum PathStatusType
         implements com.google.protobuf.ProtocolMessageEnum {
       /**
-       * <code>STATUS_FAIL = 0;</code>
+       * <code>PathStatusType_STATUS_FAIL = 0;</code>
        */
-      STATUS_FAIL(0),
+      PathStatusType_STATUS_FAIL(0),
       /**
-       * <code>STATUS_SUCC = 1;</code>
+       * <code>PathStatusType_STATUS_SUCC = 1;</code>
        */
-      STATUS_SUCC(1),
+      PathStatusType_STATUS_SUCC(1),
       /**
-       * <code>STATUS_PARTIAL = 2;</code>
+       * <code>PathStatusType_STATUS_PARTIAL = 2;</code>
        */
-      STATUS_PARTIAL(2),
+      PathStatusType_STATUS_PARTIAL(2),
       UNRECOGNIZED(-1),
       ;
 
@@ -155,17 +191,17 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
           "PathStatusType");
       }
       /**
-       * <code>STATUS_FAIL = 0;</code>
+       * <code>PathStatusType_STATUS_FAIL = 0;</code>
        */
-      public static final int STATUS_FAIL_VALUE = 0;
+      public static final int PathStatusType_STATUS_FAIL_VALUE = 0;
       /**
-       * <code>STATUS_SUCC = 1;</code>
+       * <code>PathStatusType_STATUS_SUCC = 1;</code>
        */
-      public static final int STATUS_SUCC_VALUE = 1;
+      public static final int PathStatusType_STATUS_SUCC_VALUE = 1;
       /**
-       * <code>STATUS_PARTIAL = 2;</code>
+       * <code>PathStatusType_STATUS_PARTIAL = 2;</code>
        */
-      public static final int STATUS_PARTIAL_VALUE = 2;
+      public static final int PathStatusType_STATUS_PARTIAL_VALUE = 2;
 
 
       public final int getNumber() {
@@ -192,9 +228,9 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
        */
       public static PathStatusType forNumber(int value) {
         switch (value) {
-          case 0: return STATUS_FAIL;
-          case 1: return STATUS_SUCC;
-          case 2: return STATUS_PARTIAL;
+          case 0: return PathStatusType_STATUS_FAIL;
+          case 1: return PathStatusType_STATUS_SUCC;
+          case 2: return PathStatusType_STATUS_PARTIAL;
           default: return null;
         }
       }
@@ -251,18 +287,89 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       // @@protoc_insertion_point(enum_scope:ToTheMoonQueryPathRsp.PathStatusType)
     }
 
-    public static final int CORNERS_FIELD_NUMBER = 4;
+    public static final int QUERY_ID_FIELD_NUMBER = 2;
+    private int queryId_ = 0;
+    /**
+     * <code>int32 query_id = 2;</code>
+     * @return The queryId.
+     */
+    @java.lang.Override
+    public int getQueryId() {
+      return queryId_;
+    }
+
+    public static final int INDEX_FIELD_NUMBER = 8;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.Internal.LongList index_ =
+        emptyLongList();
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @return A list containing the index.
+     */
+    @java.lang.Override
+    public java.util.List<java.lang.Long>
+        getIndexList() {
+      return index_;
+    }
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @return The count of index.
+     */
+    public int getIndexCount() {
+      return index_.size();
+    }
+    /**
+     * <code>repeated int64 index = 8;</code>
+     * @param index The index of the element to return.
+     * @return The index at the given index.
+     */
+    public long getIndex(int index) {
+      return index_.getLong(index);
+    }
+    private int indexMemoizedSerializedSize = -1;
+
+    public static final int LEVEL_FIELD_NUMBER = 9;
+    @SuppressWarnings("serial")
+    private com.google.protobuf.Internal.IntList level_ =
+        emptyIntList();
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @return A list containing the level.
+     */
+    @java.lang.Override
+    public java.util.List<java.lang.Integer>
+        getLevelList() {
+      return level_;
+    }
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @return The count of level.
+     */
+    public int getLevelCount() {
+      return level_.size();
+    }
+    /**
+     * <code>repeated int32 level = 9;</code>
+     * @param index The index of the element to return.
+     * @return The level at the given index.
+     */
+    public int getLevel(int index) {
+      return level_.getInt(index);
+    }
+    private int levelMemoizedSerializedSize = -1;
+
+    public static final int CORNERS_FIELD_NUMBER = 12;
     @SuppressWarnings("serial")
     private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> corners_;
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     @java.lang.Override
     public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getCornersList() {
       return corners_;
     }
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     @java.lang.Override
     public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
@@ -270,37 +377,26 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       return corners_;
     }
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     @java.lang.Override
     public int getCornersCount() {
       return corners_.size();
     }
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.VectorOuterClass.Vector getCorners(int index) {
       return corners_.get(index);
     }
     /**
-     * <code>repeated .Vector corners = 4;</code>
+     * <code>repeated .Vector corners = 12;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getCornersOrBuilder(
         int index) {
       return corners_.get(index);
-    }
-
-    public static final int QUERY_ID_FIELD_NUMBER = 8;
-    private int queryId_ = 0;
-    /**
-     * <code>int32 query_id = 8;</code>
-     * @return The queryId.
-     */
-    @java.lang.Override
-    public int getQueryId() {
-      return queryId_;
     }
 
     public static final int RETCODE_FIELD_NUMBER = 13;
@@ -346,22 +442,69 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      for (int i = 0; i < corners_.size(); i++) {
-        output.writeMessage(4, corners_.get(i));
-      }
+      getSerializedSize();
       if (queryId_ != 0) {
-        output.writeInt32(8, queryId_);
+        output.writeInt32(2, queryId_);
+      }
+      if (getIndexList().size() > 0) {
+        output.writeUInt32NoTag(66);
+        output.writeUInt32NoTag(indexMemoizedSerializedSize);
+      }
+      for (int i = 0; i < index_.size(); i++) {
+        output.writeInt64NoTag(index_.getLong(i));
+      }
+      if (getLevelList().size() > 0) {
+        output.writeUInt32NoTag(74);
+        output.writeUInt32NoTag(levelMemoizedSerializedSize);
+      }
+      for (int i = 0; i < level_.size(); i++) {
+        output.writeInt32NoTag(level_.getInt(i));
+      }
+      for (int i = 0; i < corners_.size(); i++) {
+        output.writeMessage(12, corners_.get(i));
       }
       if (retcode_ != 0) {
         output.writeInt32(13, retcode_);
       }
-      if (queryStatus_ != emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.PathStatusType.STATUS_FAIL.getNumber()) {
+      if (queryStatus_ != emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.PathStatusType.PathStatusType_STATUS_FAIL.getNumber()) {
         output.writeEnum(14, queryStatus_);
       }
       getUnknownFields().writeTo(output);
     }
     private int computeSerializedSize_0() {
       int size = 0;
+      if (queryId_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(2, queryId_);
+      }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < index_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeInt64SizeNoTag(index_.getLong(i));
+        }
+        size += dataSize;
+        if (!getIndexList().isEmpty()) {
+          size += 1;
+          size += com.google.protobuf.CodedOutputStream
+              .computeInt32SizeNoTag(dataSize);
+        }
+        indexMemoizedSerializedSize = dataSize;
+      }
+      {
+        int dataSize = 0;
+        for (int i = 0; i < level_.size(); i++) {
+          dataSize += com.google.protobuf.CodedOutputStream
+            .computeInt32SizeNoTag(level_.getInt(i));
+        }
+        size += dataSize;
+        if (!getLevelList().isEmpty()) {
+          size += 1;
+          size += com.google.protobuf.CodedOutputStream
+              .computeInt32SizeNoTag(dataSize);
+        }
+        levelMemoizedSerializedSize = dataSize;
+      }
 
           {
             final int count = corners_.size();
@@ -371,15 +514,11 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
             }
             size += 1 * count;
           }
-      if (queryId_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(8, queryId_);
-      }
       if (retcode_ != 0) {
         size += com.google.protobuf.CodedOutputStream
           .computeInt32Size(13, retcode_);
       }
-      if (queryStatus_ != emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.PathStatusType.STATUS_FAIL.getNumber()) {
+      if (queryStatus_ != emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.PathStatusType.PathStatusType_STATUS_FAIL.getNumber()) {
         size += com.google.protobuf.CodedOutputStream
           .computeEnumSize(14, queryStatus_);
       }
@@ -407,10 +546,14 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       }
       emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp other = (emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp) obj;
 
-      if (!getCornersList()
-          .equals(other.getCornersList())) return false;
       if (getQueryId()
           != other.getQueryId()) return false;
+      if (!getIndexList()
+          .equals(other.getIndexList())) return false;
+      if (!getLevelList()
+          .equals(other.getLevelList())) return false;
+      if (!getCornersList()
+          .equals(other.getCornersList())) return false;
       if (getRetcode()
           != other.getRetcode()) return false;
       if (queryStatus_ != other.queryStatus_) return false;
@@ -425,12 +568,20 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
+      hash = (37 * hash) + QUERY_ID_FIELD_NUMBER;
+      hash = (53 * hash) + getQueryId();
+      if (getIndexCount() > 0) {
+        hash = (37 * hash) + INDEX_FIELD_NUMBER;
+        hash = (53 * hash) + getIndexList().hashCode();
+      }
+      if (getLevelCount() > 0) {
+        hash = (37 * hash) + LEVEL_FIELD_NUMBER;
+        hash = (53 * hash) + getLevelList().hashCode();
+      }
       if (getCornersCount() > 0) {
         hash = (37 * hash) + CORNERS_FIELD_NUMBER;
         hash = (53 * hash) + getCornersList().hashCode();
       }
-      hash = (37 * hash) + QUERY_ID_FIELD_NUMBER;
-      hash = (53 * hash) + getQueryId();
       hash = (37 * hash) + RETCODE_FIELD_NUMBER;
       hash = (53 * hash) + getRetcode();
       hash = (37 * hash) + QUERY_STATUS_FIELD_NUMBER;
@@ -534,7 +685,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
     }
     /**
      * <pre>
-     * 7.2 opcode 6156 uses a different status field from QueryPathRsp.
+     * CmdId: 6118
      * </pre>
      *
      * Protobuf type {@code ToTheMoonQueryPathRsp}
@@ -570,14 +721,16 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
+        queryId_ = 0;
+        index_ = emptyLongList();
+        level_ = emptyIntList();
         if (cornersBuilder_ == null) {
           corners_ = java.util.Collections.emptyList();
         } else {
           corners_ = null;
           cornersBuilder_.clear();
         }
-        bitField0_ = (bitField0_ & ~0x00000001);
-        queryId_ = 0;
+        bitField0_ = (bitField0_ & ~0x00000008);
         retcode_ = 0;
         queryStatus_ = 0;
         return this;
@@ -614,9 +767,9 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
 
       private void buildPartialRepeatedFields(emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp result) {
         if (cornersBuilder_ == null) {
-          if (((bitField0_ & 0x00000001) != 0)) {
+          if (((bitField0_ & 0x00000008) != 0)) {
             corners_ = java.util.Collections.unmodifiableList(corners_);
-            bitField0_ = (bitField0_ & ~0x00000001);
+            bitField0_ = (bitField0_ & ~0x00000008);
           }
           result.corners_ = corners_;
         } else {
@@ -626,13 +779,21 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
 
       private void buildPartial0(emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp result) {
         int from_bitField0_ = bitField0_;
-        if (((from_bitField0_ & 0x00000002) != 0)) {
+        if (((from_bitField0_ & 0x00000001) != 0)) {
           result.queryId_ = queryId_;
         }
+        if (((from_bitField0_ & 0x00000002) != 0)) {
+          index_.makeImmutable();
+          result.index_ = index_;
+        }
         if (((from_bitField0_ & 0x00000004) != 0)) {
+          level_.makeImmutable();
+          result.level_ = level_;
+        }
+        if (((from_bitField0_ & 0x00000010) != 0)) {
           result.retcode_ = retcode_;
         }
-        if (((from_bitField0_ & 0x00000008) != 0)) {
+        if (((from_bitField0_ & 0x00000020) != 0)) {
           result.queryStatus_ = queryStatus_;
         }
       }
@@ -649,11 +810,36 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
 
       public Builder mergeFrom(emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp other) {
         if (other == emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.getDefaultInstance()) return this;
+        if (other.getQueryId() != 0) {
+          setQueryId(other.getQueryId());
+        }
+        if (!other.index_.isEmpty()) {
+          if (index_.isEmpty()) {
+            index_ = other.index_;
+            index_.makeImmutable();
+            bitField0_ |= 0x00000002;
+          } else {
+            ensureIndexIsMutable();
+            index_.addAll(other.index_);
+          }
+          onChanged();
+        }
+        if (!other.level_.isEmpty()) {
+          if (level_.isEmpty()) {
+            level_ = other.level_;
+            level_.makeImmutable();
+            bitField0_ |= 0x00000004;
+          } else {
+            ensureLevelIsMutable();
+            level_.addAll(other.level_);
+          }
+          onChanged();
+        }
         if (cornersBuilder_ == null) {
           if (!other.corners_.isEmpty()) {
             if (corners_.isEmpty()) {
               corners_ = other.corners_;
-              bitField0_ = (bitField0_ & ~0x00000001);
+              bitField0_ = (bitField0_ & ~0x00000008);
             } else {
               ensureCornersIsMutable();
               corners_.addAll(other.corners_);
@@ -666,7 +852,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
               cornersBuilder_.dispose();
               cornersBuilder_ = null;
               corners_ = other.corners_;
-              bitField0_ = (bitField0_ & ~0x00000001);
+              bitField0_ = (bitField0_ & ~0x00000008);
               cornersBuilder_ = 
                 com.google.protobuf.GeneratedMessage.alwaysUseFieldBuilders ?
                    internalGetCornersFieldBuilder() : null;
@@ -674,9 +860,6 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
               cornersBuilder_.addAllMessages(other.corners_);
             }
           }
-        }
-        if (other.getQueryId() != 0) {
-          setQueryId(other.getQueryId());
         }
         if (other.getRetcode() != 0) {
           setRetcode(other.getRetcode());
@@ -708,7 +891,44 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
               case 0:
                 done = true;
                 break;
-              case 34: {
+              case 16: {
+                queryId_ = input.readInt32();
+                bitField0_ |= 0x00000001;
+                break;
+              } // case 16
+              case 64: {
+                long v = input.readInt64();
+                ensureIndexIsMutable();
+                index_.addLong(v);
+                break;
+              } // case 64
+              case 66: {
+                int length = input.readRawVarint32();
+                int limit = input.pushLimit(length);
+                ensureIndexIsMutable();
+                while (input.getBytesUntilLimit() > 0) {
+                  index_.addLong(input.readInt64());
+                }
+                input.popLimit(limit);
+                break;
+              } // case 66
+              case 72: {
+                int v = input.readInt32();
+                ensureLevelIsMutable();
+                level_.addInt(v);
+                break;
+              } // case 72
+              case 74: {
+                int length = input.readRawVarint32();
+                int limit = input.pushLimit(length);
+                ensureLevelIsMutable();
+                while (input.getBytesUntilLimit() > 0) {
+                  level_.addInt(input.readInt32());
+                }
+                input.popLimit(limit);
+                break;
+              } // case 74
+              case 98: {
                 emu.grasscutter.net.proto.VectorOuterClass.Vector m =
                     input.readMessage(
                         emu.grasscutter.net.proto.VectorOuterClass.Vector.parser(),
@@ -720,20 +940,15 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
                   cornersBuilder_.addMessage(m);
                 }
                 break;
-              } // case 34
-              case 64: {
-                queryId_ = input.readInt32();
-                bitField0_ |= 0x00000002;
-                break;
-              } // case 64
+              } // case 98
               case 104: {
                 retcode_ = input.readInt32();
-                bitField0_ |= 0x00000004;
+                bitField0_ |= 0x00000010;
                 break;
               } // case 104
               case 112: {
                 queryStatus_ = input.readEnum();
-                bitField0_ |= 0x00000008;
+                bitField0_ |= 0x00000020;
                 break;
               } // case 112
               default: {
@@ -753,12 +968,212 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       }
       private int bitField0_;
 
+      private int queryId_ ;
+      /**
+       * <code>int32 query_id = 2;</code>
+       * @return The queryId.
+       */
+      @java.lang.Override
+      public int getQueryId() {
+        return queryId_;
+      }
+      /**
+       * <code>int32 query_id = 2;</code>
+       * @param value The queryId to set.
+       * @return This builder for chaining.
+       */
+      public Builder setQueryId(int value) {
+
+        queryId_ = value;
+        bitField0_ |= 0x00000001;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>int32 query_id = 2;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearQueryId() {
+        bitField0_ = (bitField0_ & ~0x00000001);
+        queryId_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private com.google.protobuf.Internal.LongList index_ = emptyLongList();
+      private void ensureIndexIsMutable() {
+        if (!index_.isModifiable()) {
+          index_ = makeMutableCopy(index_);
+        }
+        bitField0_ |= 0x00000002;
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @return A list containing the index.
+       */
+      public java.util.List<java.lang.Long>
+          getIndexList() {
+        index_.makeImmutable();
+        return index_;
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @return The count of index.
+       */
+      public int getIndexCount() {
+        return index_.size();
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @param index The index of the element to return.
+       * @return The index at the given index.
+       */
+      public long getIndex(int index) {
+        return index_.getLong(index);
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @param index The index to set the value at.
+       * @param value The index to set.
+       * @return This builder for chaining.
+       */
+      public Builder setIndex(
+          int index, long value) {
+
+        ensureIndexIsMutable();
+        index_.setLong(index, value);
+        bitField0_ |= 0x00000002;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @param value The index to add.
+       * @return This builder for chaining.
+       */
+      public Builder addIndex(long value) {
+
+        ensureIndexIsMutable();
+        index_.addLong(value);
+        bitField0_ |= 0x00000002;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @param values The index to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllIndex(
+          java.lang.Iterable<? extends java.lang.Long> values) {
+        ensureIndexIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, index_);
+        bitField0_ |= 0x00000002;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int64 index = 8;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearIndex() {
+        index_ = emptyLongList();
+        bitField0_ = (bitField0_ & ~0x00000002);
+        onChanged();
+        return this;
+      }
+
+      private com.google.protobuf.Internal.IntList level_ = emptyIntList();
+      private void ensureLevelIsMutable() {
+        if (!level_.isModifiable()) {
+          level_ = makeMutableCopy(level_);
+        }
+        bitField0_ |= 0x00000004;
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @return A list containing the level.
+       */
+      public java.util.List<java.lang.Integer>
+          getLevelList() {
+        level_.makeImmutable();
+        return level_;
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @return The count of level.
+       */
+      public int getLevelCount() {
+        return level_.size();
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @param index The index of the element to return.
+       * @return The level at the given index.
+       */
+      public int getLevel(int index) {
+        return level_.getInt(index);
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @param index The index to set the value at.
+       * @param value The level to set.
+       * @return This builder for chaining.
+       */
+      public Builder setLevel(
+          int index, int value) {
+
+        ensureLevelIsMutable();
+        level_.setInt(index, value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @param value The level to add.
+       * @return This builder for chaining.
+       */
+      public Builder addLevel(int value) {
+
+        ensureLevelIsMutable();
+        level_.addInt(value);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @param values The level to add.
+       * @return This builder for chaining.
+       */
+      public Builder addAllLevel(
+          java.lang.Iterable<? extends java.lang.Integer> values) {
+        ensureLevelIsMutable();
+        com.google.protobuf.AbstractMessageLite.Builder.addAll(
+            values, level_);
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>repeated int32 level = 9;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearLevel() {
+        level_ = emptyIntList();
+        bitField0_ = (bitField0_ & ~0x00000004);
+        onChanged();
+        return this;
+      }
+
       private java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> corners_ =
         java.util.Collections.emptyList();
       private void ensureCornersIsMutable() {
-        if (!((bitField0_ & 0x00000001) != 0)) {
+        if (!((bitField0_ & 0x00000008) != 0)) {
           corners_ = new java.util.ArrayList<emu.grasscutter.net.proto.VectorOuterClass.Vector>(corners_);
-          bitField0_ |= 0x00000001;
+          bitField0_ |= 0x00000008;
          }
       }
 
@@ -766,7 +1181,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
           emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> cornersBuilder_;
 
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector> getCornersList() {
         if (cornersBuilder_ == null) {
@@ -776,7 +1191,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         }
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public int getCornersCount() {
         if (cornersBuilder_ == null) {
@@ -786,7 +1201,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         }
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.Vector getCorners(int index) {
         if (cornersBuilder_ == null) {
@@ -796,7 +1211,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         }
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder setCorners(
           int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
@@ -811,7 +1226,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder setCorners(
           int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
@@ -825,7 +1240,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder addCorners(emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
         if (cornersBuilder_ == null) {
@@ -839,7 +1254,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder addCorners(
           int index, emu.grasscutter.net.proto.VectorOuterClass.Vector value) {
@@ -854,7 +1269,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder addCorners(
           emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
@@ -868,7 +1283,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder addCorners(
           int index, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder builderForValue) {
@@ -882,7 +1297,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder addAllCorners(
           java.lang.Iterable<? extends emu.grasscutter.net.proto.VectorOuterClass.Vector> values) {
@@ -897,12 +1312,12 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder clearCorners() {
         if (cornersBuilder_ == null) {
           corners_ = java.util.Collections.emptyList();
-          bitField0_ = (bitField0_ & ~0x00000001);
+          bitField0_ = (bitField0_ & ~0x00000008);
           onChanged();
         } else {
           cornersBuilder_.clear();
@@ -910,7 +1325,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public Builder removeCorners(int index) {
         if (cornersBuilder_ == null) {
@@ -923,14 +1338,14 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         return this;
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder getCornersBuilder(
           int index) {
         return internalGetCornersFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder getCornersOrBuilder(
           int index) {
@@ -940,7 +1355,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         }
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public java.util.List<? extends emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder> 
            getCornersOrBuilderList() {
@@ -951,14 +1366,14 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
         }
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addCornersBuilder() {
         return internalGetCornersFieldBuilder().addBuilder(
             emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder addCornersBuilder(
           int index) {
@@ -966,7 +1381,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
             index, emu.grasscutter.net.proto.VectorOuterClass.Vector.getDefaultInstance());
       }
       /**
-       * <code>repeated .Vector corners = 4;</code>
+       * <code>repeated .Vector corners = 12;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder> 
            getCornersBuilderList() {
@@ -979,44 +1394,12 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
           cornersBuilder_ = new com.google.protobuf.RepeatedFieldBuilder<
               emu.grasscutter.net.proto.VectorOuterClass.Vector, emu.grasscutter.net.proto.VectorOuterClass.Vector.Builder, emu.grasscutter.net.proto.VectorOuterClass.VectorOrBuilder>(
                   corners_,
-                  ((bitField0_ & 0x00000001) != 0),
+                  ((bitField0_ & 0x00000008) != 0),
                   getParentForChildren(),
                   isClean());
           corners_ = null;
         }
         return cornersBuilder_;
-      }
-
-      private int queryId_ ;
-      /**
-       * <code>int32 query_id = 8;</code>
-       * @return The queryId.
-       */
-      @java.lang.Override
-      public int getQueryId() {
-        return queryId_;
-      }
-      /**
-       * <code>int32 query_id = 8;</code>
-       * @param value The queryId to set.
-       * @return This builder for chaining.
-       */
-      public Builder setQueryId(int value) {
-
-        queryId_ = value;
-        bitField0_ |= 0x00000002;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>int32 query_id = 8;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearQueryId() {
-        bitField0_ = (bitField0_ & ~0x00000002);
-        queryId_ = 0;
-        onChanged();
-        return this;
       }
 
       private int retcode_ ;
@@ -1036,7 +1419,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
       public Builder setRetcode(int value) {
 
         retcode_ = value;
-        bitField0_ |= 0x00000004;
+        bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
@@ -1045,7 +1428,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
        * @return This builder for chaining.
        */
       public Builder clearRetcode() {
-        bitField0_ = (bitField0_ & ~0x00000004);
+        bitField0_ = (bitField0_ & ~0x00000010);
         retcode_ = 0;
         onChanged();
         return this;
@@ -1066,7 +1449,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
        */
       public Builder setQueryStatusValue(int value) {
         queryStatus_ = value;
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000020;
         onChanged();
         return this;
       }
@@ -1087,7 +1470,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
        */
       public Builder setQueryStatus(emu.grasscutter.net.proto.ToTheMoonQueryPathRspOuterClass.ToTheMoonQueryPathRsp.PathStatusType value) {
         java.util.Objects.requireNonNull(value);
-        bitField0_ |= 0x00000008;
+        bitField0_ |= 0x00000020;
         queryStatus_ = value.getNumber();
         onChanged();
         return this;
@@ -1097,7 +1480,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
        * @return This builder for chaining.
        */
       public Builder clearQueryStatus() {
-        bitField0_ = (bitField0_ & ~0x00000008);
+        bitField0_ = (bitField0_ & ~0x00000020);
         queryStatus_ = 0;
         onChanged();
         return this;
@@ -1169,13 +1552,15 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
   static {
     java.lang.String[] descriptorData = {
       "\n\033ToTheMoonQueryPathRsp.proto\032\014Vector.pr" +
-      "oto\"\331\001\n\025ToTheMoonQueryPathRsp\022\030\n\007corners" +
-      "\030\004 \003(\0132\007.Vector\022\020\n\010query_id\030\010 \001(\005\022\017\n\007ret" +
-      "code\030\r \001(\005\022;\n\014query_status\030\016 \001(\0162%.ToThe" +
-      "MoonQueryPathRsp.PathStatusType\"F\n\016PathS" +
-      "tatusType\022\017\n\013STATUS_FAIL\020\000\022\017\n\013STATUS_SUC" +
-      "C\020\001\022\022\n\016STATUS_PARTIAL\020\002B\033\n\031emu.grasscutt" +
-      "er.net.protob\006proto3"
+      "oto\"\244\002\n\025ToTheMoonQueryPathRsp\022\020\n\010query_i" +
+      "d\030\002 \001(\005\022\r\n\005index\030\010 \003(\003\022\r\n\005level\030\t \003(\005\022\030\n" +
+      "\007corners\030\014 \003(\0132\007.Vector\022\017\n\007retcode\030\r \001(\005" +
+      "\022;\n\014query_status\030\016 \001(\0162%.ToTheMoonQueryP" +
+      "athRsp.PathStatusType\"s\n\016PathStatusType\022" +
+      "\036\n\032PathStatusType_STATUS_FAIL\020\000\022\036\n\032PathS" +
+      "tatusType_STATUS_SUCC\020\001\022!\n\035PathStatusTyp" +
+      "e_STATUS_PARTIAL\020\002B\033\n\031emu.grasscutter.ne" +
+      "t.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
       .internalBuildGeneratedFileFrom(descriptorData,
@@ -1187,7 +1572,7 @@ public final class ToTheMoonQueryPathRspOuterClass extends com.google.protobuf.G
     internal_static_ToTheMoonQueryPathRsp_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_ToTheMoonQueryPathRsp_descriptor,
-        new java.lang.String[] { "Corners", "QueryId", "Retcode", "QueryStatus", });
+        new java.lang.String[] { "QueryId", "Index", "Level", "Corners", "Retcode", "QueryStatus", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.VectorOuterClass.getDescriptor();
   }

@@ -1,6 +1,6 @@
 package emu.grasscutter.server.packet.recv;
 
-import com.google.protobuf.UnknownFieldSet;
+import emu.grasscutter.net.proto.GetDungeonEntryFirstPassRewardStatusRsp._GetDungeonEntryFirstPassRewardStatusRsp;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.dungeons.TrounceFirstClear;
 import emu.grasscutter.game.player.PlayerProgress;
@@ -8,21 +8,18 @@ import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
 import emu.grasscutter.server.game.GameSession;
 
-@Opcodes(PacketOpcodes.GetDungeonEntryFirstPassRewardStatusReq)
+@Opcodes(PacketOpcodes._GetDungeonEntryFirstPassRewardStatusReq)
 public class HandlerGetDungeonEntryFirstPassRewardStatusReq extends PacketHandler {
-    // PPKPAHADMDB in 7.2, two repeated uint32 lists and retcode at field 6.
     public static BasePacket reply(PlayerProgress progress) {
-        var ready = UnknownFieldSet.Field.newBuilder();
-        var taken = UnknownFieldSet.Field.newBuilder();
+        var response = _GetDungeonEntryFirstPassRewardStatusRsp.newBuilder();
         for (var entry : GameData.getDungeonEntryDataMap().values()) {
             switch (TrounceFirstClear.status(progress, entry)) {
-                case TrounceFirstClear.READY -> ready.addVarint(entry.getId());
-                case TrounceFirstClear.TAKEN -> taken.addVarint(entry.getId());
+                case TrounceFirstClear.READY -> response.addMEPEHGFAPNO(entry.getId());
+                case TrounceFirstClear.TAKEN -> response.addPJILIACLKCP(entry.getId());
             }
         }
-        var packet = new BasePacket(PacketOpcodes.GetDungeonEntryFirstPassRewardStatusRsp);
-        packet.setData(UnknownFieldSet.newBuilder()
-                .addField(13, ready.build()).addField(11, taken.build()).build().toByteArray());
+        var packet = new BasePacket(PacketOpcodes._GetDungeonEntryFirstPassRewardStatusRsp);
+        packet.setData(response.build());
         return packet;
     }
 

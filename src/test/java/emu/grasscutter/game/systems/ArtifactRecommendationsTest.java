@@ -12,8 +12,8 @@ import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetRequest._Game
 import emu.grasscutter.net.proto.GameplayRecommendationSkillRequestOuterClass.GameplayRecommendationSkillRequest;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
-import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
-import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
+import emu.grasscutter.net.proto.GetReliquaryRecommendationRspOuterClass.GetReliquaryRecommendationRsp;
+import emu.grasscutter.net.proto.GetReliquaryRecommendationReqOuterClass.GetReliquaryRecommendationReq;
 import java.util.List;
 import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
@@ -54,24 +54,24 @@ final class ArtifactRecommendationsTest {
         var previous = sets.put(shimenawa, new Gson().fromJson(
                 "{\"setId\":15019,\"setNeedNum\":[2,4]}", ReliquarySetData.class));
         try {
-            var request = PBPOECKENDB.newBuilder().setAvatarId(10000049).build();
-            var reply = JAEFNNHIAPC.parseFrom(
+            var request = GetReliquaryRecommendationReq.newBuilder().setAvatarId(10000049).build();
+            var reply = GetReliquaryRecommendationRsp.parseFrom(
                     ArtifactRecommendations.batch(request, 1).toByteArray());
 
             assertEquals(request.getAvatarId(), reply.getAvatarId());
             assertEquals(0, reply.getRetcode());
-            var set = reply.getKKEALIACELJ().getReliquaryDataList(0);
-            assertEquals(Map.of(shimenawa, 4), set.getNNFOOLCKFEFMap());
-            assertEquals(List.of(6, 40, 20), set.getBDKPHGAIMOLList());
-            assertEquals(List.of(20, 22, 6, 28, 23), set.getKLNMIAOLHJIList());
+            var set = reply.getReliquarySet().getReliquaryDataList(0);
+            assertEquals(Map.of(shimenawa, 4), set.getEMDMGGHCPPHMap());
+            assertEquals(List.of(6, 40, 20), set.getCLHDKJDOKKOList());
+            assertEquals(List.of(20, 22, 6, 28, 23), set.getPHMHEEDPKEPList());
             assertEquals(1000, set.getPermillage());
-            assertEquals(5, reply.getBHLMMIHDOIACount());
-            var goblet = reply.getBHLMMIHDOIA(3);
+            assertEquals(5, reply.getReliquaryListCount());
+            var goblet = reply.getReliquaryList(3);
             assertEquals(4, goblet.getEquipType());
             assertEquals(15008, goblet.getMainPropDataList(0).getMainPropId());
-            var minor = goblet.getIKNMJACHBGN(0);
-            assertEquals(20, minor.getCBELIAIPJAN());
-            assertTrue(minor.getHAGPHFNDOEH() > 0);
+            var minor = goblet.getILGHFHIGLGO(0);
+            assertEquals(20, minor.getPGLKBCEHBBA());
+            assertTrue(minor.getPLODDNPCDBK() > 0);
         } finally {
             if (previous == null) sets.remove(shimenawa);
             else sets.put(shimenawa, previous);
@@ -97,14 +97,14 @@ final class ArtifactRecommendationsTest {
                         ArtifactRecommendations.gameplay(request, 7).toByteArray());
                 assertEquals(id, reply.getAvatarId());
                 var set = reply.getReliquarySetResponse().getReliquaryDataList(0);
-                assertEquals(Map.of(kazuha ? 15002 : 15027, 4), set.getNNFOOLCKFEFMap());
-                assertEquals(kazuha ? List.of(28) : List.of(6, 44, 20), set.getBDKPHGAIMOLList());
+                assertEquals(Map.of(kazuha ? 15002 : 15027, 4), set.getEMDMGGHCPPHMap());
+                assertEquals(kazuha ? List.of(28) : List.of(6, 44, 20), set.getCLHDKJDOKKOList());
                 assertEquals(kazuha ? List.of(23, 28, 20, 22) : List.of(20, 22, 6),
-                        set.getKLNMIAOLHJIList());
+                        set.getPHMHEEDPKEPList());
                 var stats = kazuha ? List.of(28, 28, 28) : List.of(6, 44, 20);
                 for (int slot = 3; slot <= 5; slot++) {
                     assertEquals(Map.of(stats.get(slot - 3), 1000),
-                            set.getCKFFNJNLIJMOrThrow(slot).getOCLELJGDKOLMap());
+                            set.getDOLAENLOPFMOrThrow(slot).getMKMMKOKBLMMMap());
                 }
             }
         } finally {

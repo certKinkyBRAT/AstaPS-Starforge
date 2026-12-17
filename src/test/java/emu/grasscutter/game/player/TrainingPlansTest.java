@@ -79,7 +79,7 @@ final class TrainingPlansTest {
     void emptySnapshotAndOwnedRosterOnly() {
         var player = new Player();
         var packet = TrainingPlans.snapshot(player);
-        assertEquals(26325, packet.getOpcode());
+        assertEquals(emu.grasscutter.net.packet.PacketOpcodes.AvatarTrainingPlanDataNotify, packet.getOpcode());
         assertArrayEquals(new byte[0], packet.getData());
         assertFalse(TrainingPlans.update(player, AvatarTrainingPlan.newBuilder()
                 .setAvatarId(10000049).setAvatarLevel(90).build()));

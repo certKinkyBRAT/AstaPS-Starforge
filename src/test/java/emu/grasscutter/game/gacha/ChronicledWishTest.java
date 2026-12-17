@@ -53,7 +53,7 @@ class ChronicledWishTest {
             assertEquals(6666, tab.getScheduleId());
             assertEquals(500, tab.getGachaType());
             assertEquals(template.getPrefabPath(), tab.getGachaPrefabPath());
-            assertEquals(146, tab.getDisplayChronicle5ItemListCount());
+            assertEquals(146, tab.getDisplayUp5ItemListCount());
             assertEquals(card, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
@@ -162,7 +162,7 @@ class ChronicledWishTest {
                     assertTrue(Arrays.stream(losses).anyMatch(id -> id == result.itemId()));
                     var packet = new PacketDoGachaRsp(banner, List.of(), path, true);
                     var rsp = DoGachaRsp.parseFrom(packet.getData());
-                    assertTrue(rsp.getIsEpitomized());
+                    assertEquals(banner.getWishMaxProgress(), rsp.getWishMaxProgress());
                     assertEquals(chosen, rsp.getWishItemId());
                     assertEquals(1, rsp.getWishProgress());
                     path.setPity5(49);

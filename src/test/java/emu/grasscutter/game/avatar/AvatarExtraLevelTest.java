@@ -13,7 +13,7 @@ import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.Opcodes;
-import emu.grasscutter.net.proto.AvatarExtraLevelUpgradeRsp._AvatarExtraLevelUpgradeRsp;
+import emu.grasscutter.net.proto.AvatarPromotionLevelRspOuterClass.AvatarPromotionLevelRsp;
 import emu.grasscutter.net.proto.AvatarInfoOuterClass.AvatarInfo;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
@@ -65,6 +65,8 @@ class AvatarExtraLevelTest {
         avatar.setPromoteLevel(6);
         avatar.setExp(123);
         player = new Player() {
+            final emu.grasscutter.game.player.TeamManager teams = new emu.grasscutter.game.player.TeamManager(this);
+            @Override public emu.grasscutter.game.player.TeamManager getTeamManager() { return teams; }
             final AvatarStorage storage = new AvatarStorage(this) {
                 @Override public Avatar getAvatarByGuid(long guid) {
                     return guid == GUID ? avatar : null;
@@ -103,34 +105,33 @@ class AvatarExtraLevelTest {
         else map.put(id, previous);
     }
 
-    private _AvatarExtraLevelUpgradeRsp request(String hex) throws Exception {
+    private AvatarPromotionLevelRsp request(String hex) throws Exception {
         packets.clear();
         var session = new GameSession(null) {
             @Override public Player getPlayer() { return AvatarExtraLevelTest.this.player; }
             @Override public void send(BasePacket packet) { packets.add(packet); }
         };
         var handler = new HandlerAvatarExtraLevelUpgradeReq();
-        assertEquals(3595, handler.getClass().getAnnotation(Opcodes.class).value());
+        assertEquals(26718, handler.getClass().getAnnotation(Opcodes.class).value());
         handler.handle(session, new byte[0], HexFormat.of().parseHex(hex));
-        assertEquals(5936, packets.getLast().getOpcode());
-        return _AvatarExtraLevelUpgradeRsp.parseFrom(packets.getLast().getData());
+        assertEquals(25048, packets.getLast().getOpcode());
+        return AvatarPromotionLevelRsp.parseFrom(packets.getLast().getData());
     }
 
     @Test
-    void bothStepsSpendThreeAndReportLevelsOnThe72Wire() throws Exception {
-        assertEquals(0, request("385a608180808010").getRetcode());
+    void bothStepsSpendThreeAndReportLevelsOnThe73Wire() throws Exception {
+        assertEquals(0, request("705f508180808010").getRetcode());
         assertEquals(95, avatar.getLevel());
         assertEquals(0, avatar.getExp());
         assertEquals(2, stella);
-        assertEquals(561, packets.get(0).getOpcode());
-        assertEquals(28743, packets.get(1).getOpcode());
-        assertEquals("1881808080105001581f", HexFormat.of().formatHex(packets.get(1).getData()));
-        assertEquals("088180808010405a685f", HexFormat.of().formatHex(packets.getLast().getData()));
+        assertEquals(7476, packets.get(0).getOpcode());
+        assertEquals(emu.grasscutter.net.packet.PacketOpcodes.AvatarDataNotify, packets.get(1).getOpcode());
+        assertEquals("608180808010685a705f", HexFormat.of().formatHex(packets.getLast().getData()));
         var info = AvatarInfo.newBuilder();
         AvatarExtraLevelHelper.applyAvatarInfoExtraLevel(info, avatar);
-        assertEquals(1, info.getJMFFNNBEHGG());
+        assertEquals(1, info.getExtraLevel());
 
-        var reply = request("608180808010385f");
+        var reply = request("5081808080107064");
         assertEquals(95, reply.getOldLevel());
         assertEquals(100, reply.getCurLevel());
         assertEquals(100, avatar.getLevel());
@@ -139,17 +140,17 @@ class AvatarExtraLevelTest {
         assertEquals(2, saves);
         assertEquals(2, recalculations);
         AvatarExtraLevelHelper.applyAvatarInfoExtraLevel(info, avatar);
-        assertEquals(2, info.getJMFFNNBEHGG());
-        assertNotEquals(0, request("385f608180808010").getRetcode());
+        assertEquals(2, info.getExtraLevel());
+        assertNotEquals(0, request("7064508180808010").getRetcode());
         assertEquals(2, saves);
     }
 
     @Test
     void rejectSkippedAndReplayedSteps() throws Exception {
-        assertNotEquals(0, request("385f608180808010").getRetcode());
+        assertNotEquals(0, request("7064508180808010").getRetcode());
         assertEquals(3, stella);
-        assertEquals(0, request("385a608180808010").getRetcode());
-        assertNotEquals(0, request("385a608180808010").getRetcode());
+        assertEquals(0, request("705f508180808010").getRetcode());
+        assertNotEquals(0, request("705f508180808010").getRetcode());
         assertEquals(95, avatar.getLevel());
         assertEquals(2, stella);
         assertEquals(1, saves);
@@ -159,7 +160,7 @@ class AvatarExtraLevelTest {
     void insufficientStellaLeavesAvatarAndInventoryIntact() throws Exception {
         avatar.setLevel(95);
         stella = 1;
-        var reply = request("385f608180808010");
+        var reply = request("7064508180808010");
         assertEquals(Retcode.RET_ITEM_COUNT_NOT_ENOUGH_VALUE, reply.getRetcode());
         assertEquals(95, reply.getCurLevel());
         assertEquals(1, packets.size());
@@ -171,15 +172,15 @@ class AvatarExtraLevelTest {
 
     @Test
     void invalidGuidPayloadPromotionAndTrialCannotSpend() throws Exception {
-        assertNotEquals(0, request("385a608280808010").getRetcode());
-        assertNotEquals(0, request("6080").getRetcode());
-        assertNotEquals(0, request("608180808010").getRetcode());
-        assertNotEquals(0, request("3801608180808010").getRetcode());
+        assertNotEquals(0, request("705f508280808010").getRetcode());
+        assertNotEquals(0, request("5080").getRetcode());
+        assertNotEquals(0, request("508180808010").getRetcode());
+        assertNotEquals(0, request("3801508180808010").getRetcode());
         avatar.setPromoteLevel(5);
-        assertNotEquals(0, request("385a608180808010").getRetcode());
+        assertNotEquals(0, request("705f508180808010").getRetcode());
         avatar.setPromoteLevel(6);
         avatar.setTrialAvatarId(123);
-        assertNotEquals(0, request("385a608180808010").getRetcode());
+        assertNotEquals(0, request("705f508180808010").getRetcode());
         assertEquals(3, stella);
         assertEquals(0, saves);
     }

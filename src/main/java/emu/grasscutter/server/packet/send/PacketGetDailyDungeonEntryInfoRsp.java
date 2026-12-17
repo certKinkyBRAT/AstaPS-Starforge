@@ -122,14 +122,12 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
                         && player.getPlayerProgress().getCompletedDungeons().contains(recommend);
 
         return DailyDungeonEntryInfo.newBuilder()
-                .setFHAEFOBOCPA(true)
-                // The 7.2 client shows the Quick Challenge action for an eligible locked row
-                // when the map-pin flag and the discovered state are both clear.
-                .setFKGGIKIPKOB(!quickChallenge)
+                .setIsOpen(true)
                 .setIsQuickOpen(unlocked)
                 .setRecommendDungeonId(recommend)
                 .setRecommendDungeonEntryInfo(
                         DungeonEntryInfo.newBuilder().setDungeonId(recommend).setIsPassed(passed))
+                .setOONKFEGJOMM(!quickChallenge)
                 .setDungeonEntryId(data.getDungeonEntryId())
                 .setDungeonEntryConfigId(data.getId())
                 .addAllDungeonIdList(ordered)

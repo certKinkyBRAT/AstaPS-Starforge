@@ -2,8 +2,8 @@ syntax = "proto3";
 
 option java_package = "emu.grasscutter.net.proto";
 
-// 7.2 opcode 539, native message JEBOODGNBGD.
+// CmdId: 22532
 message _DungeonQuickOpenRsp {
-  int32 retcode = 4;
-  uint32 dungeon_entry_config_id = 14;
+  uint32 dungeon_entry_config_id = 2;
+  int32 retcode = 7;
 }

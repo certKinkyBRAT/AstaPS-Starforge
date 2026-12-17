@@ -31,14 +31,14 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>uint32 dungeon_entry_config_id = 13;</code>
+     * <code>uint32 dungeon_entry_config_id = 14;</code>
      * @return The dungeonEntryConfigId.
      */
     int getDungeonEntryConfigId();
   }
   /**
    * <pre>
-   * 7.2 opcode 24777, native message EGINMAJMLBF.
+   * CmdId: 23052
    * </pre>
    *
    * Protobuf type {@code _DungeonQuickOpenReq}
@@ -82,10 +82,10 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
               emu.grasscutter.net.proto.DungeonQuickOpenReq._DungeonQuickOpenReq.class, emu.grasscutter.net.proto.DungeonQuickOpenReq._DungeonQuickOpenReq.Builder.class);
     }
 
-    public static final int DUNGEON_ENTRY_CONFIG_ID_FIELD_NUMBER = 13;
+    public static final int DUNGEON_ENTRY_CONFIG_ID_FIELD_NUMBER = 14;
     private int dungeonEntryConfigId_ = 0;
     /**
-     * <code>uint32 dungeon_entry_config_id = 13;</code>
+     * <code>uint32 dungeon_entry_config_id = 14;</code>
      * @return The dungeonEntryConfigId.
      */
     @java.lang.Override
@@ -108,7 +108,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       if (dungeonEntryConfigId_ != 0) {
-        output.writeUInt32(13, dungeonEntryConfigId_);
+        output.writeUInt32(14, dungeonEntryConfigId_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -116,7 +116,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
       int size = 0;
       if (dungeonEntryConfigId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(13, dungeonEntryConfigId_);
+          .computeUInt32Size(14, dungeonEntryConfigId_);
       }
       return size;
     }
@@ -256,7 +256,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
     }
     /**
      * <pre>
-     * 7.2 opcode 24777, native message EGINMAJMLBF.
+     * CmdId: 23052
      * </pre>
      *
      * Protobuf type {@code _DungeonQuickOpenReq}
@@ -370,11 +370,11 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
               case 0:
                 done = true;
                 break;
-              case 104: {
+              case 112: {
                 dungeonEntryConfigId_ = input.readUInt32();
                 bitField0_ |= 0x00000001;
                 break;
-              } // case 104
+              } // case 112
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -394,7 +394,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
 
       private int dungeonEntryConfigId_ ;
       /**
-       * <code>uint32 dungeon_entry_config_id = 13;</code>
+       * <code>uint32 dungeon_entry_config_id = 14;</code>
        * @return The dungeonEntryConfigId.
        */
       @java.lang.Override
@@ -402,7 +402,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
         return dungeonEntryConfigId_;
       }
       /**
-       * <code>uint32 dungeon_entry_config_id = 13;</code>
+       * <code>uint32 dungeon_entry_config_id = 14;</code>
        * @param value The dungeonEntryConfigId to set.
        * @return This builder for chaining.
        */
@@ -414,7 +414,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
         return this;
       }
       /**
-       * <code>uint32 dungeon_entry_config_id = 13;</code>
+       * <code>uint32 dungeon_entry_config_id = 14;</code>
        * @return This builder for chaining.
        */
       public Builder clearDungeonEntryConfigId() {
@@ -491,7 +491,7 @@ public final class DungeonQuickOpenReq extends com.google.protobuf.GeneratedFile
     java.lang.String[] descriptorData = {
       "\n\032_DungeonQuickOpenReq.proto\"7\n\024_Dungeon" +
       "QuickOpenReq\022\037\n\027dungeon_entry_config_id\030" +
-      "\r \001(\rB\033\n\031emu.grasscutter.net.protob\006prot" +
+      "\016 \001(\rB\033\n\031emu.grasscutter.net.protob\006prot" +
       "o3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
