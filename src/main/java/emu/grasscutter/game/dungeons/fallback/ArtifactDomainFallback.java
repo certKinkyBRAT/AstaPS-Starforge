@@ -12,6 +12,7 @@ import java.util.Arrays;
 final class ArtifactDomainFallback {
     private static final int REWARD_STATUE_GADGET_ID = 70340014;
     private static final int FIRE_REWARD_STATUE_GADGET_ID = 70340012;
+    private static final int ICE_REWARD_STATUE_GADGET_ID = 70340013;
     private static final int DUNGEON_QUIT_POINT_ID = 1;
 
     private ArtifactDomainFallback() {}
@@ -19,6 +20,7 @@ final class ArtifactDomainFallback {
     static boolean supports(DungeonData dungeon) {
         return dungeon.getSubType() == DungeonSubType.DUNGEON_SUB_RELIQUARY
                 && (dungeon.getSceneId() >= 40780 && dungeon.getSceneId() <= 40799
+                        || DomainDungeonHelper.isWintersBreach(dungeon.getSceneId())
                         || DomainDungeonHelper.usesRemappedArtifactArena(dungeon));
     }
 
@@ -26,7 +28,8 @@ final class ArtifactDomainFallback {
             Scene scene, DungeonData dungeon, int combatGroupId, int rewardGroupId,
             int keyConfigId, int startOption, int[][] waves) {
         int[] monsters = monsterOrder(dungeon);
-        if (!DomainDungeonHelper.usesRemappedArtifactArena(dungeon)) {
+        if (!DomainDungeonHelper.usesRemappedArtifactArena(dungeon)
+                && !DomainDungeonHelper.isWintersBreach(dungeon.getSceneId())) {
             monsters = Arrays.stream(monsters).filter(GameData.getMonsterDataMap()::containsKey).toArray();
         }
         Position entrance = dungeon.getStartPosition();
@@ -37,8 +40,8 @@ final class ArtifactDomainFallback {
     }
 
     private static Position keyPosition(int arenaId, Position entrance) {
-        // The Natlan layouts center the combat floor at (500, 500) in X/Z.
-        if (arenaId >= 40792 && arenaId <= 40799) {
+        // Natlan and Winter's Breach center the combat floor at (500, 500) in X/Z.
+        if (arenaId >= 40792 && arenaId <= 40799 || DomainDungeonHelper.isWintersBreach(arenaId)) {
             return new Position(500, entrance.getY(), 500);
         }
         // The reused arenas and Fontaine use a combat floor centered at (0, 0).
@@ -46,6 +49,10 @@ final class ArtifactDomainFallback {
     }
 
     static Position rewardPosition(int arenaId) {
+        if (DomainDungeonHelper.isWintersBreach(arenaId)) {
+            // On the approach to the tree, 14 m in front of quit point 1 (499.81, 71.30, 441.80).
+            return new Position(500, 69.849f, 455.80f);
+        }
         if (arenaId == 40506) {
             return new Position(0.270f, 0.130f, -69.680f);
         }
@@ -73,6 +80,7 @@ final class ArtifactDomainFallback {
     }
 
     static int rewardStatueId(int arenaId) {
+        if (DomainDungeonHelper.isWintersBreach(arenaId)) return ICE_REWARD_STATUE_GADGET_ID;
         return arenaId == 40506 || isSanctumArena(arenaId)
                 ? FIRE_REWARD_STATUE_GADGET_ID : REWARD_STATUE_GADGET_ID;
     }
@@ -113,6 +121,17 @@ final class ArtifactDomainFallback {
                 return new int[] {26310201, 26310301, 26310401};
             case 4706:
                 return new int[] {25135001, 25135101, 26310401, 26310101};
+            case 4719:
+                // Two Raiders and a Sharpshooter, then two Lobbers.
+                return new int[] {25131401, 25131601, 25131401, 25131001, 25131001};
+            case 4720:
+                // Three Sharpshooters, then two Bashers.
+                return new int[] {25131601, 25131601, 25131601, 25131201, 25131201};
+            case 4721:
+                // Two Long-Eared Strikers, then a Fanged Zealot and a Leomastiff Guard.
+                return new int[] {25132701, 25132701, 25133601, 25132601};
+            case 4722:
+                return new int[] {20090101, 20090101, 20090101, 20090101}; // Icebound Reflections
             case 5022:
                 return new int[] {26250101, 26250101, 26250101, 26250101, 26250101, 26250201};
             case 5023:

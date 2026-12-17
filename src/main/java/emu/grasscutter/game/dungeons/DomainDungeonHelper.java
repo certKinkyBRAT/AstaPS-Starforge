@@ -89,9 +89,9 @@ public final class DomainDungeonHelper {
             n3 = 40760 + (n - 40836);
         } else if (n >= 40700 && n <= 40703) {
             n3 = n;
-        } else if (n >= 40840 && n <= 40847) {
-            // Extra custom domains without client art - reuse the Lost Lunar Court scene
-            n3 = 40754 + ((n - 40840) % 4);
+        } else if (n >= 40844 && n <= 40847) {
+            // 40840-40843 now have native ZDDungeon_Cycle02 art in 7.3.
+            n3 = 40754 + (n - 40844);
         } else if (n >= 40760 && n <= 40767) {
             n3 = n;
         }
@@ -172,6 +172,10 @@ public final class DomainDungeonHelper {
         }
         int n = scene.getId();
         return DomainDungeonHelper.resolveClientSceneId(n) != n;
+    }
+
+    public static boolean isWintersBreach(int sceneId) {
+        return sceneId >= 40840 && sceneId <= 40843;
     }
 
     public static boolean usesRemappedArtifactArena(DungeonData dungeon) {

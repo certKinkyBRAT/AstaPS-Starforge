@@ -132,10 +132,11 @@ final class MaterialDomainFallback {
                 case 25131201 -> 2; // Cryo basher
                 default -> -1;
             };
-            case 40836 -> switch (monsterId) {
+            case 40836, 40840, 40841 -> switch (monsterId) {
                 case 25131401 -> 3; // Pyro raider
                 case 25131601 -> 2; // Cryo sharpshooter
                 case 25131001 -> 1; // Dendro lobber
+                case 25131201 -> 2; // Cryo basher
                 default -> -1;
             };
             default -> -1;

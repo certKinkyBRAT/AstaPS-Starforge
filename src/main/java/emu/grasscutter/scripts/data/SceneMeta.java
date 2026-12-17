@@ -3,6 +3,8 @@ package emu.grasscutter.scripts.data;
 import com.github.davidmoten.rtreemulti.RTree;
 import com.github.davidmoten.rtreemulti.geometry.Geometry;
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.dungeons.DomainDungeonHelper;
+import emu.grasscutter.game.world.Position;
 import emu.grasscutter.scripts.*;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -30,6 +32,21 @@ public class SceneMeta {
                 ScriptLoader.getScript("Scene/" + sceneId + "/scene" + sceneId + ".lua");
 
         if (cs == null) {
+            if (DomainDungeonHelper.isWintersBreach(sceneId)) {
+                // 7.3 ships the arena and quit point without scene Lua. The four tiers have
+                // the same exit and floor as 40828-40839. Combat groups are created at runtime.
+                config = new SceneConfig();
+                config.begin_pos = new Position();
+                config.size = new Position(1024, 0, 1024);
+                config.born_pos = new Position(500.033f, 69.849f, 510.373f);
+                config.born_rot = new Position(0, 180, 0);
+                config.die_y = -20;
+                config.vision_anchor = new Position();
+                context = new SimpleBindings();
+                blocks = Map.of();
+                sceneBlockIndex = SceneIndexManager.buildIndex(2, blocks.values(), SceneBlock::toRectangle);
+                return this;
+            }
             // ScriptLoader.reportMissingScript already logs the miss; a scene with no script of
             // its own is routine for scenes the resources never shipped.
             Grasscutter.getLogger().debug("No script found for scene " + sceneId);
