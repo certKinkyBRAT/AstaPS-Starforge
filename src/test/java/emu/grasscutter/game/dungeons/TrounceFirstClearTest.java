@@ -44,6 +44,11 @@ class TrounceFirstClearTest {
             var reward = rewards.stream().filter(r -> r.getId() == row.getFirstPassRewardId())
                     .findFirst().orElseThrow();
             reward.onLoad();
+            if (row.getId() == 1113) {
+                assertEquals(456014, row.getFirstPassRewardId());
+                assertEquals(List.of(113094, 113095, 113096), reward.getRewardItemList().stream()
+                        .map(ItemParamData::getId).sorted().toList());
+            }
             assertEquals(3, reward.getRewardItemList().size());
             assertEquals(3, reward.getRewardItemList().stream().map(ItemParamData::getId).distinct().count());
             assertTrue(reward.getRewardItemList().stream().allMatch(item -> item.getCount() == 1));
@@ -58,7 +63,7 @@ class TrounceFirstClearTest {
             }
             checked++;
         }
-        assertEquals(13, checked);
+        assertEquals(14, checked);
     }
 
     @Test

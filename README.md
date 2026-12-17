@@ -15,7 +15,9 @@ If you can fix a bug, please help me.
 
 ## Starforge compatibility
 
-Use the matching [Starforge resource update](https://github.com/certKinkyBRAT/AstaPS-Resource/pull/8) for 7.3. This merge keeps the 30-day Battle Pass periods and custom Abyss settings.
+Use the matching [Starforge resource update](https://github.com/certKinkyBRAT/AstaPS-Resource/pull/9) for 7.3. This merge keeps the 30-day Battle Pass periods and custom Abyss settings.
+
+The new weekly boss uses a single-stage fallback arena. Its spawn locations and fight have not been verified in-game.
 
 The [protocol notes](docs/protocol-generation-7.3.md#starforge-compatibility) list features that still need 7.3 command IDs or client verification.
 
@@ -26,7 +28,7 @@ The [protocol notes](docs/protocol-generation-7.3.md#starforge-compatibility) li
 | Java        | **JDK 21** to build and **Java 21** to run. AstaPS uses Java 21 APIs such as virtual threads.                                                                                                                                     |
 | MongoDB     | Community Server. Must be running before the server starts.                                                                                                                                                                       |
 | Game client | Genshin Impact 7.3.0. The official client checks the region's signature, so it needs a client patch to connect to a private server, such as [hk4e-patch-universal](https://github.com/KitsukiDev/hk4e-patch-universal). AstaPS does not ship one. |
-| Resources   | Extract [Starforge resources](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/d689b25f7afdb424a1cebe61d69852ab1a1303b2) into the server’s `resources/` directory. This snapshot includes the 7.3 runtime update on the 7.2 baseline. |
+| Resources   | Extract [Starforge resources](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/55e2dc31cef7c4d8e4a265f63de3cc4466d96f09) into the server’s `resources/` directory. This snapshot includes the 7.3 runtime update on the 7.2 baseline. |
 
 ## Docker
 

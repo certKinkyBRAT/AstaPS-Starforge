@@ -40,7 +40,8 @@ final class WeeklyBossDropResolver {
                     20236, new ReplacementLoot(113068, List.of(104110), 101116),
                     20258, new ReplacementLoot(113073, List.of(104110, 104120, 104140), 101101),
                     20335, new ReplacementLoot(113081, List.of(104120, 104140, 104160), 101116),
-                    20342, new ReplacementLoot(113087, List.of(104110, 104140, 104160), 101111));
+                    20342, new ReplacementLoot(113087, List.of(104110, 104140, 104160), 101111),
+                    20412, new ReplacementLoot(113094, List.of(104160), 101116));
 
     private WeeklyBossDropResolver() {}
 
