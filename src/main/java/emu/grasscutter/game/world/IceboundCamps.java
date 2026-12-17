@@ -1,5 +1,6 @@
 package emu.grasscutter.game.world;
 
+import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.quest.enums.ParentQuestState;
 
 /** Handbook 105 uses independent groups. Never repurpose a quest or blossom group for farming. */
@@ -10,6 +11,8 @@ final class IceboundCamps {
     private IceboundCamps() {}
 
     static boolean available(World world, int groupId) {
+        // The reconstructed 7.2 camp occupies the centre of Shellspinner's 7.3 arena.
+        if (groupId == 133719047 && GameData.getMonsterDataMap().containsKey(26311001)) return false;
         int parentId = switch (groupId) {
             case 133722953 -> 77113; // Awake and Sing, Ye Sleepers in the Dust
             case 133723954 -> 77135; // Where Scales and Calamitous Crystals Remain

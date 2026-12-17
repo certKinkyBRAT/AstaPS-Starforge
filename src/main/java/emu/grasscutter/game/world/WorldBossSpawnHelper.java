@@ -121,10 +121,9 @@ public final class WorldBossSpawnHelper {
                             8893.276f,
                             122.643f,
                             3800.700f),
-                    // Surface marker relative to waypoint 2380. Use its arrival height until
-                    // the pack includes the arena script for group 133720005.
+                    // Arena floor measured in game, below waypoint 2380.
                     new BossSpawnEntry(
-                            106, SHELLSPINNER_GROUP, 3720, 26311001, 8595.96f, 213.387f, 2861.73f));
+                            106, SHELLSPINNER_GROUP, 3720, 26311001, 8586.6045f, 202.69989f, 2859.1306f));
     private static final int VISHAP_FLOWER_MONSTER_CONFIG = 95003;
     private static final int MIN_BOSS_INVESTIGATION_ID = 6;
     private static final int MIN_PATCH_BLOCK_ID = 3402;
@@ -435,7 +434,11 @@ public final class WorldBossSpawnHelper {
                                     && monster.getGroupId() == entry.groupId)) continue;
             var data = GameData.getMonsterDataMap().get(entry.monsterId);
             if (data == null) continue;
-            addEncounterMonster(scene, entry.groupId, entry.blockId, 1, data, entry.position, 0);
+            int configId = switch (entry.groupId) {
+                case WAVEBINDER_GROUP, SHELLSPINNER_GROUP -> resolveConfigId(entry.groupId);
+                default -> 1;
+            };
+            addEncounterMonster(scene, entry.groupId, entry.blockId, configId, data, entry.position, 0);
         }
     }
 
@@ -2951,7 +2954,7 @@ public final class WorldBossSpawnHelper {
         var4.config_id = var3;
         var4.gadget_id = 70210106;
         Position var5 = var0.position.clone();
-        var5.setZ(var5.getZ() + 5.0f);
+        if (var0.groupId != SHELLSPINNER_GROUP) var5.setZ(var5.getZ() + 5.0f);
         var4.pos = var5;
         var4.rot = new Position(0.0f, 0.0f, 0.0f);
         var4.isOneoff = true;

@@ -188,6 +188,37 @@ final class WorldInteractionRegressionTest {
     }
 
     @Test
+    void shellspinnerReplacesOnlyTheIceboundCampOnItsArenaFloor() {
+        var overworld = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD);
+        replace(GameData.getMonsterDataMap(), 26311001,
+                JsonUtils.decode("{id:26311001}", MonsterData.class));
+        assertFalse(IceboundCamps.available(world, 133719047));
+        assertFalse(OpenWorldSpawnHelper.maySpawnMonster(overworld, 133719047, 47001, 20090101));
+        assertTrue(IceboundCamps.available(world, 133719045));
+        assertTrue(IceboundCamps.available(world, 133719951));
+        var spawn = WorldBossSpawnHelper.getPatchedBossSpawn(133720005);
+        assertEquals(new Position(8586.6045f, 202.69989f, 2859.1306f).toProto(), spawn.position.toProto());
+    }
+
+    @Test
+    void onlyTheOverworldEncountersRequestNamedBossBars() {
+        var overworld = new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD);
+        for (int group : List.of(133719015, 133720005)) {
+            var spawn = WorldBossSpawnHelper.getPatchedBossSpawn(group);
+            var data = JsonUtils.decode(
+                    "{id:%d,hpBase:100,affix:[],propGrowCurves:[]}".formatted(spawn.monsterId),
+                    MonsterData.class);
+            var boss = new EntityMonster(overworld, data, spawn.position, new Position(), 36);
+            boss.setGroupId(group);
+            var packet = boss.toProto();
+            assertTrue(packet.getMonster().getIsElite());
+            assertEquals(group == 133719015 ? "Wavebinder" : "Chimeric Shellspinner", packet.getName());
+            boss.setGroupId(0);
+            assertFalse(boss.toProto().getMonster().getIsElite());
+        }
+    }
+
+    @Test
     void wavebinderDoesNotInjectAnExtraPinOrEraseAPlayersPin() throws Exception {
         replace(GameData.getMonsterDataMap(), 25134601,
                 JsonUtils.decode("{id:25134601}", MonsterData.class));

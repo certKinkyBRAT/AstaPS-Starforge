@@ -1047,6 +1047,16 @@ public class EntityMonster extends GameEntity {
 
         var names = MonsterNameResolver.resolve(data, this.metaMonster);
         monsterInfo.setTitleId(names.titleId()).setSpecialNameId(names.specialNameId());
+        // The two scriptless 7.3 encounters need the named boss display on every appearance.
+        if (getScene().getId() == 3) {
+            if (getGroupId() == WorldBossSpawnHelper.WAVEBINDER_GROUP && getMonsterId() == 25134601) {
+                monsterInfo.setIsElite(true);
+                entityInfo.setName("Wavebinder");
+            } else if (getGroupId() == WorldBossSpawnHelper.SHELLSPINNER_GROUP && getMonsterId() == 26311001) {
+                monsterInfo.setIsElite(true);
+                entityInfo.setName("Chimeric Shellspinner");
+            }
+        }
 
         if (this.getMonsterWeaponId() > 0) {
             SceneWeaponInfo weaponInfo =
