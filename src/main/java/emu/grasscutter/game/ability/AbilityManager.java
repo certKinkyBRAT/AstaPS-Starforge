@@ -433,6 +433,10 @@ public final class AbilityManager extends BasePlayerManager {
 
     /** Process a client invoke and return whether the original entry may be forwarded. */
     public boolean processAbilityInvoke(AbilityInvokeEntry invoke) throws Exception {
+        if (invoke.getArgumentType() == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_MIXIN_WIDGET_MP_SUPPORT
+                && player.getScene().getId() == 20412) {
+            emu.grasscutter.game.world.WanderingTide.widget(player, invoke);
+        }
         if (invoke.getArgumentType()
                 == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_CHANGE_NYX_VALUE) {
             NyxHelper.handleChangeNyxValue(this.player, invoke);
