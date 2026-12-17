@@ -7,6 +7,7 @@ import emu.grasscutter.data.excels.ItemData;
 import emu.grasscutter.data.excels.reliquary.*;
 import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.player.PushTipsManager;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.GetReliquaryOfferingReqOuterClass.GetReliquaryOfferingReq;
@@ -73,6 +74,7 @@ public final class ArtifactTransmuterSystem {
     }
 
     public static void sendLoginNotify(Player player) {
+        PushTipsManager.sendInventoryTutorialsFinished(player);
         player.sendPacket(new PacketServerRedPointStateNotify());
         ensureGadget(player);
         sendDataNotify(player);

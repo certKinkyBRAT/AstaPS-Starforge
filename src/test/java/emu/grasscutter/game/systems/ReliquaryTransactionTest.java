@@ -18,6 +18,7 @@ import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.PlayerProperty;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.PushTipsChangeNotifyOuterClass.PushTipsChangeNotify;
 import emu.grasscutter.net.proto.DeleteReliquarySetSchemeReqOuterClass.DeleteReliquarySetSchemeReq;
 import emu.grasscutter.net.proto.GetReliquaryDustReqOuterClass.GetReliquaryDustReq;
 import emu.grasscutter.net.proto.GetReliquaryDustSelectReqOuterClass.GetReliquaryDustSelectReq;
@@ -473,10 +474,18 @@ final class ReliquaryTransactionTest {
     }
 
     @Test
-    void transmuterLoginCompletesGuideBeforeSendingOfferData() {
+    void transmuterLoginCompletesGuideBeforeSendingOfferData() throws Exception {
         ArtifactTransmuterSystem.sendLoginNotify(player);
-        assertEquals(PacketOpcodes.ServerRedPointStateNotify, player.sent.get(0).getOpcode());
-        assertEquals(PacketOpcodes.GetReliquaryOfferPurchaseInfoNotify, player.sent.get(1).getOpcode());
+        for (int i = 0; i < 2; i++) {
+            var packet = player.sent.get(i);
+            assertEquals(25924, packet.getOpcode());
+            var change = PushTipsChangeNotify.parseFrom(packet.getData());
+            assertEquals(1, change.getPushTipsListCount());
+            assertEquals(i == 0 ? 7013 : 7016, change.getPushTipsList(0).getPushTipsId());
+            assertEquals(3, change.getPushTipsList(0).getState());
+        }
+        assertEquals(PacketOpcodes.ServerRedPointStateNotify, player.sent.get(2).getOpcode());
+        assertEquals(PacketOpcodes.GetReliquaryOfferPurchaseInfoNotify, player.sent.get(3).getOpcode());
     }
 
     @Test
