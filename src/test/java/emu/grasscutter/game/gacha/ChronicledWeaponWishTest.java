@@ -24,8 +24,8 @@ class ChronicledWeaponWishTest {
         var selector = system.getGachaBanners().get(6666);
         var path = player.getGachaInfo().getChronicleBanner();
         int[] weapons = Arrays.stream(selector.getRateUpItems5()).filter(i -> i >= 10000).toArray();
-        assertEquals(76, weapons.length);
-        assertEquals(76, Arrays.stream(weapons).distinct().count());
+        assertEquals(78, weapons.length);
+        assertEquals(78, Arrays.stream(weapons).distinct().count());
         for (int id : weapons) {
             path.setWishItemId(id);
             path.setFailedChosenItemPulls(1);
@@ -38,7 +38,8 @@ class ChronicledWeaponWishTest {
             assertEquals(id, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
-            assertEquals(146, tab.getDisplayUp5ItemListCount());
+            assertEquals(150, tab.getDisplayUp5ItemListCount());
+            assertEquals(tab.getDisplayUp5ItemListList(), tab.getWishItemIdListList());
             assertTrue(tab.getGachaProbUrl().endsWith("&item=" + id));
             var banner = system.getActiveBanner(player, 6666);
             var pools = system.new BannerPools(banner, player);
