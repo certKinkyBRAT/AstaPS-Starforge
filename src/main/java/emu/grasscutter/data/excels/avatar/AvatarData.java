@@ -122,8 +122,8 @@ public class AvatarData extends GameResource {
             // Ineffa (both rows), Flins, Aino, Jahoda, Zibai, Illuga, Linnea
             case 10000116, 10000120, 10000121, 10000124, 10000126,
                     10000127, 10000130, 10000903 -> 0.5f;
-            // Sandrone, Mitya, Valeriy, Vodyanitsa, Alyosha
-            case 10000133, 10000136, 10000137, 10000140, 10000148 -> 0.5f;
+            // Sandrone, Mitya, Valeriy, Vodyanitsa, Danica, Alyosha, Anastasya
+            case 10000133, 10000136, 10000137, 10000140, 10000147, 10000148, 10000149 -> 0.5f;
             default -> 1f;
         };
     }

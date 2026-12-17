@@ -102,8 +102,8 @@ class CharacterBonusesTest {
     @ParameterizedTest
     @CsvSource({
         "10000116,ATK", "10000120,ATK", "10000124,ATK", "10000133,ATK", "10000137,ATK",
-        "10000148,ATK", "10000903,ATK", "10000126,DEF", "10000130,DEF", "10000121,EM",
-        "10000127,EM", "10000136,EM", "10000140,HP"
+        "10000147,ATK", "10000148,ATK", "10000149,ATK", "10000903,ATK", "10000126,DEF",
+        "10000130,DEF", "10000121,EM", "10000127,EM", "10000136,EM", "10000140,HP"
     })
     void halfBonusesPreserveNativeStatsAndFractionalAscensions(int id, BonusScaling expected) {
         var avatar = avatar(id, "AVATAR_FORMAL");
