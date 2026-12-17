@@ -22,10 +22,11 @@ public class HandlerDungeonQuickOpenReq extends PacketHandler {
         var player = session.getPlayer();
         boolean accepted = DomainDungeonHelper.handleQuickOpen(player, entryConfigId);
         var entry = GameData.getDungeonEntryDataMap().get(entryConfigId);
-        session.setTrounceQuickChallengeEntryId(
-                accepted && TrounceQuickChallenge.isListedTrounceEntry(entry) ? entryConfigId : 0);
-        if (accepted) {
-            // The client rebuilds the Handbook list when it returns from the picker.
+        boolean picker = accepted && TrounceQuickChallenge.isListedTrounceEntry(entry);
+        session.setTrounceQuickChallengeEntryId(picker ? entryConfigId : 0);
+        // The weekly picker leaves the list unchanged. Forcing the next six-second poll
+        // to resend it closes the picker before the player can choose a tier.
+        if (accepted && !picker) {
             session.requestDomainHandbookRefresh();
         }
         var code = accepted ? Retcode.RET_SUCC : Retcode.RET_DUNGEON_ENTER_FAIL;
