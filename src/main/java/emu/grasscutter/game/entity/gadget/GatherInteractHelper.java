@@ -30,9 +30,8 @@ public final class GatherInteractHelper {
     private static final IntSet explicitlyGatherEnabled = IntSets.synchronize(new IntOpenHashSet());
     private static final IntSet gatherLootDropped = IntSets.synchronize(new IntOpenHashSet());
     private static final IntSet breakFirstGadgetIds =
-            IntOpenHashSet.of(new int[] {70540028, 70520018, 70520019, 70510005});
-    private static final IntSet breakFirstPointTypes = IntOpenHashSet.of(2029, 3006);
-    private static final IntSet breakFirstItemIds = IntOpenHashSet.of(100033, 100054);
+            IntOpenHashSet.of(70520018, 70520019, 70510005);
+    private static final int NILOTPALA_LOTUS = 70540043;
     private static final int LAND_ROMARITIME_FLOWER = 70540055;
     private static final int UNDERWATER_ROMARITIME_FLOWER = 70540068;
     private static final int ORE_SHELL_GADGET_ID = 70520018;
@@ -132,15 +131,10 @@ public final class GatherInteractHelper {
                         || var1.equals("ElementRock")
                         || var1.equals("DreamFlower")
                         || var1.equals("DatePalm")
-                        || var1.equals("MoonLotus")
                         || var1.startsWith("Gather_ElectricRock")
                         || var1.startsWith("Gather_FireFlower")
                         || var1.startsWith("Gather_IceFlower")) {
-                    return 1;
-                }
-
-                if (var1.equals("GlazedLily")) {
-                    return 2;
+                    return UNLOCK_EXPLICIT;
                 }
             }
 
@@ -154,33 +148,18 @@ public final class GatherInteractHelper {
     public static int resolveVisibleGatherGadgetId(GatherData var0) {
         if (var0 == null) {
             return 0;
-        } else if (!breakFirstItemIds.contains(var0.getItemId())
-                && !breakFirstPointTypes.contains(var0.getId())
-                && var0.getGadgetId() != 70540028) {
-            if (var0.initDisableInteract()) {
-                String var1 = resolveServerController(var0.getGadgetId());
-                if (var1 != null && var1.startsWith("SubfieldDrop")) {
-                    return var0.getGadgetId();
-                }
-            }
-
-            return var0.getGadgetId();
-        } else {
-            return 70520018;
         }
+        return usesOreShell(var0) ? ORE_SHELL_GADGET_ID : var0.getGadgetId();
+    }
+
+    private static boolean usesOreShell(GatherData data) {
+        return data != null && (data.getItemId() == 100054 || data.getId() == 3006);
     }
 
     private static boolean isHardBreakFirstGather(EntityGadget var0, GatherData var1) {
-        if (breakFirstGadgetIds.contains(var0.getGadgetId())) {
-            return true;
-        } else if (breakFirstPointTypes.contains(var0.getPointType())) {
-            return true;
-        } else {
-            return var1 == null
-                    ? false
-                    : breakFirstItemIds.contains(var1.getItemId())
-                            || breakFirstPointTypes.contains(var1.getId());
-        }
+        return breakFirstGadgetIds.contains(var0.getGadgetId())
+                || var0.getPointType() == 3006
+                || usesOreShell(var1);
     }
 
     public static int resolveGatherItemId(int pointType, int gadgetId) {
@@ -301,7 +280,8 @@ public final class GatherInteractHelper {
             if (isHardBreakFirstGather(var0, var1)) {
                 return explicitlyGatherEnabled.contains(var0.getId());
             } else if (!needsDisabledInteractUntilReady(var0)) {
-                return rawInteractEnabled(var0);
+                // MoonLotus.lua toggles interaction along with the bloom. Both forms are pickable.
+                return var0.getGadgetId() == NILOTPALA_LOTUS || rawInteractEnabled(var0);
             } else if (explicitlyGatherEnabled.contains(var0.getId())) {
                 return true;
             } else {
