@@ -915,7 +915,7 @@ public final class TowerScheduleAvailabilityTest {
     }
 
     @Test
-    void orderedCycleKeepsSharedFloorsButResetsTheirProgressAndClock() throws Exception {
+    void orderedCycleStartsAtElevenAfterEveryTimeoutAndWrap() throws Exception {
         var original = GAME_OPTIONS.tower.orderedScheduleIds;
         try {
             GAME_OPTIONS.tower.scheduleId = 0;
@@ -929,20 +929,83 @@ public final class TowerScheduleAvailabilityTest {
             var records = tower.getRecordMap();
             var data = tower.getTowerData();
             assertEquals(46, data.lastScheduleId);
-            records.get(2009).setLevelStars(901, 3);
+            assertEquals(2011, system.getNextFloorId(1008));
+            assertTrue(tower.canSelectFloor(2011));
+            assertFalse(tower.canSelectFloor(2012));
+            records.get(2011).setLevelStars(1101, 3);
             var menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
+            assertEquals(11, menu.getSkipToFloorIndex());
+            assertEquals(3, menu.getTowerSkipFloorStateValue());
+            assertEquals(0, menu.getSkipFloorGrantedRewardItemMapCount());
+            assertEquals(Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN, tower.claimSkipReward());
+            for (int floor : List.of(2009, 2010)) {
+                assertEquals(9, records(menu).get(floor).getFloorStarRewardProgress());
+                assertEquals(9, records.get(floor).getStarCount());
+                assertFalse(tower.claimFloorStarReward(floor));
+                assertFalse(tower.canSelectFloor(floor));
+            }
             assertEquals(86_400, menu.getNextScheduleChangeTime() - menu.getScheduleStartTime());
             data.cycleStartMillis -= 3 * 86_400_000L;
             menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
             assertEquals(45, menu.getTowerScheduleId());
-            assertEquals(0, records.get(2009).getStarCount());
+            assertEquals(11, menu.getSkipToFloorIndex());
+            assertEquals(0, records.get(2011).getStarCount());
+            assertEquals(9, records.get(2009).getStarCount());
+            assertEquals(9, records.get(2010).getStarCount());
             assertEquals(9, records.get(1008).getStarCount());
             assertEquals(123, owner.getTowerData().lastScheduleId);
             data.cycleStartMillis -= 86_400_000L;
             tower.getRecordMap();
             assertEquals(46, data.lastScheduleId);
+            assertEquals(11, tower.getSkipToFloorIndex());
             GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 47};
             assertNull(tower.getCurrentSchedule());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2009, 2010, 2011, 2012})
+    void migratingOrderedRunsKeepsUpperFloorProgressAndExpiresLowerClaims(int current) throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {45};
+            var system = system(schedule("schedules"));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.packets = new java.util.ArrayList<>();
+            var tower = new TowerManager(owner);
+            var data = tower.getTowerData();
+            data.lastScheduleId = 45;
+            long start = System.currentTimeMillis() - 123_000;
+            data.cycleStartMillis = start;
+            data.currentFloorId = current;
+            data.chamberCheckpoint = true;
+            data.currentLevel = 1;
+            data.skipFloorState = 2;
+            data.skipFloorGrantedRewards = Map.of(201, 500);
+            data.recordMap = new HashMap<>();
+            var lower = new TowerLevelRecord(2009).setLevelStars(901, 1);
+            lower.setChamberRewardPending(901, true);
+            data.recordMap.put(2009, lower);
+            var upper = new TowerLevelRecord(2011).setLevelStars(1101, 3);
+            upper.setFloorStarRewardProgress(3);
+            data.recordMap.put(2011, upper);
+            var records = tower.getRecordMap();
+            assertEquals(start, data.cycleStartMillis);
+            assertEquals(current < 2011 ? 0 : current, data.currentFloorId);
+            assertEquals(current >= 2011, data.chamberCheckpoint);
+            assertSame(upper, records.get(2011));
+            assertEquals(3, upper.getFloorStarRewardProgress());
+            assertFalse(records.get(2009).isChamberRewardPending(901));
+            assertTrue(tower.getSkipFloorGrantedRewards().isEmpty());
+            assertEquals(Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN, tower.claimSkipReward());
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var brief = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
+            assertEquals(21, brief.getTotalStarNum());
+            assertEquals(11, brief.getLastFloorIndex());
         } finally {
             GAME_OPTIONS.tower.orderedScheduleIds = original;
         }

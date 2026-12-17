@@ -1,7 +1,6 @@
 package emu.grasscutter.server.packet.recv;
 
 import emu.grasscutter.game.tower.TowerAbyssFix;
-import emu.grasscutter.game.tower.TowerSystem;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.TowerTeamSelectRspOuterClass.TowerTeamSelectRsp;
 import emu.grasscutter.server.packet.send.PacketTowerAllDataRsp;
@@ -26,8 +25,7 @@ public class HandlerTowerTeamSelectReq extends PacketHandler {
         var player = session.getPlayer();
         var tower = player.getTowerManager();
         synchronized (tower) {
-            if (TowerSystem.ordered() && (!tower.getRecordMap().containsKey(req.getFloorId())
-                    || !TowerSystem.getScheduleFloors(tower.getCurrentSchedule()).contains(req.getFloorId()))) {
+            if (!tower.canSelectFloor(req.getFloorId())) {
                 var response = new BasePacket(PacketOpcodes.TowerTeamSelectRsp);
                 response.setData(TowerTeamSelectRsp.newBuilder().setRetcode(Retcode.RET_TOWER_FLOOR_NOT_OPEN_VALUE));
                 session.send(response);

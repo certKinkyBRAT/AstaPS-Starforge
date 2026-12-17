@@ -262,6 +262,12 @@ public class TowerSystem extends BaseGameSystem {
                 && options.orderedScheduleIds != null && options.orderedScheduleIds.length > 0;
     }
 
+    public static boolean isSkippedInOrderedCycle(int floorId) {
+        if (!ordered()) return false;
+        var floor = GameData.getTowerFloorDataMap().get(floorId);
+        return floor != null && (floor.getFloorIndex() == 9 || floor.getFloorIndex() == 10);
+    }
+
     public static boolean isCompletionResetEnabled() {
         return ordered() || GAME_OPTIONS.tower.resetOnFullClear;
     }
@@ -412,6 +418,9 @@ public class TowerSystem extends BaseGameSystem {
 
         var entranceFloors = schedule.getEntranceFloorId();
         var scheduleFloors = getScheduleFloors(schedule);
+        if (ordered()) {
+            scheduleFloors = scheduleFloors.stream().filter(id -> !isSkippedInOrderedCycle(id)).toList();
+        }
         var nextId = 0;
 
         // find in entrance floors first
