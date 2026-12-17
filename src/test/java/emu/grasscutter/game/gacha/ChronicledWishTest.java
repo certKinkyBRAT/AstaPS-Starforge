@@ -42,7 +42,8 @@ class ChronicledWishTest {
         assertNull(system.getActiveBanner(player, 5099));
         assertNull(system.getActiveBanner(player, 5098));
         int[] cards = Arrays.stream(template.getRateUpItems5()).filter(id -> id < 10000).toArray();
-        assertEquals(70, cards.length);
+        assertEquals(72, cards.length);
+        assertEquals(72, Arrays.stream(cards).distinct().count());
         for (int card : cards) {
             path.setWishItemId(card);
             path.setFailedChosenItemPulls(1);
@@ -53,7 +54,8 @@ class ChronicledWishTest {
             assertEquals(6666, tab.getScheduleId());
             assertEquals(500, tab.getGachaType());
             assertEquals(template.getPrefabPath(), tab.getGachaPrefabPath());
-            assertEquals(146, tab.getDisplayUp5ItemListCount());
+            assertEquals(150, tab.getDisplayUp5ItemListCount());
+            assertEquals(tab.getDisplayUp5ItemListList(), tab.getWishItemIdListList());
             assertEquals(card, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
@@ -76,6 +78,26 @@ class ChronicledWishTest {
             assertEquals(10000, banner.getWeight(5, 50));
             assertEquals(223, banner.getCost(10).getId());
             assertEquals(10, banner.getCost(10).getCount());
+        }
+    }
+
+    @Test
+    void phaseOne73SelectionsUseTheirFeaturedFourStars() {
+        var system = new GachaSystem(null);
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        var template = system.getGachaBanners().get(6666);
+        for (int id : new int[] {4149, 4147, 15517, 12517}) {
+            assertTrue(path.changeWishItem(template, id));
+            var tab = system.toProto(player).getGachaInfoList(0);
+            assertTrue(tab.getWishItemIdListList().contains(id));
+            assertEquals(id, tab.getWishItemId());
+            var featured = id < 10000
+                    ? List.of(4148, 1074, 1043)
+                    : List.of(11405, 12405, 13407, 14403, 15437);
+            assertEquals(featured, tab.getDisplayUp4ItemListList());
+            var pools = system.new BannerPools(system.getActiveBanner(player, 6666), player);
+            assertEquals(featured, Arrays.stream(pools.rateUpItems4).boxed().toList());
         }
     }
 
@@ -193,7 +215,7 @@ class ChronicledWishTest {
     void sameCategoryCarriesOneGuaranteeDirectlyOrThroughCancelAndRefresh() {
         var system = alwaysLose();
         var template = system.getGachaBanners().get(6666);
-        for (int[] pair : new int[][] {{1089, 1046}, {11501, 15516}}) {
+        for (int[] pair : new int[][] {{1089, 1046}, {11501, 15516}, {4149, 4147}, {15517, 12517}}) {
             for (boolean cancel : new boolean[] {false, true}) {
                 var player = player();
                 var path = player.getGachaInfo().getChronicleBanner();
@@ -228,7 +250,7 @@ class ChronicledWishTest {
     void changingCategoryForfeitsThePointEvenIfThePlayerSwitchesBack() {
         var system = alwaysLose();
         var template = system.getGachaBanners().get(6666);
-        for (int[] pair : new int[][] {{1089, 11501}, {15516, 1046}}) {
+        for (int[] pair : new int[][] {{1089, 11501}, {15516, 1046}, {4149, 15517}, {12517, 4147}}) {
             for (boolean cancel : new boolean[] {false, true}) {
                 var player = player();
                 var path = player.getGachaInfo().getChronicleBanner();
