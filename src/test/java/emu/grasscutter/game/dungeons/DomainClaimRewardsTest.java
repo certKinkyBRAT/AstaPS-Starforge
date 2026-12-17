@@ -7,10 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import com.google.gson.Gson;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.ItemData;
+import emu.grasscutter.game.dungeons.DomainStatueClaimHelper.ClaimMode;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.net.proto.GadgetAutoPickDropInfoNotifyOuterClass.GadgetAutoPickDropInfoNotify;
 import emu.grasscutter.server.packet.send.PacketGadgetAutoPickDropInfoNotify;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Random;
 import org.junit.jupiter.api.Test;
@@ -60,9 +62,22 @@ final class DomainClaimRewardsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"9,4,1,1", "9,5,1,0", "10,4,0,1", "10,5,0,0"})
-    void bonusMaterialsRollIndependentlyAndAwardAtMostOneEach(
-            int dustRoll, int elixirRoll, int expectedDust, int expectedElixir) {
+    @CsvSource({
+        "NORMAL_1X, 9 4, 1, 1",
+        "NORMAL_1X, 9 5, 1, 0",
+        "NORMAL_1X, 10 4, 0, 1",
+        "NORMAL_1X, 10 5, 0, 0",
+        "NORMAL_2X, 9 4, 1, 1",
+        "HCOIN, 9 4, 1, 1",
+        "CONDENSE, 9 4 9 4, 2, 2",
+        "CONDENSE, 10 4 9 5, 1, 1",
+        "CONDENSE, 10 5 10 5, 0, 0",
+        "FRAGILE, 9 4 9 4 9 4, 3, 3",
+        "FRAGILE, 10 5 9 4 9 5, 2, 1",
+        "FRAGILE, 10 5 10 5 10 5, 0, 0"
+    })
+    void bonusMaterialsRollIndependentlyAndStackByPaymentMode(
+            ClaimMode mode, String draws, int expectedDust, int expectedElixir) {
         var dust = item("{\"id\":105006,\"itemType\":\"ITEM_MATERIAL\"}", 3);
         var elixir = item("{\"id\":105005,\"itemType\":\"ITEM_MATERIAL\"}", 3);
         var xp = item("{\"id\":102,\"itemType\":\"ITEM_VIRTUAL\"}", 100);
@@ -70,18 +85,18 @@ final class DomainClaimRewardsTest {
         var items = GameData.getItemDataMap();
         var previousDust = items.put(dust.getItemId(), dust.getItemData());
         var previousElixir = items.put(elixir.getItemId(), elixir.getItemData());
-        var rolls = List.of(dustRoll, elixirRoll).iterator();
+        var rolls = Arrays.stream(draws.split(" ")).mapToInt(Integer::parseInt).iterator();
         try {
-            ReliquaryDomainBonusHelper.rollBonusMaterials(rewards, new Random() {
+            ReliquaryDomainBonusHelper.rollBonusMaterials(rewards, mode, new Random() {
                 @Override
                 public int nextInt(int bound) {
                     assertEquals(100, bound);
-                    return rolls.next();
+                    return rolls.nextInt();
                 }
             });
             assertFalse(rolls.hasNext());
             assertSame(xp, rewards.getFirst());
-            assertEquals(1 + expectedDust + expectedElixir, rewards.size());
+            assertEquals(1 + (expectedDust > 0 ? 1 : 0) + (expectedElixir > 0 ? 1 : 0), rewards.size());
             assertEquals(expectedDust, rewards.stream()
                     .filter(reward -> reward.getItemId() == dust.getItemId())
                     .mapToInt(GameItem::getCount)

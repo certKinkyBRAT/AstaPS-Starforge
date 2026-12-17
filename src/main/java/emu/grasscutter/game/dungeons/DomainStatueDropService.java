@@ -189,7 +189,7 @@ public final class DomainStatueDropService {
                                 dungeonData.getStatueDrop());
                 return false;
             }
-            convertedArtifactExp = ReliquaryDomainBonusHelper.prepareRewards(dm, rewards);
+            convertedArtifactExp = ReliquaryDomainBonusHelper.prepareRewards(dm, rewards, paymentMode);
         } catch (RuntimeException e) {
             Grasscutter.getLogger()
                     .warn(
