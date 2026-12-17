@@ -74,6 +74,12 @@ All imported field numbers, field types, enum numbers and command IDs come from 
 
 ## Starforge compatibility
 
+Character Archive reads the owned costumes from field 9 of `AvatarDataNotify` (3249).
+Field 1 carries trace effects and field 13 carries gliders. The 7.3 client looks up each
+costume before opening the archive. Sending trace effects there causes a null reference
+even on an account with no outfits. All three lists contain packed integers, so
+`AvatarDataNotifyTest` checks their wire numbers independently of the generated names.
+
 The server uses MeChen’s 7.3 command registry. Starforge retains 18 additional payload definitions for local handlers and tests. The weekly combat target payload is carried inside a combat invocation and still needs a client check.
 
 The following features have one or more unbound commands. The server skips network registration and transmission for nonpositive IDs in PacketOpcodes. Tests of local handler logic do not establish client support.
