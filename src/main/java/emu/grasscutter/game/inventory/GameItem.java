@@ -491,7 +491,7 @@ public class GameItem {
         return createSceneWeaponInfo(0);
     }
 
-    /** {@code weaponSkinId} is the avatar's equipped weapon skin (7.1 SceneWeaponInfo field 11). */
+    /** {@code weaponSkinId} is the avatar's equipped weapon skin. */
     public SceneWeaponInfo createSceneWeaponInfo(int weaponSkinId) {
         var weaponInfo =
                 SceneWeaponInfo.newBuilder()
@@ -556,16 +556,17 @@ public class GameItem {
         // Defined relics: purple guarantee = purchased/definite. Do NOT wire _is_relic_starred
         // for them - that bit opens a broken StarUp enhance UI on current clients.
         boolean defined = isDefinedReliquary();
-        ReliquaryProtoCompat.applyStarred(relic, !defined && this.isRelicStarred());
+        relic.setIsRelicStarred(!defined && this.isRelicStarred());
         if (defined && getLevel() >= itemData.getMaxLevel()) {
             // The stock Reshape picker locks artifacts carrying definition metadata to that pair.
             // Keep the definition on the server and send the ordinary picker data at max level.
             return relic.build();
         }
-        return ReliquaryProtoCompat.finish(
-                relic,
-                this.purchasedAppendPropIdList,
-                getDefinedEnhancementRolls(resolveDefinedFightProps()));
+        if (defined) {
+            relic.addAllPurchasedAppendPropIdList(this.purchasedAppendPropIdList);
+            relic.addAllDefiniteAppendPropIdList(getDefinedEnhancementRolls(resolveDefinedFightProps()));
+        }
+        return relic.build();
     }
 
     public Item toProto() {

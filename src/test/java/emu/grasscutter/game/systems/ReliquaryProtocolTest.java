@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import com.google.gson.Gson;
 import com.google.protobuf.CodedInputStream;
 import com.google.protobuf.CodedOutputStream;
+import emu.grasscutter.data.excels.ItemData;
+import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.CombineReqOuterClass.CombineReq;
 import emu.grasscutter.net.proto.CombineRspOuterClass.CombineRsp;
@@ -24,9 +26,26 @@ import org.junit.jupiter.api.Test;
 
 final class ReliquaryProtocolTest {
     @Test
+    void definedRelicsKeepTheirPurchasedAndGuaranteedStatsSeparateFromTheBagStar() {
+        var item = new GameItem(
+                new Gson().fromJson(
+                        "{\"id\":75513,\"maxLevel\":21,\"itemType\":\"ITEM_RELIQUARY\"}", ItemData.class));
+        item.getAppendPropIdList().addAll(List.of(101, 102));
+        item.setRelicStarred(true);
+        assertTrue(item.toReliquaryProto().getIsRelicStarred());
+        item.setPurchasedAppendPropIdList(List.of(101, 102));
+        item.setDefiniteAppendPropIdList(List.of(101));
+        var relic = item.toReliquaryProto();
+        assertFalse(relic.getIsRelicStarred());
+        assertEquals(List.of(101, 102), relic.getPurchasedAppendPropIdListList());
+        // Base substats are not enhancement rolls. Only actual upgrades earn a guarantee mark.
+        assertTrue(relic.getDefiniteAppendPropIdListList().isEmpty());
+    }
+
+    @Test
     void craftingInitializationUsesNativeEmptySnapshot() {
         var packet = new PacketCraftingAvatarDataNotify();
-        assertEquals(27330, packet.getOpcode());
+        assertEquals(23933, packet.getOpcode());
         assertArrayEquals(new byte[0], packet.getData());
     }
 
@@ -58,9 +77,9 @@ final class ReliquaryProtocolTest {
     @Test
     void transmuterGuideSnapshotMarksOnlyTheCompletedGuide() throws Exception {
         var packet = new PacketServerRedPointStateNotify();
-        assertEquals(26356, packet.getOpcode());
+        assertEquals(emu.grasscutter.net.packet.PacketOpcodes.ServerRedPointStateNotify, packet.getOpcode());
         var state = ServerRedPointStateNotify.parseFrom(packet.getData());
-        assertEquals("7.2", state.getClientVersion());
+        assertEquals("7.3", state.getClientVersion());
         assertEquals(13, state.getCompletedWordsCount());
         assertEquals(Collections.nCopies(12, 0), state.getCompletedWordsList().subList(0, 12));
         assertEquals(0x1000, state.getCompletedWords(12));
@@ -82,13 +101,13 @@ final class ReliquaryProtocolTest {
                                 """,
                                 ArtifactTransmuterSystem.PlayerState.class);
         var packet = new PacketReliquaryOfferDataNotify(state);
-        assertEquals(29798, packet.getOpcode());
+        assertEquals(25365, packet.getOpcode());
         var fields = scalarFields(packet.getData());
-        assertEquals(49, fields.get(3).intValue());
-        assertEquals(Float.floatToRawIntBits(0.5f), fields.get(4).intValue());
-        assertFalse(fields.containsKey(5));
-        assertFalse(fields.containsKey(6));
-        assertEquals(1796414400, fields.get(14).intValue());
+        assertEquals(49, fields.get(10).intValue());
+        assertEquals(Float.floatToRawIntBits(0.5f), fields.get(15).intValue());
+        assertFalse(fields.containsKey(7));
+        assertFalse(fields.containsKey(11));
+        assertEquals(1796414400, fields.get(8).intValue());
         var decoded = GetReliquaryOfferPurchaseInfoNotify.parseFrom(packet.getData());
         assertEquals(0, decoded.getPurchaseRecordListCount());
     }
@@ -98,10 +117,10 @@ final class ReliquaryProtocolTest {
         var bytes = new ByteArrayOutputStream();
         var out = CodedOutputStream.newInstance(bytes);
         // 官服样本：旧余量 2080，加 3780，产出两份 2500，余 860。
-        out.writeUInt32(4, 2080);
-        out.writeMessage(8, item(105002, 2));
-        out.writeUInt32(9, 3780);
-        out.writeUInt32(15, 860);
+        out.writeUInt32(6, 2080);
+        out.writeMessage(9, item(105002, 2));
+        out.writeUInt32(10, 3780);
+        out.writeUInt32(12, 860);
         out.flush();
         var rsp = GetReliquaryTransferRsp.parseFrom(bytes.toByteArray());
         assertEquals(2080, rsp.getOldExp());
@@ -119,8 +138,8 @@ final class ReliquaryProtocolTest {
                         .setIndex(1)
                         .setIsAll(true)
                         .addReliquarySetIdList(15041)
-                        .addMainPropTypeList(28)
-                        .addAppendPropTypeList(20)
+                        .addPriorityAppendPropTypeList(28)
+                        .addSubPriorityAppendPropTypeList(20)
                         .addMainPropTypeMap(pair(3, 28))
                         .addMainPropTypeMap(pair(4, 46))
                         .build();
@@ -128,7 +147,7 @@ final class ReliquaryProtocolTest {
         state.wear.put(ReliquaryState.wearKey(10000002, 7, 1), ReliquaryState.Wear.from(expected));
         var restored = roundTrip(state);
         assertEquals(expected, restored.wear.values().iterator().next().proto());
-        assertEquals(29607, PacketOpcodes.SaveReliquaryWearCustomDataRsp);
+        assertEquals(21253, PacketOpcodes.SaveReliquaryWearCustomDataRsp);
         assertEquals(0, SaveReliquaryWearCustomDataRsp.getDefaultInstance().getRetcode());
     }
 
@@ -140,7 +159,7 @@ final class ReliquaryProtocolTest {
                         ReliquaryWearCustomData.newBuilder()
                                 .setAvatarId(10000002)
                                 .setIndex(1)
-                                .addAppendPropTypeList(20)
+                                .addSubPriorityAppendPropTypeList(20)
                                 .build());
         var other =
                 ReliquaryState.Wear.from(
@@ -186,7 +205,7 @@ final class ReliquaryProtocolTest {
         var restored = roundTrip(state).schemes.get(15041).get(0).proto(false);
         assertFalse(restored.getIsDefault());
         assertEquals(proto.toBuilder().setIsDefault(false).build(), restored);
-        assertEquals(11, ReliquaryLockScheme.IS_DEFAULT_FIELD_NUMBER);
+        assertEquals(9, ReliquaryLockScheme.IS_DEFAULT_FIELD_NUMBER);
     }
 
     @Test

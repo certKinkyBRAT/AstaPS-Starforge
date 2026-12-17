@@ -1,8 +1,0 @@
-syntax = "proto3";
-
-option java_package = "emu.grasscutter.net.proto";
-
-// 7.2 JIEBGENGIGA (27671).
-message DungeonQuickStartReq {
-  uint32 dungeon_id = 8;
-}

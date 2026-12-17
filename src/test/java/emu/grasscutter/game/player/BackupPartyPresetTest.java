@@ -43,8 +43,9 @@ final class BackupPartyPresetTest {
         var router = new GameServerPacketHandler(PacketHandler.class);
         byte[] tap = java.util.HexFormat.of().parseHex("7a148180808030f180808030f380808030bb80808030");
         for (int i = 0; i < 2; i++) {
-            router.handle(session, 26362, new byte[0], tap);
-            assertEquals(27059, replies.getLast().getOpcode());
+            assertTrue(PacketOpcodes.SavePartyPresetReq <= 0);
+            new emu.grasscutter.server.packet.recv.HandlerSavePartyPresetReq().handle(session, new byte[0], tap);
+            assertEquals(PacketOpcodes.SavePartyPresetRsp, replies.getLast().getOpcode());
             var result = SavePartyPresetRsp.parseFrom(replies.getLast().getData());
             assertEquals(0, result.getRetcode());
             assertEquals(guids, result.getAvatarGuidListList());
@@ -78,17 +79,17 @@ final class BackupPartyPresetTest {
         session.setPlayer(player);
         session.setState(GameSession.SessionState.ACTIVE);
 
-        assertEquals(29601, PacketOpcodes.AddBackupAvatarTeamReq);
-        router.handle(session, 29601, new byte[0], new byte[0]);
+        assertEquals(2763, PacketOpcodes.AddBackupAvatarTeamReq);
+        router.handle(session, 2763, new byte[0], new byte[0]);
 
         assertEquals(1, player.saves);
-        assertEquals(1108, player.update.getOpcode());
+        assertEquals(2930, player.update.getOpcode());
         var update = AvatarTeamAllDataNotify.parseFrom(player.update.getData());
         assertEquals(1, update.getCurAvatarTeamId());
         assertEquals(List.of(5), update.getBackupAvatarTeamOrderListList());
         assertTrue(update.containsAvatarTeamMap(5));
         assertEquals(1, replies.size());
-        assertEquals(28148, replies.getFirst().getOpcode());
+        assertEquals(29527, replies.getFirst().getOpcode());
         assertEquals(
                 Retcode.RET_SUCC.getNumber(),
                 AddBackupAvatarTeamRsp.parseFrom(replies.getFirst().getData()).getRetcode());
@@ -98,11 +99,11 @@ final class BackupPartyPresetTest {
         }
         int saves = player.saves;
         player.update = null;
-        router.handle(session, 29601, new byte[0], new byte[0]);
+        router.handle(session, 2763, new byte[0], new byte[0]);
         assertEquals(saves, player.saves);
         assertNull(player.update);
         assertEquals(2, replies.size());
-        assertEquals(28148, replies.getLast().getOpcode());
+        assertEquals(29527, replies.getLast().getOpcode());
         assertEquals(
                 Retcode.RET_FAIL.getNumber(),
                 AddBackupAvatarTeamRsp.parseFrom(replies.getLast().getData()).getRetcode());

@@ -238,10 +238,10 @@ public final class TowerScheduleAvailabilityTest {
                 new emu.grasscutter.server.packet.send.PacketTowerBriefDataNotify(
                         SCHEDULE_ID, system.getScheduleWindow(), true);
         var fields = emu.grasscutter.utils.ProtoWire.parse(brief.getData());
-        assertEquals(List.of((long) response.getNextScheduleChangeTime()), fields.get(7));
-        assertEquals(List.of((long) response.getScheduleStartTime()), fields.get(4));
-        assertEquals(List.of((long) response.getNextScheduleChangeTime()), fields.get(10));
-        assertEquals(5, TowerAllDataRsp.NEXT_SCHEDULE_CHANGE_TIME_FIELD_NUMBER);
+        assertEquals(List.of((long) response.getNextScheduleChangeTime()), fields.get(13));
+        assertEquals(List.of((long) response.getScheduleStartTime()), fields.get(14));
+        assertEquals(List.of((long) SCHEDULE_ID), fields.get(11));
+        assertEquals(3, TowerAllDataRsp.NEXT_SCHEDULE_CHANGE_TIME_FIELD_NUMBER);
         assertEquals(4, response.getFloorOpenTimeMapCount());
         for (int openTime : response.getFloorOpenTimeMapMap().values()) {
             assertEquals(response.getScheduleStartTime(), openTime);
@@ -621,9 +621,9 @@ public final class TowerScheduleAvailabilityTest {
             // Check the wire tags independently of our generated getter names.
             var fields = com.google.protobuf.UnknownFieldSet.parseFrom(detail.toByteArray());
             assertEquals(nextFloor == 0 ? List.of() : List.of((long) nextFloor),
-                    fields.getField(5).getVarintList());
+                    fields.getField(9).getVarintList());
             assertEquals(action == 0 ? List.of() : List.of((long) action),
-                    fields.getField(10).getVarintList());
+                    fields.getField(8).getVarintList());
             assertEquals(List.of(1, 2, 3), detail.getFinishedStarCondListList());
             assertEquals(chamber, tower.getChamberRecordForMenu().getCurLevelIndex());
         }
@@ -702,12 +702,12 @@ public final class TowerScheduleAvailabilityTest {
         manager.refreshScheduleBrief(end - 2_000);
         manager.refreshScheduleBrief(end - 1_000);
         assertEquals(1, player.briefCount);
-        assertEquals(List.of(end / 1000), player.briefFields.get(7));
+        assertEquals(List.of(end / 1000), player.briefFields.get(13));
 
         manager.refreshScheduleBrief(end);
         assertEquals(2, player.briefCount);
-        assertEquals(List.of(system.getScheduleWindow(new Date(end)).endTime().getTime() / 1000), player.briefFields.get(7));
-        assertEquals(List.of(end / 1000), player.briefFields.get(4));
+        assertEquals(List.of(system.getScheduleWindow(new Date(end)).endTime().getTime() / 1000), player.briefFields.get(13));
+        assertEquals(List.of(end / 1000), player.briefFields.get(14));
     }
 
     @ParameterizedTest

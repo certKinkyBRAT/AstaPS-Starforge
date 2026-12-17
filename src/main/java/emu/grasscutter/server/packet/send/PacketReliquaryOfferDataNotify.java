@@ -7,7 +7,7 @@ import emu.grasscutter.net.proto.GetReliquaryOfferPurchaseInfoNotifyOuterClass.G
 /** Reports extraction progress for a permanent schedule without a deadline or usage counters. */
 public class PacketReliquaryOfferDataNotify extends BasePacket {
     public PacketReliquaryOfferDataNotify(ReliquaryState.Transmuter state) {
-        super(PacketOpcodes.ReliquaryOfferDataNotify);
+        super(PacketOpcodes.GetReliquaryOfferPurchaseInfoNotify);
         int whole = (int) Math.floor(state.progress);
         setData(
                 GetReliquaryOfferPurchaseInfoNotify.newBuilder()

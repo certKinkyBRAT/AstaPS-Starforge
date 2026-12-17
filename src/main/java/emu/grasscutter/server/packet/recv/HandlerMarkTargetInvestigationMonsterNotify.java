@@ -10,7 +10,7 @@ public class HandlerMarkTargetInvestigationMonsterNotify extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         var mark = MarkTargetInvestigationMonsterNotify.parseFrom(payload);
-        int group = mark.getConfigListCount() == 0 ? mark.getGHPPPJJLDJN().getGroupId()
+        int group = mark.getConfigListCount() == 0 ? mark.getInvestigationMonsterConfig().getGroupId()
                 : mark.getConfigList(0).getGroupId();
         // 7.2 moved the singular config to field 5. Older generated schemas retain it as unknown.
         var configs = mark.getUnknownFields().getField(5).getLengthDelimitedList();

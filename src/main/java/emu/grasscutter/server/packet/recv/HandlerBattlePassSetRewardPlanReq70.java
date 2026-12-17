@@ -26,7 +26,7 @@ public class HandlerBattlePassSetRewardPlanReq70 extends PacketHandler {
         var rsp =
                 _BattlePassSetRewardPlanRsp.newBuilder()
                         .setBattlePassPlan(pass.getSelectedPlan())
-                        .setHBHFBAGFADF(pass.isAutoUsePlan());
+                        .setABLMPALDOFI(pass.isAutoUsePlan());
         for (int tier = 1; tier <= BattlePassCompatHelper.PLAN_SEGMENT_COUNT; ++tier)
             rsp.addAffectedTierIdList(tier);
         var packet = new BasePacket(PacketOpcodes._BattlePassSetRewardPlanRsp);

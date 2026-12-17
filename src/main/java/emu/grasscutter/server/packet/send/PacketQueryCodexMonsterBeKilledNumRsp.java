@@ -23,8 +23,8 @@ public class PacketQueryCodexMonsterBeKilledNumRsp extends BasePacket {
             boolean captured =
                     entry != null && entry.getCountType() == CountType.CODEX_COUNT_TYPE_CAPTURE;
             proto.addCodexIdList(animal)
-                    .addBeKilledNumList(captured ? 0 : count)
-                    .addBeCapturedNumList(captured ? count : 0);
+                    .addEPMPBOOADMH(captured ? 0 : count)
+                    .addGCGENAKNNFL(captured ? count : 0);
         }
 
         this.setData(proto);

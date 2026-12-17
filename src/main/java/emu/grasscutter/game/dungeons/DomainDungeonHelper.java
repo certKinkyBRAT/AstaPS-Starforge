@@ -20,10 +20,7 @@
  *  emu.grasscutter.scripts.data.SceneBlock
  *  emu.grasscutter.scripts.data.SceneConfig
  *  emu.grasscutter.scripts.data.SceneGroup
- *  emu.grasscutter.server.game.GameServerPacketHandler
- *  emu.grasscutter.server.game.GameSession
  *  it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap
- *  it.unimi.dsi.fastutil.ints.Int2ObjectMap
  */
 package emu.grasscutter.game.dungeons;
 
@@ -33,7 +30,6 @@ import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
-import emu.grasscutter.game.battlepass.BattlePassBuyHelper;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ClimateType;
@@ -43,8 +39,6 @@ import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.game.world.data.TeleportProperties;
 import emu.grasscutter.scripts.SceneScriptManager;
 import emu.grasscutter.scripts.data.SceneConfig;
-import emu.grasscutter.server.game.GameServerPacketHandler;
-import emu.grasscutter.server.game.GameSession;
 import it.unimi.dsi.fastutil.ints.Int2IntMap;
 import it.unimi.dsi.fastutil.ints.Int2IntMaps;
 import it.unimi.dsi.fastutil.ints.Int2IntOpenHashMap;
@@ -477,19 +471,7 @@ public final class DomainDungeonHelper {
         return system.enterDungeon(player, entry.getDungeonEntryId(), dungeonId, true);
     }
 
-    public static boolean tryHandleUnregisteredPacket(
-            GameServerPacketHandler gameServerPacketHandler,
-            GameSession gameSession,
-            int n,
-            byte[] byArray) {
-        return gameSession != null
-                && byArray != null
-                && BattlePassBuyHelper.tryHandle(gameSession.getPlayer(), n, byArray);
-    }
 
-    public static boolean tryHandleUnknownQuickOpen(Player player, int n, byte[] byArray) {
-        return false;
-    }
 
     private static boolean containsDungeonId(PointData pointData, int n) {
         int[] nArray = pointData.getDungeonIds();

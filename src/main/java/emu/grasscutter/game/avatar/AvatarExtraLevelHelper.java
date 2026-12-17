@@ -1,11 +1,9 @@
 package emu.grasscutter.game.avatar;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.server.packet.send.PacketAvatarDataNotify;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.player.Player;
-import emu.grasscutter.net.packet.BasePacket;
-import emu.grasscutter.net.packet.PacketOpcodes;
-import emu.grasscutter.net.proto.AvatarExtraLevelNotifyOuterClass.AvatarExtraLevelNotify;
 import emu.grasscutter.net.proto.AvatarInfoOuterClass.AvatarInfo;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.packet.send.PacketAvatarExtraLevelUpgradeRsp;
@@ -21,8 +19,8 @@ public final class AvatarExtraLevelHelper {
     public static void applyAvatarInfoExtraLevel(AvatarInfo.Builder builder, Avatar avatar) {
         if (avatar.getPromoteLevel() < FINAL_ASCENSION) return;
         int level = avatar.getLevel();
-        builder.setJMFFNNBEHGG(tier(level));
-        builder.setLDHKKNPGIMH(level >= 95 ? 100 : level >= 90 ? 95 : 90);
+        builder.setExtraLevel(tier(level));
+        builder.setExtraLevelMaxLevel(level >= 95 ? 100 : level >= 90 ? 95 : 90);
     }
 
     private static int tier(int level) {
@@ -90,12 +88,7 @@ public final class AvatarExtraLevelHelper {
         avatar.recalcStats(true);
         avatar.save();
         player.sendPacket(new PacketAvatarPropNotify(avatar));
-        var notify = new BasePacket(PacketOpcodes.AvatarExtraLevelNotify);
-        notify.setData(AvatarExtraLevelNotify.newBuilder()
-                .setAvatarGuid(avatar.getGuid())
-                .setExtraLevel(tier(next))
-                .setEntityId(avatar.getEntityId()));
-        player.sendPacket(notify);
+        player.sendPacket(new PacketAvatarDataNotify(player));
         return Retcode.RET_SUCC;
     }
 }

@@ -456,7 +456,7 @@ public class GachaBanner implements Cloneable {
                         // 7.1 has two unnamed bools here (410, 1937) and is_new_wish is one of
                         // them;
                         // with only one set the Epitomized Path button did nothing, so both are.
-                        .setHMOJLEMLHDK(true);
+                        .setIsWishItemEnabled(true);
 
         if (hasEpitomized()) {
             info.setWishItemId(wishItemId)
@@ -482,7 +482,7 @@ public class GachaBanner implements Cloneable {
 
         if (this.hasEpitomized()) {
             for (int id : this.resolveEpitomizedPathItems()) {
-                info.addDisplayChronicle5ItemList(id);
+                info.addWishItemIdList(id);
                 info.addDisplayUp5ItemList(id);
             }
         }

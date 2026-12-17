@@ -127,7 +127,7 @@ class QiqiEHealHelperTest {
             assertEquals(1, frames.size());
             var frame = ByteBuffer.wrap(frames.removeFirst());
             assertEquals(0x4567, frame.getShort());
-            assertEquals(5791, frame.getShort());
+            assertEquals(4369, frame.getShort());
             var header = new byte[frame.getShort()];
             var body = new byte[frame.getInt()];
             frame.get(header).get(body);
@@ -156,16 +156,16 @@ class QiqiEHealHelperTest {
                     : new PacketEvtBeingHealedNotify(qiqi, target, 492.09534f, 159.21582f, "test");
             // Inspect the nested payload independently of the generated heal schema.
             var fields = UnknownFieldSet.parseFrom(healPayload(packet));
-            assertEquals(List.of(101L), fields.getField(4).getVarintList());
-            assertEquals(List.of((long) target.getId()), fields.getField(8).getVarintList());
+            assertEquals(List.of(101L), fields.getField(1).getVarintList());
+            assertEquals(List.of((long) target.getId()), fields.getField(7).getVarintList());
             int bits = Float.floatToRawIntBits(self ? 3932.9658f : 159.21582f);
-            assertEquals(List.of(bits), fields.getField(9).getFixed32List());
+            assertEquals(List.of(bits), fields.getField(4).getFixed32List());
             int requested = Float.floatToRawIntBits(self ? 3932.9658f : 492.09534f);
-            assertEquals(List.of(requested), fields.getField(12).getFixed32List());
+            assertEquals(List.of(requested), fields.getField(15).getFixed32List());
             assertFalse(fields.hasField(20001));
             assertFalse(fields.hasField(20003));
-            assertFalse(fields.hasField(13));
-            if (!self) assertEquals("test", fields.getField(2).getLengthDelimitedList().getFirst().toStringUtf8());
+            assertFalse(fields.hasField(11));
+            if (!self) assertEquals("test", fields.getField(10).getLengthDelimitedList().getFirst().toStringUtf8());
         }
     }
 
@@ -176,10 +176,10 @@ class QiqiEHealHelperTest {
         ally.setId(104);
         var packet = new PacketEvtBeingHealedNotify(diona, ally, 3000f, 725.5f);
         var fields = UnknownFieldSet.parseFrom(healPayload(packet));
-        assertEquals(List.of(103L), fields.getField(4).getVarintList());
-        assertEquals(List.of(104L), fields.getField(8).getVarintList());
-        assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(9).getFixed32List());
-        assertEquals(List.of(Float.floatToRawIntBits(3000f)), fields.getField(12).getFixed32List());
+        assertEquals(List.of(103L), fields.getField(1).getVarintList());
+        assertEquals(List.of(104L), fields.getField(7).getVarintList());
+        assertEquals(List.of(Float.floatToRawIntBits(725.5f)), fields.getField(4).getFixed32List());
+        assertEquals(List.of(Float.floatToRawIntBits(3000f)), fields.getField(15).getFixed32List());
     }
 
     @Test
@@ -192,7 +192,7 @@ class QiqiEHealHelperTest {
     }
 
     private static byte[] healPayload(PacketEvtBeingHealedNotify packet) throws Exception {
-        assertEquals(5791, packet.getOpcode());
+        assertEquals(4369, packet.getOpcode());
         var combat = CombatInvocationsNotify.parseFrom(packet.getData());
         return combat.getInvokeList(0).getCombatData().toByteArray();
     }

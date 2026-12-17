@@ -68,27 +68,27 @@ class TrounceFirstClearTest {
         entries.put(entry.getId(), entry);
         try {
             var progress = new PlayerProgress();
-            assertTrue(statusFields(progress).asMap().isEmpty());
+            assertTrue(statusFields(progress).getAllFields().isEmpty());
             progress.getCompletedDungeons().add(117);
             var ready = statusFields(progress);
-            assertEquals(List.of((long) entry.getId()), ready.getField(13).getVarintList());
-            assertFalse(ready.hasField(11));
+            assertEquals(List.of(entry.getId()), ready.getMEPEHGFAPNOList());
+            assertFalse(ready.getPJILIACLKCPCount() > 0);
             assertFalse(progress.hasClaimedTrounceEntry(entry.getId()));
             progress.recordTrounceClaim(entry.getId());
             var claimed = statusFields(progress);
-            assertFalse(claimed.hasField(13));
-            assertEquals(List.of((long) entry.getId()), claimed.getField(11).getVarintList());
+            assertFalse(claimed.getMEPEHGFAPNOCount() > 0);
+            assertEquals(List.of(entry.getId()), claimed.getPJILIACLKCPList());
         } finally {
             entries.remove(entry.getId());
         }
     }
 
-    private static com.google.protobuf.UnknownFieldSet statusFields(PlayerProgress progress)
+    private static emu.grasscutter.net.proto.GetDungeonEntryFirstPassRewardStatusRsp._GetDungeonEntryFirstPassRewardStatusRsp statusFields(PlayerProgress progress)
             throws Exception {
         var response = emu.grasscutter.server.packet.recv.HandlerGetDungeonEntryFirstPassRewardStatusReq
                 .reply(progress);
-        assertEquals(9029, response.getOpcode());
-        return com.google.protobuf.UnknownFieldSet.parseFrom(response.getData());
+        assertEquals(27489, response.getOpcode());
+        return emu.grasscutter.net.proto.GetDungeonEntryFirstPassRewardStatusRsp._GetDungeonEntryFirstPassRewardStatusRsp.parseFrom(response.getData());
     }
 
     @Test
@@ -136,7 +136,7 @@ class TrounceFirstClearTest {
             assertEquals(0, HandlerTakeDungeonEntryFirstPassRewardReq.claim(player, request));
             assertEquals(materials, player.received);
             assertEquals(1, player.saves);
-            assertEquals(List.of(1016L), statusFields(progress).getField(11).getVarintList());
+            assertEquals(List.of(1016), statusFields(progress).getPJILIACLKCPList());
         } finally {
             GameData.getDungeonEntryDataMap().remove(1016);
             if (oldEntry != null) GameData.getDungeonEntryDataMap().put(1016, oldEntry);

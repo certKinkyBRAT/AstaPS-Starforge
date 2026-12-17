@@ -37,7 +37,7 @@ public class PacketTowerLevelStarCondNotify extends BasePacket {
             proto.addCondDataList(
                     TowerLevelStarCondData.newBuilder()
                             .setStarCondIndex(star)
-                            .setCondValue(threshold)
+                            .setEKCBFEGPFEB(threshold)
                             .setIsFail(star > possibleStars));
         }
 

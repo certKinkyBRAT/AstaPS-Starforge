@@ -81,7 +81,7 @@ final class PuzzleDomainsTest {
             assertEquals(points, rsp.getGroupUnlimitPointListList().stream().sorted().toList());
             assertEquals(Set.of(131), host.getRewardedDungeonEntries(3));
             host.unfreezeUnlockedScenePoints();
-            assertEquals(10, sent.stream().filter(p -> p.getOpcode() == 23381).count());
+            assertEquals(10, sent.stream().filter(p -> p.getOpcode() == emu.grasscutter.net.packet.PacketOpcodes.UnfreezeGroupLimitNotify).count());
         } finally {
             previous.forEach((key, entry) -> {
                 if (entry == null) GameData.getScenePointEntryMap().remove(key.intValue());

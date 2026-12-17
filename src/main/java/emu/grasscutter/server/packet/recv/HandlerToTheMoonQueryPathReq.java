@@ -31,11 +31,11 @@ public class HandlerToTheMoonQueryPathReq extends PacketHandler {
         }
 
         var target = request.hasDestinationPos() ? request.getDestinationPos()
-                : request.getDestinationCandidatesList().stream()
+                : request.getFBGIMHKFEAMList().stream()
                         .filter(HandlerToTheMoonQueryPathReq::finite).findFirst().orElse(null);
         if (target != null && finite(target)) {
             response.addCorners(request.getSourcePos()).addCorners(target)
-                    .setQueryStatus(PathStatusType.STATUS_SUCC);
+                    .setQueryStatus(PathStatusType.PathStatusType_STATUS_SUCC);
         }
         return response.build();
     }

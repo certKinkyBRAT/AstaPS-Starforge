@@ -8,10 +8,11 @@ import emu.grasscutter.net.proto.BattlePassUnlockStatusOuterClass.BattlePassUnlo
 import emu.grasscutter.utils.GameDay;
 
 import java.time.Instant;
+import java.time.OffsetDateTime;
 
 /** Builds the compatibility schedule with generated protobuf classes only. */
 public final class SafeBattlePassSchedule {
-    public static final int SCHEDULE_ID = 6700;
+    public static final int SCHEDULE_ID = 7300;
     private static final int WEEK = 7 * 86400;
     private static final int PERIOD = 30 * 86400;
     // Keep the shared pass start used by existing purchases (2026-11-30 04:00 UTC+8).
@@ -96,6 +97,7 @@ public final class SafeBattlePassSchedule {
                     _BattlePassRewardPlanOption.newBuilder()
                             .setBattlePassPlan(plan)
                             .setTierId(i)
+                            .setIsPlanLocked(false)
                             .build());
         }
 

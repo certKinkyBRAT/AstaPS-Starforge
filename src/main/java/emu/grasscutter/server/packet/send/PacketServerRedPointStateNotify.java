@@ -10,7 +10,7 @@ public final class PacketServerRedPointStateNotify extends BasePacket {
 
     public PacketServerRedPointStateNotify() {
         super(PacketOpcodes.ServerRedPointStateNotify);
-        var state = ServerRedPointStateNotify.newBuilder().setClientVersion("7.2");
+        var state = ServerRedPointStateNotify.newBuilder().setClientVersion("7.3");
         int wordIndex = TRANSMUTER_GUIDE_BIT / Integer.SIZE;
         for (int i = 0; i < wordIndex; i++) {
             state.addCompletedWords(0);

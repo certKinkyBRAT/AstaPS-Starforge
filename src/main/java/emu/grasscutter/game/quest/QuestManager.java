@@ -472,17 +472,27 @@ public final class QuestManager extends BasePlayerManager {
         List<GameMainQuest> activeQuests = getActiveMainQuests();
         List<GameQuest> activeSubs = new ArrayList<>(activeQuests.size());
         for (GameMainQuest quest : activeQuests) {
-            List<Position> rewindPos = quest.resumeOnLogin(); // <pos, rotation>
-            var activeQuest = quest.getActiveQuests();
-            if (rewindPos != null) {
-                getPlayer().getPosition().set(rewindPos.get(0));
-                getPlayer().getRotation().set(rewindPos.get(1));
+            try {
+                List<Position> rewindPos = quest.resumeOnLogin(); // <pos, rotation>
+                var activeQuest = quest.getActiveQuests();
+                if (rewindPos != null) {
+                    getPlayer().getPosition().set(rewindPos.get(0));
+                    getPlayer().getRotation().set(rewindPos.get(1));
+                }
+                if (activeQuest != null && rewindPos != null) {
+                    // activeSubs.add(activeQuest);
+                    // player.sendPacket(new PacketQuestProgressUpdateNotify(activeQuest));
+                }
+                quest.checkProgress();
+            } catch (RuntimeException e) {
+                Grasscutter.getLogger()
+                        .error(
+                                "Failed to resume main quest {} on login for uid {}",
+                                quest.getParentQuestId(),
+                                this.player.getUid(),
+                                e);
             }
-            if (activeQuest != null && rewindPos != null) {
-                // activeSubs.add(activeQuest);
-                // player.sendPacket(new PacketQuestProgressUpdateNotify(activeQuest));
-            }
-            quest.checkProgress();
+
             if (isQuestingActive()) {
                 quest.getChildQuests().values().forEach(GameQuest::resumeSceneTriggers);
                 quest.getChildQuests().values().forEach(this::activateStepGivings);
@@ -864,11 +874,33 @@ public final class QuestManager extends BasePlayerManager {
     }
 
     public void queueEvent(QuestContent condType, String paramStr, int... params) {
-        eventExecutor.submit(() -> triggerEvent(condType, paramStr, params));
+        eventExecutor.submit(() -> {
+            try {
+                triggerEvent(condType, paramStr, params);
+            } catch (RuntimeException e) {
+                Grasscutter.getLogger()
+                        .error(
+                                "Quest content event {} failed for uid {}",
+                                condType,
+                                this.player == null ? 0 : this.player.getUid(),
+                                e);
+            }
+        });
     }
 
     public void queueEvent(QuestCond condType, String paramStr, int... params) {
-        eventExecutor.submit(() -> triggerEvent(condType, paramStr, params));
+        eventExecutor.submit(() -> {
+            try {
+                triggerEvent(condType, paramStr, params);
+            } catch (RuntimeException e) {
+                Grasscutter.getLogger()
+                        .error(
+                                "Quest condition event {} failed for uid {}",
+                                condType,
+                                this.player == null ? 0 : this.player.getUid(),
+                                e);
+            }
+        });
     }
 
     public void triggerEvent(QuestCond condType, String paramStr, int... params) {

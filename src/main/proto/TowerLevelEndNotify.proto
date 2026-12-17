@@ -4,12 +4,11 @@ option java_package = "emu.grasscutter.net.proto";
 
 import "ItemParam.proto";
 
+// CmdId: 870
 message TowerLevelEndNotify {
-  repeated ItemParam reward_item_list = 1;
-  repeated uint32 finished_star_cond_list = 4;
-  // 7.2 export name: FNFDDNJFDKA. Destination floor config ID, zero for another chamber.
-  uint32 next_floor_id = 5;
-  bool is_success = 11;
-  // 7.2 export name: CPAAMDPKEEG. 0 = stop, 1 = next chamber, 2 = next floor.
-  uint32 continue_state = 10;
+  repeated uint32 finished_star_cond_list = 3;
+  bool is_success = 4;
+  uint32 continue_state = 8;
+  uint32 next_floor_id = 9;
+  repeated ItemParam reward_item_list = 13;
 }

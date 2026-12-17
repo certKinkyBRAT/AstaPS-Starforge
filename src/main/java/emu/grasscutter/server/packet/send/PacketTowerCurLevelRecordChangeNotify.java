@@ -9,7 +9,7 @@ import emu.grasscutter.utils.ProtoWire;
 import java.io.ByteArrayOutputStream;
 
 public class PacketTowerCurLevelRecordChangeNotify extends BasePacket {
-    // Write default values explicitly using the generated 7.2 field numbers.
+    // Preserve explicit defaults and use generated field numbers for every tag.
     private static final int CUR_LEVEL_RECORD =
             TowerCurLevelRecordChangeNotify.CUR_LEVEL_RECORD_FIELD_NUMBER;
 

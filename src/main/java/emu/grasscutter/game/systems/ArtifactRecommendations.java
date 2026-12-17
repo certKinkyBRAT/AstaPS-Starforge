@@ -6,8 +6,8 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.inventory.EquipType;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
-import emu.grasscutter.net.proto.GHOKJJIDEFHOuterClass.GHOKJJIDEFH;
-import emu.grasscutter.net.proto.GOHGOEGPIACOuterClass.GOHGOEGPIAC;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquaryEntryOuterClass.GameplayRecommendationReliquaryEntry;
+import emu.grasscutter.net.proto.OJKKNONHONDOuterClass.OJKKNONHOND;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquaryResponseOuterClass.GameplayRecommendationElementReliquaryResponse;
 import emu.grasscutter.net.proto.GameplayRecommendationElementReliquarySetResponse._GameplayRecommendationElementReliquarySetResponse;
 import emu.grasscutter.net.proto.GameplayRecommendationReliquaryMainPropDataOuterClass.GameplayRecommendationReliquaryMainPropData;
@@ -15,9 +15,9 @@ import emu.grasscutter.net.proto.GameplayRecommendationReliquaryResponseOuterCla
 import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetResponse._GameplayRecommendationReliquarySetResponse;
 import emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq;
 import emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp;
-import emu.grasscutter.net.proto.IEKIAKEBONHOuterClass.IEKIAKEBONH;
-import emu.grasscutter.net.proto.JAEFNNHIAPCOuterClass.JAEFNNHIAPC;
-import emu.grasscutter.net.proto.PBPOECKENDBOuterClass.PBPOECKENDB;
+import emu.grasscutter.net.proto.FNPNKNGFGFNOuterClass.FNPNKNGFGFN;
+import emu.grasscutter.net.proto.GetReliquaryRecommendationRspOuterClass.GetReliquaryRecommendationRsp;
+import emu.grasscutter.net.proto.GetReliquaryRecommendationReqOuterClass.GetReliquaryRecommendationReq;
 import emu.grasscutter.utils.JsonUtils;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -62,19 +62,19 @@ final class ArtifactRecommendations {
         return profile != null ? profile : Profiles.BY_AVATAR.get(new Key(avatarId, 0));
     }
 
-    static JAEFNNHIAPC batch(PBPOECKENDB req, int avatarElement) {
+    static GetReliquaryRecommendationRsp batch(GetReliquaryRecommendationReq req, int avatarElement) {
         int element = req.getElementType();
-        var response = JAEFNNHIAPC.newBuilder().setAvatarId(req.getAvatarId()).setElementType(element);
+        var response = GetReliquaryRecommendationRsp.newBuilder().setAvatarId(req.getAvatarId()).setElementType(element);
         var profile = find(req.getAvatarId(), element == 0 ? avatarElement : element);
         if (profile == null) return response.build();
 
         var sets = profile.setData();
         if (element == 0) {
-            response.setKKEALIACELJ(
+            response.setReliquarySet(
                     _GameplayRecommendationReliquarySetResponse.newBuilder()
                             .addAllReliquaryDataList(sets));
         } else {
-            response.setNBEEDKFFMNM(
+            response.setElementReliquarySet(
                     _GameplayRecommendationElementReliquarySetResponse.newBuilder()
                             .setElementType(element)
                             .addAllReliquaryDataList(sets));
@@ -83,9 +83,9 @@ final class ArtifactRecommendations {
                 slot <= EquipType.EQUIP_DRESS.getValue();
                 slot++) {
             if (element == 0) {
-                response.addBHLMMIHDOIA(slotData(profile, slot));
+                response.addReliquaryList(slotData(profile, slot));
             } else {
-                response.addKAKPLBGLBPN(elementSlotData(profile, slot, element));
+                response.addElementReliquaryList(elementSlotData(profile, slot, element));
             }
         }
         return response.build();
@@ -131,7 +131,7 @@ final class ArtifactRecommendations {
         var data = GameplayRecommendationReliquaryResponse.newBuilder().setEquipType(slot);
         if (profile != null) {
             data.addAllMainPropDataList(profile.mainProps(slot))
-                    .addAllIKNMJACHBGN(profile.minorProps());
+                    .addAllILGHFHIGLGO(profile.minorProps());
         }
         return data;
     }
@@ -143,7 +143,7 @@ final class ArtifactRecommendations {
                 .setElementType(element);
         if (profile != null) {
             data.addAllMainPropDataList(profile.mainProps(slot))
-                    .addAllIKNMJACHBGN(profile.minorProps());
+                    .addAllILGHFHIGLGO(profile.minorProps());
         }
         return data;
     }
@@ -209,39 +209,39 @@ final class ArtifactRecommendations {
             return props.stream().filter(id -> id != null && id > 0).distinct().toList();
         }
 
-        List<IEKIAKEBONH> minorProps() {
+        List<FNPNKNGFGFN> minorProps() {
             var ids = statTypes(minor);
-            var result = new ArrayList<IEKIAKEBONH>();
+            var result = new ArrayList<FNPNKNGFGFN>();
             for (int index = 0; index < ids.size(); index++) {
-                result.add(IEKIAKEBONH.newBuilder()
+                result.add(FNPNKNGFGFN.newBuilder()
                         // The client looks up minor affixes by FightProperty, unlike main affixes.
-                        .setCBELIAIPJAN(ids.get(index))
-                        .setHAGPHFNDOEH(share(ids.size(), index))
+                        .setPGLKBCEHBBA(ids.get(index))
+                        .setPLODDNPCDBK(share(ids.size(), index))
                         .build());
             }
             return result;
         }
 
-        private GHOKJJIDEFH.Builder quickConfiguration() {
-            // The 7.2 set response shares BDKPHGAIMOL and KLNMIAOLHJI with
+        private GameplayRecommendationReliquaryEntry.Builder quickConfiguration() {
+            // The 7.3 set response shares CLHDKJDOKKO and PHMHEEDPKEP with
             // ReliquaryWearCustomData (main and append FightProperty types).
             // The separate slot recommendation packets use main affix IDs instead.
-            var data = GHOKJJIDEFH.newBuilder().addAllKLNMIAOLHJI(statTypes(minor));
+            var data = GameplayRecommendationReliquaryEntry.newBuilder().addAllPHMHEEDPKEP(statTypes(minor));
             var main = new LinkedHashSet<Integer>();
             for (var slot : List.of(EquipType.EQUIP_SHOES, EquipType.EQUIP_RING, EquipType.EQUIP_DRESS)) {
                 var types = statTypes(mainStatTypes(slot));
                 if (types.isEmpty()) continue;
                 main.addAll(types);
-                var weights = GOHGOEGPIAC.newBuilder();
+                var weights = OJKKNONHOND.newBuilder();
                 for (int i = 0; i < types.size(); i++) {
-                    weights.putOCLELJGDKOL(types.get(i), share(types.size(), i));
+                    weights.putMKMMKOKBLMM(types.get(i), share(types.size(), i));
                 }
-                data.putCKFFNJNLIJM(slot.getValue(), weights.build());
+                data.putDOLAENLOPFM(slot.getValue(), weights.build());
             }
-            return data.addAllBDKPHGAIMOL(main);
+            return data.addAllCLHDKJDOKKO(main);
         }
 
-        List<GHOKJJIDEFH> setData() {
+        List<GameplayRecommendationReliquaryEntry> setData() {
             if (sets == null) return List.of();
             var groups = sets.stream()
                     .filter(Objects::nonNull)
@@ -250,13 +250,13 @@ final class ArtifactRecommendations {
                     .filter(group -> group.stream().allMatch(GameData.getReliquarySetDataMap()::containsKey))
                     .distinct()
                     .toList();
-            var result = new ArrayList<GHOKJJIDEFH>();
+            var result = new ArrayList<GameplayRecommendationReliquaryEntry>();
             for (int index = 0; index < groups.size(); index++) {
                 var group = groups.get(index);
                 var data = quickConfiguration().setPermillage(share(groups.size(), index));
                 int pieces = 4 / group.size();
                 for (int id : group) {
-                    data.putNNFOOLCKFEF(id, pieces);
+                    data.putEMDMGGHCPPH(id, pieces);
                 }
                 result.add(data.build());
             }

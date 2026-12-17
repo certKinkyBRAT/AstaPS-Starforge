@@ -15,7 +15,7 @@ public class PacketBattlePassAllDataNotify extends BasePacket {
         proto.setHaveCurSchedule(true)
                 .setCurSchedule(schedule)
                 .setBattlePassPlan(player.getBattlePassManager().getSelectedPlan())
-                .setHBHFBAGFADF(player.getBattlePassManager().isAutoUsePlan())
+                .setABLMPALDOFI(player.getBattlePassManager().isAutoUsePlan())
                 .setIsViewed(schedule.getIsViewed());
 
         for (var missionData : GameData.getBattlePassMissionDataMap().values()) {

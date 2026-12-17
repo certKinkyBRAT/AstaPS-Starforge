@@ -8,7 +8,9 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.reliquary.ReliquarySetData;
 import emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
-import java.util.HexFormat;
+import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.GetGameplayRecommendationBatchReqOuterClass.GetGameplayRecommendationBatchReq;
+import emu.grasscutter.net.proto.GameplayRecommendationReliquarySetRequest._GameplayRecommendationReliquarySetRequest;
 import emu.grasscutter.game.inventory.Inventory;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.proto.GameplayRecommendationElementWeaponRequest._GameplayRecommendationElementWeaponRequest;
@@ -24,19 +26,25 @@ import org.junit.jupiter.api.extension.ExtendWith;
 final class TrainingGuideTest {
     @Test
     void replayMenuOpenWithFourPartyMembersAndSelectedCharacterSet() throws Exception {
-        byte[] payload = HexFormat.of().parseHex(
-                "08ccade204420d30035896aee204c25103609975420d3003588caee204c2510360b16d"
-                + "420d300358ccade204c2510360b13b420d3003588faee204c2510360dd6f"
-                + "420a300258ccade204923200580370037801");
+        var menu = GetGameplayRecommendationBatchReq.newBuilder().setAvatarId(10000076)
+                .setReason(3).setPMLCEACCJEE(3).setKCHPLNLPHEJ(true);
+        for (int avatar : List.of(10000150, 10000140, 10000076, 10000143)) {
+            menu.addRequests(GetGameplayRecommendationReq.newBuilder().setAvatarId(avatar).setType(3)
+                    .setSkillRequest(GameplayRecommendationSkillRequest.newBuilder()
+                            .setSkillDepotId((avatar - 10000000) * 100 + 1)));
+        }
+        byte[] payload = menu.addRequests(GetGameplayRecommendationReq.newBuilder().setAvatarId(10000076)
+                .setType(2).setReliquarySetRequest(_GameplayRecommendationReliquarySetRequest.getDefaultInstance()))
+                .build().toByteArray();
         var player = new TestPlayers.TestPlayer(TestPlayers.server(), 10);
         var sets = GameData.getReliquarySetDataMap();
         var previous = sets.put(15007, new Gson().fromJson(
                 "{\"setId\":15007,\"setNeedNum\":[2,4]}", ReliquarySetData.class));
         try {
-            new ReliquarySystem(player, 123).handle(23630, payload);
+            new ReliquarySystem(player, 123).handle(PacketOpcodes.GetGameplayRecommendationBatchReq, payload);
             assertEquals(1, player.sent.size());
             var packet = player.sent.getFirst();
-            assertEquals(9239, packet.getOpcode());
+            assertEquals(PacketOpcodes.GetGameplayRecommendationBatchRsp, packet.getOpcode());
             assertEquals(123, PacketHead.parseFrom(packet.getHeader()).getClientSequenceId());
             var batch = GetGameplayRecommendationBatchRsp.parseFrom(packet.getData());
             assertEquals(10000076, batch.getAvatarId());
@@ -55,7 +63,7 @@ final class TrainingGuideTest {
             assertEquals(10000076, last.getAvatarId());
             assertEquals(2, last.getType());
             assertEquals(4, last.getReliquarySetResponse().getReliquaryDataList(0)
-                    .getNNFOOLCKFEFOrThrow(15007));
+                    .getEMDMGGHCPPHOrThrow(15007));
         } finally {
             if (previous == null) sets.remove(15007);
             else sets.put(15007, previous);

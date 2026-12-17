@@ -38,7 +38,7 @@ class ChronicledWeaponWishTest {
             assertEquals(id, tab.getWishItemId());
             assertEquals(1, tab.getWishProgress());
             assertEquals(1, tab.getWishMaxProgress());
-            assertEquals(146, tab.getDisplayChronicle5ItemListCount());
+            assertEquals(146, tab.getDisplayUp5ItemListCount());
             assertTrue(tab.getGachaProbUrl().endsWith("&item=" + id));
             var banner = system.getActiveBanner(player, 6666);
             var pools = system.new BannerPools(banner, player);

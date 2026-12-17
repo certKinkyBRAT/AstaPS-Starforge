@@ -48,14 +48,14 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
     int getMissionIdList(int index);
 
     /**
-     * <code>int32 retcode = 6;</code>
+     * <code>int32 retcode = 15;</code>
      * @return The retcode.
      */
     int getRetcode();
   }
   /**
    * <pre>
-   * 7.2 command 21012 returns the IDs that were actually claimed.
+   * CmdId: 22463
    * </pre>
    *
    * Protobuf type {@code TakeBattlePassMissionPointRsp}
@@ -130,10 +130,10 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
     }
     private int missionIdListMemoizedSerializedSize = -1;
 
-    public static final int RETCODE_FIELD_NUMBER = 6;
+    public static final int RETCODE_FIELD_NUMBER = 15;
     private int retcode_ = 0;
     /**
-     * <code>int32 retcode = 6;</code>
+     * <code>int32 retcode = 15;</code>
      * @return The retcode.
      */
     @java.lang.Override
@@ -164,7 +164,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
         output.writeUInt32NoTag(missionIdList_.getInt(i));
       }
       if (retcode_ != 0) {
-        output.writeInt32(6, retcode_);
+        output.writeInt32(15, retcode_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -186,7 +186,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
       }
       if (retcode_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(6, retcode_);
+          .computeInt32Size(15, retcode_);
       }
       return size;
     }
@@ -332,7 +332,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
     }
     /**
      * <pre>
-     * 7.2 command 21012 returns the IDs that were actually claimed.
+     * CmdId: 22463
      * </pre>
      *
      * Protobuf type {@code TakeBattlePassMissionPointRsp}
@@ -478,11 +478,11 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
                 input.popLimit(limit);
                 break;
               } // case 26
-              case 48: {
+              case 120: {
                 retcode_ = input.readInt32();
                 bitField0_ |= 0x00000002;
                 break;
-              } // case 48
+              } // case 120
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -586,7 +586,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
 
       private int retcode_ ;
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 15;</code>
        * @return The retcode.
        */
       @java.lang.Override
@@ -594,7 +594,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
         return retcode_;
       }
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 15;</code>
        * @param value The retcode to set.
        * @return This builder for chaining.
        */
@@ -606,7 +606,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
         return this;
       }
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 15;</code>
        * @return This builder for chaining.
        */
       public Builder clearRetcode() {
@@ -683,7 +683,7 @@ public final class TakeBattlePassMissionPointRspOuterClass extends com.google.pr
     java.lang.String[] descriptorData = {
       "\n#TakeBattlePassMissionPointRsp.proto\"I\n" +
       "\035TakeBattlePassMissionPointRsp\022\027\n\017missio" +
-      "n_id_list\030\003 \003(\r\022\017\n\007retcode\030\006 \001(\005B\033\n\031emu." +
+      "n_id_list\030\003 \003(\r\022\017\n\007retcode\030\017 \001(\005B\033\n\031emu." +
       "grasscutter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor

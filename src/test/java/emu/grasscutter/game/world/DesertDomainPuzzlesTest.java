@@ -70,7 +70,7 @@ class DesertDomainPuzzlesTest {
     }
 
     private void check(int point) {
-        assertEquals(1, sent.stream().filter(id -> id == 23381).count());
+        assertEquals(1, sent.stream().filter(id -> id == emu.grasscutter.net.packet.PacketOpcodes.UnfreezeGroupLimitNotify).count());
         assertEquals(Set.of(point), host.getSolvedDomainPuzzles());
         reload();
         assertEquals(List.of(point), host.releasedDungeonEntrances(3));

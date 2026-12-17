@@ -16,7 +16,7 @@ import java.util.Collection;
  * numbers from an older client; 7.1 names every field, so the generated classes are used.
  */
 public final class BeyondBattlePassWireEncoder {
-    private static final int SCHEDULE_ID = 6700;
+    private static final int SCHEDULE_ID = BattlePassCompatHelper.BEYOND_SCHEDULE_ID;
 
     private BeyondBattlePassWireEncoder() {}
 
@@ -25,7 +25,7 @@ public final class BeyondBattlePassWireEncoder {
                 .setProductInfo(product())
                 .setCurSchedule(schedule(battlePassManager))
                 .setHaveCurBeyondSchedule(true)
-                .setGOKJFDPPOHF(SCHEDULE_ID)
+                .setBattlePassId(SCHEDULE_ID)
                 .build()
                 .toByteArray();
     }
@@ -34,7 +34,7 @@ public final class BeyondBattlePassWireEncoder {
         return _BeyondBattlePassCurScheduleUpdateNotify.newBuilder()
                 .setHaveCurBeyondSchedule(true)
                 .setCurSchedule(schedule(battlePassManager))
-                .setGOKJFDPPOHF(SCHEDULE_ID)
+                .setBattlePassId(SCHEDULE_ID)
                 .build()
                 .toByteArray();
     }
@@ -67,10 +67,10 @@ public final class BeyondBattlePassWireEncoder {
         boolean paid = battlePassManager != null && battlePassManager.isPaid();
         return _BeyondBattlePassSchedule.newBuilder()
                 .setPoint(point)
-                .setOEGGIOOLJKJ(true)
+                .setIsViewed(true)
                 .setIsExtraPaidRewardTaken(false)
                 .setUnlockStatusValue(paid ? 2 : 1)
-                .setGOKJFDPPOHF(SCHEDULE_ID)
+                .setBattlePassId(SCHEDULE_ID)
                 .setLevel(level)
                 .setBeginTime(begin)
                 .setEndTime(SafeBattlePassSchedule.endForStart(begin))
@@ -81,7 +81,7 @@ public final class BeyondBattlePassWireEncoder {
 
     private static _BeyondBattlePassProduct product() {
         return _BeyondBattlePassProduct.newBuilder()
-                .setNBPELODCADF("10201")
+                .setAdvancedProductId("10201")
                 .setNormalProductId("10201")
                 .setUpgradeProductId("10203")
                 .build();

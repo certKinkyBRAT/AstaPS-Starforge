@@ -123,16 +123,16 @@ final class ReliquaryTransactionTest {
     @Test
     void autoLockUsesItsOwnRequestAndSavesThePlayerProperty() throws Exception {
         var system = new ReliquarySystem(player, 41);
-        system.handle(21223, new byte[] {0x28, 1});
+        system.handle(PacketOpcodes.SetAutoLockReliquaryReq, new byte[] {0x28, 1});
         assertEquals(1, player.getProperty(PlayerProperty.PROP_IS_AUTO_UNLOCK_SPECIFIC_EQUIP));
         assertEquals(1, player.saves);
-        assertEquals(8244, player.sent.getLast().getOpcode());
+        assertEquals(PacketOpcodes.SetAutoLockReliquaryRsp, player.sent.getLast().getOpcode());
         assertArrayEquals(new byte[] {0x30, 1}, player.sent.getLast().getData());
 
-        system.handle(21223, new byte[0]);
+        system.handle(PacketOpcodes.SetAutoLockReliquaryReq, new byte[0]);
         assertEquals(0, player.getProperty(PlayerProperty.PROP_IS_AUTO_UNLOCK_SPECIFIC_EQUIP));
         assertEquals(2, player.saves);
-        assertEquals(8244, player.sent.getLast().getOpcode());
+        assertEquals(PacketOpcodes.SetAutoLockReliquaryRsp, player.sent.getLast().getOpcode());
         assertArrayEquals(new byte[0], player.sent.getLast().getData());
     }
 
@@ -169,7 +169,7 @@ final class ReliquaryTransactionTest {
             assertTrue(inventory.addItem(previouslyObtained));
             assertFalse(previouslyObtained.isLocked());
 
-            new ReliquarySystem(recipient, 41).handle(21223, new byte[] {0x28, 1});
+            new ReliquarySystem(recipient, 41).handle(PacketOpcodes.SetAutoLockReliquaryReq, new byte[] {0x28, 1});
             var matching = lockTestArtifact(5, List.of(critRate, critDamage));
             assertTrue(inventory.addItem(matching));
             assertTrue(matching.isLocked());
@@ -281,7 +281,7 @@ final class ReliquaryTransactionTest {
 
             var system = new ReliquarySystem(player, 41);
             player.state.enabledOptions.add(5);
-            system.handle(21223, new byte[] {0x28, 1});
+            system.handle(PacketOpcodes.SetAutoLockReliquaryReq, new byte[] {0x28, 1});
             ReliquaryAutoLock.applyOnGain(player, circlet);
             assertFalse(circlet.isLocked());
             ReliquaryAutoLock.applyOnGain(player, doubleCrit);
@@ -345,14 +345,14 @@ final class ReliquaryTransactionTest {
 
             assertEquals(1, player.sent.size());
             var packet = player.sent.getFirst();
-            assertEquals(26750, packet.getOpcode());
+            assertEquals(PacketOpcodes.SetReliquaryLockGeneralOptionRsp, packet.getOpcode());
             assertEquals(41, PacketHead.parseFrom(packet.getHeader()).getClientSequenceId());
             assertArrayEquals(new byte[0], packet.getData());
             assertEquals(enabled, player.state.enabledOptions.contains(1));
 
             system.handle(PacketOpcodes.GetReliquaryLockGeneralOptionReq, new byte[0]);
             packet = player.sent.getLast();
-            assertEquals(24123, packet.getOpcode());
+            assertEquals(27325, packet.getOpcode());
             assertEquals(
                     enabled ? List.of(1) : List.of(),
                     GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData())
@@ -362,7 +362,7 @@ final class ReliquaryTransactionTest {
 
         system.reject(PacketOpcodes.SetReliquaryLockGeneralOptionReq);
         var error = player.sent.getLast();
-        assertEquals(26750, error.getOpcode());
+        assertEquals(PacketOpcodes.SetReliquaryLockGeneralOptionRsp, error.getOpcode());
         assertNotEquals(
                 0, SetReliquaryLockGeneralOptionRsp.parseFrom(error.getData()).getRetcode());
     }
@@ -387,7 +387,7 @@ final class ReliquaryTransactionTest {
 
             system.handle(PacketOpcodes.GetReliquaryLockGeneralOptionReq, new byte[0]);
             var packet = player.sent.getLast();
-            assertEquals(24123, packet.getOpcode());
+            assertEquals(27325, packet.getOpcode());
             assertEquals(
                     0,
                     GetReliquaryLockGeneralOptionRsp.parseFrom(packet.getData())
@@ -423,20 +423,20 @@ final class ReliquaryTransactionTest {
                             .build();
             assertThrows(
                     IllegalArgumentException.class,
-                    () -> system.handle(20354, invalid.toByteArray()));
+                    () -> system.handle(PacketOpcodes.DeleteReliquarySetSchemeReq, invalid.toByteArray()));
             assertEquals(List.of(removed, retained), player.state.schemes.get(setId));
             assertEquals(0, player.saves);
 
             // Native 20354 request: repeated selection field 4, set ID field 8, plan ID field 15.
             byte[] delete = {0x22, 5, 0x40, (byte) 0xc1, 0x75, 0x78, 1};
-            system.handle(20354, delete);
+            system.handle(PacketOpcodes.DeleteReliquarySetSchemeReq, delete);
             assertEquals(List.of(retained), player.state.schemes.get(setId));
             assertEquals(1, player.saves);
-            assertEquals(25669, player.sent.getFirst().getOpcode());
+            assertEquals(PacketOpcodes.DeleteReliquarySetSchemeRsp, player.sent.getFirst().getOpcode());
             assertEquals(
                     43,
                     PacketHead.parseFrom(player.sent.getFirst().getHeader()).getClientSequenceId());
-            assertEquals(27096, player.sent.getLast().getOpcode());
+            assertEquals(PacketOpcodes.GetReliquarySetSchemeRsp, player.sent.getLast().getOpcode());
             var refresh = GetReliquarySetSchemeRsp.parseFrom(player.sent.getLast().getData());
             var row = refresh.getSetSchemeList(0);
             assertEquals(setId, row.getReliquarySetId());
@@ -444,9 +444,9 @@ final class ReliquaryTransactionTest {
             assertEquals(3, row.getCustomSchemeList(0).getSchemeId());
             assertEquals(1, row.getDefaultSchemeListCount());
 
-            system.handle(20354, delete);
+            system.handle(PacketOpcodes.DeleteReliquarySetSchemeReq, delete);
             assertEquals(1, player.saves);
-            assertEquals(27096, player.sent.getLast().getOpcode());
+            assertEquals(PacketOpcodes.GetReliquarySetSchemeRsp, player.sent.getLast().getOpcode());
         } finally {
             if (previous == null) sets.remove(setId);
             else sets.put(setId, previous);
@@ -463,7 +463,7 @@ final class ReliquaryTransactionTest {
         new ReliquarySystem(player, 41)
                 .handle(PacketOpcodes.GetReliquaryOfferingReq, request.build().toByteArray());
         var packet =
-                player.sent.stream().filter(p -> p.getOpcode() == 28301).findFirst().orElseThrow();
+                player.sent.stream().filter(p -> p.getOpcode() == 5894).findFirst().orElseThrow();
         assertNotNull(packet.getHeader());
         return GetReliquaryOfferingRsp.parseFrom(packet.getData());
     }
@@ -476,7 +476,7 @@ final class ReliquaryTransactionTest {
     void transmuterLoginCompletesGuideBeforeSendingOfferData() {
         ArtifactTransmuterSystem.sendLoginNotify(player);
         assertEquals(PacketOpcodes.ServerRedPointStateNotify, player.sent.get(0).getOpcode());
-        assertEquals(PacketOpcodes.ReliquaryOfferDataNotify, player.sent.get(1).getOpcode());
+        assertEquals(PacketOpcodes.GetReliquaryOfferPurchaseInfoNotify, player.sent.get(1).getOpcode());
     }
 
     @Test
@@ -670,7 +670,7 @@ final class ReliquaryTransactionTest {
                 .handle(PacketOpcodes.GetReliquaryPurchaseReq, request.build().toByteArray());
         var packet =
                 player.sent.stream()
-                        .filter(p -> p.getOpcode() == PacketOpcodes.ReliquaryOfferDefineRsp)
+                        .filter(p -> p.getOpcode() == PacketOpcodes.GetReliquaryPurchaseRsp)
                         .findFirst()
                         .orElseThrow();
         return GetReliquaryPurchaseRsp.parseFrom(packet.getData()).getRetcode();
@@ -714,13 +714,13 @@ final class ReliquaryTransactionTest {
                         .addReliquaryFilterStateMap(
                                 Uint32Pair.newBuilder().setKey(3).setValue(15002))
                         .build();
-        new ReliquarySystem(player, 0).handle(842, data.toByteArray());
+        new ReliquarySystem(player, 0).handle(8956, data.toByteArray());
         assertEquals(1, player.saves);
         var gson = new Gson();
         player.state = gson.fromJson(gson.toJson(player.state), ReliquaryState.class);
         player.sent.clear();
         new ReliquarySystem(player, 0).sendFilter();
-        assertEquals(6229, player.sent.get(0).getOpcode());
+        assertEquals(7031, player.sent.get(0).getOpcode());
         assertEquals(
                 data.getReliquaryFilterStateMapList(),
                 ReliquaryFilterStateNotify.parseFrom(player.sent.get(0).getData())

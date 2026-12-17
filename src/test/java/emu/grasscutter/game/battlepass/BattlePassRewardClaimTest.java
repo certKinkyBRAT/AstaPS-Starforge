@@ -150,7 +150,7 @@ class BattlePassRewardClaimTest {
                     new Gson()
                             .fromJson(
                                     """
-                                    {"id":40001,"scheduleId":6700,"addPoint":1200,"rewardId":888012,
+                                    {"id":40001,"scheduleId":7300,"addPoint":1200,"rewardId":888012,
                                      "triggerConfig":{"triggerType":"TRIGGER_ANY_RANK_LEVEL_RELIQUARY_UPGRADE_LEVEL","paramList":["5"]},
                                      "progress":30,"refreshType":"BATTLE_PASS_MISSION_REFRESH_SCHEDULE"}
                                     """,

@@ -72,7 +72,7 @@ public class EntityGadget extends EntityBaseGadget {
 
     /** SceneGadgetInfo field 27: where a curve-move gadget (the Snezhnaya trains) runs. */
     @Getter @Setter
-    private emu.grasscutter.net.proto.BMJNJLKCODGOuterClass.BMJNJLKCODG curveMoveInfo;
+    private emu.grasscutter.net.proto.VineManRunPlatformInfoOuterClass.VineManRunPlatformInfo curveMoveInfo;
 
     private volatile ConfigRouteRun configRouteRun;
 
@@ -1011,7 +1011,7 @@ public class EntityGadget extends EntityBaseGadget {
         }
 
         if (this.curveMoveInfo != null) {
-            gadgetInfo.setCFOMFPNHLJF(this.curveMoveInfo);
+            gadgetInfo.setVineManRunPlatform(this.curveMoveInfo);
         }
 
         entityInfo.setGadget(gadgetInfo);

@@ -21,8 +21,8 @@ import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.DungeonEntryInfoReqOuterClass.DungeonEntryInfoReq;
 import emu.grasscutter.net.proto.DungeonEntryInfoRspOuterClass.DungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.DungeonQuickOpenRsp._DungeonQuickOpenRsp;
-import emu.grasscutter.net.proto.DungeonQuickStartReqOuterClass.DungeonQuickStartReq;
-import emu.grasscutter.net.proto.DungeonQuickStartRspOuterClass.DungeonQuickStartRsp;
+import emu.grasscutter.net.proto.PlayerQuickEnterDungeonReqOuterClass.PlayerQuickEnterDungeonReq;
+import emu.grasscutter.net.proto.PlayerQuickEnterDungeonRspOuterClass.PlayerQuickEnterDungeonRsp;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoReqOuterClass.GetDailyDungeonEntryInfoReq;
 import emu.grasscutter.net.proto.GetDailyDungeonEntryInfoRspOuterClass.GetDailyDungeonEntryInfoRsp;
 import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
@@ -107,13 +107,13 @@ final class TrounceQuickChallengeTest {
             var header = PacketHead.newBuilder().setClientSequenceId(42).build().toByteArray();
             var request = new ByteArrayOutputStream();
             var encoded = CodedOutputStream.newInstance(request);
-            encoded.writeUInt32(13, configId);
+            encoded.writeUInt32(14, configId);
             encoded.flush();
             var quick = new HandlerDungeonQuickOpenReq();
             var start = new HandlerDungeonQuickStartReq();
             var startRequest = new ByteArrayOutputStream();
             var encodedStart = CodedOutputStream.newInstance(startRequest);
-            encodedStart.writeUInt32(8, easier);
+            encodedStart.writeUInt32(7, easier);
             encodedStart.flush();
 
             player.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, 39, false);
@@ -122,13 +122,13 @@ final class TrounceQuickChallengeTest {
             assertNotEquals(
                     0, _DungeonQuickOpenRsp.parseFrom(replies.getLast().getData()).getRetcode());
             var errorWire = UnknownFieldSet.parseFrom(replies.getLast().getData());
-            assertTrue(errorWire.hasField(4));
+            assertTrue(errorWire.hasField(7));
             assertTrue(world.transfers.isEmpty());
 
             player.setProperty(PlayerProperty.PROP_PLAYER_LEVEL, 40, false);
             assertTrue(quickAvailable(player, sceneId));
             start.handle(session, header, startRequest.toByteArray());
-            assertTrue(UnknownFieldSet.parseFrom(replies.getLast().getData()).hasField(3));
+            assertTrue(UnknownFieldSet.parseFrom(replies.getLast().getData()).hasField(1));
             assertTrue(world.transfers.isEmpty());
             assertFalse(TrounceQuickChallenge.canEnterSelectedTier(player, pointId, tooHigh));
             assertFalse(TrounceQuickChallenge.canEnterSelectedTier(player, pointId + 1, easier));
@@ -149,8 +149,8 @@ final class TrounceQuickChallengeTest {
             assertEquals(0, response.getRetcode());
             assertEquals(configId, response.getDungeonEntryConfigId());
             var wire = UnknownFieldSet.parseFrom(replies.getLast().getData());
-            assertEquals(List.of((long) configId), wire.getField(14).getVarintList());
-            assertFalse(wire.hasField(8));
+            assertEquals(List.of((long) configId), wire.getField(2).getVarintList());
+            assertFalse(wire.hasField(7));
             assertEquals(
                     42, PacketHead.parseFrom(replies.getLast().getHeader()).getClientSequenceId());
             assertTrue(world.transfers.isEmpty(), "opening the picker must not enter the arena");
@@ -172,15 +172,15 @@ final class TrounceQuickChallengeTest {
             start.handle(
                     session,
                     header,
-                    DungeonQuickStartReq.newBuilder().setDungeonId(tooHigh).build().toByteArray());
+                    PlayerQuickEnterDungeonReq.newBuilder().setDungeonId(tooHigh).build().toByteArray());
             assertNotEquals(
-                    0, DungeonQuickStartRsp.parseFrom(replies.getLast().getData()).getRetcode());
+                    0, PlayerQuickEnterDungeonRsp.parseFrom(replies.getLast().getData()).getRetcode());
             assertTrue(world.transfers.isEmpty());
 
             start.handle(session, header, startRequest.toByteArray());
             var startReply = replies.getLast();
-            assertEquals(PacketOpcodes.DungeonQuickStartRsp, startReply.getOpcode());
-            assertEquals(0, DungeonQuickStartRsp.parseFrom(startReply.getData()).getRetcode());
+            assertEquals(PacketOpcodes.PlayerQuickEnterDungeonRsp, startReply.getOpcode());
+            assertEquals(0, PlayerQuickEnterDungeonRsp.parseFrom(startReply.getData()).getRetcode());
             assertEquals(
                     List.of((long) easier),
                     UnknownFieldSet.parseFrom(startReply.getData()).getField(4).getVarintList());
@@ -204,6 +204,6 @@ final class TrounceQuickChallengeTest {
         var row = GetDailyDungeonEntryInfoRsp.parseFrom(
                         new PacketGetDailyDungeonEntryInfoRsp(player, sceneId).getData())
                 .getDailyDungeonInfoList(0);
-        return row.getFHAEFOBOCPA() && !row.getFKGGIKIPKOB() && !row.getIsQuickOpen();
+        return row.getIsOpen() && !row.getOONKFEGJOMM() && !row.getIsQuickOpen();
     }
 }

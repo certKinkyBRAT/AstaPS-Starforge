@@ -129,14 +129,14 @@ public final class TrainingGuide {
         // The guide ranks options, including ties. Translate ranks into the three client tiers.
         int rank = 0;
         for (var group : profile.weapons()) {
-            var tier = rank == 0 ? _GameplayRecommendationWeaponUsageRate.Value.High
-                    : rank <= 2 ? _GameplayRecommendationWeaponUsageRate.Value.Mid
-                    : _GameplayRecommendationWeaponUsageRate.Value.Low;
+            var tier = rank == 0 ? _GameplayRecommendationWeaponUsageRate._GameplayRecommendationWeaponUsageRate_HIGH
+                    : rank <= 2 ? _GameplayRecommendationWeaponUsageRate._GameplayRecommendationWeaponUsageRate_MID
+                    : _GameplayRecommendationWeaponUsageRate._GameplayRecommendationWeaponUsageRate_LOW;
             for (int weapon : group) {
                 var source = player.getInventory().getItemCountById(weapon) > 0
-                        ? _GameplayRecommendationWeaponSourceType.Value.InBag
-                        : forgeable.contains(weapon) ? _GameplayRecommendationWeaponSourceType.Value.CanForge
-                        : _GameplayRecommendationWeaponSourceType.Value.None;
+                        ? _GameplayRecommendationWeaponSourceType._GameplayRecommendationWeaponSourceType_IN_BAG
+                        : forgeable.contains(weapon) ? _GameplayRecommendationWeaponSourceType._GameplayRecommendationWeaponSourceType_CAN_FORGE
+                        : _GameplayRecommendationWeaponSourceType._GameplayRecommendationWeaponSourceType_NONE;
                 result.add(_GameplayRecommendationWeaponUseData.newBuilder().setUseWeaponId(weapon)
                         .setSource(source).setUsageRate(tier).build());
             }
