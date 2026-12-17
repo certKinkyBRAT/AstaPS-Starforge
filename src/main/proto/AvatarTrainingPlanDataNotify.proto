@@ -3,6 +3,7 @@ option java_package = "emu.grasscutter.net.proto";
 
 import "AvatarTrainingPlan.proto";
 
+// CmdId: 7441
 message AvatarTrainingPlanDataNotify {
-  repeated AvatarTrainingPlan plan_list = 12;
+  repeated AvatarTrainingPlan plan_list = 15;
 }

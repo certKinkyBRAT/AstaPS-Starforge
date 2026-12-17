@@ -31,22 +31,22 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>bool KCHPLNLPHEJ = 1;</code>
-     * @return The kCHPLNLPHEJ.
+     * <code>bool option_flag = 1;</code>
+     * @return The optionFlag.
      */
-    boolean getKCHPLNLPHEJ();
+    boolean getOptionFlag();
 
     /**
-     * <code>int32 retcode = 6;</code>
+     * <code>int32 retcode = 9;</code>
      * @return The retcode.
      */
     int getRetcode();
 
     /**
-     * <code>uint32 PMLCEACCJEE = 7;</code>
-     * @return The pMLCEACCJEE.
+     * <code>uint32 source_page = 2;</code>
+     * @return The sourcePage.
      */
-    int getPMLCEACCJEE();
+    int getSourcePage();
 
     /**
      * <code>uint32 reason = 8;</code>
@@ -55,25 +55,25 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     int getReason();
 
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp> 
         getResponsesList();
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp getResponses(int index);
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     int getResponsesCount();
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder> 
         getResponsesOrBuilderList();
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder getResponsesOrBuilder(
         int index);
@@ -86,7 +86,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
   }
   /**
    * <pre>
-   * MMKCGHINFFE
+   * CmdId: 9093
    * </pre>
    *
    * Protobuf type {@code GetGameplayRecommendationBatchRsp}
@@ -131,21 +131,21 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
               emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp.class, emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp.Builder.class);
     }
 
-    public static final int KCHPLNLPHEJ_FIELD_NUMBER = 1;
-    private boolean kCHPLNLPHEJ_ = false;
+    public static final int OPTION_FLAG_FIELD_NUMBER = 1;
+    private boolean optionFlag_ = false;
     /**
-     * <code>bool KCHPLNLPHEJ = 1;</code>
-     * @return The kCHPLNLPHEJ.
+     * <code>bool option_flag = 1;</code>
+     * @return The optionFlag.
      */
     @java.lang.Override
-    public boolean getKCHPLNLPHEJ() {
-      return kCHPLNLPHEJ_;
+    public boolean getOptionFlag() {
+      return optionFlag_;
     }
 
-    public static final int RETCODE_FIELD_NUMBER = 6;
+    public static final int RETCODE_FIELD_NUMBER = 9;
     private int retcode_ = 0;
     /**
-     * <code>int32 retcode = 6;</code>
+     * <code>int32 retcode = 9;</code>
      * @return The retcode.
      */
     @java.lang.Override
@@ -153,15 +153,15 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       return retcode_;
     }
 
-    public static final int PMLCEACCJEE_FIELD_NUMBER = 7;
-    private int pMLCEACCJEE_ = 0;
+    public static final int SOURCE_PAGE_FIELD_NUMBER = 2;
+    private int sourcePage_ = 0;
     /**
-     * <code>uint32 PMLCEACCJEE = 7;</code>
-     * @return The pMLCEACCJEE.
+     * <code>uint32 source_page = 2;</code>
+     * @return The sourcePage.
      */
     @java.lang.Override
-    public int getPMLCEACCJEE() {
-      return pMLCEACCJEE_;
+    public int getSourcePage() {
+      return sourcePage_;
     }
 
     public static final int REASON_FIELD_NUMBER = 8;
@@ -175,18 +175,18 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       return reason_;
     }
 
-    public static final int RESPONSES_FIELD_NUMBER = 9;
+    public static final int RESPONSES_FIELD_NUMBER = 6;
     @SuppressWarnings("serial")
     private java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp> responses_;
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     @java.lang.Override
     public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp> getResponsesList() {
       return responses_;
     }
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     @java.lang.Override
     public java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder> 
@@ -194,21 +194,21 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       return responses_;
     }
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     @java.lang.Override
     public int getResponsesCount() {
       return responses_.size();
     }
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp getResponses(int index) {
       return responses_.get(index);
     }
     /**
-     * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+     * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder getResponsesOrBuilder(
@@ -241,20 +241,20 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     @java.lang.Override
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
-      if (kCHPLNLPHEJ_ != false) {
-        output.writeBool(1, kCHPLNLPHEJ_);
+      if (optionFlag_ != false) {
+        output.writeBool(1, optionFlag_);
       }
-      if (retcode_ != 0) {
-        output.writeInt32(6, retcode_);
+      if (sourcePage_ != 0) {
+        output.writeUInt32(2, sourcePage_);
       }
-      if (pMLCEACCJEE_ != 0) {
-        output.writeUInt32(7, pMLCEACCJEE_);
+      for (int i = 0; i < responses_.size(); i++) {
+        output.writeMessage(6, responses_.get(i));
       }
       if (reason_ != 0) {
         output.writeUInt32(8, reason_);
       }
-      for (int i = 0; i < responses_.size(); i++) {
-        output.writeMessage(9, responses_.get(i));
+      if (retcode_ != 0) {
+        output.writeInt32(9, retcode_);
       }
       if (avatarId_ != 0) {
         output.writeUInt32(12, avatarId_);
@@ -263,21 +263,13 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     }
     private int computeSerializedSize_0() {
       int size = 0;
-      if (kCHPLNLPHEJ_ != false) {
+      if (optionFlag_ != false) {
         size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(1, kCHPLNLPHEJ_);
+          .computeBoolSize(1, optionFlag_);
       }
-      if (retcode_ != 0) {
+      if (sourcePage_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeInt32Size(6, retcode_);
-      }
-      if (pMLCEACCJEE_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(7, pMLCEACCJEE_);
-      }
-      if (reason_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(8, reason_);
+          .computeUInt32Size(2, sourcePage_);
       }
 
           {
@@ -288,6 +280,14 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
             }
             size += 1 * count;
           }
+      if (reason_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(8, reason_);
+      }
+      if (retcode_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeInt32Size(9, retcode_);
+      }
       if (avatarId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(12, avatarId_);
@@ -316,12 +316,12 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       }
       emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp other = (emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp) obj;
 
-      if (getKCHPLNLPHEJ()
-          != other.getKCHPLNLPHEJ()) return false;
+      if (getOptionFlag()
+          != other.getOptionFlag()) return false;
       if (getRetcode()
           != other.getRetcode()) return false;
-      if (getPMLCEACCJEE()
-          != other.getPMLCEACCJEE()) return false;
+      if (getSourcePage()
+          != other.getSourcePage()) return false;
       if (getReason()
           != other.getReason()) return false;
       if (!getResponsesList()
@@ -339,13 +339,13 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       }
       int hash = 41;
       hash = (19 * hash) + getDescriptor().hashCode();
-      hash = (37 * hash) + KCHPLNLPHEJ_FIELD_NUMBER;
+      hash = (37 * hash) + OPTION_FLAG_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-          getKCHPLNLPHEJ());
+          getOptionFlag());
       hash = (37 * hash) + RETCODE_FIELD_NUMBER;
       hash = (53 * hash) + getRetcode();
-      hash = (37 * hash) + PMLCEACCJEE_FIELD_NUMBER;
-      hash = (53 * hash) + getPMLCEACCJEE();
+      hash = (37 * hash) + SOURCE_PAGE_FIELD_NUMBER;
+      hash = (53 * hash) + getSourcePage();
       hash = (37 * hash) + REASON_FIELD_NUMBER;
       hash = (53 * hash) + getReason();
       if (getResponsesCount() > 0) {
@@ -453,7 +453,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     }
     /**
      * <pre>
-     * MMKCGHINFFE
+     * CmdId: 9093
      * </pre>
      *
      * Protobuf type {@code GetGameplayRecommendationBatchRsp}
@@ -489,9 +489,9 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       public Builder clear() {
         super.clear();
         bitField0_ = 0;
-        kCHPLNLPHEJ_ = false;
+        optionFlag_ = false;
         retcode_ = 0;
-        pMLCEACCJEE_ = 0;
+        sourcePage_ = 0;
         reason_ = 0;
         if (responsesBuilder_ == null) {
           responses_ = java.util.Collections.emptyList();
@@ -548,13 +548,13 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       private void buildPartial0(emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp result) {
         int from_bitField0_ = bitField0_;
         if (((from_bitField0_ & 0x00000001) != 0)) {
-          result.kCHPLNLPHEJ_ = kCHPLNLPHEJ_;
+          result.optionFlag_ = optionFlag_;
         }
         if (((from_bitField0_ & 0x00000002) != 0)) {
           result.retcode_ = retcode_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.pMLCEACCJEE_ = pMLCEACCJEE_;
+          result.sourcePage_ = sourcePage_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
           result.reason_ = reason_;
@@ -576,14 +576,14 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
 
       public Builder mergeFrom(emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp other) {
         if (other == emu.grasscutter.net.proto.GetGameplayRecommendationBatchRspOuterClass.GetGameplayRecommendationBatchRsp.getDefaultInstance()) return this;
-        if (other.getKCHPLNLPHEJ() != false) {
-          setKCHPLNLPHEJ(other.getKCHPLNLPHEJ());
+        if (other.getOptionFlag() != false) {
+          setOptionFlag(other.getOptionFlag());
         }
         if (other.getRetcode() != 0) {
           setRetcode(other.getRetcode());
         }
-        if (other.getPMLCEACCJEE() != 0) {
-          setPMLCEACCJEE(other.getPMLCEACCJEE());
+        if (other.getSourcePage() != 0) {
+          setSourcePage(other.getSourcePage());
         }
         if (other.getReason() != 0) {
           setReason(other.getReason());
@@ -642,26 +642,16 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
                 done = true;
                 break;
               case 8: {
-                kCHPLNLPHEJ_ = input.readBool();
+                optionFlag_ = input.readBool();
                 bitField0_ |= 0x00000001;
                 break;
               } // case 8
-              case 48: {
-                retcode_ = input.readInt32();
-                bitField0_ |= 0x00000002;
-                break;
-              } // case 48
-              case 56: {
-                pMLCEACCJEE_ = input.readUInt32();
+              case 16: {
+                sourcePage_ = input.readUInt32();
                 bitField0_ |= 0x00000004;
                 break;
-              } // case 56
-              case 64: {
-                reason_ = input.readUInt32();
-                bitField0_ |= 0x00000008;
-                break;
-              } // case 64
-              case 74: {
+              } // case 16
+              case 50: {
                 emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp m =
                     input.readMessage(
                         emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.parser(),
@@ -673,7 +663,17 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
                   responsesBuilder_.addMessage(m);
                 }
                 break;
-              } // case 74
+              } // case 50
+              case 64: {
+                reason_ = input.readUInt32();
+                bitField0_ |= 0x00000008;
+                break;
+              } // case 64
+              case 72: {
+                retcode_ = input.readInt32();
+                bitField0_ |= 0x00000002;
+                break;
+              } // case 72
               case 96: {
                 avatarId_ = input.readUInt32();
                 bitField0_ |= 0x00000020;
@@ -696,41 +696,41 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
       }
       private int bitField0_;
 
-      private boolean kCHPLNLPHEJ_ ;
+      private boolean optionFlag_ ;
       /**
-       * <code>bool KCHPLNLPHEJ = 1;</code>
-       * @return The kCHPLNLPHEJ.
+       * <code>bool option_flag = 1;</code>
+       * @return The optionFlag.
        */
       @java.lang.Override
-      public boolean getKCHPLNLPHEJ() {
-        return kCHPLNLPHEJ_;
+      public boolean getOptionFlag() {
+        return optionFlag_;
       }
       /**
-       * <code>bool KCHPLNLPHEJ = 1;</code>
-       * @param value The kCHPLNLPHEJ to set.
+       * <code>bool option_flag = 1;</code>
+       * @param value The optionFlag to set.
        * @return This builder for chaining.
        */
-      public Builder setKCHPLNLPHEJ(boolean value) {
+      public Builder setOptionFlag(boolean value) {
 
-        kCHPLNLPHEJ_ = value;
+        optionFlag_ = value;
         bitField0_ |= 0x00000001;
         onChanged();
         return this;
       }
       /**
-       * <code>bool KCHPLNLPHEJ = 1;</code>
+       * <code>bool option_flag = 1;</code>
        * @return This builder for chaining.
        */
-      public Builder clearKCHPLNLPHEJ() {
+      public Builder clearOptionFlag() {
         bitField0_ = (bitField0_ & ~0x00000001);
-        kCHPLNLPHEJ_ = false;
+        optionFlag_ = false;
         onChanged();
         return this;
       }
 
       private int retcode_ ;
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 9;</code>
        * @return The retcode.
        */
       @java.lang.Override
@@ -738,7 +738,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return retcode_;
       }
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 9;</code>
        * @param value The retcode to set.
        * @return This builder for chaining.
        */
@@ -750,7 +750,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>int32 retcode = 6;</code>
+       * <code>int32 retcode = 9;</code>
        * @return This builder for chaining.
        */
       public Builder clearRetcode() {
@@ -760,34 +760,34 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
 
-      private int pMLCEACCJEE_ ;
+      private int sourcePage_ ;
       /**
-       * <code>uint32 PMLCEACCJEE = 7;</code>
-       * @return The pMLCEACCJEE.
+       * <code>uint32 source_page = 2;</code>
+       * @return The sourcePage.
        */
       @java.lang.Override
-      public int getPMLCEACCJEE() {
-        return pMLCEACCJEE_;
+      public int getSourcePage() {
+        return sourcePage_;
       }
       /**
-       * <code>uint32 PMLCEACCJEE = 7;</code>
-       * @param value The pMLCEACCJEE to set.
+       * <code>uint32 source_page = 2;</code>
+       * @param value The sourcePage to set.
        * @return This builder for chaining.
        */
-      public Builder setPMLCEACCJEE(int value) {
+      public Builder setSourcePage(int value) {
 
-        pMLCEACCJEE_ = value;
+        sourcePage_ = value;
         bitField0_ |= 0x00000004;
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 PMLCEACCJEE = 7;</code>
+       * <code>uint32 source_page = 2;</code>
        * @return This builder for chaining.
        */
-      public Builder clearPMLCEACCJEE() {
+      public Builder clearSourcePage() {
         bitField0_ = (bitField0_ & ~0x00000004);
-        pMLCEACCJEE_ = 0;
+        sourcePage_ = 0;
         onChanged();
         return this;
       }
@@ -837,7 +837,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
           emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder> responsesBuilder_;
 
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp> getResponsesList() {
         if (responsesBuilder_ == null) {
@@ -847,7 +847,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public int getResponsesCount() {
         if (responsesBuilder_ == null) {
@@ -857,7 +857,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp getResponses(int index) {
         if (responsesBuilder_ == null) {
@@ -867,7 +867,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder setResponses(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp value) {
@@ -882,7 +882,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder setResponses(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder builderForValue) {
@@ -896,7 +896,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder addResponses(emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp value) {
         if (responsesBuilder_ == null) {
@@ -910,7 +910,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder addResponses(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp value) {
@@ -925,7 +925,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder addResponses(
           emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder builderForValue) {
@@ -939,7 +939,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder addResponses(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder builderForValue) {
@@ -953,7 +953,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder addAllResponses(
           java.lang.Iterable<? extends emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp> values) {
@@ -968,7 +968,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder clearResponses() {
         if (responsesBuilder_ == null) {
@@ -981,7 +981,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public Builder removeResponses(int index) {
         if (responsesBuilder_ == null) {
@@ -994,14 +994,14 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder getResponsesBuilder(
           int index) {
         return internalGetResponsesFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder getResponsesOrBuilder(
           int index) {
@@ -1011,7 +1011,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRspOrBuilder> 
            getResponsesOrBuilderList() {
@@ -1022,14 +1022,14 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder addResponsesBuilder() {
         return internalGetResponsesFieldBuilder().addBuilder(
             emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.getDefaultInstance());
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder addResponsesBuilder(
           int index) {
@@ -1037,7 +1037,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
             index, emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.getDefaultInstance());
       }
       /**
-       * <code>repeated .GetGameplayRecommendationRsp responses = 9;</code>
+       * <code>repeated .GetGameplayRecommendationRsp responses = 6;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.GetGameplayRecommendationRsp.Builder> 
            getResponsesBuilderList() {
@@ -1157,10 +1157,10 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     java.lang.String[] descriptorData = {
       "\n\'GetGameplayRecommendationBatchRsp.prot" +
       "o\032\"GetGameplayRecommendationRsp.proto\"\263\001" +
-      "\n!GetGameplayRecommendationBatchRsp\022\023\n\013K" +
-      "CHPLNLPHEJ\030\001 \001(\010\022\017\n\007retcode\030\006 \001(\005\022\023\n\013PML" +
-      "CEACCJEE\030\007 \001(\r\022\016\n\006reason\030\010 \001(\r\0220\n\trespon" +
-      "ses\030\t \003(\0132\035.GetGameplayRecommendationRsp" +
+      "\n!GetGameplayRecommendationBatchRsp\022\023\n\013o" +
+      "ption_flag\030\001 \001(\010\022\017\n\007retcode\030\t \001(\005\022\023\n\013sou" +
+      "rce_page\030\002 \001(\r\022\016\n\006reason\030\010 \001(\r\0220\n\trespon" +
+      "ses\030\006 \003(\0132\035.GetGameplayRecommendationRsp" +
       "\022\021\n\tavatar_id\030\014 \001(\rB\033\n\031emu.grasscutter.n" +
       "et.protob\006proto3"
     };
@@ -1174,7 +1174,7 @@ public final class GetGameplayRecommendationBatchRspOuterClass extends com.googl
     internal_static_GetGameplayRecommendationBatchRsp_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_GetGameplayRecommendationBatchRsp_descriptor,
-        new java.lang.String[] { "KCHPLNLPHEJ", "Retcode", "PMLCEACCJEE", "Reason", "Responses", "AvatarId", });
+        new java.lang.String[] { "OptionFlag", "Retcode", "SourcePage", "Reason", "Responses", "AvatarId", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.GetGameplayRecommendationRspOuterClass.getDescriptor();
   }

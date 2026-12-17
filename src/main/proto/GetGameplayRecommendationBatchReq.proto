@@ -3,11 +3,11 @@ option java_package = "emu.grasscutter.net.proto";
 
 import "GetGameplayRecommendationReq.proto";
 
-// HNCIKMFJNMH
+// CmdId: 1182
 message GetGameplayRecommendationBatchReq {
-  uint32 avatar_id = 1;
-  repeated GetGameplayRecommendationReq requests = 8;
-  uint32 reason = 11;
-  uint32 PMLCEACCJEE = 14;
-  bool KCHPLNLPHEJ = 15;
+  uint32 avatar_id = 5;
+  repeated GetGameplayRecommendationReq requests = 11;
+  uint32 reason = 13;
+  uint32 source_page = 12;
+  bool option_flag = 6;
 }

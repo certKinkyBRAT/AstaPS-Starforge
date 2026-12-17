@@ -31,56 +31,56 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>uint32 avatar_id = 1;</code>
+     * <code>uint32 avatar_id = 5;</code>
      * @return The avatarId.
      */
     int getAvatarId();
 
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq> 
         getRequestsList();
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq getRequests(int index);
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     int getRequestsCount();
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder> 
         getRequestsOrBuilderList();
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder getRequestsOrBuilder(
         int index);
 
     /**
-     * <code>uint32 reason = 11;</code>
+     * <code>uint32 reason = 13;</code>
      * @return The reason.
      */
     int getReason();
 
     /**
-     * <code>uint32 PMLCEACCJEE = 14;</code>
-     * @return The pMLCEACCJEE.
+     * <code>uint32 source_page = 12;</code>
+     * @return The sourcePage.
      */
-    int getPMLCEACCJEE();
+    int getSourcePage();
 
     /**
-     * <code>bool KCHPLNLPHEJ = 15;</code>
-     * @return The kCHPLNLPHEJ.
+     * <code>bool option_flag = 6;</code>
+     * @return The optionFlag.
      */
-    boolean getKCHPLNLPHEJ();
+    boolean getOptionFlag();
   }
   /**
    * <pre>
-   * HNCIKMFJNMH
+   * CmdId: 1182
    * </pre>
    *
    * Protobuf type {@code GetGameplayRecommendationBatchReq}
@@ -125,10 +125,10 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
               emu.grasscutter.net.proto.GetGameplayRecommendationBatchReqOuterClass.GetGameplayRecommendationBatchReq.class, emu.grasscutter.net.proto.GetGameplayRecommendationBatchReqOuterClass.GetGameplayRecommendationBatchReq.Builder.class);
     }
 
-    public static final int AVATAR_ID_FIELD_NUMBER = 1;
+    public static final int AVATAR_ID_FIELD_NUMBER = 5;
     private int avatarId_ = 0;
     /**
-     * <code>uint32 avatar_id = 1;</code>
+     * <code>uint32 avatar_id = 5;</code>
      * @return The avatarId.
      */
     @java.lang.Override
@@ -136,18 +136,18 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       return avatarId_;
     }
 
-    public static final int REQUESTS_FIELD_NUMBER = 8;
+    public static final int REQUESTS_FIELD_NUMBER = 11;
     @SuppressWarnings("serial")
     private java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq> requests_;
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     @java.lang.Override
     public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq> getRequestsList() {
       return requests_;
     }
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     @java.lang.Override
     public java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder> 
@@ -155,21 +155,21 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       return requests_;
     }
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     @java.lang.Override
     public int getRequestsCount() {
       return requests_.size();
     }
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq getRequests(int index) {
       return requests_.get(index);
     }
     /**
-     * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+     * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder getRequestsOrBuilder(
@@ -177,10 +177,10 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       return requests_.get(index);
     }
 
-    public static final int REASON_FIELD_NUMBER = 11;
+    public static final int REASON_FIELD_NUMBER = 13;
     private int reason_ = 0;
     /**
-     * <code>uint32 reason = 11;</code>
+     * <code>uint32 reason = 13;</code>
      * @return The reason.
      */
     @java.lang.Override
@@ -188,26 +188,26 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       return reason_;
     }
 
-    public static final int PMLCEACCJEE_FIELD_NUMBER = 14;
-    private int pMLCEACCJEE_ = 0;
+    public static final int SOURCE_PAGE_FIELD_NUMBER = 12;
+    private int sourcePage_ = 0;
     /**
-     * <code>uint32 PMLCEACCJEE = 14;</code>
-     * @return The pMLCEACCJEE.
+     * <code>uint32 source_page = 12;</code>
+     * @return The sourcePage.
      */
     @java.lang.Override
-    public int getPMLCEACCJEE() {
-      return pMLCEACCJEE_;
+    public int getSourcePage() {
+      return sourcePage_;
     }
 
-    public static final int KCHPLNLPHEJ_FIELD_NUMBER = 15;
-    private boolean kCHPLNLPHEJ_ = false;
+    public static final int OPTION_FLAG_FIELD_NUMBER = 6;
+    private boolean optionFlag_ = false;
     /**
-     * <code>bool KCHPLNLPHEJ = 15;</code>
-     * @return The kCHPLNLPHEJ.
+     * <code>bool option_flag = 6;</code>
+     * @return The optionFlag.
      */
     @java.lang.Override
-    public boolean getKCHPLNLPHEJ() {
-      return kCHPLNLPHEJ_;
+    public boolean getOptionFlag() {
+      return optionFlag_;
     }
 
     private byte memoizedIsInitialized = -1;
@@ -225,19 +225,19 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       if (avatarId_ != 0) {
-        output.writeUInt32(1, avatarId_);
+        output.writeUInt32(5, avatarId_);
+      }
+      if (optionFlag_ != false) {
+        output.writeBool(6, optionFlag_);
       }
       for (int i = 0; i < requests_.size(); i++) {
-        output.writeMessage(8, requests_.get(i));
+        output.writeMessage(11, requests_.get(i));
+      }
+      if (sourcePage_ != 0) {
+        output.writeUInt32(12, sourcePage_);
       }
       if (reason_ != 0) {
-        output.writeUInt32(11, reason_);
-      }
-      if (pMLCEACCJEE_ != 0) {
-        output.writeUInt32(14, pMLCEACCJEE_);
-      }
-      if (kCHPLNLPHEJ_ != false) {
-        output.writeBool(15, kCHPLNLPHEJ_);
+        output.writeUInt32(13, reason_);
       }
       getUnknownFields().writeTo(output);
     }
@@ -245,7 +245,11 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       int size = 0;
       if (avatarId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(1, avatarId_);
+          .computeUInt32Size(5, avatarId_);
+      }
+      if (optionFlag_ != false) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeBoolSize(6, optionFlag_);
       }
 
           {
@@ -256,17 +260,13 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
             }
             size += 1 * count;
           }
+      if (sourcePage_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(12, sourcePage_);
+      }
       if (reason_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(11, reason_);
-      }
-      if (pMLCEACCJEE_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(14, pMLCEACCJEE_);
-      }
-      if (kCHPLNLPHEJ_ != false) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeBoolSize(15, kCHPLNLPHEJ_);
+          .computeUInt32Size(13, reason_);
       }
       return size;
     }
@@ -298,10 +298,10 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
           .equals(other.getRequestsList())) return false;
       if (getReason()
           != other.getReason()) return false;
-      if (getPMLCEACCJEE()
-          != other.getPMLCEACCJEE()) return false;
-      if (getKCHPLNLPHEJ()
-          != other.getKCHPLNLPHEJ()) return false;
+      if (getSourcePage()
+          != other.getSourcePage()) return false;
+      if (getOptionFlag()
+          != other.getOptionFlag()) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
       return true;
     }
@@ -321,11 +321,11 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       }
       hash = (37 * hash) + REASON_FIELD_NUMBER;
       hash = (53 * hash) + getReason();
-      hash = (37 * hash) + PMLCEACCJEE_FIELD_NUMBER;
-      hash = (53 * hash) + getPMLCEACCJEE();
-      hash = (37 * hash) + KCHPLNLPHEJ_FIELD_NUMBER;
+      hash = (37 * hash) + SOURCE_PAGE_FIELD_NUMBER;
+      hash = (53 * hash) + getSourcePage();
+      hash = (37 * hash) + OPTION_FLAG_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
-          getKCHPLNLPHEJ());
+          getOptionFlag());
       hash = (29 * hash) + getUnknownFields().hashCode();
       memoizedHashCode = hash;
       return hash;
@@ -425,7 +425,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
     }
     /**
      * <pre>
-     * HNCIKMFJNMH
+     * CmdId: 1182
      * </pre>
      *
      * Protobuf type {@code GetGameplayRecommendationBatchReq}
@@ -470,8 +470,8 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
         bitField0_ = (bitField0_ & ~0x00000002);
         reason_ = 0;
-        pMLCEACCJEE_ = 0;
-        kCHPLNLPHEJ_ = false;
+        sourcePage_ = 0;
+        optionFlag_ = false;
         return this;
       }
 
@@ -525,10 +525,10 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
           result.reason_ = reason_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
-          result.pMLCEACCJEE_ = pMLCEACCJEE_;
+          result.sourcePage_ = sourcePage_;
         }
         if (((from_bitField0_ & 0x00000010) != 0)) {
-          result.kCHPLNLPHEJ_ = kCHPLNLPHEJ_;
+          result.optionFlag_ = optionFlag_;
         }
       }
 
@@ -576,11 +576,11 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         if (other.getReason() != 0) {
           setReason(other.getReason());
         }
-        if (other.getPMLCEACCJEE() != 0) {
-          setPMLCEACCJEE(other.getPMLCEACCJEE());
+        if (other.getSourcePage() != 0) {
+          setSourcePage(other.getSourcePage());
         }
-        if (other.getKCHPLNLPHEJ() != false) {
-          setKCHPLNLPHEJ(other.getKCHPLNLPHEJ());
+        if (other.getOptionFlag() != false) {
+          setOptionFlag(other.getOptionFlag());
         }
         this.mergeUnknownFields(other.getUnknownFields());
         onChanged();
@@ -606,12 +606,17 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
               case 0:
                 done = true;
                 break;
-              case 8: {
+              case 40: {
                 avatarId_ = input.readUInt32();
                 bitField0_ |= 0x00000001;
                 break;
-              } // case 8
-              case 66: {
+              } // case 40
+              case 48: {
+                optionFlag_ = input.readBool();
+                bitField0_ |= 0x00000010;
+                break;
+              } // case 48
+              case 90: {
                 emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq m =
                     input.readMessage(
                         emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.parser(),
@@ -623,22 +628,17 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
                   requestsBuilder_.addMessage(m);
                 }
                 break;
-              } // case 66
-              case 88: {
+              } // case 90
+              case 96: {
+                sourcePage_ = input.readUInt32();
+                bitField0_ |= 0x00000008;
+                break;
+              } // case 96
+              case 104: {
                 reason_ = input.readUInt32();
                 bitField0_ |= 0x00000004;
                 break;
-              } // case 88
-              case 112: {
-                pMLCEACCJEE_ = input.readUInt32();
-                bitField0_ |= 0x00000008;
-                break;
-              } // case 112
-              case 120: {
-                kCHPLNLPHEJ_ = input.readBool();
-                bitField0_ |= 0x00000010;
-                break;
-              } // case 120
+              } // case 104
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -658,7 +658,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
 
       private int avatarId_ ;
       /**
-       * <code>uint32 avatar_id = 1;</code>
+       * <code>uint32 avatar_id = 5;</code>
        * @return The avatarId.
        */
       @java.lang.Override
@@ -666,7 +666,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return avatarId_;
       }
       /**
-       * <code>uint32 avatar_id = 1;</code>
+       * <code>uint32 avatar_id = 5;</code>
        * @param value The avatarId to set.
        * @return This builder for chaining.
        */
@@ -678,7 +678,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>uint32 avatar_id = 1;</code>
+       * <code>uint32 avatar_id = 5;</code>
        * @return This builder for chaining.
        */
       public Builder clearAvatarId() {
@@ -701,7 +701,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
           emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder> requestsBuilder_;
 
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq> getRequestsList() {
         if (requestsBuilder_ == null) {
@@ -711,7 +711,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public int getRequestsCount() {
         if (requestsBuilder_ == null) {
@@ -721,7 +721,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq getRequests(int index) {
         if (requestsBuilder_ == null) {
@@ -731,7 +731,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder setRequests(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq value) {
@@ -746,7 +746,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder setRequests(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder builderForValue) {
@@ -760,7 +760,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder addRequests(emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq value) {
         if (requestsBuilder_ == null) {
@@ -774,7 +774,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder addRequests(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq value) {
@@ -789,7 +789,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder addRequests(
           emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder builderForValue) {
@@ -803,7 +803,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder addRequests(
           int index, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder builderForValue) {
@@ -817,7 +817,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder addAllRequests(
           java.lang.Iterable<? extends emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq> values) {
@@ -832,7 +832,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder clearRequests() {
         if (requestsBuilder_ == null) {
@@ -845,7 +845,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public Builder removeRequests(int index) {
         if (requestsBuilder_ == null) {
@@ -858,14 +858,14 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder getRequestsBuilder(
           int index) {
         return internalGetRequestsFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder getRequestsOrBuilder(
           int index) {
@@ -875,7 +875,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public java.util.List<? extends emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReqOrBuilder> 
            getRequestsOrBuilderList() {
@@ -886,14 +886,14 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         }
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder addRequestsBuilder() {
         return internalGetRequestsFieldBuilder().addBuilder(
             emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.getDefaultInstance());
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder addRequestsBuilder(
           int index) {
@@ -901,7 +901,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
             index, emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.getDefaultInstance());
       }
       /**
-       * <code>repeated .GetGameplayRecommendationReq requests = 8;</code>
+       * <code>repeated .GetGameplayRecommendationReq requests = 11;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.GetGameplayRecommendationReq.Builder> 
            getRequestsBuilderList() {
@@ -924,7 +924,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
 
       private int reason_ ;
       /**
-       * <code>uint32 reason = 11;</code>
+       * <code>uint32 reason = 13;</code>
        * @return The reason.
        */
       @java.lang.Override
@@ -932,7 +932,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return reason_;
       }
       /**
-       * <code>uint32 reason = 11;</code>
+       * <code>uint32 reason = 13;</code>
        * @param value The reason to set.
        * @return This builder for chaining.
        */
@@ -944,7 +944,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
       /**
-       * <code>uint32 reason = 11;</code>
+       * <code>uint32 reason = 13;</code>
        * @return This builder for chaining.
        */
       public Builder clearReason() {
@@ -954,66 +954,66 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
         return this;
       }
 
-      private int pMLCEACCJEE_ ;
+      private int sourcePage_ ;
       /**
-       * <code>uint32 PMLCEACCJEE = 14;</code>
-       * @return The pMLCEACCJEE.
+       * <code>uint32 source_page = 12;</code>
+       * @return The sourcePage.
        */
       @java.lang.Override
-      public int getPMLCEACCJEE() {
-        return pMLCEACCJEE_;
+      public int getSourcePage() {
+        return sourcePage_;
       }
       /**
-       * <code>uint32 PMLCEACCJEE = 14;</code>
-       * @param value The pMLCEACCJEE to set.
+       * <code>uint32 source_page = 12;</code>
+       * @param value The sourcePage to set.
        * @return This builder for chaining.
        */
-      public Builder setPMLCEACCJEE(int value) {
+      public Builder setSourcePage(int value) {
 
-        pMLCEACCJEE_ = value;
+        sourcePage_ = value;
         bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 PMLCEACCJEE = 14;</code>
+       * <code>uint32 source_page = 12;</code>
        * @return This builder for chaining.
        */
-      public Builder clearPMLCEACCJEE() {
+      public Builder clearSourcePage() {
         bitField0_ = (bitField0_ & ~0x00000008);
-        pMLCEACCJEE_ = 0;
+        sourcePage_ = 0;
         onChanged();
         return this;
       }
 
-      private boolean kCHPLNLPHEJ_ ;
+      private boolean optionFlag_ ;
       /**
-       * <code>bool KCHPLNLPHEJ = 15;</code>
-       * @return The kCHPLNLPHEJ.
+       * <code>bool option_flag = 6;</code>
+       * @return The optionFlag.
        */
       @java.lang.Override
-      public boolean getKCHPLNLPHEJ() {
-        return kCHPLNLPHEJ_;
+      public boolean getOptionFlag() {
+        return optionFlag_;
       }
       /**
-       * <code>bool KCHPLNLPHEJ = 15;</code>
-       * @param value The kCHPLNLPHEJ to set.
+       * <code>bool option_flag = 6;</code>
+       * @param value The optionFlag to set.
        * @return This builder for chaining.
        */
-      public Builder setKCHPLNLPHEJ(boolean value) {
+      public Builder setOptionFlag(boolean value) {
 
-        kCHPLNLPHEJ_ = value;
+        optionFlag_ = value;
         bitField0_ |= 0x00000010;
         onChanged();
         return this;
       }
       /**
-       * <code>bool KCHPLNLPHEJ = 15;</code>
+       * <code>bool option_flag = 6;</code>
        * @return This builder for chaining.
        */
-      public Builder clearKCHPLNLPHEJ() {
+      public Builder clearOptionFlag() {
         bitField0_ = (bitField0_ & ~0x00000010);
-        kCHPLNLPHEJ_ = false;
+        optionFlag_ = false;
         onChanged();
         return this;
       }
@@ -1086,9 +1086,9 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
       "\n\'GetGameplayRecommendationBatchReq.prot" +
       "o\032\"GetGameplayRecommendationReq.proto\"\241\001" +
       "\n!GetGameplayRecommendationBatchReq\022\021\n\ta" +
-      "vatar_id\030\001 \001(\r\022/\n\010requests\030\010 \003(\0132\035.GetGa" +
-      "meplayRecommendationReq\022\016\n\006reason\030\013 \001(\r\022" +
-      "\023\n\013PMLCEACCJEE\030\016 \001(\r\022\023\n\013KCHPLNLPHEJ\030\017 \001(" +
+      "vatar_id\030\005 \001(\r\022/\n\010requests\030\013 \003(\0132\035.GetGa" +
+      "meplayRecommendationReq\022\016\n\006reason\030\r \001(\r\022" +
+      "\023\n\013source_page\030\014 \001(\r\022\023\n\013option_flag\030\006 \001(" +
       "\010B\033\n\031emu.grasscutter.net.protob\006proto3"
     };
     descriptor = com.google.protobuf.Descriptors.FileDescriptor
@@ -1101,7 +1101,7 @@ public final class GetGameplayRecommendationBatchReqOuterClass extends com.googl
     internal_static_GetGameplayRecommendationBatchReq_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_GetGameplayRecommendationBatchReq_descriptor,
-        new java.lang.String[] { "AvatarId", "Requests", "Reason", "PMLCEACCJEE", "KCHPLNLPHEJ", });
+        new java.lang.String[] { "AvatarId", "Requests", "Reason", "SourcePage", "OptionFlag", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.GetGameplayRecommendationReqOuterClass.getDescriptor();
   }

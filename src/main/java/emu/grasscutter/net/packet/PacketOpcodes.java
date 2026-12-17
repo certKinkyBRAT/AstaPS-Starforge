@@ -2171,25 +2171,27 @@ public final class PacketOpcodes {
     public static final int WidgetDoBagRsp = 0;
     public static final int WorldPlayerReviveRsp = 0;
 
+    // Training Guide on 7.3.0
+    public static final int AddAvatarTrainingPlanReq = 23884;
+    public static final int AvatarTrainingPlanDataNotify = 7441;
+    public static final int GetGameplayRecommendationBatchReq = 1182;
+    public static final int GetGameplayRecommendationBatchRsp = 9093;
+    public static final int RemoveAvatarTrainingPlanReq = 5373;
+    public static final int SetAvatarTrainingPlanReq = 4539;
+
     // Starforge features without verified 7.3 command IDs. Never dispatch these on the wire.
     public static final int AcceptCityReputationRequestReq = -2001;
     public static final int AcceptCityReputationRequestRsp = -2002;
-    public static final int AddAvatarTrainingPlanReq = -2003;
-    public static final int AvatarTrainingPlanDataNotify = -2004;
     public static final int CancelCityReputationRequestReq = -2005;
     public static final int CancelCityReputationRequestRsp = -2006;
     public static final int DeleteReliquarySetSchemeReq = -2007;
     public static final int DeleteReliquarySetSchemeRsp = -2008;
     public static final int GetCityHuntingOfferReq = -2009;
-    public static final int GetGameplayRecommendationBatchReq = -2010;
-    public static final int GetGameplayRecommendationBatchRsp = -2011;
-    public static final int RemoveAvatarTrainingPlanReq = -2013;
     public static final int SavePartyPresetReq = -2014;
     public static final int SavePartyPresetRsp = -2015;
     public static final int ServerRedPointStateNotify = -2016;
     public static final int SetAutoLockReliquaryReq = -2017;
     public static final int SetAutoLockReliquaryRsp = -2018;
-    public static final int SetAvatarTrainingPlanReq = -2019;
     public static final int SetReliquaryLockGeneralOptionRsp = -2020;
     public static final int TakeDungeonEntryFirstPassRewardReq = -2021;
     public static final int TowerResultChoiceNotify = -2022;

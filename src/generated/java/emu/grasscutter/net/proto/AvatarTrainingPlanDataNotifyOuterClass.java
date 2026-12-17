@@ -31,30 +31,34 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
       com.google.protobuf.MessageOrBuilder {
 
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     java.util.List<emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan> 
         getPlanListList();
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan getPlanList(int index);
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     int getPlanListCount();
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     java.util.List<? extends emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> 
         getPlanListOrBuilderList();
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanListOrBuilder(
         int index);
   }
   /**
+   * <pre>
+   * CmdId: 7441
+   * </pre>
+   *
    * Protobuf type {@code AvatarTrainingPlanDataNotify}
    */
   public static final class AvatarTrainingPlanDataNotify extends
@@ -97,18 +101,18 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
               emu.grasscutter.net.proto.AvatarTrainingPlanDataNotifyOuterClass.AvatarTrainingPlanDataNotify.class, emu.grasscutter.net.proto.AvatarTrainingPlanDataNotifyOuterClass.AvatarTrainingPlanDataNotify.Builder.class);
     }
 
-    public static final int PLAN_LIST_FIELD_NUMBER = 12;
+    public static final int PLAN_LIST_FIELD_NUMBER = 15;
     @SuppressWarnings("serial")
     private java.util.List<emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan> planList_;
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     @java.lang.Override
     public java.util.List<emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan> getPlanListList() {
       return planList_;
     }
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     @java.lang.Override
     public java.util.List<? extends emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> 
@@ -116,21 +120,21 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
       return planList_;
     }
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     @java.lang.Override
     public int getPlanListCount() {
       return planList_.size();
     }
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan getPlanList(int index) {
       return planList_.get(index);
     }
     /**
-     * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+     * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
      */
     @java.lang.Override
     public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanListOrBuilder(
@@ -153,7 +157,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
     public void writeTo(com.google.protobuf.CodedOutputStream output)
                         throws java.io.IOException {
       for (int i = 0; i < planList_.size(); i++) {
-        output.writeMessage(12, planList_.get(i));
+        output.writeMessage(15, planList_.get(i));
       }
       getUnknownFields().writeTo(output);
     }
@@ -307,6 +311,10 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
       return builder;
     }
     /**
+     * <pre>
+     * CmdId: 7441
+     * </pre>
+     *
      * Protobuf type {@code AvatarTrainingPlanDataNotify}
      */
     public static final class Builder extends
@@ -457,7 +465,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
               case 0:
                 done = true;
                 break;
-              case 98: {
+              case 122: {
                 emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan m =
                     input.readMessage(
                         emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.parser(),
@@ -469,7 +477,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
                   planListBuilder_.addMessage(m);
                 }
                 break;
-              } // case 98
+              } // case 122
               default: {
                 if (!super.parseUnknownField(input, extensionRegistry, tag)) {
                   done = true; // was an endgroup tag
@@ -500,7 +508,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
           emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> planListBuilder_;
 
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan> getPlanListList() {
         if (planListBuilder_ == null) {
@@ -510,7 +518,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         }
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public int getPlanListCount() {
         if (planListBuilder_ == null) {
@@ -520,7 +528,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         }
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan getPlanList(int index) {
         if (planListBuilder_ == null) {
@@ -530,7 +538,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         }
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder setPlanList(
           int index, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan value) {
@@ -545,7 +553,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder setPlanList(
           int index, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder builderForValue) {
@@ -559,7 +567,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder addPlanList(emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan value) {
         if (planListBuilder_ == null) {
@@ -573,7 +581,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder addPlanList(
           int index, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan value) {
@@ -588,7 +596,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder addPlanList(
           emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder builderForValue) {
@@ -602,7 +610,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder addPlanList(
           int index, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder builderForValue) {
@@ -616,7 +624,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder addAllPlanList(
           java.lang.Iterable<? extends emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan> values) {
@@ -631,7 +639,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder clearPlanList() {
         if (planListBuilder_ == null) {
@@ -644,7 +652,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public Builder removePlanList(int index) {
         if (planListBuilder_ == null) {
@@ -657,14 +665,14 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         return this;
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder getPlanListBuilder(
           int index) {
         return internalGetPlanListFieldBuilder().getBuilder(index);
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder getPlanListOrBuilder(
           int index) {
@@ -674,7 +682,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         }
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public java.util.List<? extends emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlanOrBuilder> 
            getPlanListOrBuilderList() {
@@ -685,14 +693,14 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
         }
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder addPlanListBuilder() {
         return internalGetPlanListFieldBuilder().addBuilder(
             emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.getDefaultInstance());
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder addPlanListBuilder(
           int index) {
@@ -700,7 +708,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
             index, emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.getDefaultInstance());
       }
       /**
-       * <code>repeated .AvatarTrainingPlan plan_list = 12;</code>
+       * <code>repeated .AvatarTrainingPlan plan_list = 15;</code>
        */
       public java.util.List<emu.grasscutter.net.proto.AvatarTrainingPlanOuterClass.AvatarTrainingPlan.Builder> 
            getPlanListBuilderList() {
@@ -788,7 +796,7 @@ public final class AvatarTrainingPlanDataNotifyOuterClass extends com.google.pro
     java.lang.String[] descriptorData = {
       "\n\"AvatarTrainingPlanDataNotify.proto\032\030Av" +
       "atarTrainingPlan.proto\"F\n\034AvatarTraining" +
-      "PlanDataNotify\022&\n\tplan_list\030\014 \003(\0132\023.Avat" +
+      "PlanDataNotify\022&\n\tplan_list\030\017 \003(\0132\023.Avat" +
       "arTrainingPlanB\033\n\031emu.grasscutter.net.pr" +
       "otob\006proto3"
     };
