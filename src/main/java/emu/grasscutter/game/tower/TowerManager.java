@@ -18,6 +18,7 @@ import emu.grasscutter.game.systems.ReliquaryDustSystem;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
+import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.TowerCurLevelRecordOuterClass.TowerCurLevelRecord;
 import emu.grasscutter.net.proto.TowerTeamOuterClass.TowerTeam;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
@@ -76,8 +77,29 @@ public class TowerManager extends BasePlayerManager {
         boolean cleared =
                 GAME_OPTIONS.tower.skipEntranceFloors
                         || (lastEntrance != null && lastEntrance.getStarCount() >= 6);
-        player.sendPacket(
-                new PacketTowerBriefDataNotify(schedule.getScheduleId(), window, cleared));
+        int stars = 0, lastFloor = 0, lastChamber = 0;
+        if (records != null && getTowerData().lastScheduleId == schedule.getScheduleId()
+                && (getTowerData().lastRotationPeriod == 0
+                        || getTowerData().lastRotationPeriod == system.rotationPeriod(date))) {
+            // Entrance records are pre-filled and must not inflate the current rotation's stars.
+            for (int id : TowerSystem.getScheduleFloors(schedule)) {
+                var record = records.get(id);
+                var floor = GameData.getTowerFloorDataMap().get(id);
+                if (record == null || floor == null) continue;
+                int first = getFirstLevelId(id);
+                if (first <= 0) continue;
+                for (int i = 0; i < LEVELS_PER_FLOOR; i++) {
+                    if (!record.hasPassedLevel(first + i)) continue;
+                    stars += Math.clamp(record.getLevelStars(first + i), 0, STARS_PER_LEVEL);
+                    if (floor.getFloorIndex() >= lastFloor) {
+                        lastFloor = floor.getFloorIndex();
+                        lastChamber = i + 1;
+                    }
+                }
+            }
+        }
+        player.sendPacket(new PacketTowerBriefDataNotify(
+                schedule.getScheduleId(), window, cleared, lastFloor, lastChamber, stars));
     }
 
     private Scene clearedChamberScene;
@@ -124,6 +146,7 @@ public class TowerManager extends BasePlayerManager {
     }
 
     public Map<Integer, Integer> getSkipFloorGrantedRewards() {
+        if (getSkipFloorState() != 3) return Map.of();
         var rewards = getTowerData().skipFloorGrantedRewards;
         return rewards != null ? rewards : Map.of();
     }
@@ -554,19 +577,37 @@ public class TowerManager extends BasePlayerManager {
             }
         }
 
-        if (!granted.isEmpty()) {
-            var items = new ArrayList<emu.grasscutter.game.inventory.GameItem>();
-            granted.forEach((id, count) ->
-                    items.add(new emu.grasscutter.game.inventory.GameItem(id, count)));
-            player.getInventory()
-                    .addItems(items, emu.grasscutter.game.props.ActionReason.TowerSkipFloorReward);
-            data.skipFloorGrantedRewards = granted;
-            data.skipFloorState =
-                    3; // TAKEN_REWARD (chamber treasure already granted; star treasure still
-            // manual)
-        } else {
-            data.skipFloorState = 2; // HAS_REWARD
+        if (granted.isEmpty()) return;
+        data.skipFloorGrantedRewards = granted;
+        data.skipFloorState = 2;
+        // Keep the existing automatic claim. Only rejected batches need the manual button.
+        grantPendingSkipReward(data);
+    }
+
+    public synchronized Retcode claimSkipReward() {
+        getRecordMap(); // Expire an old rotation before looking at its pending items.
+        var result = grantPendingSkipReward(getTowerData());
+        if (result == Retcode.RET_SUCC) player.save();
+        return result;
+    }
+
+    private Retcode grantPendingSkipReward(TowerData data) {
+        if (data.skipFloorState == 3) return Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN;
+        var rewards = data.skipFloorGrantedRewards;
+        if (data.skipFloorState != 2 || rewards == null || rewards.isEmpty()) {
+            return Retcode.RET_TOWER_NO_SKIP_REWARD;
         }
+        var items = new ArrayList<GameItem>();
+        try {
+            rewards.forEach((id, count) -> items.addAll(InventoryGrantBuilder.create(
+                    GameData.getItemDataMap().get(id.intValue()), count, 1)));
+        } catch (IllegalArgumentException invalid) {
+            return Retcode.RET_FAIL;
+        }
+        var grant = player.getInventory().addItems(items, ActionReason.TowerSkipFloorReward);
+        if (!grant.allAccepted()) return Retcode.RET_ITEM_EXCEED_LIMIT;
+        data.skipFloorState = 3;
+        return Retcode.RET_SUCC;
     }
 
     private void fillFloorFullStars(Map<Integer, TowerLevelRecord> recordMap, int floorId) {
@@ -1294,6 +1335,7 @@ public class TowerManager extends BasePlayerManager {
                             getTowerData().abyssTempTeamIndex <= 0);
         }
         this.getTowerData().currentLevel++;
+        nextBriefUpdate = 0;
         getTowerData().chamberCheckpoint = hasNextLevel();
         getTowerData().selectedTowerBuffId = 0;
         // Next chamber always begins on the upper half / team 0.

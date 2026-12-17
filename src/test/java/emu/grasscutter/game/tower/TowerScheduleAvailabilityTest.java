@@ -27,6 +27,15 @@ import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketHandler;
+import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
+import emu.grasscutter.net.proto.TakeTowerSkipRewardRspOuterClass.TakeTowerSkipRewardRsp;
+import emu.grasscutter.net.proto.TowerBriefDataNotifyOuterClass.TowerBriefDataNotify;
+import emu.grasscutter.net.proto.TowerFinishLevelSettleRspOuterClass.TowerFinishLevelSettleRsp;
+import emu.grasscutter.net.proto.TowerUpdateRedPointReqOuterClass.TowerUpdateRedPointReq;
+import emu.grasscutter.net.proto.TowerUpdateRedPointRspOuterClass.TowerUpdateRedPointRsp;
+import emu.grasscutter.server.game.GameServerPacketHandler;
+import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.net.proto.DungeonSettleNotifyOuterClass.DungeonSettleNotify;
 import emu.grasscutter.net.proto.TowerCurLevelRecordChangeNotifyOuterClass.TowerCurLevelRecordChangeNotify;
 import emu.grasscutter.server.packet.send.PacketDungeonSettleNotify;
@@ -548,6 +557,107 @@ public final class TowerScheduleAvailabilityTest {
         assertEquals(2000 + floor, tower.getCurrentFloorId());
         assertEquals(3, record.getLevelStars(level));
         assertTrue(record.hasPassedLevel(level));
+    }
+
+    private static GameSession session(RecordingPlayer player) {
+        var session = new GameSession(null) {
+            @Override public void send(BasePacket packet) { player.packets.add(packet); }
+        };
+        session.setState(GameSession.SessionState.ACTIVE);
+        session.setPlayer(player);
+        return session;
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3})
+    void nativeResultChoiceAcknowledgesWithoutMovingOrPayingAgain(int chamber) throws Exception {
+        var player = inTower(9);
+        var session = session(player);
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        int level = tower.getCurrentLevelId();
+        byte[] header = PacketHead.newBuilder().setClientSequenceId(123).build().toByteArray();
+        byte[] retry = {0x40, 1}; // 7.3 restart field 8
+        router.handle(session, 7643, header, retry);
+        assertFalse(tower.isChamberRetry(false));
+        tower.notifyCurLevelRecordChangeWhenDone(3);
+        int saves = player.saves;
+        router.handle(session, 7643, header, retry);
+        var reply = player.packets.getLast();
+        assertEquals(9916, reply.getOpcode());
+        assertEquals(123, PacketHead.parseFrom(reply.getHeader()).getClientSequenceId());
+        assertEquals(0, TowerFinishLevelSettleRsp.parseFrom(reply.getData()).getRetcode());
+        assertTrue(tower.isChamberRetry(false));
+        router.handle(session, 7643, header, new byte[0]);
+        assertFalse(tower.isChamberRetry(false));
+        router.handle(session, 7643, header, retry);
+        assertEquals(chamber + 1, tower.getCurrentLevel());
+        assertEquals(saves, player.saves);
+        assertEquals(level, tower.prepareRequestedLevel(tower.isChamberRetry(false)).getId());
+        assertEquals(3, tower.getRecordMap().get(2009).getLevelStars(level));
+        tower.leaveChamber();
+        router.handle(session, 7643, header, retry);
+        assertFalse(tower.isChamberRetry(false));
+    }
+
+    @Test
+    void briefCountsOnlyCurrentRotationAndAcknowledgesRedPoint() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var records = tower.getRecordMap();
+        records.get(2009).setLevelStars(901, 3).setLevelStars(902, 2).setLevelStars(903, 3);
+        records.put(2010, new TowerLevelRecord(2010).setLevelStars(1001, 0));
+        tower.refreshScheduleBrief(System.currentTimeMillis());
+        var brief = TowerBriefDataNotify.parseFrom(player.packets.getLast().getData());
+        assertEquals(8, brief.getTotalStarNum());
+        assertEquals(10, brief.getLastFloorIndex());
+        assertEquals(1, brief.getLastLevelIndex());
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        router.handle(session(player), 2594, new byte[0],
+                TowerUpdateRedPointReq.newBuilder().setRedPoint(7).build().toByteArray());
+        var reply = player.packets.getLast();
+        assertEquals(2560, reply.getOpcode());
+        assertEquals(7, TowerUpdateRedPointRsp.parseFrom(reply.getData()).getRedPoint());
+    }
+
+    @Test
+    void skipButtonOnlyPaysPendingItemsOnceAfterCapacityReturns() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var session = session(player);
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        var data = player.getTowerData();
+        var paid = new java.util.ArrayList<GameItem>();
+        var owner = player;
+        isolate(GameData.getItemDataMap());
+        GameData.getItemDataMap().put(105005, JsonUtils.decode(
+                "{id:105005,itemType:'ITEM_MATERIAL'}", ItemData.class));
+        player.inventory = new Inventory(player) {
+            @Override public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
+                if (!owner.acceptRewards) return InventoryAddResult.rejected(
+                        items, InventoryAddResult.Status.CAPACITY_FULL);
+                paid.addAll(items);
+                return new InventoryAddResult(items.stream().map(i -> new InventoryAddResult.Entry(
+                        i.getItemId(), i.getCount(), i.getCount(), InventoryAddResult.Status.ADDED)).toList());
+            }
+        };
+        assertEquals(Retcode.RET_TOWER_NO_SKIP_REWARD, tower.claimSkipReward());
+        data.skipFloorState = 2;
+        data.skipFloorGrantedRewards = Map.of(105005, 2);
+        for (int status : List.of(617, 0, 1535)) {
+            player.packets.clear();
+            router.handle(session, 25502, new byte[0], new byte[0]);
+            assertEquals(25865, player.packets.getFirst().getOpcode());
+            var reply = TakeTowerSkipRewardRsp.parseFrom(player.packets.getFirst().getData());
+            assertEquals(status, reply.getRetcode());
+            assertEquals(status == 617, reply.getIsBagFull());
+            var menu = TowerAllDataRsp.parseFrom(player.packets.getLast().getData());
+            assertEquals(status == 617 ? 0 : 2, menu.getSkipFloorGrantedRewardItemMapOrDefault(105005, 0));
+            player.acceptRewards = true;
+        }
+        assertEquals(1, paid.size());
+        assertEquals(2, paid.getFirst().getCount());
     }
 
     @Test

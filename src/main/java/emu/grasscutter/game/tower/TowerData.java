@@ -37,7 +37,7 @@ public class TowerData {
     /** {@code TowerAllDataRsp._TowerSkipFloorState} ordinal for this period. */
     int skipFloorState;
 
-    /** Item id → count granted as skipped-floor chamber treasure (shown in TowerAllDataRsp). */
+    /** Skipped chamber items. Pending in state 2, shown as granted only in state 3. */
     Map<Integer, Integer> skipFloorGrantedRewards;
 
     @Transient int entryScene;
