@@ -1201,6 +1201,20 @@ public final class AbilityManager extends BasePlayerManager {
         if (ability != null) syncYoimiyaConstellations(ability, head.getInstancedAbilityId());
     }
 
+    static AbilityModifier resolveMetatronModifier(
+            AbilityData ability, AbilityMetaModifierChange change) {
+        var modifier = ability.modifierAt(change.getModifierLocalId());
+        // The 7.3 client attaches RandomAtk_Track at slot 19. The resource dump
+        // labels that slot Invincible. Only the tracking child carries this parent hash.
+        if ("Monster_Metatron_S01_StageControl".equals(ability.abilityName)
+                && change.getModifierLocalId() == 19
+                && change.getAttachedInstancedModifier().getAttachNameHash()
+                        == emu.grasscutter.utils.Utils.abilityHash("UNIQUE_Monster_Metatron_S01_RandomAtk")) {
+            return ability.modifiers.get("Monster_Metatron_S01_RandomAtk_Track");
+        }
+        return modifier;
+    }
+
     private void handleModifierChange(AbilityInvokeEntry invoke) throws Exception {
 
         var modChange = AbilityMetaModifierChange.parseFrom(invoke.getAbilityData());
@@ -1400,7 +1414,9 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                 }
             }
-            var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
+            var modifierData = entity instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                    ? resolveMetatronModifier(instancedAbilityData, modChange)
+                    : instancedAbilityData.modifierAt(modifierLocalId);
             if (modifierData == null) {
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
                         entity,
