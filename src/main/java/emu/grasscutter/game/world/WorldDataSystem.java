@@ -114,9 +114,9 @@ public class WorldDataSystem extends BaseGameSystem {
             var wavebinder =
                     emu.grasscutter.utils.JsonUtils.decode(
                             """
-                            {"id":104,"cityId":1,"monsterCategory":"Boss","groupIdList":[139000001],
+                            {"id":104,"cityId":1,"monsterCategory":"Boss","groupIdList":[%d],
                              "monsterIdList":[25134601],"mapMarkCreateType":"ExtraConditions"}
-                            """,
+                            """.formatted(WorldBossSpawnHelper.WAVEBINDER_GROUP),
                             InvestigationMonsterData.class);
             var entry = getInvestigationMonster(player, wavebinder);
             if (entry != null) results.add(entry);

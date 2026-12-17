@@ -226,6 +226,7 @@ final class BundledBossRewardsTest {
                         "legatus_golem", 113059,
                         "guardian_blade_of_drifting_snow", 113092,
                         "wavebinder", 113093,
+                        "chimeric_shellspinner", 113097,
                         "oceanid", 113012);
         for (var boss : materials.entrySet()) {
             for (int seed = 0; seed < 20; seed++) {
@@ -248,6 +249,8 @@ final class BundledBossRewardsTest {
                         Map.entry(133009050, "primal_watcher"),
                         Map.entry(133711054, "undying_replicant"),
                         Map.entry(133705121, "chimera_sky_roamer"),
+                        Map.entry(133719015, "wavebinder"),
+                        Map.entry(133720005, "chimeric_shellspinner"),
                         Map.entry(133116118, "solitary_suanni"),
                         Map.entry(133008657, "cryo_hypostasis"),
                         Map.entry(155005095, "bathysmal_vishap_herd"),

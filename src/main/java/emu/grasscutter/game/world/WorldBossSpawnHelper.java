@@ -90,7 +90,8 @@ public final class WorldBossSpawnHelper {
     private static final int KNUCKLE_DUCKLE_GROUP = 133607102;
     private static final int CHIMERIC_WINGED_LION_GROUP = 133705121;
     private static final int GUARDIAN_BLADE_GROUP = 133706025;
-    public static final int WAVEBINDER_GROUP = 139000001;
+    public static final int WAVEBINDER_GROUP = 133719015;
+    public static final int SHELLSPINNER_GROUP = 133720005;
     public static final int WAVEBINDER_INVESTIGATION = 104;
     public static final int WAVEBINDER_MAP_LAYER = 3801;
     private static final int ICEWIND_SUITE_GROUP = 133402002;
@@ -115,11 +116,15 @@ public final class WorldBossSpawnHelper {
                     new BossSpawnEntry(
                             WAVEBINDER_INVESTIGATION,
                             WAVEBINDER_GROUP,
-                            0,
+                            3719,
                             25134601,
                             8893.276f,
                             122.643f,
-                            3800.700f));
+                            3800.700f),
+                    // Surface marker relative to waypoint 2380. Use its arrival height until
+                    // the pack includes the arena script for group 133720005.
+                    new BossSpawnEntry(
+                            106, SHELLSPINNER_GROUP, 3720, 26311001, 8595.96f, 213.387f, 2861.73f));
     private static final int VISHAP_FLOWER_MONSTER_CONFIG = 95003;
     private static final int MIN_BOSS_INVESTIGATION_ID = 6;
     private static final int MIN_PATCH_BLOCK_ID = 3402;
@@ -622,9 +627,7 @@ public final class WorldBossSpawnHelper {
             spawnArenaBoss(scene, arena, true);
             return true;
         }
-        if (MISSING_WORLD_BOSSES.stream()
-                .anyMatch(entry -> entry.groupId == groupId && bossByGroupId.get(groupId) == entry))
-            return true;
+        if (usesFallbackSpawn(groupId)) return true;
         if (!usesScriptedEncounter(groupId)) return false;
         var scripts = scene.getScriptManager();
         var instance = scripts.getGroupInstanceById(groupId);
@@ -2657,7 +2660,7 @@ public final class WorldBossSpawnHelper {
                     }
                 }
                 if (var8 == null) {
-                    if (var6 != GUARDIAN_BLADE_GROUP) {
+                    if (MISSING_WORLD_BOSSES.stream().noneMatch(entry -> entry.groupId == var6)) {
                         Grasscutter.getLogger()
                                 .warn(
                                         "WorldBossSpawnHelper missing position for boss id={}"
@@ -2905,6 +2908,12 @@ public final class WorldBossSpawnHelper {
         }
         return new PatchedBossSpawn(
                 entry.investigationId, entry.groupId, entry.monsterId, entry.position);
+    }
+
+    static boolean usesFallbackSpawn(int groupId) {
+        ensureIndexBuilt();
+        var entry = bossByGroupId.get(groupId);
+        return entry != null && MISSING_WORLD_BOSSES.contains(entry);
     }
 
     private static void registerBossEntry(BossSpawnEntry var0) {

@@ -17,6 +17,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.InvestigationMonsterData;
 import emu.grasscutter.data.excels.RewardPreviewData;
+import emu.grasscutter.game.world.WorldBossSpawnHelper;
 import emu.grasscutter.utils.FileUtils;
 import emu.grasscutter.utils.JsonUtils;
 import java.io.IOException;
@@ -34,7 +35,8 @@ public final class BossChestDropTagResolver {
 
     public static String resolve(int groupId, int monsterId) {
         if (groupId == 133706025) return "guardian_blade_of_drifting_snow";
-        if (groupId == 139000001) return "wavebinder";
+        if (groupId == WorldBossSpawnHelper.WAVEBINDER_GROUP) return "wavebinder";
+        if (groupId == WorldBossSpawnHelper.SHELLSPINNER_GROUP) return "chimeric_shellspinner";
         BossChestDropTagResolver.ensureLoaded();
         String tag = DROP_TAG_BY_GROUP.get(groupId);
         if (tag != null) {
