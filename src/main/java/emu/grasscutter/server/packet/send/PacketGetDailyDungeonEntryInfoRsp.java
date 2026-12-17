@@ -6,6 +6,7 @@ import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.dungeon.DungeonEntryData;
 import emu.grasscutter.game.dungeons.TrounceQuickChallenge;
+import emu.grasscutter.game.dungeons.enums.DungunEntryType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.DailyDungeonEntryInfoOuterClass.DailyDungeonEntryInfo;
@@ -83,7 +84,11 @@ public class PacketGetDailyDungeonEntryInfoRsp extends BasePacket {
         }
 
         var dailyDungeons = new LinkedHashSet<DungeonData>();
-        if (pointData.getDungeonRandomList() != null) {
+        // Material entrances expose all rotations through PointData.updateDailyDungeon().
+        // Training Guide needs those same stage IDs to match each missing material.
+        boolean allWeek = data.getType() == DungunEntryType.DUNGEN_ENTRY_TYPE_WEAPON_PROMOTE
+                || data.getType() == DungunEntryType.DUNGEN_ENTRY_TYPE_AVATAR_TALENT;
+        if (!allWeek && pointData.getDungeonRandomList() != null) {
             for (int rotationId : pointData.getDungeonRandomList()) {
                 var rotation = GameData.getDailyDungeonDataMap().get(rotationId);
                 if (rotation != null) {

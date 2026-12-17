@@ -20,4 +20,6 @@ The guide's ranked skills and the three upgradeable talent slots serve different
 
 TrainingGuideTest replays a 7.3 menu request and checks the batch fields. TrainingPlansTest routes bookmark clicks and edits through the packet handlers and checks the snapshot bytes, the four-slot limit and the maximum World Level. Characters without ranked profiles use their normal attack, skill and burst from the active skill depot.
 
-For a client check, open Training Guide from Paimon, Character and the Handbook. Select a character with remaining upgrades and set a target for which materials are missing. Verify the domain appears on a day it is open. Confirm the plan remains after relogging and clears on removal. Check a Traveler element switch, tied weapon suggestions and a character with only one recommended talent.
+The Handbook lists every weapon ascension and talent book stage offered at each entrance every day. The recommended difficulty still depends on Adventure Rank. Each stage keeps its own reward preview and drops.
+
+For a client check, open Training Guide from Paimon, Character and the Handbook. Choose goals that require a weapon material and a talent book missing from inventory and normally scheduled for another weekday. Verify both domains appear and lead to the correct entrances. Confirm the plan remains after relogging and clears on removal. Check a Traveler element switch, tied weapon suggestions and a character with only one recommended talent.
