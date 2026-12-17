@@ -3,6 +3,7 @@ package emu.grasscutter.game.gacha;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.gson.Gson;
+import com.google.protobuf.UnknownFieldSet;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.excels.ItemData;
@@ -30,6 +31,35 @@ class ChronicledWishTest {
         account.setSessionKey("test");
         player.setAccount(account);
         return player;
+    }
+
+    @Test
+    void detailsAndHistoryUseThe73ClientButtonFields() throws Exception {
+        var system = new GachaSystem(null);
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        var template = system.getGachaBanners().get(6666);
+        for (int id : new int[] {0, 4149, 12517, 0}) {
+            path.changeWishItem(template, id);
+            var tab = system.toProto(player).getGachaInfoList(0);
+            var details = "/gacha/details?s=test&scheduleId=6666" + (id == 0 ? "" : "&item=" + id);
+            var history = "/gacha?s=test&gachaType=500";
+            assertTrue(tab.getGachaProbUrl().endsWith(details));
+            assertTrue(tab.getGachaRecordUrl().endsWith(history));
+
+            // Check the serialized button slots independently of the inferred protobuf names.
+            var fields = UnknownFieldSet.parseFrom(tab.toByteArray());
+            for (int field : new int[] {2, 540}) {
+                assertEquals(
+                        List.of(tab.getGachaProbUrlBytes()),
+                        fields.getField(field).getLengthDelimitedList());
+            }
+            for (int field : new int[] {4, 1171}) {
+                assertEquals(
+                        List.of(tab.getGachaRecordUrlBytes()),
+                        fields.getField(field).getLengthDelimitedList());
+            }
+        }
     }
 
     @Test

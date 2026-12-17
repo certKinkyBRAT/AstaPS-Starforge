@@ -37,16 +37,16 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     int getGachaTimesLimit();
 
     /**
-     * <code>string gacha_record_url = 2;</code>
-     * @return The gachaRecordUrl.
+     * <code>string gacha_prob_url = 2;</code>
+     * @return The gachaProbUrl.
      */
-    java.lang.String getGachaRecordUrl();
+    java.lang.String getGachaProbUrl();
     /**
-     * <code>string gacha_record_url = 2;</code>
-     * @return The bytes for gachaRecordUrl.
+     * <code>string gacha_prob_url = 2;</code>
+     * @return The bytes for gachaProbUrl.
      */
     com.google.protobuf.ByteString
-        getGachaRecordUrlBytes();
+        getGachaProbUrlBytes();
 
     /**
      * <code>uint32 cost_item_id = 3;</code>
@@ -55,16 +55,16 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     int getCostItemId();
 
     /**
-     * <code>string gacha_prob_url = 4;</code>
-     * @return The gachaProbUrl.
+     * <code>string gacha_record_url = 4;</code>
+     * @return The gachaRecordUrl.
      */
-    java.lang.String getGachaProbUrl();
+    java.lang.String getGachaRecordUrl();
     /**
-     * <code>string gacha_prob_url = 4;</code>
-     * @return The bytes for gachaProbUrl.
+     * <code>string gacha_record_url = 4;</code>
+     * @return The bytes for gachaRecordUrl.
      */
     com.google.protobuf.ByteString
-        getGachaProbUrlBytes();
+        getGachaRecordUrlBytes();
 
     /**
      * <code>uint32 left_gacha_times = 5;</code>
@@ -168,16 +168,16 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     int getDisplayUp4ItemList(int index);
 
     /**
-     * <code>string gacha_record_url_oversea = 540;</code>
-     * @return The gachaRecordUrlOversea.
+     * <code>string gacha_prob_url_oversea = 540;</code>
+     * @return The gachaProbUrlOversea.
      */
-    java.lang.String getGachaRecordUrlOversea();
+    java.lang.String getGachaProbUrlOversea();
     /**
-     * <code>string gacha_record_url_oversea = 540;</code>
-     * @return The bytes for gachaRecordUrlOversea.
+     * <code>string gacha_prob_url_oversea = 540;</code>
+     * @return The bytes for gachaProbUrlOversea.
      */
     com.google.protobuf.ByteString
-        getGachaRecordUrlOverseaBytes();
+        getGachaProbUrlOverseaBytes();
 
     /**
      * <code>uint32 cur_schedule_daily_gacha_times = 558;</code>
@@ -226,16 +226,16 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     int getDisplayUp5ItemList(int index);
 
     /**
-     * <code>string gacha_prob_url_oversea = 1171;</code>
-     * @return The gachaProbUrlOversea.
+     * <code>string gacha_record_url_oversea = 1171;</code>
+     * @return The gachaRecordUrlOversea.
      */
-    java.lang.String getGachaProbUrlOversea();
+    java.lang.String getGachaRecordUrlOversea();
     /**
-     * <code>string gacha_prob_url_oversea = 1171;</code>
-     * @return The bytes for gachaProbUrlOversea.
+     * <code>string gacha_record_url_oversea = 1171;</code>
+     * @return The bytes for gachaRecordUrlOversea.
      */
     com.google.protobuf.ByteString
-        getGachaProbUrlOverseaBytes();
+        getGachaRecordUrlOverseaBytes();
 
     /**
      * <code>uint32 wish_item_id = 1447;</code>
@@ -313,15 +313,15 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       super(builder);
     }
     private GachaInfo() {
-      gachaRecordUrl_ = "";
       gachaProbUrl_ = "";
+      gachaRecordUrl_ = "";
       gachaPrefabPath_ = "";
       gachaPreviewPrefabPath_ = "";
       displayUp4ItemList_ = emptyIntList();
-      gachaRecordUrlOversea_ = "";
+      gachaProbUrlOversea_ = "";
       wishItemIdList_ = emptyIntList();
       displayUp5ItemList_ = emptyIntList();
-      gachaProbUrlOversea_ = "";
+      gachaRecordUrlOversea_ = "";
       titleTextmap_ = "";
       gachaUpInfoList_ = java.util.Collections.emptyList();
     }
@@ -355,39 +355,39 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       return gachaTimesLimit_;
     }
 
-    public static final int GACHA_RECORD_URL_FIELD_NUMBER = 2;
+    public static final int GACHA_PROB_URL_FIELD_NUMBER = 2;
     @SuppressWarnings("serial")
-    private volatile java.lang.Object gachaRecordUrl_ = "";
+    private volatile java.lang.Object gachaProbUrl_ = "";
     /**
-     * <code>string gacha_record_url = 2;</code>
-     * @return The gachaRecordUrl.
+     * <code>string gacha_prob_url = 2;</code>
+     * @return The gachaProbUrl.
      */
     @java.lang.Override
-    public java.lang.String getGachaRecordUrl() {
-      java.lang.Object ref = gachaRecordUrl_;
+    public java.lang.String getGachaProbUrl() {
+      java.lang.Object ref = gachaProbUrl_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        gachaRecordUrl_ = s;
+        gachaProbUrl_ = s;
         return s;
       }
     }
     /**
-     * <code>string gacha_record_url = 2;</code>
-     * @return The bytes for gachaRecordUrl.
+     * <code>string gacha_prob_url = 2;</code>
+     * @return The bytes for gachaProbUrl.
      */
     @java.lang.Override
     public com.google.protobuf.ByteString
-        getGachaRecordUrlBytes() {
-      java.lang.Object ref = gachaRecordUrl_;
+        getGachaProbUrlBytes() {
+      java.lang.Object ref = gachaProbUrl_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        gachaRecordUrl_ = b;
+        gachaProbUrl_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -405,39 +405,39 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       return costItemId_;
     }
 
-    public static final int GACHA_PROB_URL_FIELD_NUMBER = 4;
+    public static final int GACHA_RECORD_URL_FIELD_NUMBER = 4;
     @SuppressWarnings("serial")
-    private volatile java.lang.Object gachaProbUrl_ = "";
+    private volatile java.lang.Object gachaRecordUrl_ = "";
     /**
-     * <code>string gacha_prob_url = 4;</code>
-     * @return The gachaProbUrl.
+     * <code>string gacha_record_url = 4;</code>
+     * @return The gachaRecordUrl.
      */
     @java.lang.Override
-    public java.lang.String getGachaProbUrl() {
-      java.lang.Object ref = gachaProbUrl_;
+    public java.lang.String getGachaRecordUrl() {
+      java.lang.Object ref = gachaRecordUrl_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        gachaProbUrl_ = s;
+        gachaRecordUrl_ = s;
         return s;
       }
     }
     /**
-     * <code>string gacha_prob_url = 4;</code>
-     * @return The bytes for gachaProbUrl.
+     * <code>string gacha_record_url = 4;</code>
+     * @return The bytes for gachaRecordUrl.
      */
     @java.lang.Override
     public com.google.protobuf.ByteString
-        getGachaProbUrlBytes() {
-      java.lang.Object ref = gachaProbUrl_;
+        getGachaRecordUrlBytes() {
+      java.lang.Object ref = gachaRecordUrl_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        gachaProbUrl_ = b;
+        gachaRecordUrl_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -662,39 +662,39 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     }
     private int displayUp4ItemListMemoizedSerializedSize = -1;
 
-    public static final int GACHA_RECORD_URL_OVERSEA_FIELD_NUMBER = 540;
+    public static final int GACHA_PROB_URL_OVERSEA_FIELD_NUMBER = 540;
     @SuppressWarnings("serial")
-    private volatile java.lang.Object gachaRecordUrlOversea_ = "";
+    private volatile java.lang.Object gachaProbUrlOversea_ = "";
     /**
-     * <code>string gacha_record_url_oversea = 540;</code>
-     * @return The gachaRecordUrlOversea.
+     * <code>string gacha_prob_url_oversea = 540;</code>
+     * @return The gachaProbUrlOversea.
      */
     @java.lang.Override
-    public java.lang.String getGachaRecordUrlOversea() {
-      java.lang.Object ref = gachaRecordUrlOversea_;
+    public java.lang.String getGachaProbUrlOversea() {
+      java.lang.Object ref = gachaProbUrlOversea_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        gachaRecordUrlOversea_ = s;
+        gachaProbUrlOversea_ = s;
         return s;
       }
     }
     /**
-     * <code>string gacha_record_url_oversea = 540;</code>
-     * @return The bytes for gachaRecordUrlOversea.
+     * <code>string gacha_prob_url_oversea = 540;</code>
+     * @return The bytes for gachaProbUrlOversea.
      */
     @java.lang.Override
     public com.google.protobuf.ByteString
-        getGachaRecordUrlOverseaBytes() {
-      java.lang.Object ref = gachaRecordUrlOversea_;
+        getGachaProbUrlOverseaBytes() {
+      java.lang.Object ref = gachaProbUrlOversea_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        gachaRecordUrlOversea_ = b;
+        gachaProbUrlOversea_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -783,39 +783,39 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     }
     private int displayUp5ItemListMemoizedSerializedSize = -1;
 
-    public static final int GACHA_PROB_URL_OVERSEA_FIELD_NUMBER = 1171;
+    public static final int GACHA_RECORD_URL_OVERSEA_FIELD_NUMBER = 1171;
     @SuppressWarnings("serial")
-    private volatile java.lang.Object gachaProbUrlOversea_ = "";
+    private volatile java.lang.Object gachaRecordUrlOversea_ = "";
     /**
-     * <code>string gacha_prob_url_oversea = 1171;</code>
-     * @return The gachaProbUrlOversea.
+     * <code>string gacha_record_url_oversea = 1171;</code>
+     * @return The gachaRecordUrlOversea.
      */
     @java.lang.Override
-    public java.lang.String getGachaProbUrlOversea() {
-      java.lang.Object ref = gachaProbUrlOversea_;
+    public java.lang.String getGachaRecordUrlOversea() {
+      java.lang.Object ref = gachaRecordUrlOversea_;
       if (ref instanceof java.lang.String) {
         return (java.lang.String) ref;
       } else {
         com.google.protobuf.ByteString bs = 
             (com.google.protobuf.ByteString) ref;
         java.lang.String s = bs.toStringUtf8();
-        gachaProbUrlOversea_ = s;
+        gachaRecordUrlOversea_ = s;
         return s;
       }
     }
     /**
-     * <code>string gacha_prob_url_oversea = 1171;</code>
-     * @return The bytes for gachaProbUrlOversea.
+     * <code>string gacha_record_url_oversea = 1171;</code>
+     * @return The bytes for gachaRecordUrlOversea.
      */
     @java.lang.Override
     public com.google.protobuf.ByteString
-        getGachaProbUrlOverseaBytes() {
-      java.lang.Object ref = gachaProbUrlOversea_;
+        getGachaRecordUrlOverseaBytes() {
+      java.lang.Object ref = gachaRecordUrlOversea_;
       if (ref instanceof java.lang.String) {
         com.google.protobuf.ByteString b = 
             com.google.protobuf.ByteString.copyFromUtf8(
                 (java.lang.String) ref);
-        gachaProbUrlOversea_ = b;
+        gachaRecordUrlOversea_ = b;
         return b;
       } else {
         return (com.google.protobuf.ByteString) ref;
@@ -953,14 +953,14 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       if (gachaTimesLimit_ != 0) {
         output.writeUInt32(1, gachaTimesLimit_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrl_)) {
-        com.google.protobuf.GeneratedMessage.writeString(output, 2, gachaRecordUrl_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrl_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 2, gachaProbUrl_);
       }
       if (costItemId_ != 0) {
         output.writeUInt32(3, costItemId_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrl_)) {
-        com.google.protobuf.GeneratedMessage.writeString(output, 4, gachaProbUrl_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrl_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 4, gachaRecordUrl_);
       }
       if (leftGachaTimes_ != 0) {
         output.writeUInt32(5, leftGachaTimes_);
@@ -1005,8 +1005,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       for (int i = 0; i < displayUp4ItemList_.size(); i++) {
         output.writeUInt32NoTag(displayUp4ItemList_.getInt(i));
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrlOversea_)) {
-        com.google.protobuf.GeneratedMessage.writeString(output, 540, gachaRecordUrlOversea_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrlOversea_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 540, gachaProbUrlOversea_);
       }
       if (curScheduleDailyGachaTimes_ != 0) {
         output.writeUInt32(558, curScheduleDailyGachaTimes_);
@@ -1028,8 +1028,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       for (int i = 0; i < displayUp5ItemList_.size(); i++) {
         output.writeUInt32NoTag(displayUp5ItemList_.getInt(i));
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrlOversea_)) {
-        com.google.protobuf.GeneratedMessage.writeString(output, 1171, gachaProbUrlOversea_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrlOversea_)) {
+        com.google.protobuf.GeneratedMessage.writeString(output, 1171, gachaRecordUrlOversea_);
       }
       if (wishItemId_ != 0) {
         output.writeUInt32(1447, wishItemId_);
@@ -1054,15 +1054,15 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(1, gachaTimesLimit_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrl_)) {
-        size += com.google.protobuf.GeneratedMessage.computeStringSize(2, gachaRecordUrl_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrl_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(2, gachaProbUrl_);
       }
       if (costItemId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
           .computeUInt32Size(3, costItemId_);
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrl_)) {
-        size += com.google.protobuf.GeneratedMessage.computeStringSize(4, gachaProbUrl_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrl_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(4, gachaRecordUrl_);
       }
       if (leftGachaTimes_ != 0) {
         size += com.google.protobuf.CodedOutputStream
@@ -1124,8 +1124,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         }
         displayUp4ItemListMemoizedSerializedSize = dataSize;
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrlOversea_)) {
-        size += com.google.protobuf.GeneratedMessage.computeStringSize(540, gachaRecordUrlOversea_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrlOversea_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(540, gachaProbUrlOversea_);
       }
       if (curScheduleDailyGachaTimes_ != 0) {
         size += com.google.protobuf.CodedOutputStream
@@ -1163,8 +1163,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         }
         displayUp5ItemListMemoizedSerializedSize = dataSize;
       }
-      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaProbUrlOversea_)) {
-        size += com.google.protobuf.GeneratedMessage.computeStringSize(1171, gachaProbUrlOversea_);
+      if (!com.google.protobuf.GeneratedMessage.isStringEmpty(gachaRecordUrlOversea_)) {
+        size += com.google.protobuf.GeneratedMessage.computeStringSize(1171, gachaRecordUrlOversea_);
       }
       if (wishItemId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
@@ -1216,12 +1216,12 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
 
       if (getGachaTimesLimit()
           != other.getGachaTimesLimit()) return false;
-      if (!getGachaRecordUrl()
-          .equals(other.getGachaRecordUrl())) return false;
-      if (getCostItemId()
-          != other.getCostItemId()) return false;
       if (!getGachaProbUrl()
           .equals(other.getGachaProbUrl())) return false;
+      if (getCostItemId()
+          != other.getCostItemId()) return false;
+      if (!getGachaRecordUrl()
+          .equals(other.getGachaRecordUrl())) return false;
       if (getLeftGachaTimes()
           != other.getLeftGachaTimes()) return false;
       if (getBeginTime()
@@ -1248,8 +1248,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           != other.getWishMaxProgress()) return false;
       if (!getDisplayUp4ItemListList()
           .equals(other.getDisplayUp4ItemListList())) return false;
-      if (!getGachaRecordUrlOversea()
-          .equals(other.getGachaRecordUrlOversea())) return false;
+      if (!getGachaProbUrlOversea()
+          .equals(other.getGachaProbUrlOversea())) return false;
       if (getCurScheduleDailyGachaTimes()
           != other.getCurScheduleDailyGachaTimes()) return false;
       if (getIsNewWish()
@@ -1258,8 +1258,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           .equals(other.getWishItemIdListList())) return false;
       if (!getDisplayUp5ItemListList()
           .equals(other.getDisplayUp5ItemListList())) return false;
-      if (!getGachaProbUrlOversea()
-          .equals(other.getGachaProbUrlOversea())) return false;
+      if (!getGachaRecordUrlOversea()
+          .equals(other.getGachaRecordUrlOversea())) return false;
       if (getWishItemId()
           != other.getWishItemId()) return false;
       if (getWishProgress()
@@ -1283,12 +1283,12 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       hash = (19 * hash) + getDescriptor().hashCode();
       hash = (37 * hash) + GACHA_TIMES_LIMIT_FIELD_NUMBER;
       hash = (53 * hash) + getGachaTimesLimit();
-      hash = (37 * hash) + GACHA_RECORD_URL_FIELD_NUMBER;
-      hash = (53 * hash) + getGachaRecordUrl().hashCode();
-      hash = (37 * hash) + COST_ITEM_ID_FIELD_NUMBER;
-      hash = (53 * hash) + getCostItemId();
       hash = (37 * hash) + GACHA_PROB_URL_FIELD_NUMBER;
       hash = (53 * hash) + getGachaProbUrl().hashCode();
+      hash = (37 * hash) + COST_ITEM_ID_FIELD_NUMBER;
+      hash = (53 * hash) + getCostItemId();
+      hash = (37 * hash) + GACHA_RECORD_URL_FIELD_NUMBER;
+      hash = (53 * hash) + getGachaRecordUrl().hashCode();
       hash = (37 * hash) + LEFT_GACHA_TIMES_FIELD_NUMBER;
       hash = (53 * hash) + getLeftGachaTimes();
       hash = (37 * hash) + BEGIN_TIME_FIELD_NUMBER;
@@ -1317,8 +1317,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         hash = (37 * hash) + DISPLAY_UP4_ITEM_LIST_FIELD_NUMBER;
         hash = (53 * hash) + getDisplayUp4ItemListList().hashCode();
       }
-      hash = (37 * hash) + GACHA_RECORD_URL_OVERSEA_FIELD_NUMBER;
-      hash = (53 * hash) + getGachaRecordUrlOversea().hashCode();
+      hash = (37 * hash) + GACHA_PROB_URL_OVERSEA_FIELD_NUMBER;
+      hash = (53 * hash) + getGachaProbUrlOversea().hashCode();
       hash = (37 * hash) + CUR_SCHEDULE_DAILY_GACHA_TIMES_FIELD_NUMBER;
       hash = (53 * hash) + getCurScheduleDailyGachaTimes();
       hash = (37 * hash) + IS_NEW_WISH_FIELD_NUMBER;
@@ -1332,8 +1332,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         hash = (37 * hash) + DISPLAY_UP5_ITEM_LIST_FIELD_NUMBER;
         hash = (53 * hash) + getDisplayUp5ItemListList().hashCode();
       }
-      hash = (37 * hash) + GACHA_PROB_URL_OVERSEA_FIELD_NUMBER;
-      hash = (53 * hash) + getGachaProbUrlOversea().hashCode();
+      hash = (37 * hash) + GACHA_RECORD_URL_OVERSEA_FIELD_NUMBER;
+      hash = (53 * hash) + getGachaRecordUrlOversea().hashCode();
       hash = (37 * hash) + WISH_ITEM_ID_FIELD_NUMBER;
       hash = (53 * hash) + getWishItemId();
       hash = (37 * hash) + WISH_PROGRESS_FIELD_NUMBER;
@@ -1479,9 +1479,9 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         super.clear();
         bitField0_ = 0;
         gachaTimesLimit_ = 0;
-        gachaRecordUrl_ = "";
-        costItemId_ = 0;
         gachaProbUrl_ = "";
+        costItemId_ = 0;
+        gachaRecordUrl_ = "";
         leftGachaTimes_ = 0;
         beginTime_ = 0;
         tenCostItemId_ = 0;
@@ -1495,12 +1495,12 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         scheduleId_ = 0;
         wishMaxProgress_ = 0;
         displayUp4ItemList_ = emptyIntList();
-        gachaRecordUrlOversea_ = "";
+        gachaProbUrlOversea_ = "";
         curScheduleDailyGachaTimes_ = 0;
         isNewWish_ = false;
         wishItemIdList_ = emptyIntList();
         displayUp5ItemList_ = emptyIntList();
-        gachaProbUrlOversea_ = "";
+        gachaRecordUrlOversea_ = "";
         wishItemId_ = 0;
         wishProgress_ = 0;
         titleTextmap_ = "";
@@ -1562,13 +1562,13 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           result.gachaTimesLimit_ = gachaTimesLimit_;
         }
         if (((from_bitField0_ & 0x00000002) != 0)) {
-          result.gachaRecordUrl_ = gachaRecordUrl_;
+          result.gachaProbUrl_ = gachaProbUrl_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
           result.costItemId_ = costItemId_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
-          result.gachaProbUrl_ = gachaProbUrl_;
+          result.gachaRecordUrl_ = gachaRecordUrl_;
         }
         if (((from_bitField0_ & 0x00000010) != 0)) {
           result.leftGachaTimes_ = leftGachaTimes_;
@@ -1611,7 +1611,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           result.displayUp4ItemList_ = displayUp4ItemList_;
         }
         if (((from_bitField0_ & 0x00020000) != 0)) {
-          result.gachaRecordUrlOversea_ = gachaRecordUrlOversea_;
+          result.gachaProbUrlOversea_ = gachaProbUrlOversea_;
         }
         if (((from_bitField0_ & 0x00040000) != 0)) {
           result.curScheduleDailyGachaTimes_ = curScheduleDailyGachaTimes_;
@@ -1628,7 +1628,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           result.displayUp5ItemList_ = displayUp5ItemList_;
         }
         if (((from_bitField0_ & 0x00400000) != 0)) {
-          result.gachaProbUrlOversea_ = gachaProbUrlOversea_;
+          result.gachaRecordUrlOversea_ = gachaRecordUrlOversea_;
         }
         if (((from_bitField0_ & 0x00800000) != 0)) {
           result.wishItemId_ = wishItemId_;
@@ -1659,16 +1659,16 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         if (other.getGachaTimesLimit() != 0) {
           setGachaTimesLimit(other.getGachaTimesLimit());
         }
-        if (!other.getGachaRecordUrl().isEmpty()) {
-          gachaRecordUrl_ = other.gachaRecordUrl_;
+        if (!other.getGachaProbUrl().isEmpty()) {
+          gachaProbUrl_ = other.gachaProbUrl_;
           bitField0_ |= 0x00000002;
           onChanged();
         }
         if (other.getCostItemId() != 0) {
           setCostItemId(other.getCostItemId());
         }
-        if (!other.getGachaProbUrl().isEmpty()) {
-          gachaProbUrl_ = other.gachaProbUrl_;
+        if (!other.getGachaRecordUrl().isEmpty()) {
+          gachaRecordUrl_ = other.gachaRecordUrl_;
           bitField0_ |= 0x00000008;
           onChanged();
         }
@@ -1723,8 +1723,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           }
           onChanged();
         }
-        if (!other.getGachaRecordUrlOversea().isEmpty()) {
-          gachaRecordUrlOversea_ = other.gachaRecordUrlOversea_;
+        if (!other.getGachaProbUrlOversea().isEmpty()) {
+          gachaProbUrlOversea_ = other.gachaProbUrlOversea_;
           bitField0_ |= 0x00020000;
           onChanged();
         }
@@ -1756,8 +1756,8 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
           }
           onChanged();
         }
-        if (!other.getGachaProbUrlOversea().isEmpty()) {
-          gachaProbUrlOversea_ = other.gachaProbUrlOversea_;
+        if (!other.getGachaRecordUrlOversea().isEmpty()) {
+          gachaRecordUrlOversea_ = other.gachaRecordUrlOversea_;
           bitField0_ |= 0x00400000;
           onChanged();
         }
@@ -1831,7 +1831,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
                 break;
               } // case 8
               case 18: {
-                gachaRecordUrl_ = input.readStringRequireUtf8();
+                gachaProbUrl_ = input.readStringRequireUtf8();
                 bitField0_ |= 0x00000002;
                 break;
               } // case 18
@@ -1841,7 +1841,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
                 break;
               } // case 24
               case 34: {
-                gachaProbUrl_ = input.readStringRequireUtf8();
+                gachaRecordUrl_ = input.readStringRequireUtf8();
                 bitField0_ |= 0x00000008;
                 break;
               } // case 34
@@ -1922,7 +1922,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
                 break;
               } // case 3778
               case 4322: {
-                gachaRecordUrlOversea_ = input.readStringRequireUtf8();
+                gachaProbUrlOversea_ = input.readStringRequireUtf8();
                 bitField0_ |= 0x00020000;
                 break;
               } // case 4322
@@ -1969,7 +1969,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
                 break;
               } // case 7850
               case 9370: {
-                gachaProbUrlOversea_ = input.readStringRequireUtf8();
+                gachaRecordUrlOversea_ = input.readStringRequireUtf8();
                 bitField0_ |= 0x00400000;
                 break;
               } // case 9370
@@ -2055,73 +2055,73 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         return this;
       }
 
-      private java.lang.Object gachaRecordUrl_ = "";
+      private java.lang.Object gachaProbUrl_ = "";
       /**
-       * <code>string gacha_record_url = 2;</code>
-       * @return The gachaRecordUrl.
+       * <code>string gacha_prob_url = 2;</code>
+       * @return The gachaProbUrl.
        */
-      public java.lang.String getGachaRecordUrl() {
-        java.lang.Object ref = gachaRecordUrl_;
+      public java.lang.String getGachaProbUrl() {
+        java.lang.Object ref = gachaProbUrl_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          gachaRecordUrl_ = s;
+          gachaProbUrl_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
         }
       }
       /**
-       * <code>string gacha_record_url = 2;</code>
-       * @return The bytes for gachaRecordUrl.
+       * <code>string gacha_prob_url = 2;</code>
+       * @return The bytes for gachaProbUrl.
        */
       public com.google.protobuf.ByteString
-          getGachaRecordUrlBytes() {
-        java.lang.Object ref = gachaRecordUrl_;
+          getGachaProbUrlBytes() {
+        java.lang.Object ref = gachaProbUrl_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          gachaRecordUrl_ = b;
+          gachaProbUrl_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
         }
       }
       /**
-       * <code>string gacha_record_url = 2;</code>
-       * @param value The gachaRecordUrl to set.
+       * <code>string gacha_prob_url = 2;</code>
+       * @param value The gachaProbUrl to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaRecordUrl(
+      public Builder setGachaProbUrl(
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
-        gachaRecordUrl_ = value;
+        gachaProbUrl_ = value;
         bitField0_ |= 0x00000002;
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_record_url = 2;</code>
+       * <code>string gacha_prob_url = 2;</code>
        * @return This builder for chaining.
        */
-      public Builder clearGachaRecordUrl() {
-        gachaRecordUrl_ = getDefaultInstance().getGachaRecordUrl();
+      public Builder clearGachaProbUrl() {
+        gachaProbUrl_ = getDefaultInstance().getGachaProbUrl();
         bitField0_ = (bitField0_ & ~0x00000002);
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_record_url = 2;</code>
-       * @param value The bytes for gachaRecordUrl to set.
+       * <code>string gacha_prob_url = 2;</code>
+       * @param value The bytes for gachaProbUrl to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaRecordUrlBytes(
+      public Builder setGachaProbUrlBytes(
           com.google.protobuf.ByteString value) {
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
-        gachaRecordUrl_ = value;
+        gachaProbUrl_ = value;
         bitField0_ |= 0x00000002;
         onChanged();
         return this;
@@ -2159,73 +2159,73 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         return this;
       }
 
-      private java.lang.Object gachaProbUrl_ = "";
+      private java.lang.Object gachaRecordUrl_ = "";
       /**
-       * <code>string gacha_prob_url = 4;</code>
-       * @return The gachaProbUrl.
+       * <code>string gacha_record_url = 4;</code>
+       * @return The gachaRecordUrl.
        */
-      public java.lang.String getGachaProbUrl() {
-        java.lang.Object ref = gachaProbUrl_;
+      public java.lang.String getGachaRecordUrl() {
+        java.lang.Object ref = gachaRecordUrl_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          gachaProbUrl_ = s;
+          gachaRecordUrl_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
         }
       }
       /**
-       * <code>string gacha_prob_url = 4;</code>
-       * @return The bytes for gachaProbUrl.
+       * <code>string gacha_record_url = 4;</code>
+       * @return The bytes for gachaRecordUrl.
        */
       public com.google.protobuf.ByteString
-          getGachaProbUrlBytes() {
-        java.lang.Object ref = gachaProbUrl_;
+          getGachaRecordUrlBytes() {
+        java.lang.Object ref = gachaRecordUrl_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          gachaProbUrl_ = b;
+          gachaRecordUrl_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
         }
       }
       /**
-       * <code>string gacha_prob_url = 4;</code>
-       * @param value The gachaProbUrl to set.
+       * <code>string gacha_record_url = 4;</code>
+       * @param value The gachaRecordUrl to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaProbUrl(
+      public Builder setGachaRecordUrl(
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
-        gachaProbUrl_ = value;
+        gachaRecordUrl_ = value;
         bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_prob_url = 4;</code>
+       * <code>string gacha_record_url = 4;</code>
        * @return This builder for chaining.
        */
-      public Builder clearGachaProbUrl() {
-        gachaProbUrl_ = getDefaultInstance().getGachaProbUrl();
+      public Builder clearGachaRecordUrl() {
+        gachaRecordUrl_ = getDefaultInstance().getGachaRecordUrl();
         bitField0_ = (bitField0_ & ~0x00000008);
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_prob_url = 4;</code>
-       * @param value The bytes for gachaProbUrl to set.
+       * <code>string gacha_record_url = 4;</code>
+       * @param value The bytes for gachaRecordUrl to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaProbUrlBytes(
+      public Builder setGachaRecordUrlBytes(
           com.google.protobuf.ByteString value) {
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
-        gachaProbUrl_ = value;
+        gachaRecordUrl_ = value;
         bitField0_ |= 0x00000008;
         onChanged();
         return this;
@@ -2779,73 +2779,73 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         return this;
       }
 
-      private java.lang.Object gachaRecordUrlOversea_ = "";
+      private java.lang.Object gachaProbUrlOversea_ = "";
       /**
-       * <code>string gacha_record_url_oversea = 540;</code>
-       * @return The gachaRecordUrlOversea.
+       * <code>string gacha_prob_url_oversea = 540;</code>
+       * @return The gachaProbUrlOversea.
        */
-      public java.lang.String getGachaRecordUrlOversea() {
-        java.lang.Object ref = gachaRecordUrlOversea_;
+      public java.lang.String getGachaProbUrlOversea() {
+        java.lang.Object ref = gachaProbUrlOversea_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          gachaRecordUrlOversea_ = s;
+          gachaProbUrlOversea_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
         }
       }
       /**
-       * <code>string gacha_record_url_oversea = 540;</code>
-       * @return The bytes for gachaRecordUrlOversea.
+       * <code>string gacha_prob_url_oversea = 540;</code>
+       * @return The bytes for gachaProbUrlOversea.
        */
       public com.google.protobuf.ByteString
-          getGachaRecordUrlOverseaBytes() {
-        java.lang.Object ref = gachaRecordUrlOversea_;
+          getGachaProbUrlOverseaBytes() {
+        java.lang.Object ref = gachaProbUrlOversea_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          gachaRecordUrlOversea_ = b;
+          gachaProbUrlOversea_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
         }
       }
       /**
-       * <code>string gacha_record_url_oversea = 540;</code>
-       * @param value The gachaRecordUrlOversea to set.
+       * <code>string gacha_prob_url_oversea = 540;</code>
+       * @param value The gachaProbUrlOversea to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaRecordUrlOversea(
+      public Builder setGachaProbUrlOversea(
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
-        gachaRecordUrlOversea_ = value;
+        gachaProbUrlOversea_ = value;
         bitField0_ |= 0x00020000;
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_record_url_oversea = 540;</code>
+       * <code>string gacha_prob_url_oversea = 540;</code>
        * @return This builder for chaining.
        */
-      public Builder clearGachaRecordUrlOversea() {
-        gachaRecordUrlOversea_ = getDefaultInstance().getGachaRecordUrlOversea();
+      public Builder clearGachaProbUrlOversea() {
+        gachaProbUrlOversea_ = getDefaultInstance().getGachaProbUrlOversea();
         bitField0_ = (bitField0_ & ~0x00020000);
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_record_url_oversea = 540;</code>
-       * @param value The bytes for gachaRecordUrlOversea to set.
+       * <code>string gacha_prob_url_oversea = 540;</code>
+       * @param value The bytes for gachaProbUrlOversea to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaRecordUrlOverseaBytes(
+      public Builder setGachaProbUrlOverseaBytes(
           com.google.protobuf.ByteString value) {
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
-        gachaRecordUrlOversea_ = value;
+        gachaProbUrlOversea_ = value;
         bitField0_ |= 0x00020000;
         onChanged();
         return this;
@@ -3083,73 +3083,73 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
         return this;
       }
 
-      private java.lang.Object gachaProbUrlOversea_ = "";
+      private java.lang.Object gachaRecordUrlOversea_ = "";
       /**
-       * <code>string gacha_prob_url_oversea = 1171;</code>
-       * @return The gachaProbUrlOversea.
+       * <code>string gacha_record_url_oversea = 1171;</code>
+       * @return The gachaRecordUrlOversea.
        */
-      public java.lang.String getGachaProbUrlOversea() {
-        java.lang.Object ref = gachaProbUrlOversea_;
+      public java.lang.String getGachaRecordUrlOversea() {
+        java.lang.Object ref = gachaRecordUrlOversea_;
         if (!(ref instanceof java.lang.String)) {
           com.google.protobuf.ByteString bs =
               (com.google.protobuf.ByteString) ref;
           java.lang.String s = bs.toStringUtf8();
-          gachaProbUrlOversea_ = s;
+          gachaRecordUrlOversea_ = s;
           return s;
         } else {
           return (java.lang.String) ref;
         }
       }
       /**
-       * <code>string gacha_prob_url_oversea = 1171;</code>
-       * @return The bytes for gachaProbUrlOversea.
+       * <code>string gacha_record_url_oversea = 1171;</code>
+       * @return The bytes for gachaRecordUrlOversea.
        */
       public com.google.protobuf.ByteString
-          getGachaProbUrlOverseaBytes() {
-        java.lang.Object ref = gachaProbUrlOversea_;
+          getGachaRecordUrlOverseaBytes() {
+        java.lang.Object ref = gachaRecordUrlOversea_;
         if (ref instanceof String) {
           com.google.protobuf.ByteString b = 
               com.google.protobuf.ByteString.copyFromUtf8(
                   (java.lang.String) ref);
-          gachaProbUrlOversea_ = b;
+          gachaRecordUrlOversea_ = b;
           return b;
         } else {
           return (com.google.protobuf.ByteString) ref;
         }
       }
       /**
-       * <code>string gacha_prob_url_oversea = 1171;</code>
-       * @param value The gachaProbUrlOversea to set.
+       * <code>string gacha_record_url_oversea = 1171;</code>
+       * @param value The gachaRecordUrlOversea to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaProbUrlOversea(
+      public Builder setGachaRecordUrlOversea(
           java.lang.String value) {
         java.util.Objects.requireNonNull(value);
-        gachaProbUrlOversea_ = value;
+        gachaRecordUrlOversea_ = value;
         bitField0_ |= 0x00400000;
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_prob_url_oversea = 1171;</code>
+       * <code>string gacha_record_url_oversea = 1171;</code>
        * @return This builder for chaining.
        */
-      public Builder clearGachaProbUrlOversea() {
-        gachaProbUrlOversea_ = getDefaultInstance().getGachaProbUrlOversea();
+      public Builder clearGachaRecordUrlOversea() {
+        gachaRecordUrlOversea_ = getDefaultInstance().getGachaRecordUrlOversea();
         bitField0_ = (bitField0_ & ~0x00400000);
         onChanged();
         return this;
       }
       /**
-       * <code>string gacha_prob_url_oversea = 1171;</code>
-       * @param value The bytes for gachaProbUrlOversea to set.
+       * <code>string gacha_record_url_oversea = 1171;</code>
+       * @param value The bytes for gachaRecordUrlOversea to set.
        * @return This builder for chaining.
        */
-      public Builder setGachaProbUrlOverseaBytes(
+      public Builder setGachaRecordUrlOverseaBytes(
           com.google.protobuf.ByteString value) {
         java.util.Objects.requireNonNull(value);
         checkByteStringIsUtf8(value);
-        gachaProbUrlOversea_ = value;
+        gachaRecordUrlOversea_ = value;
         bitField0_ |= 0x00400000;
         onChanged();
         return this;
@@ -3623,9 +3623,9 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
   static {
     java.lang.String[] descriptorData = {
       "\n\017GachaInfo.proto\032\021GachaUpInfo.proto\"\203\006\n" +
-      "\tGachaInfo\022\031\n\021gacha_times_limit\030\001 \001(\r\022\030\n" +
-      "\020gacha_record_url\030\002 \001(\t\022\024\n\014cost_item_id\030" +
-      "\003 \001(\r\022\026\n\016gacha_prob_url\030\004 \001(\t\022\030\n\020left_ga" +
+      "\tGachaInfo\022\031\n\021gacha_times_limit\030\001 \001(\r\022\026\n" +
+      "\016gacha_prob_url\030\002 \001(\t\022\024\n\014cost_item_id\030\003 " +
+      "\001(\r\022\030\n\020gacha_record_url\030\004 \001(\t\022\030\n\020left_ga" +
       "cha_times\030\005 \001(\r\022\022\n\nbegin_time\030\006 \001(\r\022\030\n\020t" +
       "en_cost_item_id\030\007 \001(\r\022\025\n\rgacha_sort_id\030\010" +
       " \001(\r\022\025\n\rcost_item_num\030\t \001(\r\022\031\n\021gacha_pre" +
@@ -3633,12 +3633,12 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
       "d_time\030\014 \001(\r\022!\n\031gacha_preview_prefab_pat" +
       "h\030\r \001(\t\022\031\n\021ten_cost_item_num\030\016 \001(\r\022\023\n\013sc" +
       "hedule_id\030\017 \001(\r\022\031\n\021wish_max_progress\030a \001" +
-      "(\r\022\036\n\025display_up4_item_list\030\330\003 \003(\r\022!\n\030ga" +
-      "cha_record_url_oversea\030\234\004 \001(\t\022\'\n\036cur_sch" +
-      "edule_daily_gacha_times\030\256\004 \001(\r\022\024\n\013is_new" +
-      "_wish\030\201\006 \001(\010\022\032\n\021wish_item_id_list\030\275\006 \003(\r" +
-      "\022\036\n\025display_up5_item_list\030\325\007 \003(\r\022\037\n\026gach" +
-      "a_prob_url_oversea\030\223\t \001(\t\022\025\n\014wish_item_i" +
+      "(\r\022\036\n\025display_up4_item_list\030\330\003 \003(\r\022\037\n\026ga" +
+      "cha_prob_url_oversea\030\234\004 \001(\t\022\'\n\036cur_sched" +
+      "ule_daily_gacha_times\030\256\004 \001(\r\022\024\n\013is_new_w" +
+      "ish\030\201\006 \001(\010\022\032\n\021wish_item_id_list\030\275\006 \003(\r\022\036" +
+      "\n\025display_up5_item_list\030\325\007 \003(\r\022!\n\030gacha_" +
+      "record_url_oversea\030\223\t \001(\t\022\025\n\014wish_item_i" +
       "d\030\247\013 \001(\r\022\026\n\rwish_progress\030\321\014 \001(\r\022\026\n\rtitl" +
       "e_textmap\030\255\r \001(\t\022)\n\022gacha_up_info_list\030\276" +
       "\r \003(\0132\014.GachaUpInfo\022\035\n\024is_wish_item_enab" +
@@ -3655,7 +3655,7 @@ public final class GachaInfoOuterClass extends com.google.protobuf.GeneratedFile
     internal_static_GachaInfo_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_GachaInfo_descriptor,
-        new java.lang.String[] { "GachaTimesLimit", "GachaRecordUrl", "CostItemId", "GachaProbUrl", "LeftGachaTimes", "BeginTime", "TenCostItemId", "GachaSortId", "CostItemNum", "GachaPrefabPath", "GachaType", "EndTime", "GachaPreviewPrefabPath", "TenCostItemNum", "ScheduleId", "WishMaxProgress", "DisplayUp4ItemList", "GachaRecordUrlOversea", "CurScheduleDailyGachaTimes", "IsNewWish", "WishItemIdList", "DisplayUp5ItemList", "GachaProbUrlOversea", "WishItemId", "WishProgress", "TitleTextmap", "GachaUpInfoList", "IsWishItemEnabled", });
+        new java.lang.String[] { "GachaTimesLimit", "GachaProbUrl", "CostItemId", "GachaRecordUrl", "LeftGachaTimes", "BeginTime", "TenCostItemId", "GachaSortId", "CostItemNum", "GachaPrefabPath", "GachaType", "EndTime", "GachaPreviewPrefabPath", "TenCostItemNum", "ScheduleId", "WishMaxProgress", "DisplayUp4ItemList", "GachaProbUrlOversea", "CurScheduleDailyGachaTimes", "IsNewWish", "WishItemIdList", "DisplayUp5ItemList", "GachaRecordUrlOversea", "WishItemId", "WishProgress", "TitleTextmap", "GachaUpInfoList", "IsWishItemEnabled", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.GachaUpInfoOuterClass.getDescriptor();
   }
