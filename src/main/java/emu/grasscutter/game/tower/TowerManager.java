@@ -89,18 +89,16 @@ public class TowerManager extends BasePlayerManager {
                 && (getTowerData().lastRotationPeriod == 0
                         || getTowerData().lastRotationPeriod == system.rotationPeriod(date))) {
             // Entrance records are pre-filled and must not inflate the current rotation's stars.
-            // The Handbook adds the corridor itself. Floor 10 is position 2 in this round.
-            var floors = TowerSystem.getScheduleFloors(schedule);
-            for (int pos = 0; pos < floors.size(); pos++) {
-                int id = floors.get(pos);
+            for (int id : TowerSystem.getScheduleFloors(schedule)) {
                 var record = records.get(id);
-                if (record == null) continue;
+                var floor = GameData.getTowerFloorDataMap().get(id);
+                if (record == null || floor == null) continue;
                 int first = getFirstLevelId(id);
                 if (first <= 0) continue;
                 for (int i = 0; i < LEVELS_PER_FLOOR; i++) {
                     if (!record.hasPassedLevel(first + i)) continue;
                     stars += Math.clamp(record.getLevelStars(first + i), 0, STARS_PER_LEVEL);
-                    lastFloor = pos + 1;
+                    lastFloor = floor.getFloorIndex();
                     lastChamber = i + 1;
                 }
             }

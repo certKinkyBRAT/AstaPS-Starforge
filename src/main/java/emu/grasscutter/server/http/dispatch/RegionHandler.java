@@ -577,7 +577,11 @@ public final class RegionHandler implements Router {
         // A downloaded hotfix contains official gate addresses. The game server must still point
         // to this deployment, while all resource/data version fields remain from the hotfix.
         regionInfo.setGateserverIp(getEffectiveGameAddress(ctx));
-        regionInfo.setBeyondVersionHighlightUrl(HighlightsPage.url(getEffectiveDispatchDomain(ctx)));
+        String highlights = HighlightsPage.url(getEffectiveDispatchDomain(ctx));
+        regionInfo.setBeyondVersionHighlightUrl(highlights);
+        // Windows passes an empty web entry to the SDK as an invalid URI. Keep an
+        // explicit handbook destination when the region already provides one.
+        if (regionInfo.getHandbookUrl().isBlank()) regionInfo.setHandbookUrl(highlights);
         if (configuredRegion != null) {
             regionInfo.setGateserverPort(baseQuery.getRegionInfo().getGateserverPort());
         }

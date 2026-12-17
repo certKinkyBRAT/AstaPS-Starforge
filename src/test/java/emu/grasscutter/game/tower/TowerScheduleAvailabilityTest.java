@@ -611,7 +611,7 @@ public final class TowerScheduleAvailabilityTest {
         tower.refreshScheduleBrief(System.currentTimeMillis());
         var brief = TowerBriefDataNotify.parseFrom(player.packets.getLast().getData());
         assertEquals(8, brief.getTotalStarNum());
-        assertEquals(2, brief.getLastFloorIndex());
+        assertEquals(10, brief.getLastFloorIndex());
         assertEquals(1, brief.getLastLevelIndex());
         var router = new GameServerPacketHandler(PacketHandler.class);
         router.handle(session(player), 2594, new byte[0],
@@ -687,7 +687,8 @@ public final class TowerScheduleAvailabilityTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
         "9,1,true,1,0", "9,2,true,1,0", "9,3,true,2,2010",
-        "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
+        "11,1,true,1,0", "11,2,true,1,0", "11,3,true,2,2012",
+        "12,1,true,1,0", "12,2,true,1,0", "12,3,true,0,0", "11,1,false,0,0"
     })
     void sendsOneNativeResultAndWaitsForThePlayer(
             int floor, int chamber, boolean won, int action, int nextFloor) throws Exception {
@@ -731,9 +732,9 @@ public final class TowerScheduleAvailabilityTest {
             // Check the wire tags independently of our generated getter names.
             var fields = com.google.protobuf.UnknownFieldSet.parseFrom(detail.toByteArray());
             assertEquals(nextFloor == 0 ? List.of() : List.of((long) nextFloor),
-                    fields.getField(9).getVarintList());
-            assertEquals(action == 0 ? List.of() : List.of((long) action),
                     fields.getField(8).getVarintList());
+            assertEquals(action == 0 ? List.of() : List.of((long) action),
+                    fields.getField(9).getVarintList());
             assertEquals(List.of(1, 2, 3), detail.getFinishedStarCondListList());
             assertEquals(chamber, tower.getChamberRecordForMenu().getCurLevelIndex());
         }
@@ -936,7 +937,7 @@ public final class TowerScheduleAvailabilityTest {
             tower.refreshScheduleBrief(System.currentTimeMillis());
             var start = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
             assertEquals(18, start.getTotalStarNum());
-            assertEquals(2, start.getLastFloorIndex());
+            assertEquals(10, start.getLastFloorIndex());
             assertEquals(3, start.getLastLevelIndex());
             assertEquals(46, tower.getRotation().scheduleId());
             assertEquals(data.cycleStartMillis + 86_400_000L, tower.getRotation().endsAt());
@@ -968,6 +969,34 @@ public final class TowerScheduleAvailabilityTest {
             assertEquals(11, tower.getSkipToFloorIndex());
             GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 47};
             assertNull(tower.getCurrentSchedule());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "0,10,3,18", "1,11,1,20", "2,11,2,23"
+    })
+    void handbookSeparatesAbsoluteFloorFromStars(
+            int clears, int floor, int chamber, int stars) throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {45};
+            var system = system(schedule("schedules"));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.packets = new java.util.ArrayList<>();
+            var tower = new TowerManager(owner);
+            var records = tower.getRecordMap();
+            if (clears > 0) records.get(2011).setLevelStars(1101, 2);
+            if (clears > 1) records.get(2011).setLevelStars(1102, 3);
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var wire = com.google.protobuf.UnknownFieldSet.parseFrom(owner.packets.getLast().getData());
+            assertEquals(List.of((long) floor), wire.getField(7).getVarintList());
+            assertEquals(List.of((long) chamber), wire.getField(1).getVarintList());
+            assertEquals(List.of((long) stars), wire.getField(6).getVarintList());
         } finally {
             GAME_OPTIONS.tower.orderedScheduleIds = original;
         }
@@ -1013,7 +1042,7 @@ public final class TowerScheduleAvailabilityTest {
             tower.refreshScheduleBrief(System.currentTimeMillis());
             var brief = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
             assertEquals(21, brief.getTotalStarNum());
-            assertEquals(3, brief.getLastFloorIndex());
+            assertEquals(11, brief.getLastFloorIndex());
         } finally {
             GAME_OPTIONS.tower.orderedScheduleIds = original;
         }
