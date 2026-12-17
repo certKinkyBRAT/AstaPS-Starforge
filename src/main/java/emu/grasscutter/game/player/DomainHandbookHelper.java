@@ -5,6 +5,8 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.dungeons.DungeonDiscovery;
+import emu.grasscutter.server.packet.send.PacketDungeonEntryToBeExploreNotify;
 import emu.grasscutter.server.packet.send.PacketGetSceneAreaRsp;
 import emu.grasscutter.server.packet.send.PacketSceneAreaUnlockNotify;
 import emu.grasscutter.server.packet.send.PacketScenePointUnlockNotify;
@@ -166,6 +168,14 @@ public final class DomainHandbookHelper {
                                     return;
                                 }
                                 syncToClient(online, "deferred");
+                                // Replay the point/config pair once after login, never on Handbook polls.
+                                if (online.getSceneId() == 3) {
+                                    for (var entry : DungeonDiscovery.pending(
+                                            online, 3, online.releasedDungeonEntrances(3))) {
+                                        online.sendPacket(new PacketDungeonEntryToBeExploreNotify(
+                                                entry.getDungeonEntryId(), 3, entry.getId()));
+                                    }
+                                }
                             } catch (InterruptedException ie) {
                                 Thread.currentThread().interrupt();
                             } catch (Throwable e) {

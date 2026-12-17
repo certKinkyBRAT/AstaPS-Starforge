@@ -2,6 +2,7 @@ package emu.grasscutter.server.packet.send;
 
 import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.dungeons.DungeonDiscovery;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.quest.NicoleHomework;
 import emu.grasscutter.net.packet.*;
@@ -64,7 +65,12 @@ public class PacketGetScenePointRsp extends BasePacket {
             if (pointId == 7) has7 = unlockedSet.contains(7);
         }
 
-        p.addAllGroupUnlimitPointList(player.releasedDungeonEntrances(sceneId));
+        var released = player.releasedDungeonEntrances(sceneId);
+        p.addAllGroupUnlimitPointList(released);
+        // An existing account may already meet the requirement when a new domain is added.
+        for (var entry : DungeonDiscovery.pending(player, sceneId, released)) {
+            p.addToBeExploreDungeonEntryList(entry.getDungeonEntryId());
+        }
         p.addAllLockedPointList(
                 player.getForceLockedScenePoints(sceneId).stream()
                         .filter(pointId -> !NicoleHomework.hasTemporaryChessPoint(player, sceneId, pointId))

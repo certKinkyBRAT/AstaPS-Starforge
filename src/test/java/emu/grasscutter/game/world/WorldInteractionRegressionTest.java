@@ -37,6 +37,8 @@ import emu.grasscutter.net.proto.BackMyWorldRspOuterClass.BackMyWorldRsp;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.GetDungeonEntryExploreConditionReqOuterClass.GetDungeonEntryExploreConditionReq;
 import emu.grasscutter.net.proto.GetDungeonEntryExploreConditionRspOuterClass.GetDungeonEntryExploreConditionRsp;
+import emu.grasscutter.net.proto.GetScenePointRspOuterClass.GetScenePointRsp;
+import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
 import emu.grasscutter.net.proto.MapMarkPointOuterClass.MapMarkPoint;
 import emu.grasscutter.net.proto.MarkMapReqOuterClass.MarkMapReq;
 import emu.grasscutter.net.proto.MarkMapReqOuterClass.MarkMapReq.Operation;
@@ -55,6 +57,7 @@ import emu.grasscutter.server.packet.recv.HandlerGetDungeonEntryExploreCondition
 import emu.grasscutter.server.packet.recv.HandlerPersonalSceneJumpReq;
 import emu.grasscutter.server.packet.recv.HandlerSceneTransToPointReq;
 import emu.grasscutter.server.packet.recv.HandlerSelectWorktopOptionReq;
+import emu.grasscutter.server.packet.send.PacketGetScenePointRsp;
 import emu.grasscutter.utils.JsonUtils;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
@@ -750,6 +753,51 @@ final class WorldInteractionRegressionTest {
         assertEquals(10f, world.transfers.getFirst().getTeleportTo().getX());
     }
 
+    private GetScenePointRsp mapPoints() throws Exception {
+        return GetScenePointRsp.parseFrom(new PacketGetScenePointRsp(host, SCENE).getData());
+    }
+
+    @Test
+    void winterBreachIsExplorableBeforeActivationOnAnExistingHighRankSave() throws Exception {
+        int point = 2364;
+        var entry = JsonUtils.decode("""
+                {id:41,sceneId:%d,dungeonEntryId:2364,isShowInAdvHandbook:true,
+                 condComb:'LOGIC_OR',NCPHMNJMPKB:[
+                   {type:'DUNGEON_ENTRY_CONDITION_LEVEL',param1:10},
+                   {type:'DUNGEON_ENTRY_CONDITION_QUEST',param1:35802}]}
+                """.formatted(SCENE), DungeonEntryData.class);
+        replace(GameData.getDungeonEntryDataMap(), 41, entry);
+        replace(GameData.getScenePointsPerScene(), SCENE, List.of(point));
+        replace(GameData.getScenePointEntryMap(), (SCENE << 16) + point,
+                new ScenePointEntry(SCENE, JsonUtils.decode(
+                        "{id:2364,$type:'DungeonEntry',dungeonIds:[4719,4720,4721,4722]}",
+                        PointData.class)));
+        host.level = 9;
+        assertTrue(mapPoints().getToBeExploreDungeonEntryListList().isEmpty());
+        for (int rank : List.of(10, 58)) {
+            host.level = rank;
+            var map = mapPoints();
+            assertEquals(List.of(point), map.getToBeExploreDungeonEntryListList());
+            assertFalse(map.getUnlockedPointListList().contains(point));
+            assertFalse(host.getUnlockedScenePoints(SCENE).contains(point));
+            assertTrue(host.getPendingTransPointRewards(SCENE).isEmpty());
+        }
+        host.getForceLockedScenePoints(SCENE).add(point);
+        assertTrue(mapPoints().getToBeExploreDungeonEntryListList().isEmpty());
+        host.getForceLockedScenePoints(SCENE).remove(point);
+        host.getScenePointVisibility(SCENE).put(point, false);
+        assertTrue(mapPoints().getToBeExploreDungeonEntryListList().isEmpty());
+        host.getScenePointVisibility(SCENE).remove(point);
+        host.getUnlockedScenePoints(SCENE).add(point);
+        assertTrue(mapPoints().getToBeExploreDungeonEntryListList().isEmpty());
+        assertTrue(mapPoints().getUnlockedPointListList().contains(point));
+        host.getUnlockedScenePoints(SCENE).remove(point);
+        replace(GameData.getScenePointEntryMap(), (SCENE << 16) + point,
+                new ScenePointEntry(SCENE, JsonUtils.decode(
+                        "{id:2364,$type:'DungeonEntry',groupLimit:true}", PointData.class)));
+        assertTrue(mapPoints().getToBeExploreDungeonEntryListList().isEmpty());
+    }
+
     @Test
     void dungeonDiscoveryHonorsTheOriginalRankOrQuestConditions() throws Exception {
         int entryId = 991745;
@@ -805,7 +853,13 @@ final class WorldInteractionRegressionTest {
 
         host.level = 10;
         completedQuest.setState(QuestState.QUEST_STATE_UNFINISHED);
-        handler.handle(session, new byte[0], req.build().toByteArray());
+        var header = PacketHead.newBuilder().setClientSequenceId(123).build().toByteArray();
+        handler.handle(session, header, req.build().toByteArray());
+        assertEquals(PacketOpcodes.GetDungeonEntryExploreConditionRsp, session.previous.getOpcode());
+        assertEquals(123, PacketHead.parseFrom(session.previous.getHeader()).getClientSequenceId());
+        var allowed = GetDungeonEntryExploreConditionRsp.parseFrom(session.previous.getData());
+        assertEquals(0, allowed.getRetcode());
+        assertFalse(allowed.hasDungeonEntryCond());
         assertEquals(PacketOpcodes.DungeonEntryToBeExploreNotify, session.last.getOpcode());
 
         handler.handle(
@@ -995,6 +1049,7 @@ final class WorldInteractionRegressionTest {
 
     private static class RecordingSession extends GameSession {
         final Player player;
+        BasePacket previous;
         BasePacket last;
 
         RecordingSession(Player player) {
@@ -1009,6 +1064,7 @@ final class WorldInteractionRegressionTest {
 
         @Override
         public void send(BasePacket packet) {
+            previous = last;
             last = packet;
         }
     }
