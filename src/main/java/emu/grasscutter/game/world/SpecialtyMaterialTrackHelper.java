@@ -17,7 +17,9 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.MapMarkFromTypeOuterClass.MapMarkFromType;
 import emu.grasscutter.net.proto.MapMarkPointTypeOuterClass.MapMarkPointType;
-import emu.grasscutter.net.proto.TrackGatherMaterialRspOuterClass.TrackGatherMaterialRsp;
+import emu.grasscutter.net.proto.GatherGroupArea._GatherGroupArea;
+import emu.grasscutter.net.proto.TrackGatherGroupRefreshNotify._TrackGatherGroupRefreshNotify;
+import emu.grasscutter.net.proto.VectorPlaneOuterClass.VectorPlane;
 import emu.grasscutter.server.packet.send.PacketMarkMapRsp;
 import emu.grasscutter.server.packet.send.PacketOneoffGatherPointDetectorDataNotify;
 import emu.grasscutter.utils.FileUtils;
@@ -85,7 +87,11 @@ public final class SpecialtyMaterialTrackHelper {
     private static final String LEGACY_PREFIX = "mat:";
     private static volatile Map<Integer, List<CollectionPoint>> byItemId;
 
-    record CollectionPoint(int sceneId, int groupId, int configId, Position position) {
+    record CollectionPoint(int sceneId, int groupId, int configId, Position position, int groundLayer) {
+        CollectionPoint(int sceneId, int groupId, int configId, Position position) {
+            this(sceneId, groupId, configId, position, -1);
+        }
+
         PointLocation location() {
             return new PointLocation(
                     sceneId,
@@ -156,26 +162,27 @@ public final class SpecialtyMaterialTrackHelper {
                         request.source(),
                         byItemId.getOrDefault(request.itemId(), List.of()),
                         point -> point.isAvailable(player));
-        var packet = new BasePacket(PacketOpcodes.TrackGatherMaterialRsp);
+        var packet = new BasePacket(PacketOpcodes._TrackGatherGroupRefreshNotify);
         packet.setData(response);
         player.sendPacket(packet);
         Grasscutter.getLogger()
                 .debug(
                         "Go Collect material {} returned {} collection circles",
                         request.itemId(),
-                        response.getCirclesCount());
+                        response.getGatherGroupAreaListCount());
     }
 
-    static TrackGatherMaterialRsp collectionResponse(
+    static _TrackGatherGroupRefreshNotify collectionResponse(
             int itemId,
             String source,
             List<CollectionPoint> points,
             Predicate<CollectionPoint> isAvailable) {
-        var response = TrackGatherMaterialRsp.newBuilder().setMaterialId(itemId).setSource(source);
-        for (int i = 0; i < points.size(); i++) {
-            var point = points.get(i);
+        var response = _TrackGatherGroupRefreshNotify.newBuilder()
+                .setItemId(itemId)
+                .setClientParams(source);
+        for (var point : points) {
             if (isAvailable.test(point)) {
-                response.addCircles(collectionCircle(i + 1, point.sceneId(), point.position()));
+                response.addGatherGroupAreaList(collectionCircle(point));
             }
         }
         return response.build();
@@ -187,15 +194,15 @@ public final class SpecialtyMaterialTrackHelper {
         return itemId != ROMARITIME_FLOWER;
     }
 
-    static TrackGatherMaterialRsp.Circle collectionCircle(int id, int sceneId, Position position) {
-        return TrackGatherMaterialRsp.Circle.newBuilder()
-                .setCircleId(id)
-                .setSceneId(sceneId)
-                .setRadius(35)
-                .setCenter(
-                        TrackGatherMaterialRsp.Circle.Center.newBuilder()
-                                .setX(position.getX())
-                                .setZ(position.getZ()))
+    static _GatherGroupArea collectionCircle(CollectionPoint point) {
+        var position = point.position();
+        // Each area represents one available spawn. VectorPlane uses world X and Z.
+        return _GatherGroupArea.newBuilder()
+                .setItemCount(1)
+                .setSceneId(point.sceneId())
+                .setMapLayerId(Math.max(0, point.groundLayer()))
+                .setRadius(point.groundLayer() >= 0 ? NodKraiExploreSpawnHelper.GROUND_SITE_RADIUS : 35)
+                .setCenter(VectorPlane.newBuilder().setX(position.getX()).setY(position.getZ()))
                 .build();
     }
 
@@ -264,7 +271,8 @@ public final class SpecialtyMaterialTrackHelper {
                                                 3,
                                                 NodKraiExploreSpawnHelper.specialtyGroupId(id),
                                                 id,
-                                                new Position(x, y, z)));
+                                                new Position(x, y, z),
+                                                o.has("groundLayer") ? o.get("groundLayer").getAsInt() : -1));
                     }
                 }
             } catch (Throwable t) {
@@ -330,6 +338,10 @@ public final class SpecialtyMaterialTrackHelper {
                 return "Icegrass";
             case 101269:
                 return "Pine Amber";
+            case 101273:
+                return "Fairy Wormwood";
+            case 101274:
+                return "Kristallfold";
             case 101231:
                 return "Clearwater Grass";
             case 101232:
@@ -383,6 +395,8 @@ public final class SpecialtyMaterialTrackHelper {
         aliases.put("icelea", 101268);
         aliases.put("pineamber", 101269);
         aliases.put("pine", 101269);
+        aliases.put("fairy wormwood", 101273);
+        aliases.put("kristallfold", 101274);
         Integer id = aliases.get(t);
         if (id != null) return id;
         for (Map.Entry<String, Integer> e : aliases.entrySet()) {

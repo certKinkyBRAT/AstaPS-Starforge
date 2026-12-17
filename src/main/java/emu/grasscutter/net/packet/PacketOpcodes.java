@@ -1964,6 +1964,7 @@ public final class PacketOpcodes {
     public static final int TowerTeamSelectRsp = 7025;
     public static final int TowerUpdateRedPointReq = 2594;
     public static final int TowerUpdateRedPointRsp = 2560;
+    public static final int _TrackGatherGroupRefreshNotify = 23761;
     public static final int _TpsDefenseBuildTrapReq = 26520;
     public static final int _TpsDefenseDungeonInfoUpdateNotify = 6315;
     public static final int _TpsDefenseEnterDungeonReq = 437;
