@@ -1397,6 +1397,9 @@
     "GNEGHMJGIEP": {
       "FLEMGEHPNKC": "chess_guid"
     },
+    "GNKGFDHKKEK": {
+      "DAOHBHMFAFG": "_item_count"
+    },
     "GOJEHBBBJLC": {
       "GFBPKGPBNGO": "round_id"
     },
@@ -2239,6 +2242,9 @@
     "NBFJKMMMCJP": {
       "IBIHBCKMKPC": "curve_id"
     },
+    "NCKJPBACNOF": {
+      "AIBDIFFDHCJ": "_gather_group_area_list"
+    },
     "NCKKALEOEAF": {
       "HMIBFLLOMOK": "angular_speed"
     },
@@ -2888,6 +2894,7 @@
     "GMINHNFEMAM": "_PhotoUnderseaDetailInfo.LevelInfoEntry",
     "GMPGHOOLMEB": "ToTheMoonQueryPathRsp.PathStatusType",
     "GMPKMPGHGAD": "BeyondServerComponentConfig.WaterfallComp",
+    "GNKGFDHKKEK": "_GatherGroupArea",
     "GNLNLNOMKNH": "CreateGadgetInfo.Chest",
     "GNOFEABPOJE": "BeyondLocalUiComponentData.BuffListValue",
     "GOBBGJGGNPH": "BeyondLocalUiComponentData.CreatorSubscribeButton",
@@ -3158,6 +3165,7 @@
     "NBDCEGKOAAJ": "GetParentQuestVideoKeyReq",
     "NBOJIIBJDEE": "BeyondLocalPropertyConfig.MonsterDefinedStateProperty",
     "NBPOIFHOPGD": "BeyondOwnedPoseInfo",
+    "NCKJPBACNOF": "_TrackGatherGroupRefreshNotify",
     "NCKKALEOEAF": "BeyondServerBulletMoveConfig.BeyondBulletMoveSurround",
     "NCPPFOKPOLK": "GetFurnitureCurModuleArrangeCountReq",
     "NDIPNPKDNNM": "BeyondUiHierarchyComponentConfig.InstanceComp",

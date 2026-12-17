@@ -4,8 +4,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import com.google.protobuf.UnknownFieldSet;
 import emu.grasscutter.net.packet.PacketOpcodes;
-import emu.grasscutter.net.proto.TrackGatherMaterialRspOuterClass.TrackGatherMaterialRsp;
-import emu.grasscutter.net.proto.TrackGatherMaterialReqOuterClass.TrackGatherMaterialReq;
+import emu.grasscutter.net.packet.Opcodes;
+import emu.grasscutter.server.packet.recv.HandlerTrackGatherMaterialReq;
+import emu.grasscutter.net.proto.TrackGatherGroupRefreshNotify._TrackGatherGroupRefreshNotify;
+import emu.grasscutter.net.proto.CraftingAuxInitReqOuterClass.CraftingAuxInitReq;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HexFormat;
@@ -16,35 +18,37 @@ import org.junit.jupiter.api.io.TempDir;
 
 class SpecialtyCollectionTest {
     @Test
-    void parsesTheCapturedGoCollectRequest() throws Exception {
-        var request = TrackGatherMaterialReq.parseFrom(
-                HexFormat.of().parseHex("50f19606620e436865636b466f7263654261636b"));
-        assertTrue(PacketOpcodes.TrackGatherMaterialReq <= 0);
-        assertEquals(101233, request.getMaterialId());
-        assertEquals("CheckForceBack", request.getSource());
+    void parsesThe73GoCollectRequest() throws Exception {
+        var request = CraftingAuxInitReq.parseFrom(
+                HexFormat.of().parseHex("30f196066a0e436865636b466f7263654261636b"));
+        assertEquals(21761, HandlerTrackGatherMaterialReq.class.getAnnotation(Opcodes.class).value());
+        assertEquals(101233, request.getItemId());
+        assertEquals("CheckForceBack", request.getClientParams());
     }
 
     @Test
     void encodesTheNativeCollectionCircleInMapCoordinates() throws Exception {
-        var response = TrackGatherMaterialRsp.newBuilder()
-                .setMaterialId(101233)
-                .setSource("CheckForceBack")
-                .addCircles(SpecialtyMaterialTrackHelper.collectionCircle(
-                        1, 3, new Position(2353.217f, 485.499f, 4687.916f)))
+        var response = _TrackGatherGroupRefreshNotify.newBuilder()
+                .setItemId(101233)
+                .setClientParams("CheckForceBack")
+                .addGatherGroupAreaList(SpecialtyMaterialTrackHelper.collectionCircle(
+                        3, new Position(2353.217f, 485.499f, 4687.916f)))
                 .build();
         var fields = UnknownFieldSet.parseFrom(response.toByteArray());
-        assertTrue(PacketOpcodes.TrackGatherMaterialRsp <= 0);
-        assertEquals(101233L, fields.getField(10).getVarintList().getFirst());
-        assertEquals("CheckForceBack", fields.getField(12).getLengthDelimitedList().getFirst().toStringUtf8());
-        var circle = UnknownFieldSet.parseFrom(fields.getField(5).getLengthDelimitedList().getFirst());
-        assertEquals(3L, circle.getField(15).getVarintList().getFirst());
+        assertEquals(23761, PacketOpcodes._TrackGatherGroupRefreshNotify);
+        assertEquals(101233L, fields.getField(5).getVarintList().getFirst());
+        assertEquals("CheckForceBack", fields.getField(8).getLengthDelimitedList().getFirst().toStringUtf8());
+        var circle = UnknownFieldSet.parseFrom(fields.getField(2).getLengthDelimitedList().getFirst());
+        assertEquals(3L, circle.getField(6).getVarintList().getFirst());
+        assertEquals(1L, circle.getField(5).getVarintList().getFirst());
+        assertEquals(35f, Float.intBitsToFloat(circle.getField(14).getFixed32List().getFirst()));
         var center = UnknownFieldSet.parseFrom(circle.getField(9).getLengthDelimitedList().getFirst());
         assertEquals(2353.217f, Float.intBitsToFloat(center.getField(1).getFixed32List().getFirst()));
         assertEquals(4687.916f, Float.intBitsToFloat(center.getField(2).getFixed32List().getFirst()));
     }
 
     @Test
-    void gatheringDropsOnlyTheConsumedCircleAndKeepsTheOtherIdsStable() {
+    void gatheringDropsOnlyTheConsumedCircleAndKeepsOtherLocations() {
         var first = new SpecialtyMaterialTrackHelper.CollectionPoint(3, 133403599, 599002,
                 new Position(2363, 456, 4559));
         var second = new SpecialtyMaterialTrackHelper.CollectionPoint(3, 133403599, 599004,
@@ -56,11 +60,11 @@ class SpecialtyCollectionTest {
         var depleted = SpecialtyMaterialTrackHelper.collectionResponse(
                 101233, "CheckForceBack", points, p -> false);
 
-        assertEquals(2, before.getCirclesCount());
-        assertEquals(List.of(before.getCircles(1)), after.getCirclesList());
-        assertEquals(0, depleted.getCirclesCount());
-        assertEquals(before.getMaterialId(), depleted.getMaterialId());
-        assertEquals(before.getSource(), depleted.getSource());
+        assertEquals(2, before.getGatherGroupAreaListCount());
+        assertEquals(List.of(before.getGatherGroupAreaList(1)), after.getGatherGroupAreaListList());
+        assertEquals(0, depleted.getGatherGroupAreaListCount());
+        assertEquals(before.getItemId(), depleted.getItemId());
+        assertEquals(before.getClientParams(), depleted.getClientParams());
     }
 
     @Test

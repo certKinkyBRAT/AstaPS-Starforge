@@ -17,7 +17,9 @@ import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.MapMarkFromTypeOuterClass.MapMarkFromType;
 import emu.grasscutter.net.proto.MapMarkPointTypeOuterClass.MapMarkPointType;
-import emu.grasscutter.net.proto.TrackGatherMaterialRspOuterClass.TrackGatherMaterialRsp;
+import emu.grasscutter.net.proto.GatherGroupArea._GatherGroupArea;
+import emu.grasscutter.net.proto.TrackGatherGroupRefreshNotify._TrackGatherGroupRefreshNotify;
+import emu.grasscutter.net.proto.VectorPlaneOuterClass.VectorPlane;
 import emu.grasscutter.server.packet.send.PacketMarkMapRsp;
 import emu.grasscutter.server.packet.send.PacketOneoffGatherPointDetectorDataNotify;
 import emu.grasscutter.utils.FileUtils;
@@ -156,26 +158,27 @@ public final class SpecialtyMaterialTrackHelper {
                         request.source(),
                         byItemId.getOrDefault(request.itemId(), List.of()),
                         point -> point.isAvailable(player));
-        var packet = new BasePacket(PacketOpcodes.TrackGatherMaterialRsp);
+        var packet = new BasePacket(PacketOpcodes._TrackGatherGroupRefreshNotify);
         packet.setData(response);
         player.sendPacket(packet);
         Grasscutter.getLogger()
                 .debug(
                         "Go Collect material {} returned {} collection circles",
                         request.itemId(),
-                        response.getCirclesCount());
+                        response.getGatherGroupAreaListCount());
     }
 
-    static TrackGatherMaterialRsp collectionResponse(
+    static _TrackGatherGroupRefreshNotify collectionResponse(
             int itemId,
             String source,
             List<CollectionPoint> points,
             Predicate<CollectionPoint> isAvailable) {
-        var response = TrackGatherMaterialRsp.newBuilder().setMaterialId(itemId).setSource(source);
-        for (int i = 0; i < points.size(); i++) {
-            var point = points.get(i);
+        var response = _TrackGatherGroupRefreshNotify.newBuilder()
+                .setItemId(itemId)
+                .setClientParams(source);
+        for (var point : points) {
             if (isAvailable.test(point)) {
-                response.addCircles(collectionCircle(i + 1, point.sceneId(), point.position()));
+                response.addGatherGroupAreaList(collectionCircle(point.sceneId(), point.position()));
             }
         }
         return response.build();
@@ -187,15 +190,13 @@ public final class SpecialtyMaterialTrackHelper {
         return itemId != ROMARITIME_FLOWER;
     }
 
-    static TrackGatherMaterialRsp.Circle collectionCircle(int id, int sceneId, Position position) {
-        return TrackGatherMaterialRsp.Circle.newBuilder()
-                .setCircleId(id)
+    static _GatherGroupArea collectionCircle(int sceneId, Position position) {
+        // Each area represents one available spawn. VectorPlane uses world X and Z.
+        return _GatherGroupArea.newBuilder()
+                .setItemCount(1)
                 .setSceneId(sceneId)
                 .setRadius(35)
-                .setCenter(
-                        TrackGatherMaterialRsp.Circle.Center.newBuilder()
-                                .setX(position.getX())
-                                .setZ(position.getZ()))
+                .setCenter(VectorPlane.newBuilder().setX(position.getX()).setY(position.getZ()))
                 .build();
     }
 
