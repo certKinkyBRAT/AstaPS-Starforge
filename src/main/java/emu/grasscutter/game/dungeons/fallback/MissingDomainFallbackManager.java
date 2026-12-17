@@ -589,17 +589,19 @@ public final class MissingDomainFallbackManager {
                     300,
                     material.spawnConfigIds());
         }
-        if (ArtifactDomainFallback.supports(dungeon) && sceneId >= 40828 && sceneId <= 40831) {
+        boolean wintersBreach = DomainDungeonHelper.isWintersBreach(sceneId);
+        if (ArtifactDomainFallback.supports(dungeon)
+                && (sceneId >= 40828 && sceneId <= 40831 || wintersBreach)) {
             int groupBase = (200000 + sceneId) * 1000;
             int[][] waves =
                     switch (sceneId) {
-                        case 40829 -> new int[][] {{1001, 1002, 1003}, {1004, 1005}};
+                        case 40829, 40840, 40841 -> new int[][] {{1001, 1002, 1003}, {1004, 1005}};
                         case 40830 -> new int[][] {{1001, 1002}, {1003}};
                         default -> new int[][] {{1001, 1002}, {1003, 1004}};
                     };
             return FallbackDomainConfig.exactDungeonIds(
                     sceneId,
-                    Set.of(4703 + sceneId - 40828),
+                    Set.of(wintersBreach ? 4719 + sceneId - 40840 : 4703 + sceneId - 40828),
                     groupBase + 1,
                     groupBase + 4,
                     STARTER_KEY_CONFIG_ID,

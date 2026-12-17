@@ -13024,6 +13024,286 @@
     ]
   },
   {
+    "dungeonId": 4719,
+    "comment": "Winter's Breach 4719: Epochal Advent (15049) + Empyrean Sojourn (15050)",
+    "drops": [
+      {
+        "comment": "AR exp",
+        "counts": [
+          100
+        ],
+        "items": [
+          102
+        ]
+      },
+      {
+        "comment": "Mora",
+        "counts": [
+          1850
+        ],
+        "items": [
+          202
+        ]
+      },
+      {
+        "comment": "Friendship exp",
+        "counts": [
+          15
+        ],
+        "items": [
+          105
+        ],
+        "mpDouble": true
+      },
+      {
+        "comment": "4-star Artifacts",
+        "counts": [
+          1,
+          2
+        ],
+        "probabilities": [
+          40,
+          60
+        ],
+        "items": [
+          49412,
+          49413,
+          49422,
+          49423,
+          49432,
+          49433,
+          49442,
+          49443,
+          49452,
+          49453,
+          50412,
+          50413,
+          50422,
+          50423,
+          50432,
+          50433,
+          50442,
+          50443,
+          50452,
+          50453
+        ]
+      }
+    ]
+  },
+  {
+    "dungeonId": 4720,
+    "comment": "Winter's Breach 4720: Epochal Advent (15049) + Empyrean Sojourn (15050)",
+    "drops": [
+      {
+        "comment": "AR exp",
+        "counts": [
+          100
+        ],
+        "items": [
+          102
+        ]
+      },
+      {
+        "comment": "Mora",
+        "counts": [
+          2025
+        ],
+        "items": [
+          202
+        ]
+      },
+      {
+        "comment": "Friendship exp",
+        "counts": [
+          20
+        ],
+        "items": [
+          105
+        ],
+        "mpDouble": true
+      },
+      {
+        "comment": "4-star Artifacts",
+        "counts": [
+          2,
+          3
+        ],
+        "probabilities": [
+          50,
+          50
+        ],
+        "items": [
+          49412,
+          49413,
+          49422,
+          49423,
+          49432,
+          49433,
+          49442,
+          49443,
+          49452,
+          49453,
+          50412,
+          50413,
+          50422,
+          50423,
+          50432,
+          50433,
+          50442,
+          50443,
+          50452,
+          50453
+        ]
+      }
+    ]
+  },
+  {
+    "dungeonId": 4721,
+    "comment": "Winter's Breach 4721: Epochal Advent (15049) + Empyrean Sojourn (15050)",
+    "drops": [
+      {
+        "comment": "AR exp",
+        "counts": [
+          100
+        ],
+        "items": [
+          102
+        ]
+      },
+      {
+        "comment": "Mora",
+        "counts": [
+          2200
+        ],
+        "items": [
+          202
+        ]
+      },
+      {
+        "comment": "Friendship exp",
+        "counts": [
+          20
+        ],
+        "items": [
+          105
+        ],
+        "mpDouble": true
+      },
+      {
+        "comment": "5-star Artifacts",
+        "counts": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "probabilities": [
+          10,
+          20,
+          30,
+          25,
+          15
+        ],
+        "items": [
+          49513,
+          49514,
+          49523,
+          49524,
+          49533,
+          49534,
+          49543,
+          49544,
+          49553,
+          49554,
+          50513,
+          50514,
+          50523,
+          50524,
+          50533,
+          50534,
+          50543,
+          50544,
+          50553,
+          50554
+        ]
+      }
+    ]
+  },
+  {
+    "dungeonId": 4722,
+    "comment": "Winter's Breach 4722: Epochal Advent (15049) + Empyrean Sojourn (15050)",
+    "drops": [
+      {
+        "comment": "AR exp",
+        "counts": [
+          100
+        ],
+        "items": [
+          102
+        ]
+      },
+      {
+        "comment": "Mora",
+        "counts": [
+          2525
+        ],
+        "items": [
+          202
+        ]
+      },
+      {
+        "comment": "Friendship exp",
+        "counts": [
+          20
+        ],
+        "items": [
+          105
+        ],
+        "mpDouble": true
+      },
+      {
+        "comment": "5-star Artifacts",
+        "counts": [
+          6,
+          7,
+          8,
+          9,
+          10
+        ],
+        "probabilities": [
+          10,
+          20,
+          30,
+          25,
+          15
+        ],
+        "items": [
+          49513,
+          49514,
+          49523,
+          49524,
+          49533,
+          49534,
+          49543,
+          49544,
+          49553,
+          49554,
+          50513,
+          50514,
+          50523,
+          50524,
+          50533,
+          50534,
+          50543,
+          50544,
+          50553,
+          50554
+        ]
+      }
+    ]
+  },
+  {
     "dungeonId": 4707,
     "drops": [
       {
