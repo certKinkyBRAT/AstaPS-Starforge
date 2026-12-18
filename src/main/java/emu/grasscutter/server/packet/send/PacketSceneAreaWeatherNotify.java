@@ -37,13 +37,11 @@ public class PacketSceneAreaWeatherNotify extends BasePacket {
     }
 
     public PacketSceneAreaWeatherNotify(Player player) {
+        this(player.getSceneId(), player.getWeatherId(), player.getClimate());
+    }
+
+    public PacketSceneAreaWeatherNotify(int sceneId, int weatherId, ClimateType climate) {
         super(PacketOpcodes.SceneAreaWeatherNotify);
-        var weatherData = GameData.getWeatherDataMap().get(player.getWeatherId());
-        this.setData(
-                forScene(
-                        player.getSceneId(),
-                        player.getWeatherId(),
-                        player.getClimate(),
-                        weatherData));
+        this.setData(forScene(sceneId, weatherId, climate, GameData.getWeatherDataMap().get(weatherId)));
     }
 }

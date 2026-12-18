@@ -105,6 +105,7 @@ public class Scene {
     private static final Set<Integer> CRAFTING_BENCH_NPCS =
             Set.of(10256, 10216, 3225, 4378, 5025, 6000, 30048, 11004);
     private final Map<Integer, Integer> nearbyCraftingBench = new ConcurrentHashMap<>();
+    private final Set<Integer> kenkiWeather = ConcurrentHashMap.newKeySet();
     @Getter private boolean finishedLoading = false;
     private int lastReportedSceneTime = Integer.MIN_VALUE;
     private String lastReportedFrozenState = null;
@@ -302,6 +303,7 @@ public class Scene {
 
         getPlayers().remove(player);
         nearbyCraftingBench.remove(player.getUid());
+        kenkiWeather.remove(player.getUid());
         polestar.leave(player);
         localLegends.leave(player);
         this.playerEntryCallbacks.leave(player.getUid());
@@ -940,6 +942,26 @@ public class Scene {
                 ticks);
     }
 
+    // Area 3136 defaults to rain. Wet consumes the Cryo application on a freeze-immune
+    // boss before Anemo can trigger Stellar Swirl. Use the same arena's dry profile
+    // for nearby players only. Never overwrite a player's saved or quest weather.
+    void updateKenkiWeather() {
+        for (var player : players) {
+            int uid = player.getUid();
+            if (player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
+                kenkiWeather.remove(uid);
+                continue;
+            }
+            if (WorldBossSpawnHelper.inKenkiFight(this, player.getPosition())) {
+                if (kenkiWeather.add(uid)) {
+                    player.sendPacket(new PacketSceneAreaWeatherNotify(3, 3087, ClimateType.CLIMATE_SUNNY));
+                }
+            } else if (kenkiWeather.remove(uid)) {
+                player.sendPacket(new PacketSceneAreaWeatherNotify(player));
+            }
+        }
+    }
+
     public void onTick() {
 
         if (this.getSceneType() == SceneType.SCENE_HOME_WORLD
@@ -962,6 +984,7 @@ public class Scene {
             this.checkSpawns();
         }
 
+        if (getId() == 3) updateKenkiWeather();
         if (getSceneType() == SceneType.SCENE_WORLD)
             WorldBossSpawnHelper.spawnMissingWorldBosses(this);
         if (getSceneType() == SceneType.SCENE_WORLD) localLegends.tick(this);

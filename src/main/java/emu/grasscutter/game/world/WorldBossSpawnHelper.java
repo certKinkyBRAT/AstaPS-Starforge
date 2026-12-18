@@ -96,6 +96,7 @@ public final class WorldBossSpawnHelper {
     public static final int WAVEBINDER_MAP_LAYER = 3801;
     private static final int ICEWIND_SUITE_GROUP = 133402002;
     private static final int MAGUU_KENKI_GROUP = 133212378;
+    private static final int MAGUU_KENKI = 25090101;
     private static final int THUNDER_MANIFESTATION_GROUP = 133222181;
     private static final int PRIMO_GEOVISHAP_GROUP = 133103640;
     private static final int PYRO_REGISVINE_GROUP = 133104394;
@@ -355,20 +356,24 @@ public final class WorldBossSpawnHelper {
                 && monsterId == KNUCKLE_DUCKLE_BATTLE_MONSTER;
     }
 
-    public static boolean isMaguuClientPhantom(GameEntity entity, int gadgetId) {
-        return entity instanceof EntityMonster monster
-                && isMaguuClientPhantom(
-                        monster.getScene().getId(),
-                        monster.getGroupId(),
-                        monster.getMonsterData().getId(),
-                        gadgetId);
+    /** The solo boss also appears in rotating tower groups. The three mask variants
+     * have their own spawn poses and linked death mechanics. */
+    public static boolean isTowerKenki(EntityMonster monster) {
+        if (monster.getMonsterData() == null || monster.getEntityTypeId() != MAGUU_KENKI) return false;
+        var dungeon = monster.getScene().getDungeonManager();
+        return dungeon != null && dungeon.isTowerDungeon();
     }
 
-    static boolean isMaguuClientPhantom(int sceneId, int groupId, int monsterId, int gadgetId) {
-        return sceneId == OPEN_WORLD_SCENE_ID
-                && groupId == MAGUU_KENKI_GROUP
-                && monsterId == 25090101
-                && (gadgetId == 42509005 || (gadgetId >= 42509009 && gadgetId <= 42509015));
+    static boolean isSoloKenki(EntityMonster monster) {
+        return isTowerKenki(monster)
+                || (monster.getScene().getId() == OPEN_WORLD_SCENE_ID
+                        && monster.getGroupId() == MAGUU_KENKI_GROUP
+                        && monster.getEntityTypeId() == MAGUU_KENKI);
+    }
+
+    public static boolean isMaguuClientPhantom(GameEntity entity, int gadgetId) {
+        return (gadgetId == 42509005 || (gadgetId >= 42509009 && gadgetId <= 42509015))
+                && entity instanceof EntityMonster monster && isSoloKenki(monster);
     }
 
     public static boolean isKnuckleStampingDevice(int monsterId) {
@@ -386,8 +391,11 @@ public final class WorldBossSpawnHelper {
 
     public static boolean isUnsupportedBossIntroModifier(
             EntityMonster monster, String modifierName) {
-        return isUnsupportedBossIntroModifier(
-                monster.getScene().getId(), monster.getGroupId(), modifierName);
+        return modifierName != null && ((MAGUU_INTRO_MODIFIERS.contains(modifierName)
+                        && isSoloKenki(monster))
+                || (monster.getScene().getId() == OPEN_WORLD_SCENE_ID
+                        && monster.getGroupId() == CHIMERIC_WINGED_LION_GROUP
+                        && LION_IDLE_INVINCIBILITY.equals(modifierName)));
     }
 
     public static boolean isUnsupportedBossIntroModifier(
@@ -401,13 +409,6 @@ public final class WorldBossSpawnHelper {
                         .anyMatch(entry ->
                                 entry.getValue() == modifier
                                         && isUnsupportedBossIntroModifier(monster, entry.getKey()));
-    }
-
-    static boolean isUnsupportedBossIntroModifier(int sceneId, int groupId, String modifierName) {
-        if (sceneId != OPEN_WORLD_SCENE_ID || modifierName == null) return false;
-        return (groupId == CHIMERIC_WINGED_LION_GROUP
-                        && LION_IDLE_INVINCIBILITY.equals(modifierName))
-                || (groupId == MAGUU_KENKI_GROUP && MAGUU_INTRO_MODIFIERS.contains(modifierName));
     }
 
     static void spawnMissingWorldBosses(Scene scene) {
@@ -527,6 +528,14 @@ public final class WorldBossSpawnHelper {
 
     private static final Position KNUCKLE_ARENA = new Position(1470.315f, 202.012f, 10045.14f);
     private static final Position MAGUU_ARENA = new Position(-3941.052f, 261.486f, -2339.816f);
+    // Scene 3, group 133212378, region 378006.
+    static boolean inKenkiFight(Scene scene, Position position) {
+        return scene.getId() == OPEN_WORLD_SCENE_ID
+                && position.computeDistance(MAGUU_ARENA) <= 35
+                && scene.getEntityByConfigId(378001, MAGUU_KENKI_GROUP) instanceof EntityMonster boss
+                && boss.isAlive() && isSoloKenki(boss);
+    }
+
     private static final Position VISHAP_ARENA = new Position(269.169f, 225.444f, 212.64f);
 
     private static void ensureVishapHerd(Scene scene, boolean claimed) {
@@ -622,7 +631,7 @@ public final class WorldBossSpawnHelper {
         }
         if (groupId == MAGUU_KENKI_GROUP) {
             spawnArenaBoss(
-                    scene, new ArenaBoss(groupId, 3212, 378001, 25090101, MAGUU_ARENA, 1, 0), true);
+                    scene, new ArenaBoss(groupId, 3212, 378001, MAGUU_KENKI, MAGUU_ARENA, 1, 0), true);
             return true;
         }
         for (var arena : ARENA_BOSSES) {
