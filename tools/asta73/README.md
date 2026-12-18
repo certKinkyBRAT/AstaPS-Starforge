@@ -11,6 +11,8 @@ Use this server with [Resource PR 11](https://github.com/certKinkyBRAT/AstaPS-Re
 
 ## Version Highlights
 
+The deployed 7.3 server uses `-Dastaps.legacy72Packets=true` for the Abyss party preset button. The compatibility handler only registers when the native request and response are missing and both legacy numbers are unassigned.
+
 The server serves `/highlights`. Set the JVM property `astaps.publicDispatchHost` to the public hostname for an HTTPS link. To expose the journal through the existing Caddy deployment, import [highlights.caddy](highlights.caddy) inside the site block before its fallback handler. Only the five journal paths and the trailing-slash redirect are needed. Keep the console private. Relaunch the game to refresh the region response. Run `/abyss` and enter the temporary code on the calendar to display your rotation.
 
 ## Windows LAN changes

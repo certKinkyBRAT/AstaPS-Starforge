@@ -48,6 +48,8 @@ final class BackupPartyPresetTest {
                 router.handle(session, 26362, new byte[0], tap);
                 assertEquals(27059, replies.getLast().getOpcode());
             } else {
+                router.handle(session, 26362, new byte[0], tap);
+                assertEquals(i, replies.size(), "legacy route is disabled by default");
                 new emu.grasscutter.server.packet.recv.HandlerSavePartyPresetReq()
                         .handle(session, new byte[0], tap);
                 assertEquals(PacketOpcodes.SavePartyPresetRsp, replies.getLast().getOpcode());

@@ -7,6 +7,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.server.event.game.ReceivePacketEvent;
 import emu.grasscutter.server.game.GameSession.SessionState;
+import emu.grasscutter.server.packet.recv.HandlerSavePartyPresetReq;
 import it.unimi.dsi.fastutil.ints.*;
 import java.util.HexFormat;
 
@@ -54,6 +55,10 @@ public final class GameServerPacketHandler {
 
     /** Wire opcodes that differ from proto CmdId or UnionCmd messageId aliases. */
     private void registerOpcodeAliases() {
+        if (HandlerSavePartyPresetReq.useLegacyOpcodes()) {
+            this.handlers.putIfAbsent(
+                    HandlerSavePartyPresetReq.LEGACY_REQUEST, new HandlerSavePartyPresetReq());
+        }
         for (int opcode : emu.grasscutter.game.systems.ReliquarySystem.REQUESTS) {
             if (opcode <= 0) continue;
             this.handlers.put(
