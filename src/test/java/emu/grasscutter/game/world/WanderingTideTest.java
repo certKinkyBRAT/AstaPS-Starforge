@@ -922,8 +922,9 @@ class WanderingTideTest {
     }
 
     @ParameterizedTest
-    @ValueSource(booleans = {false, true})
-    void odetteShadowCanPrimeOnlyItsTargetWithoutAdvancingTheHourglass(boolean replace) throws Exception {
+    @org.junit.jupiter.params.provider.CsvSource({"false,false", "true,false", "false,true", "true,true"})
+    void odetteShadowCanPrimeOnlyItsTargetWithoutAdvancingTheHourglass(boolean replace, boolean swap)
+            throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
             for (int id : new int[]{42917019, 42917020}) saved.put(id, GameData.getGadgetDataMap().put(id,
@@ -943,17 +944,39 @@ class WanderingTideTest {
                     .parseFrom(packet.getData()).getEntityList(0).getGadget();
             assertSame(boss, scene.getEntityById(spawn.getOwnerEntityId()));
             assertNotEquals(clock.getId(), spawn.getOwnerEntityId());
+            // TestWorld allocates legacy 24-bit IDs. Scene resolves off-field
+            // party members by the live 7.3 avatar prefix.
+            scene.getEntities().remove(avatar.getId());
+            avatar.setId(134219052);
+            scene.getEntities().put(avatar.getId(), avatar);
             var assist = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
                     .setConfigId(41150002).setEntityId(536871020).setOwnerEntityId(avatar.getId()).build());
             scene.getEntities().put(assist.getId(), assist);
             var shadow = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
                     .setConfigId(41150001).setEntityId(536871021).setOwnerEntityId(assist.getId()).build());
             scene.getEntities().put(shadow.getId(), shadow);
+            var wind = avatar;
+            if (swap) {
+                var team = player.getTeamManager();
+                team.setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+                scene.getPlayers().add(player);
+                wind = new EntityAvatar(scene, new Avatar() {
+                    @Override public TestPlayers.TestPlayer getPlayer() { return player; }
+                });
+                team.getActiveTeam().add(wind);
+                team.setCurrentCharacterIndex(1);
+                scene.getEntities().remove(avatar.getId());
+                scene.getEntities().put(wind.getId(), wind);
+                assertSame(wind, team.getCurrentAvatarEntity());
+                assertSame(avatar, scene.getEntityById(avatar.getId()));
+            }
             var hit = emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult.newBuilder()
-                    .setDefenseId(orb.getId()).setAttackerId(avatar.getId()).setDamage(100000);
+                    .setDefenseId(orb.getId()).setAttackerId(wind.getId()).setDamage(100000);
             scene.handleAttack(hit.setElementType(ElementType.Wind.getValue()).build());
             assertSame(orb, scene.getEntityById(orb.getId()));
-            hit.setAttackerId(shadow.getId()).setElementType(ElementType.Ice.getValue());
+            // Live 7.3 credits the hit to off-field Odette while her shadow is the caster.
+            hit.setAttackerId(swap ? avatar.getId() : shadow.getId()).setElementType(ElementType.Ice.getValue());
+            hit.getAbilityIdentifierBuilder().setAbilityCasterId(shadow.getId()).setLocalId(98507);
             scene.handleAttack(hit.build());
             scene.handleAttack(hit.build());
             assertEquals(1f, orb.getGlobalAbilityValues().get(frozen));
@@ -971,7 +994,8 @@ class WanderingTideTest {
             var target = primed.getFirst();
             assertEquals(replace, target != orb);
             assertEquals(boss.getId(), target.toProto().getGadget().getOwnerEntityId());
-            hit.setAttackerId(avatar.getId()).setDefenseId(target.getId()).setElementType(ElementType.Wind.getValue());
+            hit.clearAbilityIdentifier().setAttackerId(wind.getId()).setDefenseId(target.getId())
+                    .setElementType(ElementType.Wind.getValue());
             scene.handleAttack(hit.build());
             scene.handleAttack(hit.build());
             objectives.tick(scene, boss, 3, 600);

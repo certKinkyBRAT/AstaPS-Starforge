@@ -425,7 +425,9 @@ final class WanderingTideObjectives {
                 PropChangeReason reason, ChangHpReason hpReason) {
             // Seal crystals remain controlled by their own charge modifier.
             if (getGadgetId() != 42917020 || shattered || getScene().getEntities().get(getId()) != this) return;
-            var source = getScene().getEntities().get(killerId);
+            // Shadow hits name Odette as the attacker even after a swap. The
+            // active entity map no longer contains her, but the party still does.
+            var source = getScene().getEntityById(killerId);
             if (!(source instanceof emu.grasscutter.game.entity.EntityAvatar)
                     && !(source instanceof EntityClientGadget)) return;
             if (element == ElementType.Ice) {
