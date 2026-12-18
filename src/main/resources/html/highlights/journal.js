@@ -36,6 +36,7 @@ const entries = [
  ]],
  ['sword','Combat & characters','Tougher enemies and custom character stats',[
   ['Regular and elite enemies','in the open world have 5× HP. World and weekly bosses have 5× HP up to World Level 6, 10× at 7 and 25× at 8 and 9.'],
+  ['Enemy drops','go straight to inventory on land and underwater. Check Rewards for bonus Mora and material chances.'],
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
  ['gem','Shops & Battle Pass','Gnostic Hymn included each period',[
@@ -65,7 +66,8 @@ function tab(selected){
  $('clock').hidden=guide;
  if(guide)$('pair').hidden=true;
  if(selected==='abyss')reveal();
- if(location.hash!=='#'+selected && (selected!=='notes'||location.hash))history.replaceState(null,'','#'+selected);
+ const hash=selected==='rewards'&&!$('enemy-drops').hidden?'#enemy-drops':'#'+selected;
+ if(location.hash!==hash && (selected!=='notes'||location.hash))history.replaceState(null,'',hash);
 }
 tabs.forEach(n=>n.onclick=()=>tab(n.dataset.tab));
 const panels=entries.map(([icon,title,subtitle,items],i)=>{
@@ -75,7 +77,9 @@ const panels=entries.map(([icon,title,subtitle,items],i)=>{
  for(const [lead,copy] of items){
   const p=el('p');p.append(el('strong',lead),' '+copy);info.append(p);
  }
- if(title==='Combat & characters')info.append(button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'));
+ if(title==='Combat & characters')info.append(
+  button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'),
+  button('Enemy drops  →',()=>{openEnemies();$('rewards').scrollIntoView()},'plain'));
  if(i===0)info.append(button('Explore all 28 lineups  →',()=>{tab('abyss');$('abyss').scrollIntoView()},'plain'));
  panel.append(summary,info);$('entries').append(panel);
  panel.ontoggle=()=>$('all').textContent=panels.every(p=>p.open)?'Collapse all':'Expand all';
@@ -336,6 +340,268 @@ function blossoms(){
   advice:['7–8','10–12'][wl],ore:[1,1,2,2,3,3,5,5,6,6][wl]
  });
 }
+// Enemy rewards use the installed InvestigationMonster and RewardPreview tables.
+// Labels and icon names from the English Yatta catalog. Rates come only from server data.
+const materialNames=[
+ "Slime Condensate",
+ "Slime Secretions",
+ "Slime Concentrate",
+ "Damaged Mask",
+ "Stained Mask",
+ "Ominous Mask",
+ "Divining Scroll",
+ "Sealed Scroll",
+ "Forbidden Curse Scroll",
+ "Firm Arrowhead",
+ "Sharp Arrowhead",
+ "Weathered Arrowhead",
+ "Heavy Horn",
+ "Black Bronze Horn",
+ "Black Crystal Horn",
+ "Gloomy Statuette",
+ "Dark Statuette",
+ "Deathly Statuette",
+ "Dead Ley Line Branch",
+ "Dead Ley Line Leaves",
+ "Ley Line Sprout",
+ "Chaos Device",
+ "Chaos Circuit",
+ "Chaos Core",
+ "Mist Grass Pollen",
+ "Mist Grass",
+ "Mist Grass Wick",
+ "Hunter's Sacrificial Knife",
+ "Agent's Sacrificial Knife",
+ "Inspector's Sacrificial Knife",
+ "Recruit's Insignia",
+ "Sergeant's Insignia",
+ "Lieutenant's Insignia",
+ "Treasure Hoarder Insignia",
+ "Silver Raven Insignia",
+ "Golden Raven Insignia",
+ "Whopperflower Nectar",
+ "Shimmering Nectar",
+ "Energy Nectar",
+ "Fragile Bone Shard",
+ "Sturdy Bone Shard",
+ "Fossilized Bone Shard",
+ "Old Handguard",
+ "Kageuchi Handguard",
+ "Famed Handguard",
+ "Chaos Gear",
+ "Chaos Axis",
+ "Chaos Oculus",
+ "Dismal Prism",
+ "Crystal Prism",
+ "Polarizing Prism",
+ "Spectral Husk",
+ "Spectral Heart",
+ "Spectral Nucleus",
+ "Concealed Claw",
+ "Concealed Unguis",
+ "Concealed Talon",
+ "Fungal Spores",
+ "Luminescent Pollen",
+ "Crystalline Cyst Dust",
+ "Inactivated Fungal Nucleus",
+ "Dormant Fungal Nucleus",
+ "Robust Fungal Nucleus",
+ "Faded Red Satin",
+ "Trimmed Red Silk",
+ "Rich Red Brocade",
+ "Chaos Storage",
+ "Chaos Module",
+ "Chaos Bolt",
+ "Damaged Prism",
+ "Turbid Prism",
+ "Radiant Prism",
+ "Desiccated Shell",
+ "Sturdy Shell",
+ "Marked Shell",
+ "A Flower Yet to Bloom",
+ "Treasured Flower",
+ "Wanderer's Blooming Flower",
+ "Transoceanic Pearl",
+ "Transoceanic Chunk",
+ "Xenochromatic Crystal",
+ "Meshing Gear",
+ "Mechanical Spur Gear",
+ "Artificed Dynamic Gear",
+ "Drop of Tainted Water",
+ "Scoop of Tainted Water",
+ "Newborn Tainted Hydro Phantasm",
+ "Rift Core",
+ "Foreign Synapse",
+ "Alien Life Core",
+ "Old Operative's Pocket Watch",
+ "Operative's Standard Pocket Watch",
+ "Operative's Constancy",
+ "Feathery Fin",
+ "Lunar Fin",
+ "Chasmlight Fin",
+ "Ruined Hilt",
+ "Splintered Hilt",
+ "Still-Smoldering Hilt",
+ "Juvenile Fang",
+ "Seasoned Fang",
+ "Tyrant's Fang",
+ "Sentry's Wooden Whistle",
+ "Warrior's Metal Whistle",
+ "Saurian-Crowned Warrior's Golden Whistle",
+ "Shard of a Shattered Will",
+ "Locus of a Clear Will",
+ "Sigil of a Striding Will",
+ "Ignited Stone",
+ "Ignited Seed of Life",
+ "Ignited Seeing Eye",
+ "Axis of the Secret Source",
+ "Sheath of the Secret Source",
+ "Heart of the Secret Source",
+ "Refractive Bud",
+ "Bewildering Broadleaf",
+ "Illusory Leafcoil",
+ "Cold-Cracked Shellshard",
+ "Warm Back-Shell",
+ "Blazing Prismshell",
+ "Broken Drive Shaft",
+ "Reinforced Drive Shaft",
+ "Precision Drive Shaft",
+ "Tattered Warrant",
+ "Immaculate Warrant",
+ "Frost-Etched Warrant",
+ "Frostnight's Glimmer",
+ "Frostnight's Glow",
+ "Frostnight's Glory",
+ "Lightless Bone",
+ "Glowing Remains",
+ "Radiant Exoskeleton",
+ "Mistshroud Manifestation",
+ "Mistshroud Plate",
+ "Mistshroud Helmet",
+ "Fractured Eye of the Deep Shadow",
+ "Aberrant Core of the Deep Shadow",
+ "Hooked Beak of the Deep Shadow",
+ "Faded Flaming Hilt",
+ "Fractured Flaming Hilt",
+ "Jeweled Flaming Hilt",
+ "Fractured Lunar Iron",
+ "Depleted Lunar Iron",
+ "Unblemished Lunar Iron",
+ "Ethereal Glimmershard",
+ "Ethereal Crystal",
+ "Ethereal Crystalscale Stone",
+ "Chimeric Core",
+ "Symbiotic Chimeric Nucleus",
+ "Prime Chimeric Nexus",
+ "Accreted Fragment",
+ "Accreted Mass",
+ "Accreted Growth",
+ "Hollow Root of Life",
+ "Sprout Node of Life",
+ "Coiled Core of Life",
+ "Snowborn Heartshard",
+ "Snowborn Mirrorheart",
+ "Snowborn Heart of Ignorance",
+];
+// [Investigation ID, enemy family, [[material ID, expected count], …]]
+const enemyGroups={
+ Common:[
+  [100,"Aberrant Chimeric Monsters",[[112149,1.26],[112150,0.336],[112151,0.084]]],
+  [54,"Clockwork Meka",[[112083,1.26],[112084,0.336],[112085,0.084]]],
+  [99,"Fae of Crystalline Flesh",[[112146,1.26],[112147,0.336],[112148,0.084]]],
+  [84,"Fatui Oprichnik",[[112125,1.26],[112126,0.336],[112127,0.084]]],
+  [5,"Fatui Skirmisher",[[112032,4.2],[112033,1.12],[112034,0.28]]],
+  [55,"Fontemer Aberrant",[[112080,0.84],[112081,0.224],[112082,0.056]]],
+  [45,"Fungus",[[112059,0.21],[112060,0.056],[112061,0.014],[112062,1.05],[112063,0.28],[112064,0.07]]],
+  [18,"Hilichurl",[[112005,0.42],[112006,0.112],[112007,0.028]]],
+  [17,"Hilichurl Shooter",[[112005,0.168],[112006,0.045],[112007,0.011],[112011,0.84],[112012,0.224],[112013,0.056]]],
+  [85,"Landcruiser",[[112122,1.68],[112123,0.448],[112124,0.112]]],
+  [70,"Natlan's Saurians",[[112101,0.924],[112102,0.246],[112103,0.062]]],
+  [29,"Nobushi",[[112044,1.68],[112045,0.448],[112046,0.112]]],
+  [19,"Samachurl",[[112005,0.168],[112006,0.045],[112007,0.011],[112008,2.52],[112009,0.672],[112010,0.168]]],
+  [71,"Sauroform Tribal Warriors",[[112104,1.26],[112105,0.336],[112106,0.084]]],
+  [20,"Slime",[[112002,0.672],[112003,0.179],[112004,0.045]]],
+  [34,"Specter",[[112053,2.1],[112054,0.56],[112055,0.14]]],
+  [44,"The Eremites",[[112065,1.05],[112066,0.28],[112067,0.07]]],
+  [21,"Treasure Hoarder",[[112035,1.26],[112036,0.336],[112037,0.084]]],
+  [12,"Whopperflower",[[112038,4.2],[112039,1.12],[112040,0.28]]],
+ ],
+ Elite:[
+  [2,"Abyss Mage",[[112020,2.626],[112021,0.7],[112022,0.175]]],
+  [73,"Avatars of Lava",[[112110,5.252],[112111,1.4],[112112,0.35]]],
+  [38,"Bathysmal Vishap",[[112041,5.252],[112042,1.4],[112043,0.35]]],
+  [57,"Breacher Primus",[[112089,6.565],[112090,1.75],[112091,0.438]]],
+  [51,"Consecrated Beast",[[112074,6.565],[112075,1.75],[112076,0.438]]],
+  [95,"Domain Keeper",[[112140,3.939],[112141,1.05],[112142,0.262]]],
+  [10,"Fatui Agent",[[112029,5.252],[112030,1.4],[112031,0.35],[112032,0.525],[112033,0.14],[112034,0.035]]],
+  [1,"Fatui Cicin Mage",[[112026,5.252],[112027,1.4],[112028,0.35],[112032,0.525],[112033,0.14],[112034,0.035]]],
+  [60,"Fatui Operative",[[112092,5.252],[112093,1.4],[112094,0.35]]],
+  [30,"Fatui: Snezhnayan Maiden",[[112050,5.252],[112051,1.4],[112052,0.35]]],
+  [91,"Fisher of Hidden Depths",[[112137,2.626],[112138,0.7],[112139,0.175]]],
+  [82,"Frostnight Scion",[[112128,6.565],[112129,1.75],[112130,0.438]]],
+  [80,"Furnace Shell Mountain Weasel",[[112119,6.565],[112120,1.75],[112121,0.438]]],
+  [24,"Geovishap",[[112041,5.252],[112042,1.4],[112043,0.35]]],
+  [16,"Geovishap Hatchling",[[112041,5.252],[112042,1.4],[112043,0.35]]],
+  [22,"Hilichurl Chieftain",[[112005,0.525],[112006,0.14],[112007,0.035],[112014,5.252],[112015,1.4],[112016,0.35]]],
+  [52,"Hilichurl Rogue",[[112077,5.252],[112078,1.4],[112079,0.35]]],
+  [105,"Icebound Reflection",[[112158,5.252],[112159,1.4],[112160,0.35]]],
+  [4,"Mitachurl",[[112005,0.525],[112006,0.14],[112007,0.035],[112014,1.576],[112015,0.42],[112016,0.105]]],
+  [67,"Praetorian Golem",[[112098,5.252],[112099,1.4],[112100,0.35]]],
+  [96,"Precursor's Secret Source Matrix of Overseer Network",[[112143,3.939],[112144,1.05],[112145,0.262]]],
+  [48,"Primal Construct",[[112071,2.626],[112072,0.7],[112073,0.175]]],
+  [86,"Radiant Beast",[[112131,6.565],[112132,1.75],[112133,0.438]]],
+  [43,"Ruin Drake",[[112068,3.939],[112069,1.05],[112070,0.262]]],
+  [3,"Ruin Guard",[[112023,3.939],[112024,1.05],[112025,0.262]]],
+  [11,"Ruin Hunter",[[112023,3.939],[112024,1.05],[112025,0.262]]],
+  [31,"Ruin Sentinels",[[112047,2.626],[112048,0.7],[112049,0.175]]],
+  [74,"Secret Source Automaton: Hunter-Seeker",[[112113,4.595],[112114,1.225],[112115,0.306]]],
+  [56,"Tainted Hydro Phantasm",[[112086,5.252],[112087,1.4],[112088,0.35]]],
+  [75,"Tenebrous Mimiflora",[[112116,3.939],[112117,1.05],[112118,0.262]]],
+  [40,"The Black Serpents",[[112017,6.565],[112018,1.75],[112019,0.438]]],
+  [101,"Volkodlak Brute",[[112146,0.525],[112147,0.14],[112148,0.035],[112152,1.97],[112153,0.525],[112154,0.131]]],
+  [83,"Wasteland Wild Hunt",[[112134,2.626],[112135,0.7],[112136,0.175]]],
+  [72,"Wayob Manifestations",[[112107,6.565],[112108,1.75],[112109,0.438]]],
+  [102,"Wildwood Leshy",[[112146,0.525],[112147,0.14],[112148,0.035],[112155,5.252],[112156,1.4],[112157,0.35]]],
+  [35,"Wolves of the Rift",[[112056,5.252],[112057,1.4],[112058,0.35]]],
+  [65,"Xuanwen Beast",[[112095,3.939],[112096,1.05],[112097,0.262]]],
+ ],
+};
+const moraBands=[['1–19','14–21'],['20–39','20–31'],['40–59','26–39'],['60–79','30–45'],['80+','32–49']];
+for(const [category,entries] of Object.entries(enemyGroups)){
+ const group=el('optgroup');
+ group.label=category;
+ for(const [id,name] of entries)group.append(new Option(name,id));
+ $('enemy').append(group);
+}
+$('enemy').value='18';
+moraBands.forEach(([label],index)=>$('enemy-level').add(new Option(label,index)));
+$('enemy-level').value=4;
+function enemyDrops(){
+ const [,name,drops]=Object.values(enemyGroups).flat().find(([id])=>id===Number($('enemy').value));
+ const out=$('enemy-loot');
+ out.textContent='';
+ const summary=el('div',null,'enemy-summary');
+ const coin=el('span');
+ coin.innerHTML='<svg aria-hidden="true"><use href="#mora"/></svg>';
+ summary.append(el('strong',name),coin,el('b',moraBands[$('enemy-level').value][1]+' Mora'));
+ out.append(summary);
+ const list=el('ul',null,'materials');
+ for(const [id,expected] of drops){
+  // InvestigationMonsterDropHelper rolls the fractional part for one extra item.
+  const guaranteed=Math.floor(expected), chance=Math.round((expected-guaranteed)*1000)/10;
+  const row=el('li'),icon=el('i',null,'drop-icon'),text=el('div');
+  icon.setAttribute('aria-hidden','true');
+  const tile=id-112002;
+  icon.style.backgroundPosition=(tile%16)*100/15+'% '+Math.floor(tile/16)*100/9+'%';
+  text.append(el('b',materialNames[tile]));
+  const odds=guaranteed ? guaranteed+' guaranteed'+(chance?' · '+chance+'% for one more':'') : chance+'% chance of 1';
+  text.append(el('span',odds));
+  row.append(icon,text);
+  list.append(row);
+ }
+ out.append(list);
+}
+$('enemy').onchange=$('enemy-level').onchange=enemyDrops;
 const sources=[
  ['Daily commissions','gem',()=>{
   claim('Full day · including Katheryne',{primo:15000,dust:4,elixir:1});
@@ -349,6 +615,7 @@ const sources=[
   claim('9 stars · per floor',{primo:1000,elixir:1,dust:2});
   note('Chamber loot and star chest Mora are tripled. The Crown comes from a perfect round. Claim partial rewards before the timer ends. Floors 9 and 10 give no loot.');
  }],
+ ['Enemy bonus drops','satchel',enemyDrops],
  ['Artifact domains','feather',()=>{
   claim('Chance per bonus roll',{dust:'10%',elixir:'5%'});
   note('Both items can drop together. Each roll is independent.');
@@ -374,8 +641,11 @@ function showSource(index){
  choose($('sources'),$('sources').children[index]);
  $('source').textContent=title;
  $('level').hidden=render!==blossoms;
+ $('enemy-drops').hidden=render!==enemyDrops;
+ $('payout').hidden=render===enemyDrops;
  $('payout').textContent='';
  render();
+ if(!$('rewards').hidden)history.replaceState(null,'',render===enemyDrops?'#enemy-drops':'#rewards');
 }
 sources.forEach(([title,icon],index)=>{
  const option=button(title,()=>showSource(index));
@@ -386,8 +656,14 @@ sources.forEach(([title,icon],index)=>{
 });
 $('world').onchange=()=>{$('payout').textContent='';blossoms()};
 showSource(0);
+function openEnemies(){
+ tab('rewards');
+ showSource(sources.findIndex(source=>source[2]===enemyDrops));
+}
 function openSection(){
  const hash=location.hash.slice(1);
+ if(hash==='enemy-drops'){openEnemies();return}
+ if(hash==='rewards'&&!$('enemy-drops').hidden)showSource(0);
  tab(tabs.some(n=>n.dataset.tab===hash)?hash:'notes');
 }
 window.addEventListener('hashchange',openSection);

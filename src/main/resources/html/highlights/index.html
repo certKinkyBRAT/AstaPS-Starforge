@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#152744">
 <title>Version Highlights · AstaPS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23284460'/%3E%3Cpath fill='%23ffdc96' d='M16 2 20 12 30 16 20 20 16 30 12 20 2 16 12 12Z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="/highlights/style.css">
 <script src="/highlights/journal.js" defer></script>
 </head>
@@ -18,6 +19,7 @@
 <symbol id="wish" viewBox="0 0 40 40"><path d="m26 4 3 8 8 3-8 3-3 8-3-8-8-3 8-3ZM5 29l12-10M10 35l11-12M6 19l7-6M22 35l8-8"/></symbol>
 <symbol id="feather" viewBox="0 0 40 40"><path d="M4 36 27 13M10 30C3 16 19 4 35 4c0 6-2 11-4 14l-8 2 5 2c-5 7-11 11-18 8Z"/></symbol>
 <symbol id="sword" viewBox="0 0 40 40"><path d="m12 23 17-18 7-1-1 7-18 17M8 19l13 13M5 35l9-9M3 32l5 5M20 20l12-12"/></symbol>
+<symbol id="satchel" viewBox="0 0 40 40"><path d="M14 10V8q0-5 6-5t6 5v2M9 14l-3 15q-1 6 5 6h18q6 0 5-6l-3-15"/><path d="M8 10h24q3 0 3 4v4l-11 5m-8 0L5 18v-4q0-4 3-4Z"/><path d="m20 17 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/></symbol>
 <symbol id="book" viewBox="0 0 40 40"><path d="M20 11Q12 5 3 7v23q10-2 17 3 7-5 17-3V7q-9-2-17 4v22M8 14l7 2M8 20l7 2M25 16l7-2M25 22l7-2"/></symbol>
 <!-- Small reward illustrations. The text next to each icon supplies its name. -->
 <linearGradient id="prism" x2=".3" y2="1"><stop stop-color="#ffb1be"/><stop offset=".45" stop-color="#faf7ff"/><stop offset="1" stop-color="#59b7ed"/></linearGradient>
@@ -162,6 +164,17 @@
 <div class="directory"><div id="sources" class="options" role="group" aria-label="Reward sources"></div></div>
 <article class="sheet">
 <div class="sheet-heading"><h3 id="source"></h3><label id="level" hidden>World Level <select id="world"></select></label></div>
+<div id="enemy-drops" hidden>
+<div class="delivery"><svg aria-hidden="true"><use href="#satchel"/></svg>
+<div><strong>Straight to inventory</strong><br>Mora and materials are collected automatically on land and underwater.</div></div>
+<div class="enemy-filters">
+<label>Open-world enemy<select id="enemy"></select></label>
+<label>Enemy level<select id="enemy-level"></select></label>
+</div>
+<div id="enemy-loot" aria-live="polite"></div>
+<p class="help">Each material rolls separately. These bonuses apply to eligible common and elite enemies outside domains and quest encounters.</p>
+<p class="help">In co-op, the player who lands the final hit normally gets the bonus. If a stack won’t fit, it stays in the world for pickup. Energy particles still drop as usual.</p>
+</div>
 <div id="payout" aria-live="polite"></div>
 </article>
 </div>
