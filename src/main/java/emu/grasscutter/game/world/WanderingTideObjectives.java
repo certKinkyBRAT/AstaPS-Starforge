@@ -71,6 +71,17 @@ final class WanderingTideObjectives {
         return lifeCleared && deathCleared && timeCleared;
     }
 
+    // The last hit can arrive in the same batch as the execution cue.
+    void checkLife(Scene scene, EntityMonster boss, int now) {
+        if (active != Realm.LIFE || wave != 1 || objective == null) return;
+        int down = 0;
+        for (var child : children)
+            if (child instanceof Creation creation && creation.down(scene, now)) down++;
+        signal(boss, DOWN, down);
+        if (down == 5 || objective.getGlobalAbilityValues().getOrDefault(FLOWER_STAGE, 0f) == 2f)
+            lifeCleared = true;
+    }
+
     boolean unfinished(int island) {
         if (active == null || active.island != island) return false;
         return switch (active) {
@@ -146,8 +157,6 @@ final class WanderingTideObjectives {
         // A native KillSelf can retire the objective before the next scene tick.
         if (objective != null) {
             var values = objective.getGlobalAbilityValues();
-            if (active == Realm.LIFE && wave == 1 && values.getOrDefault(FLOWER_STAGE, 0f) == 2f)
-                lifeCleared = true;
             if (active == Realm.DEATH) {
                 if (values.getOrDefault(CHARGE, 0f) >= 99.5f) deathCleared = true;
                 else if (beaconAtLimit()) beaconBroken = true;
@@ -201,13 +210,7 @@ final class WanderingTideObjectives {
                                 i, 5, i < 2 ? 9 : i < 4 ? 10 : 12.5f);
                     }
                 } else if (wave == 1) {
-                    int down = 0;
-                    for (var child : children) {
-                        if (child instanceof Creation creation && creation.down(scene, now)) down++;
-                    }
-                    signal(boss, DOWN, down);
-                    if (down == 5 || lifeCleared) {
-                        lifeCleared = true;
+                    if (lifeCleared) {
                         signal(objective, FLOWER_STAGE, 2f);
                         wave = 2;
                         flowerDyingAt = now;
@@ -386,7 +389,10 @@ final class WanderingTideObjectives {
         }
 
         boolean down(Scene scene, int now) {
-            if (scene.getEntityById(getId()) != this || !isAlive()) return false;
+            // After revival the native HP floor can expire. A real death then
+            // removes the actor before the next tick. A despawn alone is not a kill.
+            if (!isAlive()) return getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) == 0f;
+            if (scene.getEntities().get(getId()) != this) return false;
             float max = getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
             if (max <= 0 || getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) > Math.max(1f, max * .01f)) {
                 downAt = -1;

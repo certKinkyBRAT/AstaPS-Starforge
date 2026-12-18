@@ -207,6 +207,7 @@ public final class WanderingTide {
         seal.tick(scene, boss, destination, now);
         // At failure the client can send EFFECT=1 and clear the realm in
         // the same batch. Capture the outcome before retiring its objective.
+        objectives.checkLife(scene, boss, now);
         divineLaws(scene, boss, destination);
         objectives.tick(scene, boss, destination, now);
         if (failed.contains(4)) space.reset(scene);

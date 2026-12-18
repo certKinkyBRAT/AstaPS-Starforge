@@ -556,8 +556,9 @@ class WanderingTideTest {
         }
     }
 
-    @Test
-    void lifeRetiresTheOneHpFlowerAndRetriesOnlyWhileTheCastRemains() throws Exception {
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void lifeRetiresTheOneHpFlowerAndRetriesOnlyWhileTheCastRemains(boolean revived) throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         var actors = new java.util.HashMap<Integer, MonsterData>();
         try {
@@ -568,6 +569,9 @@ class WanderingTideTest {
             var fight = new WanderingTide();
             boss.getPosition().set(-701,-.5f,-12507);
             boss.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_LAWS_LIFE_STATE_", 2f);
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            player.getPosition().set(boss.getPosition());
+            scene.getPlayers().add(player);
             fight.tick(scene, 0);
             var flower = gadget(42917014);
             flower.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 8);
@@ -585,6 +589,36 @@ class WanderingTideTest {
             creations.getLast().setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
             fight.tick(scene, 200);
             assertTrue(flower.isLimbo());
+            if (revived) {
+                // Replay the live run: four deaths after revival, then the last
+                // actor disappears just as the boss starts her execution.
+                fight.tick(scene, 12200);
+                assertEquals(100, creations.getFirst().getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                int[] times = {25000, 29000, 29000, 35000};
+                for (int i = 0; i < 4; i++) {
+                    var child = creations.get(i);
+                    child.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
+                    child.checkIfDead();
+                    scene.getEntities().remove(child.getId());
+                    fight.tick(scene, times[i]);
+                }
+                var last = creations.getLast();
+                scene.getEntities().remove(last.getId());
+                fight.tick(scene, 42000);
+                assertTrue(flower.isLimbo());
+                last.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
+                last.checkIfDead();
+                boss.getGlobalAbilityValues().put(WanderingTide.EFFECT, 1f);
+                fight.tick(scene, 43000);
+                assertFalse(flower.isLimbo());
+                assertEquals(2f, flower.getGlobalAbilityValues().get("_MONSTER_METATRON_S01_FLOWER_STAGE_"));
+                boss.getGlobalAbilityValues().put(WanderingTide.EFFECT, 0f);
+                fight.tick(scene, 46000);
+                assertNull(gadget(42917014));
+                assertTrue(avatar.isAlive());
+                assertEquals(0, ((TestWorld.TestScene)scene).kills);
+                return;
+            }
             player.sent.clear();
             creations.getLast().setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1);
             fight.tick(scene, 300);
