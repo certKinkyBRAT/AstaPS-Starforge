@@ -45,12 +45,15 @@ public class BattlePassMissionData extends GameResource {
 
     /** Repeat only these objectives, without changing their tab or weekly EXP accounting. */
     public boolean repeatsAfterClaim() {
+        if (refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_SCHEDULE
+                && scheduleId == SafeBattlePassSchedule.SCHEDULE_ID) {
+            // The 12-star Abyss objective changes ID between schedules (40013 -> 40413).
+            return id == 40012 // Act 8
+                    || (progress == 12 && getTriggerType() == WatcherTriggerType.TRIGGER_TOWER_STARS_NUM);
+        }
         return switch (id) {
             // Bosses, domains, Ley Lines and Trounce Domains.
             case 73003, 73008, 73009, 73020 -> isWeekly();
-            // Act 8 and 12 Abyss stars are period objectives in schedule 6700.
-            case 40012, 40013 -> scheduleId == SafeBattlePassSchedule.SCHEDULE_ID
-                    && refreshType == BattlePassMissionRefreshType.BATTLE_PASS_MISSION_REFRESH_SCHEDULE;
             default -> false;
         };
     }
