@@ -579,6 +579,7 @@ public class EntityAvatar extends GameEntity {
                         this, abilityControlBlock, embryoId);
 
         getPlayer().getBuffManager().getJinrenFlight().appendEmbryos(this, abilityControlBlock);
+        WanderingTide.appendAbilities(getPlayer().getScene(), abilityControlBlock, false);
         return abilityControlBlock.build();
     }
 

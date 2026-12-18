@@ -1,5 +1,11 @@
 package emu.grasscutter.game.world;
 
+import emu.grasscutter.GameConstants;
+import emu.grasscutter.config.Configuration;
+import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
+import emu.grasscutter.net.proto.AbilityEmbryoOuterClass.AbilityEmbryo;
+import emu.grasscutter.utils.Utils;
+import java.util.List;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
@@ -12,6 +18,29 @@ import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
 import emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify;
 
 public final class WanderingTide {
+    // Each rift's TriggerAbility targets the local avatar. AvatarHandler instead
+    // watches the team's AVATARTRANS_STATE and drives the island camera and blink.
+    public static final List<String> RUSHES = List.of(
+            "Monster_Metatron_S01_Void01_AvatarTransmit",
+            "Monster_Metatron_S01_Void02_AvatarTransmit",
+            "Monster_Metatron_S01_Void03_AvatarTransmit",
+            "Monster_Metatron_S01_Void04_AvatarTransmit");
+    private static final List<String> TEAM = List.of("Monster_Metatron_S01_AvatarHandler");
+
+    public static void appendAbilities(Scene scene, AbilityControlBlock.Builder block, boolean team) {
+        if (scene == null || scene.getId() != 20412) return;
+        for (String name : team ? TEAM : RUSHES) {
+            int hash = Utils.abilityHash(name);
+            if (block.getAbilityEmbryoListList().stream().anyMatch(e -> e.getAbilityNameHash() == hash))
+                continue;
+            block.addAbilityEmbryoList(AbilityEmbryo.newBuilder()
+                    .setAbilityId(block.getAbilityEmbryoListCount() + 1)
+                    .setAbilityNameHash(hash)
+                    .setAbilityOverrideNameHash(GameConstants.DEFAULT_ABILITY_NAME));
+        }
+    }
+
+    private final WanderingTideObjectives objectives = new WanderingTideObjectives();
     // AvatarHandler's arrival points, in travel order. The fifth lower platform
     // is only a loading effect, never a destination for a server correction.
     private static final Position[] ARRIVALS = {
@@ -50,7 +79,16 @@ public final class WanderingTide {
             if (source < 0 || boss.getGlobalAbilityValues()
                     .getOrDefault("_MONSTER_METATRON_S01_LAWS_STATE_", 0f) != state) return;
         } else if (source < 0 && !inRipSpace(player.getPosition())) return;
-        move(player, ARRIVALS[target]);
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            if (player.getScene() == scene && player.getTeamManager().getCurrentAvatarEntity() == avatar
+                    && avatar.isAlive() && scene.getEntityById(avatar.getId()) == avatar
+                    && scene.getEntityById(boss.getId()) == boss && boss.isAlive()
+                    && arena(player.getPosition()) == source
+                    && (target == 0 || boss.getGlobalAbilityValues()
+                            .getOrDefault("_MONSTER_METATRON_S01_LAWS_STATE_", 0f) == state)) {
+                move(player, ARRIVALS[target]);
+            }
+        }, recoveryTicks());
     }
 
     private static boolean inRipSpace(Position pos) {
@@ -74,12 +112,18 @@ public final class WanderingTide {
 
     void tick(Scene scene, int now) {
         if (!(scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss)
-                || !boss.isWeeklyMetatron() || !boss.isAlive()) return;
+                || !boss.isWeeklyMetatron() || !boss.isAlive()) {
+            objectives.clear(scene);
+            return;
+        }
         if (actorId != boss.getId()) {
+            objectives.clear(scene);
             actorId = boss.getId();
             current = previous = 0;
         }
         int destination = arena(boss.getPosition());
+        boss.metatronEntrance().tick(boss, now);
+        objectives.tick(scene, boss, destination, now);
         if (destination < 0) return;
         if (current != destination) {
             previous = current;
@@ -116,7 +160,7 @@ public final class WanderingTide {
         }
         player.sendPacket(new PacketGadgetInteractRsp(rift,
                 InteractType.InteractType_INTERACT_UI_INTERACT, request.getOpType()));
-        move(player, destination);
+        rush(player, rift, destination);
         return true;
     }
 
@@ -130,7 +174,7 @@ public final class WanderingTide {
         else if (other != avatar.getId()) return;
         if (!isRift(source)) return;
         var destination = destination(player, (EntityClientGadget) source);
-        if (destination != null) move(player, destination);
+        if (destination != null) rush(player, (EntityClientGadget) source, destination);
     }
 
     // 7.3 reports the same rush on the team and then the active avatar. Each
@@ -152,7 +196,7 @@ public final class WanderingTide {
                     || from.getGadgetId() != 42917006 + corner) continue;
             var exit = destination(player, from);
             if (exit != null && exit.computeDistance(reported) <= 1.5) {
-                move(player, exit);
+                rush(player, from, exit);
                 return;
             }
         }
@@ -182,6 +226,25 @@ public final class WanderingTide {
                     player.getPosition().getY(), start.getZ() + (end.getZ() - start.getZ()) * t);
         }
         return null;
+    }
+
+    private static int recoveryTicks() {
+        // A task may see its first tick immediately. Allow the entire 600 ms
+        // FixedAvatarRushMove and its 700 ms trail to finish before recovery.
+        return 1 + Math.ceilDiv(800, Math.max(1, Configuration.GAME_INFO.tickRateMs));
+    }
+
+    private static void rush(Player player, EntityClientGadget from, Position exit) {
+        var scene = player.getScene();
+        var avatar = player.getTeamManager().getCurrentAvatarEntity();
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            // Native movement is local. Re-announcing the avatar during the dash
+            // cancels its camera and trail. Rescue only a player still at the source.
+            if (player.getScene() != scene || player.getTeamManager().getCurrentAvatarEntity() != avatar
+                    || player.getSceneLoadState() != Player.SceneLoadState.LOADED) return;
+            var live = destination(player, from);
+            if (live != null && live.computeDistance(exit) < 1.5) move(player, live);
+        }, recoveryTicks());
     }
 
     private static void move(Player player, Position destination) {

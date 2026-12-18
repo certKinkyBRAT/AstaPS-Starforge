@@ -82,6 +82,12 @@ public class EntityMonster extends GameEntity {
 
     private boolean apepIntroSent;
     private int metatronTarget;
+    private WanderingTideEntrance metatronEntrance;
+
+    public WanderingTideEntrance metatronEntrance() {
+        if (metatronEntrance == null) metatronEntrance = new WanderingTideEntrance();
+        return metatronEntrance;
+    }
 
     public boolean isWeeklyMetatron() {
         return getGroupId() == 220412001 && getConfigId() == 1001
@@ -97,7 +103,7 @@ public class EntityMonster extends GameEntity {
     }
 
     private void startMetatronCombat() {
-        if (!isWeeklyMetatron() || !isAlive()) return;
+        if (!isWeeklyMetatron() || !isAlive() || metatronEntrance().pending(this)) return;
         var scene = getScene();
         var avatar = metatronPrey();
         if (avatar == null || scene.getHost().getSceneLoadState() != Player.SceneLoadState.LOADED
@@ -1003,7 +1009,7 @@ public class EntityMonster extends GameEntity {
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
         int apepTarget = apepAttackTarget();
-        var prey = metatron ? metatronPrey() : null;
+        var prey = metatron && !metatronEntrance().pending(this) ? metatronPrey() : null;
         if (prey != null) aiInfo.putAiThreatMap(prey.getId(), 1);
         if (apepTarget != 0) aiInfo.putAiThreatMap(apepTarget, 1);
         // The weekly Doctor syncs his cooldowns even when the host has no attack target.
@@ -1089,6 +1095,13 @@ public class EntityMonster extends GameEntity {
 
         var names = MonsterNameResolver.resolve(data, this.metaMonster);
         monsterInfo.setTitleId(names.titleId()).setSpecialNameId(names.specialNameId());
+        if (metatron) {
+            // The shipped describe row still points at Ronova (253). The first
+            // new 7.3 title and special-name pair share lab 254. Keep an explicit
+            // two-line fallback for views using SceneEntityInfo.name.
+            monsterInfo.setTitleId(254).setSpecialNameId(2027001);
+            entityInfo.setName(WanderingTideEntrance.NAME + "\n" + WanderingTideEntrance.SUBTITLE);
+        }
         // The two scriptless 7.3 encounters need the named boss display on every appearance.
         if (getScene().getId() == 3) {
             if (getGroupId() == WorldBossSpawnHelper.WAVEBINDER_GROUP && getMonsterId() == 25134601) {

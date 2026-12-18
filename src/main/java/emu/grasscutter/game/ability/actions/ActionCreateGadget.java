@@ -295,6 +295,14 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         : entity.getRotation().clone();
 
         var owner = action.ownerIsTarget ? target : entity;
+        // The realm state drives these once per party. A delayed client invoke must not
+        // replace the live objective or collapse a wave of Time Molts to a single gadget.
+        if (owner instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                && (action.gadgetID == 42917014 || action.gadgetID == 42917018 || action.gadgetID == 42917019))
+            return true;
+        if (action.gadgetID == 42917020 && owner instanceof EntityGadget glass
+                && glass.getGadgetId() == 42917019 && glass.getOwner() instanceof EntityMonster boss
+                && boss.isWeeklyMetatron()) return true;
         // Defer ability init until owner is set: Furina's OrderController onAdded immediately
         // CreateGadgets the Salon singers, and clientOwnsChain only recognises an avatar root once
         // getOwner() is non-null. Constructing with init-first left owner null and spawned a second

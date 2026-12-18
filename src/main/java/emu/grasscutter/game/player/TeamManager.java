@@ -154,6 +154,7 @@ public final class TeamManager extends BasePlayerDataManager {
             }
         }
 
+        WanderingTide.appendAbilities(scene, abilityControlBlock, true);
         return abilityControlBlock.build();
     }
 

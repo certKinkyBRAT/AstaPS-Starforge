@@ -3,6 +3,11 @@ package emu.grasscutter.game.world;
 import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.GadgetData;
+import emu.grasscutter.game.entity.EntityGadget;
+import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
+import emu.grasscutter.net.proto.SceneEntityMoveNotifyOuterClass.SceneEntityMoveNotify;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.ability.AbilityManager;
 import emu.grasscutter.game.avatar.Avatar;
@@ -66,6 +71,148 @@ class WanderingTideTest {
         }
     }
 
+    private void finishRecovery() {
+        for (int i = 0; i < 20; i++) scene.getScheduler().runTasks();
+    }
+
+    @Test
+    void rushAndTeamHandlersBelongToThisDungeonOnly() {
+        var block = AbilityControlBlock.newBuilder();
+        WanderingTide.appendAbilities(new TestWorld.TestScene(player.getWorld(), 20384,
+                SceneType.SCENE_DUNGEON), block, false);
+        assertEquals(0, block.getAbilityEmbryoListCount());
+        WanderingTide.appendAbilities(scene, block, false);
+        WanderingTide.appendAbilities(scene, block, false);
+        assertEquals(4, block.getAbilityEmbryoListCount());
+        for (int i = 0; i < 4; i++) {
+            var skill = block.getAbilityEmbryoList(i);
+            assertEquals(i+1, skill.getAbilityId());
+            assertEquals(emu.grasscutter.utils.Utils.abilityHash(
+                    "Monster_Metatron_S01_Void0" + (i+1) + "_AvatarTransmit"), skill.getAbilityNameHash());
+        }
+        block.clear();
+        WanderingTide.appendAbilities(scene, block, true);
+        assertEquals(1, block.getAbilityEmbryoListCount());
+        assertEquals(emu.grasscutter.utils.Utils.abilityHash("Monster_Metatron_S01_AvatarHandler"),
+                block.getAbilityEmbryoList(0).getAbilityNameHash());
+    }
+
+    @Test
+    void completedClientRushIsNeverInterruptedOrReplayed() {
+        player.getPosition().set(rifts[2].getPosition());
+        var exit = WanderingTide.destination(player, rifts[2]);
+        WanderingTide.interact(player, rifts[2], GadgetInteractReq.getDefaultInstance());
+        player.getPosition().set(exit);
+        player.getPosition().set(exit.getX() + 1, exit.getY(), exit.getZ());
+        finishRecovery();
+        assertEquals(1, player.sent.size());
+        assertEquals(1, player.getPosition().computeDistance(exit), .01);
+    }
+
+    @Test
+    void entranceDescendsOnceAndReleasesCombat() throws Exception {
+        player.getPosition().set(35.55f,1292.5f,-15121.56f);
+        var fight = new WanderingTide();
+        var view = boss.toProto();
+        assertEquals(254, view.getMonster().getTitleId());
+        assertEquals(2027001, view.getMonster().getSpecialNameId());
+        assertEquals("Matrix of Eternally Transcendent Algorithms\nTotalitarian Regulatory Overseer Network",
+                view.getName());
+        assertEquals(0, view.getMonster().getAttackTargetId());
+        fight.tick(scene, 300);
+        boss.onTick(1);
+        assertEquals(PacketOpcodes.BeginCameraSceneLookNotify, player.sent.getFirst().getOpcode());
+        assertEquals(PacketOpcodes.SceneEntityMoveNotify, player.sent.getLast().getOpcode());
+        assertEquals(1304, SceneEntityMoveNotify.parseFrom(player.sent.getLast().getData())
+                .getMotionInfo().getPos().getY());
+        fight.tick(scene, 3550);
+        assertEquals(1298, SceneEntityMoveNotify.parseFrom(player.sent.getLast().getData())
+                .getMotionInfo().getPos().getY());
+        fight.tick(scene, 7300);
+        assertEquals(PacketOpcodes.EndCameraSceneLookNotify, player.sent.getLast().getOpcode());
+        assertEquals(avatar.getId(), boss.toProto().getMonster().getAttackTargetId());
+        player.sent.clear();
+        fight.tick(scene, 7400);
+        boss.onTick(8);
+        assertEquals(PacketOpcodes.MonsterForceAlertNotify, player.sent.getFirst().getOpcode());
+    }
+
+    private EntityGadget gadget(int id) {
+        return scene.getEntities().values().stream().filter(e -> e instanceof EntityGadget g
+                && g.getGadgetId() == id).map(EntityGadget.class::cast).findFirst().orElse(null);
+    }
+
+    private long count(int id) {
+        return scene.getEntities().values().stream().filter(e ->
+                e instanceof EntityMonster m && m.getEntityTypeId() == id
+                || e instanceof EntityGadget g && g.getGadgetId() == id).count();
+    }
+
+    @Test
+    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit() {
+        int[] gadgets = {42917014, 42917018, 42917019, 42917020};
+        int[] actors = {29170201, 29170301, 29170401};
+        var savedGadgets = new java.util.HashMap<Integer, GadgetData>();
+        var savedActors = new java.util.HashMap<Integer, MonsterData>();
+        try {
+            for (int id : gadgets) savedGadgets.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            for (int id : actors) savedActors.put(id, GameData.getMonsterDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",hpBase:100,affix:[]}", MonsterData.class)));
+            var fight = new WanderingTide();
+            var values = boss.getGlobalAbilityValues();
+            boss.getPosition().set(-701,-.5f,-12480);
+            values.put("_MONSTER_METATRON_S01_LAWS_LIFE_STATE_", 1f);
+            fight.tick(scene, 0);
+            assertNull(gadget(42917014));
+            values.put("_MONSTER_METATRON_S01_LAWS_LIFE_STATE_", 2f);
+            fight.tick(scene, 200);
+            var flower = gadget(42917014);
+            assertSame(boss, flower.getOwner());
+            assertTrue(flower.isLimbo());
+            assertEquals(0, count(29170201));
+            flower.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_FLOWER_STAGE_", 1f);
+            fight.tick(scene, 400);
+            fight.tick(scene, 600);
+            assertEquals(1, count(42917014));
+            assertEquals(2, count(29170201));
+            assertEquals(3, count(29170301));
+            values.put("_MONSTER_METATRON_S01_LAWS_DEATH_STATE_", 2f);
+            boss.getPosition().set(1796,-.5f,-10021);
+            fight.tick(scene, 800);
+            assertNull(gadget(42917014));
+            assertEquals(0, count(29170201) + count(29170301));
+            assertSame(boss, gadget(42917018).getOwner());
+            assertEquals(6, count(29170401));
+            var foe = scene.getEntities().values().stream().filter(e ->
+                    e instanceof EntityMonster m && m.getEntityTypeId() == 29170401).findFirst().orElseThrow();
+            scene.getEntities().remove(foe.getId());
+            fight.tick(scene, 1200);
+            assertEquals(5, count(29170401));
+            fight.tick(scene, 3800);
+            assertEquals(6, count(29170401));
+            values.put("_MONSTER_METATRON_S01_LAWS_EON_STATE_", 2f);
+            boss.getPosition().set(-721,-.5f,-10002);
+            fight.tick(scene, 4200);
+            assertEquals(0, count(29170401) + count(42917018));
+            var clock = gadget(42917019);
+            for (int i = 0; i < 3; i++) {
+                clock.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", 2f*i);
+                fight.tick(scene, 4400 + i*200);
+                assertEquals(2+i, count(42917020));
+            }
+            scene.getEntities().remove(clock.getId());
+            fight.tick(scene, 5000);
+            fight.tick(scene, 5200);
+            assertEquals(0, count(42917019) + count(42917020));
+            assertSame(boss, scene.getEntityById(boss.getId()));
+            assertEquals(0, ((TestWorld.TestScene) scene).kills);
+        } finally {
+            savedGadgets.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+            savedActors.forEach((id, old) -> GameData.getMonsterDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
     @Test
     void allFourRiftsLeadToFollowingCorner() {
         for (int i = 0; i < 4; i++) {
@@ -74,6 +221,8 @@ class WanderingTideTest {
             var req = GadgetInteractReq.newBuilder().setGadgetEntityId(from.getId())
                     .setGadgetId(from.getGadgetId()).build();
             assertTrue(WanderingTide.interact(player, from, req));
+            assertEquals(0, player.getPosition().computeDistance(from.getPosition()));
+            finishRecovery();
             assertEquals(42.5, player.getPosition().computeDistance(from.getPosition()), .01);
             assertEquals(2.5, player.getPosition().computeDistance(rifts[(i+1)%4].getPosition()), .01);
             assertEquals(PacketOpcodes.SceneEntityAppearNotify, player.sent.getLast().getOpcode());
@@ -103,6 +252,8 @@ class WanderingTideTest {
                         .setAbilityData(scalar.build().toByteString()).build());
             }
         }
+        assertTrue(player.sent.isEmpty());
+        finishRecovery();
         assertEquals(1, player.sent.size());
         assertEquals(PacketOpcodes.SceneEntityAppearNotify, player.sent.getFirst().getOpcode());
         assertEquals(coordinates[0], player.getPosition().getX(), .03);
@@ -126,6 +277,7 @@ class WanderingTideTest {
         for (int i = 1; i <= 5; i++) {
             if (i < 5) report(manager, boss.getId(), "_MONSTER_METATRON_S01_LAWS_STATE_", i);
             report(manager, team.getId(), "_MONSTER_METATRON_S01_AVATARTRANS_STATE_", i);
+            finishRecovery();
             assertEquals(0, player.getPosition().computeDistance(arrivals[i-1]), .01);
             assertSame(boss, scene.getEntityById(boss.getId()));
         }
@@ -179,6 +331,7 @@ class WanderingTideTest {
         assertEquals(0, player.getPosition().computeDistance(rifts[0].getPosition()));
         other.setTargetEntityId(avatar.getId());
         WanderingTide.widget(player, entry.setAbilityData(other.build().toByteString()).build());
+        finishRecovery();
         assertEquals(2.5, player.getPosition().computeDistance(rifts[1].getPosition()), .01);
     }
 

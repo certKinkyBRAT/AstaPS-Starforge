@@ -2047,6 +2047,11 @@ public final class AbilityManager extends BasePlayerManager {
         DiveAbilityHelper.addDiveInstancedAbilities(player, avatar);
         emu.grasscutter.game.icecreature.IceCreatureAbilities.addInstances(player, avatar);
         player.getBuffManager().getJinrenFlight().addInstances(avatar);
+        if (player.getScene() != null && player.getScene().getId() == 20412) {
+            for (String name : emu.grasscutter.game.world.WanderingTide.RUSHES) {
+                addAbilityByHash(avatar, Utils.abilityHash(name));
+            }
+        }
     }
 
     private void invokeAction(
