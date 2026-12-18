@@ -198,12 +198,49 @@ let selected=characters[0];
 function choose(list,choice){
  for(const option of list.children)option.setAttribute('aria-pressed',option===choice);
 }
+// 7.3 ProudSkill groups 4931, 4932 and 4939. Each row contains the bonus
+// in percentage points per rank and the unmodified percentages at levels 1–15.
+const yoimiyaTalents=[
+ ['Normal hit 2',25,[68.376,73.038,77.7,83.916,88.578,94.017,101.01,108.003,114.996,121.989,128.982,135.975,142.968,149.961,156.954]],
+ ['Normal hit 3',25,[88.889,94.949,101.01,109.091,115.151,122.222,131.313,140.404,149.495,158.586,167.677,176.768,185.858,194.949,204.04]],
+ ['Normal hit 5',25,[105.864,113.082,120.3,129.924,137.142,145.563,156.39,167.217,178.044,188.871,199.698,210.525,221.352,232.179,243.006]],
+ ['Blazing Arrow',50,[137.909,140.179,142.449,145.4,147.67,149.94,152.891,155.842,158.793,161.744,164.695,167.646,170.597,173.548,176.499]],
+ ['Burst hit',75,[127.2,136.74,146.28,159,168.54,178.08,190.8,203.52,216.24,228.96,241.68,254.4,270.3,286.2,302.1]],
+ ['Aurous Blaze',75,[122,131.15,140.3,152.5,161.65,170.8,183,195.2,207.4,219.6,231.8,244,259.25,274.5,289.75]]
+];
+function drawTalents(){
+ const level=Number($('talent-level').value);
+ const body=$('multipliers');
+ body.textContent='';
+ for(const [name,bonus,values] of yoimiyaTalents){
+  const base=values[level-1], row=body.insertRow();
+  const label=el('th',name);
+  label.scope='row';
+  row.append(label);
+  row.insertCell().textContent=base+'%';
+  row.insertCell().textContent=Number((base+bonus*level).toFixed(3))+'%';
+ }
+}
+function characterSection(active){
+ const choices=$('character-sections');
+ choose(choices,active);
+ for(const option of choices.children)$(option.getAttribute('aria-controls')).hidden=option!==active;
+ $('rank').parentElement.hidden=selected.type==='NONE'||$('bonuses').hidden;
+ $('talent-level').parentElement.hidden=$('talents').hidden;
+ if(!$('talents').hidden)drawTalents();
+}
+for(const choice of $('character-sections').children)choice.onclick=()=>characterSection(choice);
+for(let i=1;i<=15;i++)$('talent-level').add(new Option(i,i));
+$('talent-level').value=10;
+$('talent-level').onchange=drawTalents;
 function drawStats(){
  const {name,type}=selected;
  const special=type==='Yoimiya', half=halfBonus.has(name);
  const rank=Number($('rank').value), factor=half?0.5:1;
  $('character').textContent=name;
- $('rank').parentElement.hidden=type==='NONE';
+ const choices=$('character-sections');
+ if(!special || choices.hidden)characterSection(choices.firstElementChild);
+ choices.hidden=!special;
  $('scale').textContent=special?'Custom bonuses':type==='NONE'?'Shared stats only':type+' · '+(half?'Half':'Full')+' bonus';
  const out=$('bonuses');
  out.textContent='';
@@ -236,8 +273,7 @@ function drawStats(){
  if(special)Object.assign(gains,{'CRIT Rate':5,'Pyro DMG':30});
  for(const key of Object.keys(gains))gains[key]=fmt(gains[key]*rank)+(/CRIT|Pyro/.test(key)?'%':'');
  section('Added through ascension '+rank,gains);
- out.append(el('p','Add these bonuses to the starting stats. Native ascension stats and equipment apply separately.'+
-  (special?' Yoimiya also has double normal attack speed and a 10-second skill cooldown.':''),'help'));
+ out.append(el('p','Add these bonuses to the starting stats. Native ascension stats and equipment apply separately.','help'));
 }
 function searchRoster(){
  const term=$('lookup').value.trim().toLowerCase();

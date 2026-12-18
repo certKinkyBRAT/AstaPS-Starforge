@@ -78,6 +78,23 @@ summary{gap:11px;padding:15px 13px}summary b{font-size:20px}summary span:last-ch
 .sheet-heading h3{font-size:30px;letter-spacing:-.02em}
 .sheet-heading label{font-size:14px;font-weight:600}
 .sheet-heading select{margin:0 0 0 6px;width:66px}
+#character-sections{display:flex;gap:4px;padding:4px;margin:16px 0;background:#f1e9db;border-radius:14px}
+#character-sections button{flex:1 0 auto;padding:10px 6px;border-radius:10px;font-size:14px}
+#character-sections [aria-pressed=true]{background:#284460;color:#ffedbc}
+#talents table{width:100%;border-collapse:collapse;font-size:15px;font-variant-numeric:tabular-nums}
+#talents th,#talents td{padding:8px;text-align:right;border-bottom:1px solid var(--line)}
+#talents th:first-child{text-align:left;font-weight:600}
+#talents tr>:last-child{color:#1c655d;background:#e2efe9;font-weight:650}
+#talents p,#constellations dd{margin:0 0 14px;font-size:15px;color:#504f60}
+#constellations{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin-bottom:0}
+#constellations dt{padding:7px 10px;align-self:start;border-radius:12px;font-weight:700;background:#f9e5c2;color:#86501c}
+#constellations dt:nth-of-type(even){background:#ebe3f5;color:#665384}
+#constellations b{display:block;color:var(--ink);margin-bottom:3px}
+@media(max-width:500px){
+ #character-sections button{font-size:12px;padding:10px 3px}
+ #talents table{font-size:12px}
+ #talents th,#talents td{padding:8px 4px}
+}
 .sheet h4{font:650 15px/1.4 "Segoe UI",system-ui,sans-serif;margin:20px 0 10px;color:var(--teal)}
 .sheet p:last-child{margin-bottom:0}
 .stat-grid,.loot{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}

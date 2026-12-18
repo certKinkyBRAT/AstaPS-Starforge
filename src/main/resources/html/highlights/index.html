@@ -115,7 +115,7 @@
 <div id="entries"></div>
 </section>
 <section id="stats" hidden>
-<div class="title"><div><small>Character stats</small><h2>Ascension bonuses</h2></div></div>
+<div class="title"><div><small>Character stats</small><h2>Character bonuses</h2></div></div>
 <div class="guide">
 <div class="directory">
 <input type="search" id="lookup" aria-label="Find a character" placeholder="Find a character…" autocomplete="off">
@@ -123,8 +123,33 @@
 </div>
 <article class="sheet">
 <div class="sheet-heading"><div><small id="scale"></small><h3 id="character"></h3></div>
-<label>Ascension <select id="rank"></select></label></div>
+<label>Ascension <select id="rank"></select></label>
+<label hidden>Talent level <select id="talent-level"></select></label></div>
+<div id="character-sections" role="group" aria-label="Character changes" hidden>
+<button aria-controls="bonuses" aria-pressed="true">Stats</button>
+<button aria-controls="talents" aria-pressed="false">Talents</button>
+<button aria-controls="constellations" aria-pressed="false">Constellations</button>
+</div>
 <div id="bonuses" aria-live="polite"></div>
+<div id="talents" hidden>
+<p class="help">Choose a level including bonus ranks to compare damage multipliers. Each talent uses its own level in battle.</p>
+<table aria-label="Yoimiya’s talent multipliers">
+<thead><tr><th scope="col">Talent</th><th scope="col">Base</th><th scope="col">AstaPS</th></tr></thead>
+<tbody id="multipliers" aria-live="polite"></tbody>
+</table>
+<h4>Normal Attack</h4>
+<p>Hits 2, 3 and 5 gain 25 percentage points per level. Normal attack speed is doubled.</p>
+<h4>Niwabi Fire-Dance</h4>
+<p>Blazing Arrows gain 50 percentage points per level. Skill cooldown drops from 18 to 10 seconds.</p>
+<h4>Ryuukin Saxifrage</h4>
+<p>The opening hit and each Aurous Blaze explosion gain 75 percentage points per level. The first mark spreads within 6 m. Marked enemies lose 45% of base DEF until the mark expires.</p>
+</div>
+<dl id="constellations" hidden>
+<dt>C1</dt><dd><b>Agate Ryuukin</b>Aurous Blaze lasts 4 seconds longer. Defeating a marked enemy grants Yoimiya 40% ATK for 30 seconds.</dd>
+<dt>C2</dt><dd><b>A Procession of Bonfires</b>A Pyro CRIT grants Yoimiya a 50% Pyro DMG Bonus for 10 seconds.</dd>
+<dt>C4</dt><dd><b>Pyrotechnic Professional</b>Each Aurous Blaze explosion reduces Niwabi Fire-Dance’s cooldown by 2.5 seconds.</dd>
+<dt>C6</dt><dd><b>Naganohara Meteor Swarm</b>During Niwabi Fire-Dance, each Normal Attack has a 100% chance to fire an extra Blazing Arrow with a 400% damage ratio.</dd>
+</dl>
 </article>
 </div>
 </section>
