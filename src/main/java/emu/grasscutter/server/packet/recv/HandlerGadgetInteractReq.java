@@ -15,6 +15,7 @@ public class HandlerGadgetInteractReq extends PacketHandler {
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         GadgetInteractReq req = GadgetInteractReq.parseFrom(payload);
         var entity = session.getPlayer().getScene().getEntityById(req.getGadgetEntityId());
+        if (emu.grasscutter.game.world.WanderingTide.interact(session.getPlayer(), entity, req)) return;
         if (entity instanceof emu.grasscutter.game.entity.EntityGadget flower
                 && flower.getScene().getBlossomManager() != null
                 && flower.getScene().getBlossomManager().hasRewardChest(flower)) {
