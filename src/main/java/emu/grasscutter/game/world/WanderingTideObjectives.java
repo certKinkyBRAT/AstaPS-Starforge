@@ -7,6 +7,7 @@ import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.props.LifeState;
 import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
 import emu.grasscutter.net.proto.AbilityInvokeEntryHeadOuterClass.AbilityInvokeEntryHead;
@@ -25,6 +26,7 @@ import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.server.packet.send.PacketDungeonShowReminderNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketLifeStateChangeNotify;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -430,7 +432,12 @@ final class WanderingTideObjectives {
             } else if (primed && element == ElementType.Wind) {
                 shattered = true;
                 setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
-                getScene().removeEntity(this, VisionType.VisionType_VISION_DIE);
+                // VISION_DIE alone leaves the shielded orb targetable on 7.3.
+                // End its life explicitly, then detach without dungeon kill credit.
+                checkIfDead();
+                getScene().broadcastPacket(new PacketEntityFightPropUpdateNotify(this, FightProperty.FIGHT_PROP_CUR_HP));
+                getScene().broadcastPacket(new PacketLifeStateChangeNotify(source, this, LifeState.LIFE_DEAD));
+                getScene().removeEntity(this, VisionType.VisionType_VISION_REMOVE);
             }
         }
     }

@@ -741,7 +741,7 @@ class WanderingTideTest {
     }
 
     @Test
-    void timeRequiresTwoOrderedHitsPerOrbEvenWithNativeProgressReports() {
+    void timeRequiresTwoOrderedHitsPerOrbEvenWithNativeProgressReports() throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
             for (int id : new int[]{42917019,42917020}) saved.put(id, GameData.getGadgetDataMap().put(id,
@@ -773,8 +773,22 @@ class WanderingTideTest {
             first.damage(1_000_000, avatar.getId(), ElementType.Fire);
             first.damage(1_000_000, avatar.getId(), ElementType.Ice);
             assertEquals(hp, first.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            player.sent.clear();
             scene.handleAttack(hit.setElementType(ElementType.Wind.getValue()).build());
+            assertFalse(first.isAlive());
+            var packets = player.sent.stream().map(BasePacket::getOpcode).toList();
+            int death = packets.indexOf(PacketOpcodes.LifeStateChangeNotify);
+            assertTrue(death > 0);
+            assertEquals(PacketOpcodes.EntityFightPropUpdateNotify, packets.get(death - 1));
+            assertEquals(PacketOpcodes.SceneEntityDisappearNotify, packets.get(death + 1));
+            var removed = emu.grasscutter.net.proto.SceneEntityDisappearNotifyOuterClass.SceneEntityDisappearNotify
+                    .parseFrom(player.sent.get(death + 1).getData());
+            assertEquals(java.util.List.of(first.getId()), removed.getEntityListList());
+            assertEquals(emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE,
+                    removed.getDisappearType());
+            assertEquals(0, ((TestWorld.TestScene)scene).kills);
             first.damage(9000, avatar.getId(), ElementType.Wind);
+            assertEquals(packets.size(), player.sent.size());
             assertEquals(1, count(42917020));
             var second = gadget(42917020);
             second.damage(9000, avatar.getId(), ElementType.Wind);
