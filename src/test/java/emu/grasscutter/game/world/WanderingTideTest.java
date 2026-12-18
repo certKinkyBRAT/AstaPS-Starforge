@@ -194,7 +194,7 @@ class WanderingTideTest {
 
     @Test
     void spaceRequiresTheGateAndAwardsTheLastShieldOnlyOnceOnSuccess() {
-        int[] ids = {73193006, 73193031, 73193032, 73193009, 73193010, 73193007, 73193019};
+        int[] ids = {73193006, 73193031, 73193032, 73193009, 73193010, 73193007, 73193019, 42917026, 42917029, 42917030};
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
             for (int id : ids) saved.put(id, GameData.getGadgetDataMap().put(id,
@@ -231,11 +231,15 @@ class WanderingTideTest {
                 assertEquals(1799f, player.getPosition().getX());
                 assertEquals(-12318f, player.getPosition().getZ());
                 assertEquals(cleared ? 0 : 4, count(73193007));
-                assertEquals(cleared ? 4f : 1f, emitter.getGlobalAbilityValues().get("GV_MetatronBullet"));
+                assertEquals(cleared ? 0 : 1, count(42917026));
                 player.getPosition().setY(-.6f);
                 stage.tick(scene, boss, 4, 4600, cleared);
                 assertEquals(207.26f, player.getPosition().getY());
-                assertEquals(cleared ? 4f : 3f, emitter.getGlobalAbilityValues().get("GV_MetatronBullet"));
+                assertEquals(cleared ? 0 : 1, count(42917030));
+                stage.tick(scene, boss, 4, 8600, cleared);
+                assertEquals(cleared ? 0 : 2, count(42917029));
+                stage.tick(scene, boss, 4, 14600, cleared);
+                assertEquals(cleared ? 0 : 3, count(42917029));
                 stage.tick(scene, boss, 4, 19999, cleared);
                 assertNull(gadget(73193019));
                 stage.tick(scene, boss, 4, 20000, cleared);
@@ -245,7 +249,8 @@ class WanderingTideTest {
                 assertEquals(gate.getPosition().getZ(), camera.getPosition().getZ() + 18 / Math.tan(angle), .01);
                 assertEquals(surface, gate.getPosition().getY(), .01f);
                 assertEquals(18, camera.getPosition().getY()-gate.getPosition().getY(), .01f);
-                assertEquals(0, count(73193007) + count(73193031) + count(73193032));
+                assertEquals(0, count(73193007) + count(73193031) + count(73193032)
+                        + count(42917026) + count(42917029) + count(42917030));
                 stage.tick(scene, boss, 4, 23000, cleared);
                 assertTrue(boss.isTideSpace());
                 player.getPosition().set(gate.getPosition());
@@ -260,6 +265,128 @@ class WanderingTideTest {
                 assertEquals(cleared ? 100 : 500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
                 assertEquals(0, ((TestWorld.TestScene) scene).kills);
             }
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @Test
+    void spaceExitReleasesTheTenPercentFloorOnlyAfterTheReturn() {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{73193010,73193019}) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            var stage = new WanderingTideSpace();
+            boss.getGlobalAbilityValues().put(WanderingTideSpace.STATE, 2f);
+            boss.getGlobalAbilityValues().put(WanderingTideSpace.SHIELDS, 1f);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 9794474f);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 4844854.5f);
+            var data = new emu.grasscutter.data.binout.AbilityData();
+            data.abilityName = "Monster_Metatron_S01_StageControl";
+            var ability = new emu.grasscutter.game.ability.Ability(data, boss, player);
+            boss.trackLimboModifier(ability, "UNIQUE_Monster_Metatron_S01_Stage2_Eonothem", .1f);
+            var lock = new emu.grasscutter.data.binout.AbilityModifier();
+            lock.state = emu.grasscutter.data.binout.AbilityModifier.State.LockHP;
+            boss.onAddAbilityModifier(lock);
+            boss.setModifierInvincible(true);
+            stage.tick(scene,boss,4,0,true);
+            stage.tick(scene,boss,4,20000,true);
+            player.getPosition().set(gadget(73193019).getPosition());
+            stage.tick(scene,boss,4,22000,true);
+            stage.tick(scene,boss,4,24999,true);
+            assertTrue(boss.isLimbo() && boss.isLockHP() && boss.isModifierInvincible());
+            stage.tick(scene,boss,4,25000,true);
+            assertEquals(927064.75f, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            boss.trackLimboModifier(ability, "UNIQUE_Monster_Metatron_S01_Stage2_Eonothem", .1f);
+            stage.tick(scene,boss,4,25200,true);
+            assertFalse(boss.isLimbo() || boss.isLockHP() || boss.isModifierInvincible());
+            boss.damage(100, avatar.getId(), ElementType.None);
+            assertEquals(926964.75f, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertTrue(boss.isAlive());
+            boss.damage(1000000, avatar.getId(), ElementType.None);
+            assertEquals(1, ((TestWorld.TestScene) scene).kills);
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2})
+    void spaceContactCostsTwoPercentAndLasersAllowDodging(int mode) {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{73193010,73193007,42917026,42917029,42917030}) saved.put(id,
+                    GameData.getGadgetDataMap().put(id, JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            var stage = new WanderingTideSpace();
+            boss.getGlobalAbilityValues().put(WanderingTideSpace.STATE, 2f);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1000f);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000f);
+            player.getPosition().set(1798.25f,207.078f,-12321.6f);
+            int now = scene.getSceneTime();
+            stage.tick(scene,boss,4,now-2500,true);
+            // Start the encounter clock 2.5s before the first wall volley.
+            stage.tick(scene,boss,4,now,true);
+            assertEquals(1, count(42917026));
+            if (mode == 0) {
+                var wall = gadget(73193007);
+                projectile(42917025, wall.getId(), 536879003, 1797.75f,-12321.6f,90);
+                stage.tick(scene,boss,4,now+200,true);
+                assertNull(scene.getEntityById(536879003));
+                assertEquals(980f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            }
+            player.getPosition().set(1794.25f,207.078f,-12321.6f);
+            stage.tick(scene,boss,4,now+1999,true);
+            assertEquals(mode == 0 ? 980f : 1000f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            if (mode == 1) player.getPosition().set(gadget(42917026).getPosition());
+            stage.tick(scene,boss,4,now+2000,true);
+            stage.tick(scene,boss,4,now+2200,true);
+            assertEquals(mode == 2 ? 1000f : 980f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertEquals(1, count(42917030));
+            player.getPosition().set(1794.25f,207.078f,-12321.6f);
+            stage.tick(scene,boss,4,now+6000,true);
+            assertEquals(2, count(42917029));
+            if (mode != 2) player.getPosition().addX(3).addZ(3);
+            stage.tick(scene,boss,4,now+7999,true);
+            assertEquals(mode == 2 ? 1000f : 980f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            stage.tick(scene,boss,4,now+8000,true);
+            assertEquals(980f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            stage.reset(scene);
+            assertEquals(0, count(42917026) + count(42917029) + count(42917030));
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @Test
+    void spaceLaserCubeCanBeShotDownBeforeItsExpiry() {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{73193010,42917026}) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            var stage = new WanderingTideSpace();
+            boss.getGlobalAbilityValues().put(WanderingTideSpace.STATE, 2f);
+            int now = scene.getSceneTime();
+            stage.tick(scene,boss,4,now-2500,true);
+            stage.tick(scene,boss,4,now,true);
+            var laser = gadget(42917026);
+            var aim = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
+                    .setEntityId(536879001).setConfigId(73193036).build());
+            scene.getEntities().put(aim.getId(), aim);
+            for (int i=1; i<=5; i++) {
+                var pos = laser.getPosition();
+                var shot = projectile(73193011, aim.getId(), 536879001+i, pos.getX()-5, pos.getZ(), 90);
+                WanderingTideProjectile.resolve(scene, scene.getSceneTime()+200);
+                assertFalse(scene.getEntities().containsKey(shot.getId()));
+                assertEquals(500f - 100f*i, laser.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                assertEquals(i<5, scene.getEntities().containsKey(laser.getId()));
+            }
+            assertTrue(boss.isTideSpace());
+            assertEquals(0, ((TestWorld.TestScene) scene).kills);
+            stage.reset(scene);
         } finally {
             saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
         }

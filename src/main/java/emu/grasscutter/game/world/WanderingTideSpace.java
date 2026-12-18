@@ -1,6 +1,7 @@
 package emu.grasscutter.game.world;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.binout.AbilityModifier;
 import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.activity.leylinechallenge.StygianGalleryPackets;
 import emu.grasscutter.game.entity.EntityGadget;
@@ -13,7 +14,9 @@ import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.Utils;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Weekly gallery 93405. Its Metatron2D track and controls live on the client. */
 final class WanderingTideSpace {
@@ -29,6 +32,28 @@ final class WanderingTideSpace {
     private static final int BACKDROP = 73193009;
     private static final int FLOOR = 73193010;
     private static final int WALL = 73193007;
+    private static final int LASER = 42917026, STRIPE = 42917029, ARRAY = 42917030;
+    // The four-arm cube is a destructible target, separate from the timed area strips.
+    static final class LaserCube extends EntityGadget {
+        final int born;
+
+        LaserCube(Scene scene, Position position, Position rotation) {
+            super(scene, LASER, position, rotation, null, 4001, 0, false);
+            born = scene.getSceneTime();
+            setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 500);
+            setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 500);
+        }
+
+        @Override
+        public void damage(float amount, int killerId, emu.grasscutter.game.props.ElementType element) {
+            if (getScene().getEntityById(killerId) instanceof WanderingTideProjectile shot)
+                shot.hitTarget(this);
+        }
+    }
+    private record Hazard(EntityGadget gadget, int created) {}
+    private record Motion(Position position, int at, int hit) {}
+    private final List<Hazard> hazards = new ArrayList<>();
+    private final Map<Integer, Motion> motion = new HashMap<>();
     private static final String BULLET = "GV_MetatronBullet";
     // SpecialBulletSpawn's event values select laser, array and area attacks.
     private static final int[] NOTES = {1, 3, 2, 4, 3, 1, 5, 2};
@@ -56,7 +81,11 @@ final class WanderingTideSpace {
     }
 
     void tick(Scene scene, EntityMonster boss, int island, int now, boolean previousCleared) {
-        if (complete) return;
+        if (complete) {
+            // The client can finish applying a realm modifier after the exit.
+            releaseRealmProtection(boss);
+            return;
+        }
         if (exitAt >= 0) {
             if (now - exitAt >= 3000) {
                 complete = true;
@@ -96,14 +125,17 @@ final class WanderingTideSpace {
         WanderingTideProjectile.resolve(scene, now);
         if (now - start < DURATION_MS) {
             attacks(scene, now - start);
+            collisions(scene, now);
             return;
         }
         if (gate == null) {
             // Stop fire while the player approaches the exit.
             for (var gadget : List.copyOf(gadgets)) {
                 int id = gadget.getGadgetId();
-                if (id == WALL || id == 73193031 || id == 73193032) remove(scene, gadget);
+                if (id == WALL || id == LASER || id == STRIPE || id == ARRAY || id == 73193031 || id == 73193032)
+                    remove(scene, gadget);
             }
+            clearHazards(scene);
             emitter = null;
             gate = spawn(scene, 73193019);
             if (gate == null) {
@@ -125,11 +157,9 @@ final class WanderingTideSpace {
     }
 
     private void attacks(Scene scene, int elapsed) {
-        // Some 7.3 clients start the shooter but send no Metatron2D notes.
-        // Use the same listener, never catch up several volleys in one tick.
+        // Leave clients already playing Metatron2D in control of their own track.
         if (nativeTrack) return;
-        if (emitter != null && emitter.getGlobalAbilityValues().getOrDefault(BULLET, 0f)
-                != (lastNote == 0 ? 0 : NOTES[lastNote - 1])) {
+        if (emitter != null && emitter.getGlobalAbilityValues().getOrDefault(BULLET, 0f) != 0f) {
             nativeTrack = true;
             return;
         }
@@ -143,7 +173,96 @@ final class WanderingTideSpace {
         int note = Math.min(NOTES.length, 1 + (elapsed - 2500) / 2000);
         if (note <= lastNote) return;
         lastNote = note;
-        if (emitter != null) WanderingTideObjectives.signal(emitter, BULLET, NOTES[note - 1]);
+        // In 7.3 remote global values alone don't execute the local time-track
+        // actions. Create the real alert strips and radial emitters here.
+        switch (NOTES[note - 1]) {
+            case 1, 2 -> {
+                float yaw = NOTES[note - 1] == 1 ? 30 : -30;
+                hazard(scene, elapsed, LASER, note <= 4 ? 5 : -5, note % 2 == 0 ? -2 : 2, yaw);
+            }
+            case 3 -> hazard(scene, elapsed, ARRAY, note == 2 ? 4 : -4, note == 2 ? 3 : -3, 0);
+            case 4 -> {
+                var pos = scene.getHost().getPosition();
+                if (onField(pos)) {
+                    stripe(scene, elapsed, 0, pos.getZ() - CENTER.getZ(), 90);
+                    stripe(scene, elapsed, pos.getX() - CENTER.getX(), 0, 0);
+                }
+            }
+            case 5 -> {
+                for (int i = -1; i <= 1; i++) stripe(scene, elapsed, i * 5, 0, 0);
+            }
+        }
+    }
+
+    private void stripe(Scene scene, int elapsed, float x, float z, float yaw) {
+        // The 50 m attack box extends back from its spawn point along local -Z.
+        double angle = Math.toRadians(yaw);
+        hazard(scene, elapsed, STRIPE, x + (float) Math.sin(angle) * 25,
+                z + (float) Math.cos(angle) * 25, yaw);
+    }
+
+    private void hazard(Scene scene, int elapsed, int id, float x, float z, float yaw) {
+        var gadget = spawn(scene, id, x, z, yaw);
+        if (gadget != null) hazards.add(new Hazard(gadget, start + elapsed));
+    }
+
+    private void collisions(Scene scene, int now) {
+        for (var player : scene.getPlayers()) {
+            var pos = player.getPosition();
+            if (!present(scene, player) || !onField(pos) || Math.abs(pos.getY() - CENTER.getY()) > 1) continue;
+            var avatar = player.getTeamManager().getCurrentAvatarEntity();
+            var last = motion.getOrDefault(avatar.getId(), new Motion(pos, now - 1, now - 500));
+            int hit = last.hit();
+            boolean contact = false;
+            for (var entity : scene.getEntities().values()) {
+                if (!(entity instanceof WanderingTideProjectile cube) || cube.getOwner() != player
+                        || !cube.touches(last.position(), pos, last.at(), now)) continue;
+                scene.onPlayerDestroyGadget(cube.getId());
+                contact = true;
+            }
+            for (var h : hazards) {
+                var beam = h.gadget();
+                if (scene.getEntities().get(beam.getId()) != beam) continue;
+                double angle = Math.toRadians(beam.getRotation().getY());
+                double dx = pos.getX() - beam.getPosition().getX(), dz = pos.getZ() - beam.getPosition().getZ();
+                double along = dx * Math.sin(angle) + dz * Math.cos(angle);
+                double across = dx * Math.cos(angle) - dz * Math.sin(angle);
+                if (beam instanceof LaserCube) {
+                    if (now >= h.created() + 250 && now < h.created() + 4000
+                            && Math.max(Math.abs(across), Math.abs(along)) <= 4
+                            && Math.min(Math.abs(across), Math.abs(along)) <= .45) contact = true;
+                } else if (beam.getGadgetId() == STRIPE && h.created() + 2000 <= now
+                        && h.created() + 2000 > last.at() && along >= -50 && along <= 0
+                        && Math.abs(across) <= 1) contact = true;
+            }
+            if (contact && now - hit >= 400 && !player.isInGodMode()) {
+                // Cube01_Damage is a nonlethal 2% cost. Preserve the gallery's last HP.
+                float amount = Math.min(avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) - 1,
+                        .02f * avatar.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
+                if (amount > 0) avatar.loseHpByAbility(amount, false);
+                hit = now;
+            }
+            motion.put(avatar.getId(), new Motion(new Position(pos), now, hit));
+        }
+        hazards.removeIf(h -> {
+            int lifetime = switch (h.gadget().getGadgetId()) {
+                case STRIPE -> 2600;
+                case LASER -> 4000;
+                default -> 3300;
+            };
+            if (now - h.created() < lifetime) return false;
+            remove(scene, h.gadget());
+            return true;
+        });
+    }
+
+    private void clearHazards(Scene scene) {
+        hazards.clear();
+        motion.clear();
+        for (var entity : scene.getEntities().values()) {
+            if (entity instanceof WanderingTideProjectile projectile && projectile.getGadgetId() != 73193011)
+                scene.onPlayerDestroyGadget(projectile.getId());
+        }
     }
 
     private EntityGadget spawn(Scene scene, int id) {
@@ -168,8 +287,9 @@ final class WanderingTideSpace {
             position.addZ((float) (-CAMERA_HEIGHT / Math.tan(Math.toRadians(CAMERA_PITCH))));
             rotation.set(CAMERA_PITCH, 0, 0);
         }
-        var gadget = new EntityGadget(scene, id, position, rotation,
-                null, id == WALL ? 4001 : 0, 0, false);
+        var gadget = id == LASER ? new LaserCube(scene, position, rotation)
+                : new EntityGadget(scene, id, position, rotation,
+                null, id == WALL || id == STRIPE || id == ARRAY ? 4001 : 0, 0, false);
         gadget.setOwner(owner);
         gadget.initAbilities();
         scene.addEntity(gadget);
@@ -207,6 +327,7 @@ final class WanderingTideSpace {
     private void stop(Scene scene, int reason) {
         if (owner == null) return;
         controls(scene, false);
+        clearHazards(scene);
         scene.broadcastPacket(StygianGalleryPackets.stop(GALLERY, reason));
         for (var gadget : List.copyOf(gadgets)) remove(scene, gadget);
         emitter = null;
@@ -234,6 +355,29 @@ final class WanderingTideSpace {
         }
         boss.getGlobalAbilityValues().put(END, 1f);
         scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(boss, END, 1f));
+        releaseRealmProtection(boss);
+    }
+
+    private static void releaseRealmProtection(EntityMonster boss) {
+        // The 40% reward can put the weekly boss below the 10% realm floor.
+        // Only retire the encounter's expired protections after the gate closes.
+        if (!boss.isWeeklyMetatron() || boss.isTideSpace()
+                || !(boss.isLimbo() || boss.isLockHP() || boss.isModifierInvincible())) return;
+        var modifiers = boss.getInstancedModifiers().values();
+        modifiers.removeIf(controller -> {
+            var ability = controller.getAbilityData();
+            var modifier = controller.getModifierData();
+            if (ability == null || modifier == null) return false;
+            if ("Monster_Metatron_S01_StageControl".equals(ability.abilityName))
+                return modifier.state == AbilityModifier.State.Limbo
+                        || modifier.state == AbilityModifier.State.Invincible;
+            return "Monster_Metatron_S01_DivineLaws".equals(ability.abilityName)
+                    && modifier.state == AbilityModifier.State.LockHP;
+        });
+        if (boss.isLimbo() && modifiers.stream().noneMatch(c -> c.getModifierData() != null
+                && c.getModifierData().state == AbilityModifier.State.Limbo)) boss.clearLimbo();
+        boss.refreshModifierLockHP();
+        boss.refreshModifierInvincible();
     }
 
     void reset(Scene scene) {
