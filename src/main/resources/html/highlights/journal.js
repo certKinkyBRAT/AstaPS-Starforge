@@ -238,6 +238,7 @@ function drawStats(){
  const special=type==='Yoimiya', half=halfBonus.has(name);
  const rank=Number($('rank').value), factor=half?0.5:1;
  $('character').textContent=name;
+ $('portrait').dataset.name=name;
  const choices=$('character-sections');
  if(!special || choices.hidden)characterSection(choices.firstElementChild);
  choices.hidden=!special;
@@ -289,6 +290,10 @@ function searchRoster(){
  if(!matches.includes(selected))selected=matches[0];
  for(const c of matches){
   const option=button(c.name,()=>{selected=c;choose(list,option);drawStats()});
+  const face=el('i',null,'portrait');
+  face.dataset.name=c.name;
+  face.setAttribute('aria-hidden','true');
+  option.prepend(face);
   option.setAttribute('aria-pressed',c===selected);
   list.append(option);
  }
