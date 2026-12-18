@@ -362,12 +362,14 @@ final class WanderingTideSpace {
             float hp = boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
             if (max > 0 && Float.isFinite(max) && hp > 1) {
                 boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, Math.max(1f, hp - .4f * max));
-                scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(boss, FightProperty.FIGHT_PROP_CUR_HP));
             }
         }
         boss.getGlobalAbilityValues().put(END, 1f);
         scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(boss, END, 1f));
         releaseRealmProtection(boss);
+        // Refresh the returning boss bar after the shield ends, even on a failed sequence.
+        scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(boss, List.of(
+                FightProperty.FIGHT_PROP_MAX_HP, FightProperty.FIGHT_PROP_CUR_HP)));
     }
 
     private static void releaseRealmProtection(EntityMonster boss) {

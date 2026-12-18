@@ -4,6 +4,9 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.binout.AbilityData;
+import emu.grasscutter.game.ability.Ability;
+import emu.grasscutter.game.ability.AbilityMaxHpRatioHelper;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
@@ -20,6 +23,10 @@ import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityInvokeEntryHeadOuterClass.AbilityInvokeEntryHead;
+import emu.grasscutter.net.proto.AbilityMetaModifierChangeOuterClass.AbilityMetaModifierChange;
+import emu.grasscutter.net.proto.EntityFightPropUpdateNotifyOuterClass.EntityFightPropUpdateNotify;
+import emu.grasscutter.net.proto.ModifierActionOuterClass.ModifierAction;
 import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
 import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
@@ -192,8 +199,52 @@ class WanderingTideTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {13, 16})
+    void lifeFlowerCannotRescaleItsOwner(int slot) throws Exception {
+        String name = "Metatron_S01_Flower_CommonSettings";
+        var data = JsonUtils.decode("""
+                {abilityName:Metatron_S01_Flower_CommonSettings,
+                 onAdded:[{"$type":"ApplyModifier",modifierName:Metatron_S01_Flower_CommonSettings}],
+                 modifiers:{Metatron_S01_Flower_CommonSettings:{state:Limbo,properties:{Actor_MaxHPRatio:-0.92}}}}
+                """, AbilityData.class);
+        var saved = GameData.getAbilityDataMap().put(name, data);
+        var savedGadget = GameData.getGadgetDataMap().put(42917014,
+                JsonUtils.decode("{id:42917014,type:Gadget}", GadgetData.class));
+        var flower = new EntityGadget(scene, 42917014, new Position(-701.2f, -.6f, -12507.06f));
+        try {
+            scene.getEntities().put(flower.getId(), flower);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 100);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            flower.getInstancedAbilities().add(new Ability(data, flower, player));
+            boss.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 122430950f);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 122430950f);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 60793784f);
+            var change = AbilityMetaModifierChange.newBuilder().setAction(ModifierAction.ModifierAction_ADDED)
+                    .setApplyEntityId(flower.getId()).setModifierLocalId(slot);
+            change.getParentAbilityNameBuilder().setStr(name);
+            new AbilityManager(player).processAbilityInvoke(AbilityInvokeEntry.newBuilder()
+                    .setEntityId(boss.getId())
+                    .setHead(AbilityInvokeEntryHead.newBuilder().setInstancedAbilityId(1)
+                            .setInstancedModifierId(18).setModifierConfigLocalId(slot).setTargetId(flower.getId()))
+                    .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_MODIFIER_CHANGE)
+                    .setAbilityData(change.build().toByteString()).build());
+            assertEquals(8, flower.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), .001);
+            assertEquals(122430950f, boss.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
+            assertEquals(60793784f, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertFalse(boss.isLimbo());
+            assertEquals(0f, AbilityMaxHpRatioHelper.totalRatio(boss));
+        } finally {
+            AbilityMaxHpRatioHelper.clear(flower);
+            AbilityMaxHpRatioHelper.clear(boss);
+            GameData.getAbilityDataMap().compute(name, (k, v) -> saved);
+            GameData.getGadgetDataMap().compute(42917014, (k, v) -> savedGadget);
+        }
+    }
+
     @Test
-    void spaceRequiresTheGateAndAwardsTheLastShieldOnlyOnceOnSuccess() {
+    void spaceRequiresTheGateAndAwardsTheLastShieldOnlyOnceOnSuccess() throws Exception {
         int[] ids = {73193006, 73193031, 73193032, 73193009, 73193010, 73193007, 73193019, 42917026, 42917029, 42917030};
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
@@ -268,8 +319,19 @@ class WanderingTideTest {
                 assertEquals(-12528.18f, player.getPosition().getZ(), .01f);
                 for (int id : ids) assertNull(gadget(id));
                 assertEquals(500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                player.sent.clear();
                 stage.tick(scene, boss, 4, 27000, cleared);
                 stage.tick(scene, boss, 4, 30000, cleared);
+                var updates = player.sent.stream().map(BasePacket::getOpcode).toList();
+                int end = updates.indexOf(PacketOpcodes.ServerGlobalValueChangeNotify);
+                int hp = updates.indexOf(PacketOpcodes.EntityFightPropUpdateNotify);
+                assertTrue(end >= 0 && hp > end, "refresh the bar after releasing the last shield");
+                assertEquals(hp, updates.lastIndexOf(PacketOpcodes.EntityFightPropUpdateNotify));
+                var bar = EntityFightPropUpdateNotify.parseFrom(player.sent.get(hp).getData());
+                assertEquals(boss.getId(), bar.getEntityId());
+                assertEquals(1000f, bar.getFightPropMapOrThrow(FightProperty.FIGHT_PROP_MAX_HP.getId()));
+                assertEquals(cleared ? 100f : 500f,
+                        bar.getFightPropMapOrThrow(FightProperty.FIGHT_PROP_CUR_HP.getId()));
                 assertEquals(1f, boss.getGlobalAbilityValues().get(WanderingTideSpace.END));
                 assertEquals(cleared ? 100 : 500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
                 assertEquals(0, ((TestWorld.TestScene) scene).kills);

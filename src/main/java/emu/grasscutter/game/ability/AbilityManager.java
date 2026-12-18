@@ -1353,6 +1353,14 @@ public final class AbilityManager extends BasePlayerManager {
                 return;
             }
 
+            // Life reports the flower's modifiers on its owner. Constructing that
+            // ability on the boss replays the flower's -92% HP and Limbo setup.
+            // WanderingTideObjectives already delivers Flower_Success to the boss.
+            if (entity instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                    && "Metatron_S01_Flower_CommonSettings".equals(instancedAbilityData.abilityName)) {
+                return;
+            }
+
             // Hymn reapplies modifiers when a stack changes. Reuse the weapon instance holding
             // its refined specials instead of rebuilding the ability and rerunning its init hooks.
             boolean hymn = fromParentName && HymnOfTheMaelstrom.isAbilityName(resolvedParentName);
