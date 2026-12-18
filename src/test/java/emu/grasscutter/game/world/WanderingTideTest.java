@@ -7,7 +7,6 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
-import emu.grasscutter.net.proto.SceneEntityMoveNotifyOuterClass.SceneEntityMoveNotify;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.ability.AbilityManager;
 import emu.grasscutter.game.avatar.Avatar;
@@ -110,7 +109,7 @@ class WanderingTideTest {
     }
 
     @Test
-    void entranceDescendsOnceAndReleasesCombat() throws Exception {
+    void nativeEntranceHasExclusiveCameraAndThenReleasesCombat() {
         player.getPosition().set(35.55f,1292.5f,-15121.56f);
         var fight = new WanderingTide();
         var view = boss.toProto();
@@ -121,15 +120,13 @@ class WanderingTideTest {
         assertEquals(0, view.getMonster().getAttackTargetId());
         fight.tick(scene, 300);
         boss.onTick(1);
-        assertEquals(PacketOpcodes.BeginCameraSceneLookNotify, player.sent.getFirst().getOpcode());
-        assertEquals(PacketOpcodes.SceneEntityMoveNotify, player.sent.getLast().getOpcode());
-        assertEquals(1304, SceneEntityMoveNotify.parseFrom(player.sent.getLast().getData())
-                .getMotionInfo().getPos().getY());
+        assertTrue(player.sent.isEmpty());
         fight.tick(scene, 3550);
-        assertEquals(1298, SceneEntityMoveNotify.parseFrom(player.sent.getLast().getData())
-                .getMotionInfo().getPos().getY());
+        boss.onTick(4);
+        assertTrue(player.sent.isEmpty());
+        assertEquals(0, boss.toProto().getMonster().getAttackTargetId());
         fight.tick(scene, 7300);
-        assertEquals(PacketOpcodes.EndCameraSceneLookNotify, player.sent.getLast().getOpcode());
+        assertTrue(player.sent.isEmpty());
         assertEquals(avatar.getId(), boss.toProto().getMonster().getAttackTargetId());
         player.sent.clear();
         fight.tick(scene, 7400);
