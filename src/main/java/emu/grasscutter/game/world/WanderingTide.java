@@ -20,6 +20,8 @@ import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify;
 import emu.grasscutter.server.packet.send.PacketSceneEntityDisappearNotify;
+import emu.grasscutter.server.packet.send.PacketCutsceneBeginNotify;
+import emu.grasscutter.server.packet.send.PacketCutSceneEndNotify;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.utils.Utils;
 import java.util.HashSet;
@@ -85,6 +87,7 @@ public final class WanderingTide {
     };
     private int actorId;
     private final Set<Integer> returned = new HashSet<>();
+    private static final int BLACK_SCREEN = 9999; // Cs_Common_BlackScreen_Convert
     private int current;
     private int previous;
     private int changedAt;
@@ -247,9 +250,31 @@ public final class WanderingTide {
             }
             if (island < 0 && !inRipSpace(player.getPosition())) continue;
             returned.add(player.getUid());
-            player.getRotation().set(0, 270, 0);
-            move(player, ARRIVALS[0]);
+            // Leave Challenge Completed visible, then transfer during black.
+            // Do not move a player who left the dungeon or started another run.
+            int tick = Math.max(1, Configuration.GAME_INFO.tickRateMs);
+            scene.getScheduler().scheduleDelayedTask(() -> {
+                if (!canReturn(player, scene, blossom)) return;
+                player.sendPacket(new PacketCutsceneBeginNotify(BLACK_SCREEN, true));
+                scene.getScheduler().scheduleDelayedTask(() -> {
+                    if (player.getScene() == scene) player.sendPacket(new PacketCutSceneEndNotify(BLACK_SCREEN));
+                }, 1 + Math.ceilDiv(2200, tick));
+                scene.getScheduler().scheduleDelayedTask(() -> {
+                    if (!canReturn(player, scene, blossom)) return;
+                    player.getRotation().set(0, 270, 0);
+                    move(player, ARRIVALS[0]);
+                }, 1 + Math.ceilDiv(1000, tick));
+            }, Math.ceilDiv(1800, tick));
         }
+    }
+
+    private boolean canReturn(Player player, Scene scene, EntityGadget blossom) {
+        if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                || actorId != 0 || scene.getEntities().get(blossom.getId()) != blossom
+                || scene.getEntityByConfigId(1001, 220412001) != null) return false;
+        var avatar = player.getTeamManager().getCurrentAvatarEntity();
+        return avatar != null && avatar.isAlive() && scene.getEntities().get(avatar.getId()) == avatar
+                && (arena(player.getPosition()) > 0 || inRipSpace(player.getPosition()));
     }
 
     private static boolean isRift(GameEntity entity) {

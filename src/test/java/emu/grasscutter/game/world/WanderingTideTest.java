@@ -615,8 +615,9 @@ class WanderingTideTest {
         }
     }
 
-    @Test
-    void onlyTheActualBlossomReturnsThePlayerOnceAfterDeath() {
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2})
+    void onlyTheActualBlossomReturnsThePlayerOnceAfterDeath(int cancel) throws Exception {
         int id = 70210106;
         var old = GameData.getGadgetDataMap().put(id,
                 JsonUtils.decode("{id:70210106,type:Gadget}", GadgetData.class));
@@ -635,13 +636,39 @@ class WanderingTideTest {
             fight.tick(scene, 400);
             assertEquals(-.6f, player.getPosition().getY());
             blossom.setGroupId(220412001);
+            player.sent.clear();
             fight.tick(scene, 600);
+            assertEquals(-.6f, player.getPosition().getY());
+            assertTrue(player.sent.isEmpty());
+            int tick = Math.max(1, emu.grasscutter.config.Configuration.GAME_INFO.tickRateMs);
+            for (int i = 0; i < Math.ceilDiv(1800, tick); i++) scene.getScheduler().runTasks();
+            assertEquals(1, player.sent.size());
+            assertEquals(PacketOpcodes.CutSceneBeginNotify, player.sent.getFirst().getOpcode());
+            var begin = emu.grasscutter.net.proto.CutSceneBeginNotifyOuterClass.CutSceneBeginNotify
+                    .parseFrom(player.sent.getFirst().getData());
+            assertEquals(9999, begin.getCutsceneId());
+            assertTrue(begin.getIsWaitOthers());
+            assertEquals(-.6f, player.getPosition().getY());
+            if (cancel == 1) scene.getEntities().put(boss.getId(), boss);
+            if (cancel == 2) player.setScene(new TestWorld.TestScene(player.getWorld(), 3, SceneType.SCENE_WORLD));
+            for (int i = 0; i < 2 + Math.ceilDiv(2200, tick); i++) scene.getScheduler().runTasks();
+            if (cancel != 0) {
+                assertEquals(-.6f, player.getPosition().getY());
+                assertEquals(cancel == 1 ? 2 : 1, player.sent.size());
+                return;
+            }
+            assertEquals(java.util.List.of(PacketOpcodes.CutSceneBeginNotify, PacketOpcodes.SceneEntityAppearNotify,
+                    PacketOpcodes.CutSceneEndNotify), player.sent.stream().map(BasePacket::getOpcode).toList());
+            assertEquals(9999, emu.grasscutter.net.proto.CutSceneEndNotifyOuterClass.CutSceneEndNotify
+                    .parseFrom(player.sent.getLast().getData()).getCutsceneId());
             assertEquals(1292.5f, player.getPosition().getY());
             assertEquals(270, player.getRotation().getY());
             assertSame(blossom, scene.getEntities().get(blossom.getId()));
             player.getPosition().set(1788, -.6f, -12517);
             fight.tick(scene, 800);
+            for (int i = 0; i < 6 + Math.ceilDiv(5000, tick); i++) scene.getScheduler().runTasks();
             assertEquals(-.6f, player.getPosition().getY());
+            assertEquals(3, player.sent.size());
             assertEquals(0, ((TestWorld.TestScene)scene).kills);
         } finally {
             GameData.getGadgetDataMap().compute(id, (k,v) -> old);
