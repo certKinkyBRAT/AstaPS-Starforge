@@ -19,6 +19,42 @@
 <symbol id="feather" viewBox="0 0 40 40"><path d="M4 36 27 13M10 30C3 16 19 4 35 4c0 6-2 11-4 14l-8 2 5 2c-5 7-11 11-18 8Z"/></symbol>
 <symbol id="sword" viewBox="0 0 40 40"><path d="m12 23 17-18 7-1-1 7-18 17M8 19l13 13M5 35l9-9M3 32l5 5M20 20l12-12"/></symbol>
 <symbol id="book" viewBox="0 0 40 40"><path d="M20 11Q12 5 3 7v23q10-2 17 3 7-5 17-3V7q-9-2-17 4v22M8 14l7 2M8 20l7 2M25 16l7-2M25 22l7-2"/></symbol>
+<!-- Small reward illustrations. The text next to each icon supplies its name. -->
+<linearGradient id="prism" x2=".3" y2="1"><stop stop-color="#ffb1be"/><stop offset=".45" stop-color="#faf7ff"/><stop offset="1" stop-color="#59b7ed"/></linearGradient>
+<linearGradient id="honey" x2=".4" y2="1"><stop stop-color="#fff5ba"/><stop offset="1" stop-color="#efac47"/></linearGradient>
+<symbol id="primo" viewBox="0 0 48 48">
+<path d="m24 2 7 14 15 8-15 7-7 15-8-15-14-7 14-8Z" fill="url(#prism)" stroke="#6879ac"/>
+<path d="m24 8 4 12 12 4-12 4-4 12-4-12-12-4 12-4Z" fill="#fff" stroke="#ad8dc6"/>
+<path d="m24 17 5 7-5 7-5-7Z" fill="#99cff4"/></symbol>
+<symbol id="mora" viewBox="0 0 48 48">
+<circle cx="24" cy="25" r="19" fill="#dd9744" stroke="#9d602b"/>
+<circle cx="24" cy="22" r="18" fill="url(#honey)" stroke="#a86f35"/>
+<circle cx="24" cy="22" r="14" stroke="#d19346" fill="none"/>
+<path d="M24 10 14 28h20ZM14 18l10 15 10-15Z" fill="none" stroke="#b87a38" stroke-width="2"/></symbol>
+<symbol id="dust" viewBox="0 0 48 48">
+<path d="M24 44C4 33 0 22 11 11q-1 9 9 10Q12 9 29 3q-5 9 2 13l7-6q9 22-14 34Z" fill="url(#prism)" stroke="#8a73af"/>
+<path d="m24 14 4 10 10 4-10 3-4 10-4-10-10-3 10-4Z" fill="#fff2ba" stroke="#be8b57"/>
+<circle cx="24" cy="28" r="3" fill="#ffb05e"/></symbol>
+<symbol id="elixir" viewBox="0 0 48 48">
+<path d="M18 9h12v8q21 20-6 27Q-3 37 18 17Z" fill="#eee6ff" stroke="#656295" stroke-width="2"/>
+<path d="M13 28q7-6 13-2l8-2q9 12-10 18-18-6-11-14Z" fill="#9388e1"/>
+<path d="M15 9h18l-3 5H18Zm4-6h10v6H19Z" fill="url(#honey)" stroke="#ae703a"/>
+<path d="m24 21 3 7 7 3-7 2-3 7-3-7-7-2 7-3Z" fill="#fff4ba"/></symbol>
+<symbol id="crown" viewBox="0 0 48 48">
+<path d="m4 12 12 9 8-16 8 16 12-9-6 26H10Z" fill="url(#honey)" stroke="#a36c36" stroke-width="2"/>
+<path d="M10 33h28M14 37h20" stroke="#b97b44" stroke-width="3"/>
+<path d="m24 15 5 9-5 7-5-7Z" fill="#6bcfc7" stroke="#477897"/></symbol>
+<symbol id="ore" viewBox="0 0 48 48">
+<path d="m5 26 4-12 10 6L32 3l5 9-4 14 10-7-2 14-19 11Z" fill="#9fcdef" stroke="#48629b"/>
+<path d="m9 14 13 30 3-24L32 3 19 20Zm13 30 19-11 2-14Z" fill="#677dce"/>
+<path d="m25 20 12-8-5-9Z" fill="#eafcff"/></symbol>
+<symbol id="manual" viewBox="0 0 48 48">
+<path d="M8 10q0-5 5-5h25v37H12q-4 0-4-4Z" fill="currentColor" stroke="#45425b"/>
+<path d="M13 5v29m25 1H13q-6 3 0 5h25" stroke="#e7c28d" stroke-width="2" fill="#fff3d9"/>
+<path d="m25 9 3 8 7 3-7 3-3 8-3-8-7-3 7-3Z" fill="#ffeda7"/></symbol>
+<symbol id="xp" viewBox="0 0 48 48">
+<path d="M24 4 44 19 24 44 4 19Z" fill="currentColor" stroke="#4d647b"/>
+<path d="m24 10 10 16-10-5-10 5Zm0 14 6 5-6 7-6-7Z" fill="#fff7cc"/></symbol>
 </defs></svg>
 <header>
 <div class="sky"></div>
@@ -27,7 +63,7 @@
 <div class="intro">
 <div class="eyebrow">Traveler’s journal <i></i> Version 7.3</div>
 <h1>Version Highlights</h1>
-<p>Plan your wishes and scout the next Spiral Abyss.</p>
+<p>Explore character bonuses, rewards and Abyss lineups.</p>
 </div>
 <svg class="art" aria-hidden="true" viewBox="0 0 540 310">
 <defs>
@@ -60,9 +96,11 @@
 <main class="wrap">
 <nav aria-label="Journal sections">
 <button data-tab="notes" aria-pressed="true"><svg><use href="#book"/></svg>Server changes</button>
+<button data-tab="stats" aria-pressed="false"><svg><use href="#sword"/></svg>Character stats</button>
+<button data-tab="rewards" aria-pressed="false"><svg><use href="#gem"/></svg>Rewards</button>
 <button data-tab="abyss" aria-pressed="false"><svg><use href="#swirl"/></svg>Spiral Abyss</button>
 </nav>
-<section class="strip">
+<section class="strip" id="clock">
 <div class="crest"><svg><use href="#swirl"/></svg></div>
 <div class="status"><small id="scope">Spiral Abyss</small><b id="now">28 rotations · Versions 5.0 – 7.3</b><span id="next">Start on Floor 11. Advance at full stars or after 24 hours.</span></div>
 <button class="gold" id="sync">Track my rotation</button>
@@ -75,6 +113,30 @@
 <section id="notes">
 <div class="title"><div><small>Field notes</small><h2>What’s different on AstaPS?</h2></div><button id="all" class="plain">Expand all</button></div>
 <div id="entries"></div>
+</section>
+<section id="stats" hidden>
+<div class="title"><div><small>Character stats</small><h2>Ascension bonuses</h2></div></div>
+<div class="guide">
+<div class="directory">
+<input type="search" id="lookup" aria-label="Find a character" placeholder="Find a character…" autocomplete="off">
+<div id="roster" class="options" role="group" aria-label="Characters"></div>
+</div>
+<article class="sheet">
+<div class="sheet-heading"><div><small id="scale"></small><h3 id="character"></h3></div>
+<label>Ascension <select id="rank"></select></label></div>
+<div id="bonuses" aria-live="polite"></div>
+</article>
+</div>
+</section>
+<section id="rewards" hidden>
+<div class="title"><div><small>Rewards</small><h2>What can I earn?</h2></div></div>
+<div class="guide">
+<div class="directory"><div id="sources" class="options" role="group" aria-label="Reward sources"></div></div>
+<article class="sheet">
+<div class="sheet-heading"><h3 id="source"></h3><label id="level" hidden>World Level <select id="world"></select></label></div>
+<div id="payout" aria-live="polite"></div>
+</article>
+</div>
 </section>
 <section id="abyss" hidden>
 <div class="title"><div><small>Spiral Abyss</small><h2>Rotation calendar</h2></div><button id="mine" class="plain" hidden>My rotation</button></div>

@@ -59,3 +59,59 @@ nav button{font-size:13px}nav svg{margin-right:4px;width:17px}.strip{display:gri
 summary{gap:11px;padding:15px 13px}summary b{font-size:20px}summary span:last-child{font-size:13px}.icon{width:39px;height:39px}.icon svg{width:25px;height:25px}
 #entries{gap:10px}#preview,#pair{padding:16px}.chamber{grid-template-columns:1fr 1fr;font-size:13px}.chamber>div:first-child{grid-column:1/-1}.chamber b{display:inline;margin-right:6px}h3{font-size:24px}form div{flex-wrap:wrap}input{width:148px}form button.gold{padding:10px 14px}footer{font-size:11px}footer svg{margin:0 5px}
 }
+
+/* Character lookup and reward sources */
+.guide{display:grid;grid-template-columns:265px minmax(0,1fr);gap:18px;align-items:start}
+.directory,.sheet{background:var(--paper);border:1px solid var(--line);border-radius:18px;padding:12px}
+#lookup{width:100%;text-transform:none;margin-bottom:10px}
+.options{display:grid;gap:4px}
+#roster{max-height:445px;overflow:auto;scrollbar-color:#c6b89f transparent}
+.options button{display:flex;gap:10px;align-items:center;padding:12px;text-align:left;border-radius:11px;font-size:15px}
+.options button:hover{background:#f5ecdb}
+.options button[aria-pressed=true]{background:#d8eee7;color:#155e59}
+.options svg{width:26px;height:26px;color:#35746e}
+.options #star,.options use[href="#star"]{stroke:none}
+#roster button{padding:9px 12px}
+#roster button[aria-pressed=true]:after{content:"✦";margin-left:auto}
+.sheet{padding:24px 28px;min-width:0}
+.sheet-heading{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px}
+.sheet-heading h3{font-size:30px;letter-spacing:-.02em}
+.sheet-heading label{font-size:14px;font-weight:600}
+.sheet-heading select{margin:0 0 0 6px;width:66px}
+.sheet h4{font:650 15px/1.4 "Segoe UI",system-ui,sans-serif;margin:20px 0 10px;color:var(--teal)}
+.sheet p:last-child{margin-bottom:0}
+.stat-grid,.loot{display:grid;gap:8px;grid-template-columns:repeat(3,minmax(0,1fr));margin:0}
+.stat-grid>div,.loot>div{background:#f4ecdf;border-radius:12px;padding:10px 15px}
+.stat-grid>div:nth-child(3n+2){background:#eee9f4}
+.stat-grid>div:nth-child(3n){background:#e2efea}
+.stat-grid dt,.loot span{font-size:13px;color:#50546a}
+.stat-grid dd,.loot b{display:block;margin:0;font:500 23px/1.25 Georgia,serif;font-variant-numeric:tabular-nums}
+.loot{grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr))}
+.loot>div{display:flex;align-items:center;gap:11px;padding:9px 12px;line-height:1.25;background:#fffdf7;border:1px solid #ecdeca}
+.loot svg{width:46px;height:46px;stroke:none;filter:drop-shadow(0 2px 1px #473e4e21);color:#9072ba}
+.advice svg,.adventure svg{color:#4aad8e}
+.experience svg{color:#628ac3}
+.friendship svg{color:#c47ca6}
+@media(max-width:900px){
+ nav{display:grid;grid-template-columns:1fr 1fr}
+ .guide{grid-template-columns:1fr;gap:12px}
+ #roster,#sources{grid-template-columns:repeat(3,1fr)}
+ #roster{max-height:135px}
+ .sheet{padding:18px}
+}
+@media(max-width:600px){
+ #roster,#sources,.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .directory{padding:8px}
+ .options button,#roster button{padding:8px;font-size:13px;gap:5px;min-height:40px}
+ .options svg{width:20px;height:20px}
+ .sheet-heading h3{font-size:25px}
+ .sheet-heading label,.sheet-heading select{font-size:13px}
+ .stat-grid>div{padding:9px}
+ .sheet h4{margin-top:14px}
+ .loot{grid-template-columns:1fr;gap:5px}
+ .loot>div{padding:6px 9px;gap:8px}
+ .loot svg{width:35px;height:35px}
+ .loot>div>div{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1;flex-direction:row-reverse}
+ .loot b{font-size:19px}
+}
+@media(max-width:370px){nav svg,.options button span{display:none}}

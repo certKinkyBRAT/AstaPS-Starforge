@@ -36,8 +36,7 @@ const entries = [
  ]],
  ['sword','Combat & characters','Tougher enemies and custom character stats',[
   ['Regular and elite enemies','in the open world have 5× HP. World and weekly bosses have 5× HP up to World Level 6, 10× at 7 and 25× at 8 and 9.'],
-  ['Playable characters','start with 25% CRIT Rate, 125 Elemental Mastery and 220% Energy Recharge before equipment. Yoimiya has 200 Elemental Mastery, 100% CRIT DMG and custom attack and talent scaling.'],
-  ['Character bonuses','depend on how a character scales. Ineffa, Flins, Aino, Jahoda, Zibai, Illuga, Linnea, Sandrone, Mitya, Valeriy, Vodyanitsa and Alyosha receive half of their extra stat bonus.']
+  ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
  ['gem','Shops & Battle Pass','Gnostic Hymn included each period',[
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
@@ -55,12 +54,20 @@ function button(label,action,cls){
  const node=el('button',label,cls);
  node.type='button';node.onclick=action;return node;
 }
+const tabs = [...document.querySelectorAll('[data-tab]')];
 function tab(selected){
- $('notes').hidden=selected!=='notes';$('abyss').hidden=selected!=='abyss';
- document.querySelectorAll('[data-tab]').forEach(n=>n.setAttribute('aria-pressed',n.dataset.tab===selected));
- if(selected==='abyss') reveal();
+ for(const button of tabs){
+  const active=button.dataset.tab===selected;
+  $(button.dataset.tab).hidden=!active;
+  button.setAttribute('aria-pressed',active);
+ }
+ const guide=selected==='stats'||selected==='rewards';
+ $('clock').hidden=guide;
+ if(guide)$('pair').hidden=true;
+ if(selected==='abyss')reveal();
+ if(location.hash!=='#'+selected && (selected!=='notes'||location.hash))history.replaceState(null,'','#'+selected);
 }
-document.querySelectorAll('[data-tab]').forEach(n=>n.onclick=()=>tab(n.dataset.tab));
+tabs.forEach(n=>n.onclick=()=>tab(n.dataset.tab));
 const panels=entries.map(([icon,title,subtitle,items],i)=>{
  const panel=el('details'),summary=el('summary'),badge=el('span',null,'icon'),label=el('span'),info=el('div',null,'info');
  badge.innerHTML='<svg aria-hidden="true"><use href="#'+icon+'"/></svg>';
@@ -68,6 +75,7 @@ const panels=entries.map(([icon,title,subtitle,items],i)=>{
  for(const [lead,copy] of items){
   const p=el('p');p.append(el('strong',lead),' '+copy);info.append(p);
  }
+ if(title==='Combat & characters')info.append(button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'));
  if(i===0)info.append(button('Explore all 28 lineups  →',()=>{tab('abyss');$('abyss').scrollIntoView()},'plain'));
  panel.append(summary,info);$('entries').append(panel);
  panel.ontoggle=()=>$('all').textContent=panels.every(p=>p.open)?'Collapse all':'Expand all';
@@ -167,11 +175,180 @@ async function load(){
   const res=await fetch('/highlights/rotations.json');if(!res.ok)throw Error();
   rows=await res.json();
   for(const version of new Set(rows.map(r=>r.version)))$('filter').add(new Option('Version '+version,version));
-  show(rows[0]);if(location.hash==='#abyss')tab('abyss');
+  show(rows[0]);
   try{const code=sessionStorage.getItem('astaClock');if(code)read(code)}catch{}
  }catch{$('season').textContent='Schedule unavailable. Reload to try again.'}
 }
 setInterval(tick,1000);
 setInterval(()=>{if(!document.hidden&&key)read(key)},15000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&key)read(key)});
+// AvatarData.getBonusScaling and getCharacterBonusMultiplier, grouped by display name.
+const roster = {
+ ATK: ["Aloy","Alyosha","Amber","Anastasya","Arlecchino","Beidou","Bennett","Charlotte","Chasca","Chongyun","Clorinde","Collei","Danica","Diluc","Durin","Emilie","Escoffier","Eula","Faruzan","Fischl","Flins","Freminet","Gaming","Ganyu","Iansan","Ineffa","Jahoda","Jean","Kaeya","Kamisato Ayaka","Kamisato Ayato","Keqing","Kinich","Klee","Kujou Sara","Lan Yan","Lisa","Lohen","Lynette","Lyney","Mavuika","Mona","Navia","Nicole","Ningguang","Ororon","Prune","Qiqi","Raiden Shogun","Razor","Rosaria","Sandrone","Shenhe","Shikanoin Heizou","Skirk","Tartaglia","Traveler (Aether)","Traveler (Lumine)","Valeriy","Varesa","Varka","Venti","Wanderer","Wriothesley","Xiangling","Xianyun","Xiao","Xingqiu","Yanfei"],
+ HP: ["Baizhu","Barbara","Candace","Chevreuse","Dahlia","Dehya","Diona","Dori","Furina","Hu Tao","Kirara","Kuki Shinobu","Layla","Mika","Mualani","Neuvillette","Nilou","Sangonomiya Kokomi","Sigewinne","Thoma","Vodyanitsa","Yaoyao","Yelan","Zhongli"],
+ DEF: ["Albedo","Arataki Itto","Chiori","Gorou","Kachina","Linnea","Noelle","Xilonen","Xinyan","Yun Jin","Zibai"],
+ EM: ["Aino","Alhaitham","Citlali","Cyno","Ifa","Illuga","Kaedehara Kazuha","Kaveh","Mitya","Nahida","Sayu","Sethos","Sucrose","Tighnari","Yae Miko","Yumemizuki Mizuki"],
+ Yoimiya: ["Yoimiya"],
+ NONE: ["Columbina","Lauma","Nefer","Odette","Vesna"],
+};
+const halfBonus = new Set(["Ineffa","Flins","Aino","Jahoda","Zibai","Illuga","Linnea","Sandrone","Mitya","Valeriy","Vodyanitsa","Danica","Alyosha","Anastasya"]);
+const characters = Object.entries(roster).flatMap(([type,names])=>names.map(name=>({name,type})))
+ .sort((a,b)=>a.name.localeCompare(b.name));
+let selected=characters[0];
+function choose(list,choice){
+ for(const option of list.children)option.setAttribute('aria-pressed',option===choice);
+}
+function drawStats(){
+ const {name,type}=selected;
+ const special=type==='Yoimiya', half=halfBonus.has(name);
+ const rank=Number($('rank').value), factor=half?0.5:1;
+ $('character').textContent=name;
+ $('rank').parentElement.hidden=type==='NONE';
+ $('scale').textContent=special?'Custom bonuses':type==='NONE'?'Shared stats only':type+' · '+(half?'Half':'Full')+' bonus';
+ const out=$('bonuses');
+ out.textContent='';
+ function section(title,values){
+  const grid=el('dl',null,'stat-grid');
+  for(const [label,value] of Object.entries(values)){
+   const cell=el('div');
+   cell.append(el('dt',label),el('dd',value));grid.append(cell);
+  }
+  out.append(el('h4',title),grid);
+ }
+ section('Starting stats',{'CRIT Rate':'25%','Elemental Mastery':special?200:125,'Energy Recharge':'220%',
+  ...(special?{'CRIT DMG':'100%','Lv. 1 base ATK':'43.99'}:{})});
+ if(type==='NONE'){
+  out.append(el('p','Only the shared starting stats change. Native ascension bonuses still apply.','help'));
+  return;
+ }
+ const fmt=n=>'+'+(n*factor).toLocaleString('en-US');
+ if(!special){
+  const base={'Base ATK':fmt(type==='ATK'?300:100),'CRIT Rate':fmt(20)+'%','CRIT DMG':fmt(80)+'%',
+   'Elemental Mastery':fmt(type==='EM'?300:50)};
+  if(type==='DEF')base['Base DEF']=fmt(500);
+  if(type==='HP')base['Base HP']=fmt(25000);
+  section('Extra starting bonuses',base);
+ }
+ const gains={'Flat ATK':type==='ATK'||special?100:25,'CRIT DMG':special?40:25,
+  'Elemental Mastery':special?75:type==='EM'?100:25};
+ if(type==='DEF')gains['Flat DEF']=150;
+ if(type==='HP')gains['Flat HP']=5000;
+ if(special)Object.assign(gains,{'CRIT Rate':5,'Pyro DMG':30});
+ for(const key of Object.keys(gains))gains[key]=fmt(gains[key]*rank)+(/CRIT|Pyro/.test(key)?'%':'');
+ section('Added through ascension '+rank,gains);
+ out.append(el('p','Add these bonuses to the starting stats. Native ascension stats and equipment apply separately.'+
+  (special?' Yoimiya also has double normal attack speed and a 10-second skill cooldown.':''),'help'));
+}
+function searchRoster(){
+ const term=$('lookup').value.trim().toLowerCase();
+ const matches=characters.filter(c=>c.name.toLowerCase().includes(term));
+ const list=$('roster');
+ list.textContent='';
+ if(!matches.length){
+  list.append(el('p','No matches. Try a shorter name.','help'));
+  $('bonuses').parentElement.hidden=true;
+  return;
+ }
+ $('bonuses').parentElement.hidden=false;
+ if(!matches.includes(selected))selected=matches[0];
+ for(const c of matches){
+  const option=button(c.name,()=>{selected=c;choose(list,option);drawStats()});
+  option.setAttribute('aria-pressed',c===selected);
+  list.append(option);
+ }
+ const active=list.querySelector('[aria-pressed=true]');
+ list.scrollTop=active.offsetTop-list.firstElementChild.offsetTop;
+ drawStats();
+}
+for(let i=0;i<=6;i++)$('rank').add(new Option(i,i));
+$('rank').value=6;
+$('rank').onchange=drawStats;
+$('lookup').oninput=searchRoster;
+searchRoster();
+
+const loot={
+ primo:['Primogems'],dust:['Dust of Enlightenment'],elixir:['Sanctifying Elixir'],crown:['Crown of Insight'],
+ mora:['Mora'],ore:['Mystic Enhancement Ore'],wit:['Hero’s Wit','manual'],experience:['Adventurer’s Experience','manual'],
+ advice:['Wanderer’s Advice','manual'],adventure:['Adventure EXP','xp'],friendship:['Companionship EXP','xp']
+};
+function claim(title,items){
+ const row=el('div',null,'loot');
+ for(const [key,amount] of Object.entries(items)){
+  if(!amount)continue;
+  const [label,icon=key]=loot[key],item=el('div',null,key),caption=el('div');
+  const art=el('span');
+  art.innerHTML='<svg aria-hidden="true"><use href="#'+icon+'"/></svg>';
+  caption.append(el('b',amount.toLocaleString('en-US')),el('span',label));
+  item.append(art,caption);row.append(item);
+ }
+ $('payout').append(el('h4',title),row);
+}
+function note(copy){$('payout').append(el('p',copy,'help'))}
+// Per-roll values in rewards/blossoms.lcss, indexed by World Level.
+function blossoms(){
+ const wl=Number($('world').value);
+ claim('Both blossoms · per roll',{adventure:600,friendship:wl===0?10:wl<5?15:20});
+ claim('Blossom of Wealth',{mora:wl?25000*wl:12000,primo:[18,37,56][wl]||75});
+ claim('Blossom of Revelation',{
+  wit:[null,null,null,null,'2–3','3–4','4–5','5–6','6–7','7–8'][wl],
+  experience:['3–4','5–6','10–11','13–14'][wl]||'6–7',
+  advice:['7–8','10–12'][wl],ore:[1,1,2,2,3,3,5,5,6,6][wl]
+ });
+}
+const sources=[
+ ['Daily commissions','gem',()=>{
+  claim('Full day · including Katheryne',{primo:15000,dust:4,elixir:1});
+  claim('Each of four commissions',{primo:3000,dust:1});
+  claim('Claim from Katheryne after all four',{primo:3000,elixir:1});
+ }],
+ ['Ley Lines','bloom',blossoms],
+ ['Spiral Abyss','swirl',()=>{
+  claim('Perfect round · Floors 11 and 12 combined',{primo:4000,elixir:2,dust:4,crown:1});
+  claim('3 and 6 stars · each tier per floor',{primo:500});
+  claim('9 stars · per floor',{primo:1000,elixir:1,dust:2});
+  note('Chamber loot and star chest Mora are tripled. The Crown comes from a perfect round. Claim partial rewards before the timer ends. Floors 9 and 10 give no loot.');
+ }],
+ ['Artifact domains','feather',()=>{
+  claim('Chance per bonus roll',{dust:'10%',elixir:'5%'});
+  note('Both items can drop together. Each roll is independent.');
+  $('payout').append(el('h4','Bonus rolls per claim'));
+  note('Original Resin gives one roll, Condensed Resin gives two and Fragile Resin gives three.');
+ }],
+ ['Treasure chests','star',()=>{
+  claim('All ordinary chests',{adventure:30});
+  claim('Common',{primo:1000});
+  claim('Exquisite',{primo:1250});
+  claim('Precious',{primo:2000});
+  claim('Luxurious',{primo:3000,dust:2,elixir:2});
+ }],
+ ['First activations','book',()=>{
+  claim('Waypoints, Statues & domain entrances',{primo:8000,adventure:50});
+  note('Claim once per location. The tutorial waypoint is excluded.');
+ }]
+];
+for(let i=0;i<=9;i++)$('world').add(new Option(i,i));
+$('world').value=9;
+function showSource(index){
+ const [title,,render]=sources[index];
+ choose($('sources'),$('sources').children[index]);
+ $('source').textContent=title;
+ $('level').hidden=render!==blossoms;
+ $('payout').textContent='';
+ render();
+}
+sources.forEach(([title,icon],index)=>{
+ const option=button(title,()=>showSource(index));
+ const art=el('span');
+ art.innerHTML='<svg aria-hidden="true"><use href="#'+icon+'"/></svg>';
+ option.prepend(art);
+ $('sources').append(option);
+});
+$('world').onchange=()=>{$('payout').textContent='';blossoms()};
+showSource(0);
+function openSection(){
+ const hash=location.hash.slice(1);
+ tab(tabs.some(n=>n.dataset.tab===hash)?hash:'notes');
+}
+window.addEventListener('hashchange',openSection);
+openSection();
 load();
