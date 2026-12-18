@@ -191,10 +191,25 @@ public final class GachaHandler implements Router {
         response.addProperty("maxPage", maxPage);
     }
 
+    // Both pages share the same public artwork. Keep session-specific HTML out of this cache.
+    private static void wishAsset(Context ctx, String file, String type) throws IOException {
+        try (var input = GachaHandler.class.getResourceAsStream("/defaults/data/gacha/" + file)) {
+            if (input == null) {
+                ctx.status(404);
+                return;
+            }
+            ctx.header("Cache-Control", "public, max-age=86400");
+            ctx.header("X-Content-Type-Options", "nosniff");
+            ctx.contentType(type).result(input.readAllBytes());
+        }
+    }
+
     @Override
     public void applyRoutes(RoutesConfig routes) {
         routes.get("/gacha", GachaHandler::gachaRecords);
         routes.get("/gacha/details", GachaHandler::gachaDetails);
+        routes.get("/gacha/wish-icons.css", ctx -> wishAsset(ctx, "wish-icons.css", "text/css"));
+        routes.get("/gacha/wish-icons.webp", ctx -> wishAsset(ctx, "wish-icons.webp", "image/webp"));
         routes.get(
                 "/gacha/mappings", ctx -> ctx.result(FileUtils.read(gachaMappingsPath.toString())));
     }

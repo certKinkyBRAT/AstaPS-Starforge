@@ -1,185 +1,153 @@
 <!doctype html>
-<html>
+<html lang="{{LANGUAGE}}">
 <head>
-    <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f0f0f0;
-        }
-
-        p {
-            font-weight: 300;
-        }
-
-        a, a:hover {
-            text-decoration: none !important;
-            color: #626976;
-        }
-
-        .content {
-            padding: 3rem 0;
-        }
-
-        .container {
-            color: #626976;
-            position: relative;
-        }
-
-        h2 {
-            font-size: 20px;
-        }
-
-        .custom-table {
-            min-width: 900px;
-        }
-
-        .custom-table thead tr, .custom-table thead th {
-            padding-bottom: 30px;
-            color: #000;
-        }
-
-        .custom-table tbody th, .custom-table tbody td {
-            color: #777;
-            font-weight: 400;
-            padding-bottom: 20px;
-            padding-top: 20px;
-            font-weight: 300;
-            border: none;
-        }
-
-        .yellow {
-            color: rgb(255, 162, 0);
-        }
-
-        .blue {
-            color: rgb(75, 107, 251);
-        }
-
-        .purple {
-            color: rgb(242, 40, 242);
-        }
-    </style>
-    <title>Gacha Records</title>
-    <!-- This file could be generated automatically using `java -jar grasscutter.jar -gachamap` -->
-    <!-- You can also modify the file manually to customize it -->
-    <!-- Otherwise you may onle see number IDs in the gacha record -->
-    <script src="/gacha/mappings" type="text/javascript"></script>
-    <script>
-        records = '{{REPLACE_RECORDS}}'
-        maxPage = '{{REPLACE_MAXPAGE}}'
-
-        mappings['default'] = mappings['en-us']; // make en-us as default/fallback option
-    </script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="/gacha/wish-icons.css?v=1">
+<script src="/gacha/mappings"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f6f0e6;color:#293956;font:15px/1.35 "Segoe UI",system-ui,sans-serif}
+main{max-width:930px;margin:auto;padding:clamp(8px,2vw,22px)}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;
+ padding:12px 22px;border-radius:18px;color:#fff9eb;background:radial-gradient(ellipse at 90% 120%,#398786,transparent 65%),#243958}
+header small{color:#ffdf9c;letter-spacing:.17em;font-size:10px;font-weight:700;text-transform:uppercase}
+h1{margin:3px 0 0;font:normal clamp(24px,4vw,34px)/1.1 Georgia,serif;letter-spacing:-.025em}
+header svg{width:128px;height:78px;flex:none;margin:-6px 0}
+section{margin-top:12px;border:1px solid #e0d3bf;border-radius:16px;background:#fffbf3;overflow:hidden}
+button,input{color:inherit;font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc8742;outline-offset:-3px}
+.yellow{color:#895013;background:#fbe9c6}
+.purple{color:#6b4891;background:#eee4fa}
+.blue{color:#38638d;background:#e0eef9}
+@media(max-width:500px),(max-height:500px){
+ header{padding:10px 14px;border-radius:13px}header svg{width:88px;height:56px}
+ h1{font-size:23px}section{margin-top:8px}body{font-size:14px}
+}
+nav{display:grid;grid-template-columns:1fr auto 1fr;gap:12px;align-items:center;
+ padding:12px 16px;font-weight:600;border-bottom:1px solid #e9dfcb}
+nav a{display:flex;align-items:center;justify-content:center;text-decoration:none;
+ width:112px;min-height:38px;border-radius:22px;background:#284962;color:#fff6dc;gap:8px}
+nav a:last-child{justify-self:end}
+nav a[aria-disabled]{color:#837e75;background:#eee7da;cursor:default}
+nav a[href]:hover{background:#206762}
+#curpage{font-variant-numeric:tabular-nums;white-space:nowrap}
+#curpage span{color:#84796c;font-weight:400}
+table{border-collapse:collapse;table-layout:fixed;width:100%}
+th,td{text-align:left;padding:8px 18px;overflow-wrap:anywhere}
+th{color:#216762;font-size:13px;background:#f4eee2}
+th:last-child,td:last-child{width:36%;text-align:right}
+#gacha-type{color:#756658;font-weight:500;margin-left:6px}
+td{height:47px;border-top:1px solid #efe6d9}
+td:first-child{font-weight:600}
+td:last-child{color:#636570;font-size:13px;font-variant-numeric:tabular-nums}
+time span{white-space:nowrap;display:inline-block;margin-left:8px}
+.item{display:flex;align-items:center;gap:13px}
+.item [data-wish]{gap:11px;line-height:1.3}
+.item b{border-radius:9px;min-width:44px;padding:4px;text-align:center;font-size:14px;flex:none}
+#empty{padding:28px 12px;text-align:center;color:#625e64}
+@media(max-width:580px){
+ nav{gap:4px;padding:9px}nav a{width:88px;font-size:13px;gap:4px}
+ th,td{padding:8px 9px}td:last-child{font-size:12px}
+ #gacha-type{display:block;margin:0}.item{gap:9px}.item b{min-width:33px;font-size:12px}
+ .item [data-wish]{--size:30px;gap:8px}
+ th:last-child,td:last-child{width:30%}
+ time span{display:block;margin:0}
+}
+</style>
 </head>
 <body>
-<div class="content">
-    <div class="container">
-        <h2 class="mb-5">{{TITLE}}</h2>
-        <table class="table table-striped custom-table" id="container">
-            <thead>
-            <tr>
-                <th scope="col">{{DATE}}</th>
-                <th scope="col">{{ITEM}}</th>
-            </tr>
-            </thead>
-            <tbody>
-            </tbody>
-        </table>
-        <div class="navbar">
-            <a href="" id="prev">&lt;&lt;&lt;</a>
-            <span id="curpage">1</span>
-            <a href="" id="next">&gt;&gt;&gt;</a>
-        </div>
-    </div>
-</div>
-<footer>
-    <div class="copyright">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                            <span>
-                                Template by BecodReyes. All rights reserved.
-                            </span>
-                </div>
-                <div class="col-md-6">
-                    <ul style="float:right">
-                        <li class="list-inline-item">
-                            <a href="https://github.com/Grasscutters/Grasscutter">Github</a>
-                        </li>
-                        <li class="list-inline-item">·</li>
-                        <li class="list-inline-item">
-                            <a href="https://github.com/Grasscutters/Grasscutter/blob/stable/LICENSE">License</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</footer>
-
+<main>
+<header>
+<div><small>AstaPS · Starforge</small><h1>{{TITLE}}</h1></div>
+<svg aria-hidden="true" viewBox="0 0 132 80">
+<path fill="#ffdb93" d="M65 3a36 36 0 1 0 35 50A35 35 0 0 1 65 3"/>
+<path fill="#ffedbf" d="m12 30 3 7 7 3-7 3-3 8-3-8-7-3 7-3Zm99-25 3 8 7 3-7 3-3 7-3-7-7-3 7-3ZM25 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm98 35 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+<g stroke="#443754" stroke-width="2.3" stroke-linejoin="round">
+<path fill="#7acfc4" d="M56 49q17 8 37-3l6 13-24 10-23-8Z"/>
+<path fill="#fff3db" d="M50 27Q46 16 51 9q9 1 17 9 7-2 15-1 7-10 16-11 5 11 1 21 15 29-23 30-39 1-27-30Z"/>
+<path fill="#f7b193" stroke="none" d="m54 24-1-10 9 6Zm35-6 7-7 1 12Z"/>
+<path d="M60 34v3m30-3v3" stroke-linecap="round" stroke-width="5"/>
+<path fill="none" d="M70 41q3 4 5 0 3 4 6 0"/>
+<path fill="#ffc666" stroke-width="1" d="m75 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+<path fill="#fff3db" d="M55 52q-8 6 1 12 8 2 8-6-1-8-9-6Zm35 0q-7 5-1 11 9 4 10-6-1-8-9-5Z"/>
+</g></svg>
+</header>
+<section>
+<nav aria-label="Record pages">
+<a id="prev"><span aria-hidden="true">‹</span> Previous</a>
+<div id="curpage"></div>
+<a id="next">Next <span aria-hidden="true">›</span></a>
+</nav>
+<table>
+<thead><tr><th scope="col">{{ITEM}} <span id="gacha-type"></span></th><th scope="col">{{DATE}}</th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div id="empty" hidden>No wishes recorded on this page.</div>
+</section>
+</main>
 <script>
-    var lang = "{{LANGUAGE}}".toLowerCase();
+'use strict';
+const records = '{{REPLACE_RECORDS}}';
+const maxPage = '{{REPLACE_MAXPAGE}}';
+const url = new URL(location.href);
+const page = Number(url.searchParams.get('p')) || 0;
+const lang = document.documentElement.lang.toLowerCase().replace('_','-').replace(/-$/,'') || 'en-us';
+const catalog = typeof mappings === 'undefined' ? {} : mappings;
+const lookup = id => catalog[lang]?.[id] ?? catalog['en-us']?.[id];
+const type = url.searchParams.get('gachaType');
+const banners = {100:'Beginners’ Wish',200:'Standard Wish',301:'Character Event Wish',
+    302:'Weapon Event Wish',400:'Character Event Wish 2',500:'Chronicled Wish'};
+const banner = lookup(type);
+document.getElementById('gacha-type').textContent =
+    typeof banner === 'string' && !banner.includes('[N/A]') ? banner : banners[type] || '';
 
-    function itemMapper(itemID) {
-        if (mappings[lang] != null && mappings[lang][itemID] != null) {
-            var entry = mappings[lang][itemID];
-            if (entry) {
-                return "<span class='" + entry[1] + "'>" + entry[0] + "</span>";
-            }
-        } else {
-            if (mappings['default'][itemID] != null) {
-                var entry = mappings['default'][itemID];
-                if (entry) {
-                    return "<span class='" + entry[1] + "'>" + entry[0] + "</span>";
-                }
-            }
-        }
-        return "<span class='blue'>" + itemID + "</span>";
+function pageLink(id,target) {
+    const link = document.getElementById(id);
+    if (target < 0 || target >= maxPage) {
+        link.setAttribute('aria-disabled','true');
+        return;
     }
+    const to = new URL(url);
+    to.searchParams.set('p',target);
+    link.href = to.href;
+}
+pageLink('prev',page-1);
+pageLink('next',page+1);
+const total = document.createElement('span');
+total.textContent = ' / ' + Math.max(1,maxPage);
+document.getElementById('curpage').append(String(page+1),total);
 
-    (function () {
-        var container = document.getElementById("container");
-        records.forEach(element => {
-            var e = document.createElement("tr");
+const rarity = {yellow:5,purple:4,blue:3};
+const rows = document.getElementById('rows');
+document.getElementById('empty').hidden = records.length > 0;
+for (const {time,item} of records) {
+    const row = rows.insertRow();
+    const entry = lookup(item);
+    const [name,color] = Array.isArray(entry) ? entry : [String(item),''];
+    const group = document.createElement('div');
+    group.className = 'item';
+    const chip = document.createElement('b');
+    chip.className = color;
+    chip.textContent = rarity[color] ? rarity[color]+'★' : '·';
+    const label = document.createElement('span');
+    label.dataset.wish = item;
+    label.textContent = name.replace(/ \(\[N\/A\] \d+\)$/, '');
+    group.append(chip,label);
+    row.insertCell().append(group);
 
-            e.innerHTML = "<td>" + (new Date(element.time).toLocaleString(lang)) + "</td><td>" + itemMapper(element.item) + "</td>";
-            container.appendChild(e);
-        });
-
-        // setup pagenation buttons
-        var page = parseInt(new window.URLSearchParams(window.location.search).get("p"));
-        if (!page) {
-            page = 0;
-        }
-        document.getElementById("curpage").innerText = page + 1;
-        var href = new URL(window.location);
-        href.searchParams.set("p", page - 1);
-        document.getElementById("prev").href = href.toString();
-        href.searchParams.set("p", page + 1);
-        document.getElementById("next").href = href.toString();
-        if (page <= 0) {
-            document.getElementById("prev").style.display = "none";
-        }
-        if (page >= maxPage - 1) {
-            document.getElementById("next").style.display = "none";
-        }
-
-        // setup gacha type info
-        var gachaType = new window.URLSearchParams(window.location.search).get("gachaType");
-        if (mappings[lang] != null && mappings[lang][gachaType] != null) {
-            var gachaString = mappings[lang][gachaType];
-        } else {
-            var gachaString = mappings['default'][gachaType];
-            if (gachaString == null) {
-                gachaString = gachaType;
-            }
-        }
-        document.getElementById("gacha-type").innerText = gachaString;
-    })();
+    const date = new Date(time);
+    const stamp = document.createElement('time');
+    const clock = document.createElement('span');
+    stamp.dateTime = date.toISOString();
+    clock.textContent = date.toLocaleTimeString(lang,{hour12:false});
+    stamp.append(date.toLocaleDateString(lang,{year:'numeric',month:'2-digit',day:'2-digit'}),clock);
+    row.insertCell().append(stamp);
+}
 </script>
-
 </body>
 </html>

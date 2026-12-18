@@ -1,169 +1,179 @@
 <!doctype html>
-<html>
+<html lang="{{LANGUAGE}}">
 <head>
-    <meta charset="utf-8">
-    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport">
-    <link href="https://fonts.googleapis.com/css?family=Roboto:300,400&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@4.6.1/dist/css/bootstrap.min.css" rel="stylesheet">
-    <style>
-        body {
-            background-color: #f0f0f0;
-        }
-
-        p {
-            font-weight: 300;
-        }
-
-        a, a:hover {
-            text-decoration: none !important;
-            color: #626976;
-        }
-
-        .content {
-            padding: 1.25rem 0;
-        }
-
-        .container {
-            color: #626976;
-            position: relative;
-        }
-
-        h2 {
-            font-size: 20px;
-        }
-
-        #featured {
-            margin-bottom: 2rem;
-            padding: 1rem 1.25rem;
-            border-left: 4px solid #b38237;
-            background: #fffaf0;
-            color: #493c2e;
-        }
-
-        #featured strong { font-size: 1.25rem; }
-        #companions {
-            display: flex;
-            flex-wrap: wrap;
-            gap: .5rem;
-            margin-top: .6rem;
-        }
-        #companions span {
-            color: #563378;
-            background: #f0e8f8;
-            border-radius: .3rem;
-            padding: .35rem .65rem;
-            font-weight: 600;
-        }
-
-        h3 {
-            font-size: 16px;
-        }
-    </style>
-    <title>Banner Details</title>
-    <script src="/gacha/mappings" type="text/javascript"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="/gacha/wish-icons.css?v=1">
+<script src="/gacha/mappings"></script>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#f6f0e6;color:#293956;font:15px/1.35 "Segoe UI",system-ui,sans-serif}
+main{max-width:930px;margin:auto;padding:clamp(8px,2vw,22px)}
+header{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;overflow:hidden;
+ padding:12px 22px;border-radius:18px;color:#fff9eb;background:radial-gradient(ellipse at 90% 120%,#398786,transparent 65%),#243958}
+header small{color:#ffdf9c;letter-spacing:.17em;font-size:10px;font-weight:700;text-transform:uppercase}
+h1{margin:3px 0 0;font:normal clamp(24px,4vw,34px)/1.1 Georgia,serif;letter-spacing:-.025em}
+header svg{width:128px;height:78px;flex:none;margin:-6px 0}
+section{margin-top:12px;border:1px solid #e0d3bf;border-radius:16px;background:#fffbf3;overflow:hidden}
+button,input{color:inherit;font:inherit}
+button{cursor:pointer;border:0}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #dc8742;outline-offset:-3px}
+.yellow{color:#895013;background:#fbe9c6}
+.purple{color:#6b4891;background:#eee4fa}
+.blue{color:#38638d;background:#e0eef9}
+@media(max-width:500px),(max-height:500px){
+ header{padding:10px 14px;border-radius:13px}header svg{width:88px;height:56px}
+ h1{font-size:23px}section{margin-top:8px}body{font-size:14px}
+}
+#featured{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:17px 20px;
+ background:linear-gradient(105deg,#ffefcc,#fffaf2 65%);border-color:#e3c78e}
+#course{--size:54px;gap:14px}
+#featured small{display:block;color:#865718;font-weight:650;margin-bottom:4px}
+#featured-item{font:normal 25px/1.18 Georgia,serif;overflow-wrap:anywhere}
+#companions{display:flex;gap:7px;flex-wrap:wrap;margin-left:auto;min-width:0}
+#companions span{--size:30px;gap:9px;border-radius:12px;padding:7px 10px;font-size:14px;font-weight:600;overflow-wrap:anywhere}
+@media(min-width:621px){
+ #companions.weapons{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}
+ #companions.weapons span{padding:7px 8px;font-size:13px}
+}
+@media(min-width:840px){
+ #companions.weapons{grid-template-columns:repeat(5,minmax(0,1fr))}
+}
+nav{display:flex;background:#f2ebdf;padding:6px;gap:6px}
+nav button{flex:1;font-weight:650;padding:10px 4px;border-radius:11px;background:transparent;color:#675e61}
+nav button[aria-pressed=true]{background:#284962;color:#ffedbc}
+nav span{font-size:12px;margin-left:6px;font-weight:500}
+.pool{padding:16px 18px}
+.toolbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+h2{font:normal 21px Georgia,serif;margin:0}
+input{border:1px solid #d8c9b0;background:#fffefa;border-radius:18px;padding:7px 12px;width:190px;max-width:100%;font-size:14px}
+ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(192px,100%),1fr));gap:8px;padding:0;margin:0;list-style:none}
+li{gap:11px;min-height:54px;padding:8px 11px;border-radius:12px;background:#f5eee4;overflow-wrap:anywhere}
+li.chosen{font-weight:650;background:#fce8bd}
+#empty{text-align:center;color:#665e58}
+@media(max-width:620px){
+ #featured{padding:12px;gap:12px}#course{--size:44px;gap:11px}
+ #companions{margin:0;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(138px,100%),1fr))}
+ #companions span{--size:26px;font-size:12px;padding:7px 8px}
+ #featured-item{font-size:22px}
+ .pool{padding:12px}h2{font-size:19px}
+ ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+ li{--size:30px;gap:9px;padding:8px;font-size:13px;line-height:1.25}
+ input{width:100%}
+}
+@media(max-width:359px){ul,#companions{grid-template-columns:1fr}}
+</style>
 </head>
 <body>
-<div class="content">
-    <div class="container">
-        <h2 class="mb-3">{{TITLE}}</h2>
-
-        <section id="featured" hidden>
-            <strong id="featured-item"></strong>
-            <div id="companions"></div>
-        </section>
-        <h3 class="">{{AVAILABLE_FOUR_STARS}}</h3>
-        <hr/>
-        <ul id="4-star-list">
-        </ul>
-
-        <h3 class="">{{AVAILABLE_FIVE_STARS}}</h3>
-        <hr/>
-        <ul id="5-star-list">
-        </ul>
-
-        <h3 class="">{{AVAILABLE_THREE_STARS}}</h3>
-        <hr/>
-        <ul id="3-star-list">
-        </ul>
-    </div>
+<main>
+<header>
+<div><small>AstaPS · Starforge</small><h1>{{TITLE}}</h1></div>
+<svg aria-hidden="true" viewBox="0 0 132 80">
+<path fill="#ffdb93" d="M65 3a36 36 0 1 0 35 50A35 35 0 0 1 65 3"/>
+<path fill="#ffedbf" d="m12 30 3 7 7 3-7 3-3 8-3-8-7-3 7-3Zm99-25 3 8 7 3-7 3-3 7-3-7-7-3 7-3ZM25 8l2 5 5 2-5 2-2 5-2-5-5-2 5-2Zm98 35 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+<g stroke="#443754" stroke-width="2.3" stroke-linejoin="round">
+<path fill="#7acfc4" d="M56 49q17 8 37-3l6 13-24 10-23-8Z"/>
+<path fill="#fff3db" d="M50 27Q46 16 51 9q9 1 17 9 7-2 15-1 7-10 16-11 5 11 1 21 15 29-23 30-39 1-27-30Z"/>
+<path fill="#f7b193" stroke="none" d="m54 24-1-10 9 6Zm35-6 7-7 1 12Z"/>
+<path d="M60 34v3m30-3v3" stroke-linecap="round" stroke-width="5"/>
+<path fill="none" d="M70 41q3 4 5 0 3 4 6 0"/>
+<path fill="#ffc666" stroke-width="1" d="m75 20 2 5 5 2-5 2-2 5-2-5-5-2 5-2Z"/>
+<path fill="#fff3db" d="M55 52q-8 6 1 12 8 2 8-6-1-8-9-6Zm35 0q-7 5-1 11 9 4 10-6-1-8-9-5Z"/>
+</g></svg>
+</header>
+<section id="featured" hidden>
+<div id="course"><div><small>★★★★★ · Chosen item</small><strong id="featured-item"></strong></div></div>
+<div id="companions" aria-label="Four-star lineup"></div>
+</section>
+<section>
+<nav aria-label="Item rarity"></nav>
+<div class="pool">
+<div class="toolbar"><h2 id="heading"></h2>
+<input type="search" id="find" placeholder="Find in this list…" aria-label="Find in this list" autocomplete="off"></div>
+<span id="title-5" hidden>{{AVAILABLE_FIVE_STARS}}</span>
+<ul id="5-star-list" hidden></ul>
+<span id="title-4" hidden>{{AVAILABLE_FOUR_STARS}}</span>
+<ul id="4-star-list" hidden></ul>
+<span id="title-3" hidden>{{AVAILABLE_THREE_STARS}}</span>
+<ul id="3-star-list" hidden></ul>
+<p id="empty" hidden>No matching items.</p>
 </div>
-<footer>
-    <div class="copyright">
-        <div class="container">
-            <div class="row">
-                <div class="col-md-6">
-                            <span>
-                                Template by BecodReyes. All rights reserved.
-                            </span>
-                </div>
-                <div class="col-md-6">
-                    <ul style="float:right">
-                        <li class="list-inline-item">
-                            <a href="https://github.com/Grasscutters/Grasscutter">Github</a>
-                        </li>
-                        <li class="list-inline-item">·</li>
-                        <li class="list-inline-item">
-                            <a href="https://github.com/Grasscutters/Grasscutter/blob/stable/LICENSE">License</a>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-</footer>
-
+</section>
+</main>
 <script>
-    var fiveStarItems = {{FIVE_STARS}};
-    var fourStarItems = {{FOUR_STARS}};
-    var threeStarItems = {{THREE_STARS}};
-    var featured = {{FEATURED_ITEM}};
-    var itemNames = Object.assign({}, {{WEAPON_NAMES}}, {{CHARACTER_NAMES}});
-    var lang = "{{LANGUAGE}}".toLowerCase();
-
-    function getNameForId(itemId) {
-        if (typeof mappings === "undefined") return String(itemId);
-        if (mappings[lang] != null && mappings[lang][itemId] != null) {
-            return mappings[lang][itemId][0];
-        } else if (mappings["en-us"] != null && mappings["en-us"][itemId] != null) {
-            return mappings["en-us"][itemId][0];
+'use strict';
+const pools = [
+    [5,document.getElementById('title-5').textContent,{{FIVE_STARS}}],
+    [4,document.getElementById('title-4').textContent,{{FOUR_STARS}}],
+    [3,document.getElementById('title-3').textContent,{{THREE_STARS}}]
+];
+const featured = {{FEATURED_ITEM}};
+const names = Object.assign({}, {{WEAPON_NAMES}}, {{CHARACTER_NAMES}});
+const catalog = typeof mappings === 'undefined' ? {} : mappings;
+const lang = document.documentElement.lang.toLowerCase().replace('_','-');
+function nameForDisplay(id) {
+    const entry = catalog[lang]?.[id] ?? catalog['en-us']?.[id];
+    const label = entry?.[0] || String(id);
+    if (names[id] && (lang.startsWith('en') || label.includes('[N/A]') || label === String(id))) {
+        return names[id];
+    }
+    return label.replace(/ \(\[N\/A\] \d+\)$/, '');
+}
+if (featured) {
+    document.getElementById('course').dataset.wish = featured;
+    document.getElementById('featured-item').textContent = nameForDisplay(featured);
+    const companions = document.getElementById('companions');
+    if (featured >= 10000) companions.classList.add('weapons');
+    for (const id of pools[1][2]) {
+        const badge = document.createElement('span');
+        badge.dataset.wish = id;
+        badge.className = 'purple';
+        badge.textContent = '4★  ' + nameForDisplay(id);
+        companions.append(badge);
+    }
+    document.getElementById('featured').hidden = false;
+}
+const search = document.getElementById('find');
+const nav = document.querySelector('nav');
+function filter() {
+    const term = search.value.trim().toLowerCase();
+    const list = document.querySelector('ul:not([hidden])');
+    for (const entry of list.children) {
+        entry.hidden = !entry.textContent.toLowerCase().includes(term);
+    }
+    document.getElementById('empty').hidden = !!list.querySelector('li:not([hidden])');
+}
+search.oninput = filter;
+for (const [stars,title,ids] of pools) {
+    const list = document.getElementById(stars+'-star-list');
+    const button = document.createElement('button');
+    const count = document.createElement('span');
+    count.textContent = ids.length;
+    button.append('★'.repeat(stars),count);
+    button.setAttribute('aria-label',title+' ('+ids.length+')');
+    button.setAttribute('aria-controls',list.id);
+    button.onclick = () => {
+        for (const tab of nav.children) {
+            tab.setAttribute('aria-pressed',tab===button);
+            document.getElementById(tab.getAttribute('aria-controls')).hidden = tab!==button;
         }
-
-        return itemId.toString();
+        document.getElementById('heading').textContent = title;
+        search.value = '';
+        filter();
+    };
+    nav.append(button);
+    for (const id of ids) {
+        const entry = document.createElement('li');
+        entry.dataset.wish = id;
+        entry.textContent = nameForDisplay(id);
+        if (id === featured) entry.className = 'chosen';
+        list.append(entry);
     }
-
-    function nameForDisplay(itemId) {
-        var label = getNameForId(itemId);
-        // Some 7.2 mappings contain an internal icon name and a missing translation marker.
-        if (itemNames[itemId] && (lang.startsWith("en") || label.includes("[N/A]") || label === String(itemId))) {
-            return itemNames[itemId];
-        }
-        return label.replace(/ \(\[N\/A\] \d+\)$/, "");
-    }
-
-    if (featured) {
-        document.getElementById("featured-item").textContent = "★★★★★  " + nameForDisplay(featured);
-        var companions = document.getElementById("companions");
-        fourStarItems.forEach(function (id) {
-            var badge = document.createElement("span");
-            badge.textContent = "★★★★  " + nameForDisplay(id);
-            companions.appendChild(badge);
-        });
-        document.getElementById("featured").hidden = false;
-    }
-
-    function showItems(id, items) {
-        var list = document.getElementById(id);
-        items.forEach(function (item) {
-            var entry = document.createElement("li");
-            entry.textContent = nameForDisplay(item);
-            if (item === featured) entry.style.fontWeight = "bold";
-            list.appendChild(entry);
-        });
-    }
-
-    showItems("5-star-list", fiveStarItems);
-    showItems("4-star-list", fourStarItems);
-    showItems("3-star-list", threeStarItems);
+}
+nav.firstElementChild.click();
 </script>
 </body>
 </html>
