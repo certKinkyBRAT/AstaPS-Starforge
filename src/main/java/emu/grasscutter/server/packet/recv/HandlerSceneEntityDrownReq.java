@@ -1,6 +1,8 @@
 package emu.grasscutter.server.packet.recv;
 
+import emu.grasscutter.Grasscutter;
 import emu.grasscutter.game.entity.*;
+import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.PlayerDieTypeOuterClass.PlayerDieType;
@@ -34,6 +36,15 @@ public class HandlerSceneEntityDrownReq extends PacketHandler {
             player.getStaminaManager()
                     .killAvatar(session, avatar, PlayerDieType.PlayerDieType_PLAYER_DIE_DRAWN);
         } else {
+            // One overworld group can span more than a kilometre. A client loading that
+            // group cannot reliably simulate water for animals outside its normal view.
+            // The 7.3 tables classify cranes and squirrels as MONSTER_ORDINARY.
+            if (scene.getId() == 3 && entity.getEntityTypeId() / 1_000_000 == 28
+                    && (player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                            || player.getPosition().computeDistance(entity.getPosition())
+                                    > Grasscutter.getConfig().server.game.visionOptions[0].visionRange)) {
+                return;
+            }
             entity.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
 
             // TODO: make a list somewhere of all entities to remove per tick rather than one by one
