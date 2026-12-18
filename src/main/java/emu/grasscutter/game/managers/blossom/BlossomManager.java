@@ -313,7 +313,6 @@ public class BlossomManager {
     private final Map<CampGadgetKey, Optional<SceneGadget>> worktopCache = new HashMap<>();
     private final List<BlossomActivity> blossomActivities = new ArrayList<>();
     private final Map<EntityGadget, CampNode> createdEntity = new IdentityHashMap<>();
-    private final Set<CampNode> scriptedLoadedCamps = new HashSet<>();
     private List<CampNode> activeCampCache;
     private int cachedAdventureRank = -1;
     private int cachedDailyReset = -1;
@@ -371,21 +370,40 @@ public class BlossomManager {
 
     /** Spawn only the camps chosen by BlossomGroups and backed by a real Lua gadget. */
     public void ensureScriptedSpawns() {
-        removeInactiveAuthoredOutcrops();
+        var liveGroups = removeInactiveAuthoredOutcrops();
         for (var spawn : activeCamps()) {
-            if (scriptedLoadedCamps.contains(spawn)) continue;
+            var worktop = gadget(spawn);
             if (scene.getPlayers().stream()
                     .noneMatch(player ->
-                            player.getPosition().computeDistance(gadget(spawn).pos)
+                            player.getPosition().computeDistance(worktop.pos)
                                     <= SCRIPTED_SPAWN_RANGE)) continue;
 
-            var group = gadget(spawn).group;
+            var group = worktop.group;
             if (group == null) continue;
-            restoreClaimableReward(spawn, group);
-            // Only the original Lua GROUP_LOAD -> GROUP_REFRESH -> CreateGadget path
-            // creates a worktop. The entity-created hook below attaches its camp.
-            scene.getScriptManager().ensureBlossomGroup(group);
-            scriptedLoadedCamps.add(spawn);
+            if (spawn.blossom.state == Blossom.State.REWARD) restoreClaimableReward(spawn, group);
+            var loaded = scene.getScriptManager().ensureBlossomGroup(group);
+            if (spawn.blossom.state == Blossom.State.IDLE && !liveGroups.contains(group.id)) {
+                restoreMissingWorktop(loaded, worktop);
+            }
+        }
+    }
+
+    // The grid can load an imported camp's first suite while it is inactive. Selecting
+    // it later reuses that group, so its filtered-out worktop never gets another load event.
+    private void restoreMissingWorktop(SceneGroup group, SceneGadget selected) {
+        if (RecoveredBlossomCamps.get(group.id) == null) return;
+        var suite = group.getSuiteByIndex(1);
+        if (suite == null || !suite.gadgets.contains(selected.config_id)) return;
+        var definition = group.gadgets.get(selected.config_id);
+        if (definition == null || definition.gadget_id != selected.gadget_id) return;
+        // Use the live group's block and the usual eligibility/duplicate checks. Replaying
+        // the whole suite would also reset triggers and could restart an encounter.
+        var flower = scene.getScriptManager().createGadget(group.id, group.block_id, definition);
+        if (flower != null) {
+            scene.addEntity(flower);
+            Grasscutter.getLogger().info(
+                    "Ley-line outcrop restored scene={} group={} config={}",
+                    scene.getId(), group.id, definition.config_id);
         }
     }
 
@@ -422,7 +440,8 @@ public class BlossomManager {
     }
 
     /** A previously selected, but no longer active, camp cannot leave an interactive gadget. */
-    private void removeInactiveAuthoredOutcrops() {
+    private Set<Integer> removeInactiveAuthoredOutcrops() {
+        var liveGroups = new HashSet<Integer>();
         var seen = new HashSet<String>();
         var toRemove = new ArrayList<GameEntity>();
         for (var entity : List.copyOf(scene.getEntities().values())) {
@@ -437,9 +456,12 @@ public class BlossomManager {
                 scene.removeEntity(
                         gadget, VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE);
                 toRemove.add(gadget);
+            } else {
+                liveGroups.add(gadget.getGroupId());
             }
         }
         recycleGadgetEntity(toRemove);
+        return liveGroups;
     }
 
     /** The normal world grid and Lua group loader must obey the same selection. */
@@ -762,8 +784,7 @@ public class BlossomManager {
         for (var entity : entities) {
             if (!(entity instanceof EntityGadget gadget)
                     || Blossom.Type.fromGadget(gadget.getGadgetId()) == null) continue;
-            var source = createdEntity.remove(gadget);
-            if (source != null) scriptedLoadedCamps.remove(source);
+            createdEntity.remove(gadget);
         }
     }
 
@@ -972,9 +993,6 @@ public class BlossomManager {
                     }
                     it.remove();
                     createdEntity.remove(active.getGadget());
-                    // A restored reward uses a private identity gadget with no live worktop.
-                    // Its native camp must still be released when the claim rotates.
-                    if (source != null) scriptedLoadedCamps.remove(source);
                     ensureScriptedSpawns();
                     notifyIcon();
                     return;
