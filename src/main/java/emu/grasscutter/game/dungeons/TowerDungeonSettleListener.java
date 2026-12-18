@@ -9,6 +9,7 @@ import emu.grasscutter.game.inventory.InventoryGrantBuilder;
 import emu.grasscutter.game.tower.TowerLevelRecord;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.tower.TowerRewards;
+import emu.grasscutter.game.tower.TowerSystem;
 import emu.grasscutter.server.packet.send.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -121,6 +122,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
     /** First-clear chamber loot from the rotation reward group, with a chamber-row fallback. */
     private static List<GameItem> grantFirstPassRewards(
             emu.grasscutter.game.tower.TowerManager towerManager, int levelId) {
+        if (TowerSystem.isSkippedInOrderedCycle(towerManager.getCurrentFloorId())) return List.of();
         var record =
                 towerManager
                         .getRecordMap()
@@ -161,7 +163,7 @@ public class TowerDungeonSettleListener implements DungeonSettleListener {
 
         List<GameItem> items = new ArrayList<>();
         try {
-            TowerRewards.chamberItems(reward, levelData, 20).forEach((id, count) ->
+            TowerRewards.chamberItems(reward, TowerRewards.LOOT_MULTIPLIER).forEach((id, count) ->
                     items.addAll(InventoryGrantBuilder.create(
                             GameData.getItemDataMap().get(id.intValue()), count, 1)));
         } catch (IllegalArgumentException | ArithmeticException invalidReward) {

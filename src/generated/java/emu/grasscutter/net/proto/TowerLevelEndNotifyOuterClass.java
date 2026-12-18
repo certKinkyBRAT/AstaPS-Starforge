@@ -54,16 +54,20 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
     boolean getIsSuccess();
 
     /**
-     * <code>uint32 continue_state = 8;</code>
-     * @return The continueState.
-     */
-    int getContinueState();
-
-    /**
-     * <code>uint32 next_floor_id = 9;</code>
+     * <code>uint32 next_floor_id = 8;</code>
      * @return The nextFloorId.
      */
     int getNextFloorId();
+
+    /**
+     * <pre>
+     * 0 = stop, 1 = next chamber, 2 = next floor.
+     * </pre>
+     *
+     * <code>uint32 continue_state = 9;</code>
+     * @return The continueState.
+     */
+    int getContinueState();
 
     /**
      * <code>repeated .ItemParam reward_item_list = 13;</code>
@@ -178,26 +182,30 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
       return isSuccess_;
     }
 
-    public static final int CONTINUE_STATE_FIELD_NUMBER = 8;
-    private int continueState_ = 0;
-    /**
-     * <code>uint32 continue_state = 8;</code>
-     * @return The continueState.
-     */
-    @java.lang.Override
-    public int getContinueState() {
-      return continueState_;
-    }
-
-    public static final int NEXT_FLOOR_ID_FIELD_NUMBER = 9;
+    public static final int NEXT_FLOOR_ID_FIELD_NUMBER = 8;
     private int nextFloorId_ = 0;
     /**
-     * <code>uint32 next_floor_id = 9;</code>
+     * <code>uint32 next_floor_id = 8;</code>
      * @return The nextFloorId.
      */
     @java.lang.Override
     public int getNextFloorId() {
       return nextFloorId_;
+    }
+
+    public static final int CONTINUE_STATE_FIELD_NUMBER = 9;
+    private int continueState_ = 0;
+    /**
+     * <pre>
+     * 0 = stop, 1 = next chamber, 2 = next floor.
+     * </pre>
+     *
+     * <code>uint32 continue_state = 9;</code>
+     * @return The continueState.
+     */
+    @java.lang.Override
+    public int getContinueState() {
+      return continueState_;
     }
 
     public static final int REWARD_ITEM_LIST_FIELD_NUMBER = 13;
@@ -266,11 +274,11 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
       if (isSuccess_ != false) {
         output.writeBool(4, isSuccess_);
       }
-      if (continueState_ != 0) {
-        output.writeUInt32(8, continueState_);
-      }
       if (nextFloorId_ != 0) {
-        output.writeUInt32(9, nextFloorId_);
+        output.writeUInt32(8, nextFloorId_);
+      }
+      if (continueState_ != 0) {
+        output.writeUInt32(9, continueState_);
       }
       for (int i = 0; i < rewardItemList_.size(); i++) {
         output.writeMessage(13, rewardItemList_.get(i));
@@ -297,13 +305,13 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
         size += com.google.protobuf.CodedOutputStream
           .computeBoolSize(4, isSuccess_);
       }
-      if (continueState_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(8, continueState_);
-      }
       if (nextFloorId_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(9, nextFloorId_);
+          .computeUInt32Size(8, nextFloorId_);
+      }
+      if (continueState_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(9, continueState_);
       }
 
           {
@@ -342,10 +350,10 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
           .equals(other.getFinishedStarCondListList())) return false;
       if (getIsSuccess()
           != other.getIsSuccess()) return false;
-      if (getContinueState()
-          != other.getContinueState()) return false;
       if (getNextFloorId()
           != other.getNextFloorId()) return false;
+      if (getContinueState()
+          != other.getContinueState()) return false;
       if (!getRewardItemListList()
           .equals(other.getRewardItemListList())) return false;
       if (!getUnknownFields().equals(other.getUnknownFields())) return false;
@@ -366,10 +374,10 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
       hash = (37 * hash) + IS_SUCCESS_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
           getIsSuccess());
-      hash = (37 * hash) + CONTINUE_STATE_FIELD_NUMBER;
-      hash = (53 * hash) + getContinueState();
       hash = (37 * hash) + NEXT_FLOOR_ID_FIELD_NUMBER;
       hash = (53 * hash) + getNextFloorId();
+      hash = (37 * hash) + CONTINUE_STATE_FIELD_NUMBER;
+      hash = (53 * hash) + getContinueState();
       if (getRewardItemListCount() > 0) {
         hash = (37 * hash) + REWARD_ITEM_LIST_FIELD_NUMBER;
         hash = (53 * hash) + getRewardItemListList().hashCode();
@@ -511,8 +519,8 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
         bitField0_ = 0;
         finishedStarCondList_ = emptyIntList();
         isSuccess_ = false;
-        continueState_ = 0;
         nextFloorId_ = 0;
+        continueState_ = 0;
         if (rewardItemListBuilder_ == null) {
           rewardItemList_ = java.util.Collections.emptyList();
         } else {
@@ -574,10 +582,10 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
           result.isSuccess_ = isSuccess_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.continueState_ = continueState_;
+          result.nextFloorId_ = nextFloorId_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
-          result.nextFloorId_ = nextFloorId_;
+          result.continueState_ = continueState_;
         }
       }
 
@@ -607,11 +615,11 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
         if (other.getIsSuccess() != false) {
           setIsSuccess(other.getIsSuccess());
         }
-        if (other.getContinueState() != 0) {
-          setContinueState(other.getContinueState());
-        }
         if (other.getNextFloorId() != 0) {
           setNextFloorId(other.getNextFloorId());
+        }
+        if (other.getContinueState() != 0) {
+          setContinueState(other.getContinueState());
         }
         if (rewardItemListBuilder_ == null) {
           if (!other.rewardItemList_.isEmpty()) {
@@ -685,12 +693,12 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
                 break;
               } // case 32
               case 64: {
-                continueState_ = input.readUInt32();
+                nextFloorId_ = input.readUInt32();
                 bitField0_ |= 0x00000004;
                 break;
               } // case 64
               case 72: {
-                nextFloorId_ = input.readUInt32();
+                continueState_ = input.readUInt32();
                 bitField0_ |= 0x00000008;
                 break;
               } // case 72
@@ -840,41 +848,9 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
         return this;
       }
 
-      private int continueState_ ;
-      /**
-       * <code>uint32 continue_state = 8;</code>
-       * @return The continueState.
-       */
-      @java.lang.Override
-      public int getContinueState() {
-        return continueState_;
-      }
-      /**
-       * <code>uint32 continue_state = 8;</code>
-       * @param value The continueState to set.
-       * @return This builder for chaining.
-       */
-      public Builder setContinueState(int value) {
-
-        continueState_ = value;
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>uint32 continue_state = 8;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearContinueState() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        continueState_ = 0;
-        onChanged();
-        return this;
-      }
-
       private int nextFloorId_ ;
       /**
-       * <code>uint32 next_floor_id = 9;</code>
+       * <code>uint32 next_floor_id = 8;</code>
        * @return The nextFloorId.
        */
       @java.lang.Override
@@ -882,24 +858,68 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
         return nextFloorId_;
       }
       /**
-       * <code>uint32 next_floor_id = 9;</code>
+       * <code>uint32 next_floor_id = 8;</code>
        * @param value The nextFloorId to set.
        * @return This builder for chaining.
        */
       public Builder setNextFloorId(int value) {
 
         nextFloorId_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <code>uint32 next_floor_id = 8;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearNextFloorId() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        nextFloorId_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int continueState_ ;
+      /**
+       * <pre>
+       * 0 = stop, 1 = next chamber, 2 = next floor.
+       * </pre>
+       *
+       * <code>uint32 continue_state = 9;</code>
+       * @return The continueState.
+       */
+      @java.lang.Override
+      public int getContinueState() {
+        return continueState_;
+      }
+      /**
+       * <pre>
+       * 0 = stop, 1 = next chamber, 2 = next floor.
+       * </pre>
+       *
+       * <code>uint32 continue_state = 9;</code>
+       * @param value The continueState to set.
+       * @return This builder for chaining.
+       */
+      public Builder setContinueState(int value) {
+
+        continueState_ = value;
         bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 next_floor_id = 9;</code>
+       * <pre>
+       * 0 = stop, 1 = next chamber, 2 = next floor.
+       * </pre>
+       *
+       * <code>uint32 continue_state = 9;</code>
        * @return This builder for chaining.
        */
-      public Builder clearNextFloorId() {
+      public Builder clearContinueState() {
         bitField0_ = (bitField0_ & ~0x00000008);
-        nextFloorId_ = 0;
+        continueState_ = 0;
         onChanged();
         return this;
       }
@@ -1206,8 +1226,8 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
       "\n\031TowerLevelEndNotify.proto\032\017ItemParam.p" +
       "roto\"\237\001\n\023TowerLevelEndNotify\022\037\n\027finished" +
       "_star_cond_list\030\003 \003(\r\022\022\n\nis_success\030\004 \001(" +
-      "\010\022\026\n\016continue_state\030\010 \001(\r\022\025\n\rnext_floor_" +
-      "id\030\t \001(\r\022$\n\020reward_item_list\030\r \003(\0132\n.Ite" +
+      "\010\022\025\n\rnext_floor_id\030\010 \001(\r\022\026\n\016continue_sta" +
+      "te\030\t \001(\r\022$\n\020reward_item_list\030\r \003(\0132\n.Ite" +
       "mParamB\033\n\031emu.grasscutter.net.protob\006pro" +
       "to3"
     };
@@ -1221,7 +1241,7 @@ public final class TowerLevelEndNotifyOuterClass extends com.google.protobuf.Gen
     internal_static_TowerLevelEndNotify_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_TowerLevelEndNotify_descriptor,
-        new java.lang.String[] { "FinishedStarCondList", "IsSuccess", "ContinueState", "NextFloorId", "RewardItemList", });
+        new java.lang.String[] { "FinishedStarCondList", "IsSuccess", "NextFloorId", "ContinueState", "RewardItemList", });
     descriptor.resolveAllFeaturesImmutable();
     emu.grasscutter.net.proto.ItemParamOuterClass.getDescriptor();
   }

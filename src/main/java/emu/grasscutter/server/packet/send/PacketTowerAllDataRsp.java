@@ -15,21 +15,22 @@ public class PacketTowerAllDataRsp extends BasePacket {
     public PacketTowerAllDataRsp(TowerSystem towerScheduleManager, TowerManager towerManager) {
         super(PacketOpcodes.TowerAllDataRsp);
 
+        var records = towerManager == null ? null : towerManager.getRecordMap();
         var schedule =
                 towerManager == null
                         ? towerScheduleManager.getCurrentTowerScheduleData()
                         : towerManager.getCurrentSchedule();
-        if (schedule == null) {
+        if (schedule == null || records == null) {
             this.setData(TowerAllDataRsp.newBuilder().setRetcode(Retcode.RET_TOWER_NOT_OPEN_VALUE));
             return;
         }
 
         var recordList =
-                towerManager.getRecordMap().values().stream()
+                records.values().stream()
                         .map(PacketTowerAllDataRsp::toFloorProto)
                         .toList();
 
-        var scheduleWindow = towerScheduleManager.getScheduleWindow();
+        var scheduleWindow = towerScheduleManager.getPlayerWindow(towerManager.getTowerData(), new Date());
         var scheduleStart = DateHelper.getUnixTime(scheduleWindow.startTime());
 
         var openTimeMap =

@@ -33,7 +33,7 @@ class DailyTaskRewardRecoveryTest {
                         ItemData.class);
         var reward =
                 GSON.fromJson(
-                        "{id:991902,previewItemsArray:[{id:991901,count:2},{id:201,count:8000}]}",
+                        "{id:991902,previewItemsArray:[{id:991901,count:2},{id:201,count:3000},{id:105006,count:1}]}",
                         RewardPreviewData.class);
         var oldItem = GameData.getItemDataMap().put(MATERIAL, item);
         var oldPrimogem = GameData.getItemDataMap().put(

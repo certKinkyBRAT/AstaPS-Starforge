@@ -8,7 +8,8 @@ import "ItemParam.proto";
 message TowerLevelEndNotify {
   repeated uint32 finished_star_cond_list = 3;
   bool is_success = 4;
-  uint32 continue_state = 8;
-  uint32 next_floor_id = 9;
+  uint32 next_floor_id = 8;
+  // 0 = stop, 1 = next chamber, 2 = next floor.
+  uint32 continue_state = 9;
   repeated ItemParam reward_item_list = 13;
 }

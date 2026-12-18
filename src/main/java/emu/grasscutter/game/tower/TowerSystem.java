@@ -176,6 +176,14 @@ public class TowerSystem extends BaseGameSystem {
     /** A positive pool caps the daily cycle at the newest playable schedules. */
     private synchronized List<Integer> getRotationPool() {
         var playable = getPlayableSchedules();
+        if (ordered()) {
+            // Adjacent official editions can share floors 9 and 10. Never deduplicate by scene.
+            var ids = Arrays.stream(GAME_OPTIONS.tower.orderedScheduleIds).boxed().toList();
+            if (!playable.containsAll(ids) || new HashSet<>(ids).size() != ids.size()) {
+                return List.of();
+            }
+            return ids;
+        }
         if (playable.isEmpty()) return List.of();
         if (distinctSchedules == null) {
             var usedScenes = new HashSet<Integer>();
@@ -248,15 +256,34 @@ public class TowerSystem extends BaseGameSystem {
                 && (GAME_OPTIONS.tower.trialScheduleId > 0 || GAME_OPTIONS.tower.scheduleId <= 0);
     }
 
+    public static boolean ordered() {
+        var options = GAME_OPTIONS.tower;
+        return options.scheduleId == 0 && options.trialScheduleId == 0
+                && options.orderedScheduleIds != null && options.orderedScheduleIds.length > 0;
+    }
+
+    public static boolean isSkippedInOrderedCycle(int floorId) {
+        if (!ordered()) return false;
+        var floor = GameData.getTowerFloorDataMap().get(floorId);
+        return floor != null && (floor.getFloorIndex() == 9 || floor.getFloorIndex() == 10);
+    }
+
     public static boolean isCompletionResetEnabled() {
-        return GAME_OPTIONS.tower.resetOnFullClear;
+        return ordered() || GAME_OPTIONS.tower.resetOnFullClear;
     }
 
     public static boolean hasResetDeadline() {
-        return !isCompletionResetEnabled() || isRotating();
+        return ordered() || !isCompletionResetEnabled() || isRotating();
     }
 
-    TowerScheduleData getPlayerSchedule(TowerData data, Date now) {
+    TowerScheduleData getPlayerSchedule(TowerProgress data, Date now) {
+        if (ordered()) {
+            var pool = getRotationPool();
+            if (pool.isEmpty()) return null;
+            int id = data != null && pool.contains(data.lastScheduleId)
+                    ? data.lastScheduleId : pool.getFirst();
+            return GameData.getTowerScheduleDataMap().get(id);
+        }
         if (GAME_OPTIONS.tower.trialScheduleId > 0) return getCurrentTowerScheduleData(now);
         long period = rotationPeriod(now);
         if (isCompletionResetEnabled()
@@ -281,11 +308,18 @@ public class TowerSystem extends BaseGameSystem {
 
     public record ScheduleWindow(Date startTime, Date endTime) {}
 
+    public ScheduleWindow getPlayerWindow(TowerProgress data, Date now) {
+        if (!ordered()) return getScheduleWindow(now);
+        long start = data != null && data.cycleStartMillis > 0 ? data.cycleStartMillis : now.getTime();
+        return new ScheduleWindow(new Date(start), new Date(start + 86_400_000L));
+    }
+
     public ScheduleWindow getScheduleWindow() {
         return getScheduleWindow(new Date());
     }
 
     ScheduleWindow getScheduleWindow(Date now) {
+        if (ordered()) return getPlayerWindow(null, now);
         if (isRotating()) {
             var start = periodStart(now);
             return new ScheduleWindow(start.getTime(), periodEnd(start).getTime());
@@ -320,6 +354,7 @@ public class TowerSystem extends BaseGameSystem {
     }
 
     TowerScheduleData getCurrentTowerScheduleData(Date now) {
+        if (ordered()) return getPlayerSchedule(null, now);
         int trial = GAME_OPTIONS.tower.trialScheduleId;
         if (trial > 0) {
             return getPlayableSchedules().contains(trial)
@@ -383,6 +418,9 @@ public class TowerSystem extends BaseGameSystem {
 
         var entranceFloors = schedule.getEntranceFloorId();
         var scheduleFloors = getScheduleFloors(schedule);
+        if (ordered()) {
+            scheduleFloors = scheduleFloors.stream().filter(id -> !isSkippedInOrderedCycle(id)).toList();
+        }
         var nextId = 0;
 
         // find in entrance floors first

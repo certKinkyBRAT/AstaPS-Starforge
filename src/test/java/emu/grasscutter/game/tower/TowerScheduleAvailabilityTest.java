@@ -27,6 +27,15 @@ import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.world.TestWorld;
 import emu.grasscutter.net.packet.BasePacket;
+import emu.grasscutter.net.packet.PacketHandler;
+import emu.grasscutter.net.proto.PacketHeadOuterClass.PacketHead;
+import emu.grasscutter.net.proto.TakeTowerSkipRewardRspOuterClass.TakeTowerSkipRewardRsp;
+import emu.grasscutter.net.proto.TowerBriefDataNotifyOuterClass.TowerBriefDataNotify;
+import emu.grasscutter.net.proto.TowerFinishLevelSettleRspOuterClass.TowerFinishLevelSettleRsp;
+import emu.grasscutter.net.proto.TowerUpdateRedPointReqOuterClass.TowerUpdateRedPointReq;
+import emu.grasscutter.net.proto.TowerUpdateRedPointRspOuterClass.TowerUpdateRedPointRsp;
+import emu.grasscutter.server.game.GameServerPacketHandler;
+import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.net.proto.DungeonSettleNotifyOuterClass.DungeonSettleNotify;
 import emu.grasscutter.net.proto.TowerCurLevelRecordChangeNotifyOuterClass.TowerCurLevelRecordChangeNotify;
 import emu.grasscutter.server.packet.send.PacketDungeonSettleNotify;
@@ -550,6 +559,107 @@ public final class TowerScheduleAvailabilityTest {
         assertTrue(record.hasPassedLevel(level));
     }
 
+    private static GameSession session(RecordingPlayer player) {
+        var session = new GameSession(null) {
+            @Override public void send(BasePacket packet) { player.packets.add(packet); }
+        };
+        session.setState(GameSession.SessionState.ACTIVE);
+        session.setPlayer(player);
+        return session;
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3})
+    void nativeResultChoiceAcknowledgesWithoutMovingOrPayingAgain(int chamber) throws Exception {
+        var player = inTower(9);
+        var session = session(player);
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        var tower = player.getTowerManager();
+        player.getTowerData().currentLevel = chamber - 1;
+        int level = tower.getCurrentLevelId();
+        byte[] header = PacketHead.newBuilder().setClientSequenceId(123).build().toByteArray();
+        byte[] retry = {0x40, 1}; // 7.3 restart field 8
+        router.handle(session, 7643, header, retry);
+        assertFalse(tower.isChamberRetry(false));
+        tower.notifyCurLevelRecordChangeWhenDone(3);
+        int saves = player.saves;
+        router.handle(session, 7643, header, retry);
+        var reply = player.packets.getLast();
+        assertEquals(9916, reply.getOpcode());
+        assertEquals(123, PacketHead.parseFrom(reply.getHeader()).getClientSequenceId());
+        assertEquals(0, TowerFinishLevelSettleRsp.parseFrom(reply.getData()).getRetcode());
+        assertTrue(tower.isChamberRetry(false));
+        router.handle(session, 7643, header, new byte[0]);
+        assertFalse(tower.isChamberRetry(false));
+        router.handle(session, 7643, header, retry);
+        assertEquals(chamber + 1, tower.getCurrentLevel());
+        assertEquals(saves, player.saves);
+        assertEquals(level, tower.prepareRequestedLevel(tower.isChamberRetry(false)).getId());
+        assertEquals(3, tower.getRecordMap().get(2009).getLevelStars(level));
+        tower.leaveChamber();
+        router.handle(session, 7643, header, retry);
+        assertFalse(tower.isChamberRetry(false));
+    }
+
+    @Test
+    void briefCountsOnlyCurrentRotationAndAcknowledgesRedPoint() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var records = tower.getRecordMap();
+        records.get(2009).setLevelStars(901, 3).setLevelStars(902, 2).setLevelStars(903, 3);
+        records.put(2010, new TowerLevelRecord(2010).setLevelStars(1001, 0));
+        tower.refreshScheduleBrief(System.currentTimeMillis());
+        var brief = TowerBriefDataNotify.parseFrom(player.packets.getLast().getData());
+        assertEquals(8, brief.getTotalStarNum());
+        assertEquals(10, brief.getLastFloorIndex());
+        assertEquals(1, brief.getLastLevelIndex());
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        router.handle(session(player), 2594, new byte[0],
+                TowerUpdateRedPointReq.newBuilder().setRedPoint(7).build().toByteArray());
+        var reply = player.packets.getLast();
+        assertEquals(2560, reply.getOpcode());
+        assertEquals(7, TowerUpdateRedPointRsp.parseFrom(reply.getData()).getRedPoint());
+    }
+
+    @Test
+    void skipButtonOnlyPaysPendingItemsOnceAfterCapacityReturns() throws Exception {
+        var player = inTower(9);
+        var tower = player.getTowerManager();
+        var session = session(player);
+        var router = new GameServerPacketHandler(PacketHandler.class);
+        var data = player.getTowerData();
+        var paid = new java.util.ArrayList<GameItem>();
+        var owner = player;
+        isolate(GameData.getItemDataMap());
+        GameData.getItemDataMap().put(105005, JsonUtils.decode(
+                "{id:105005,itemType:'ITEM_MATERIAL'}", ItemData.class));
+        player.inventory = new Inventory(player) {
+            @Override public InventoryAddResult addItems(Collection<GameItem> items, ActionReason reason) {
+                if (!owner.acceptRewards) return InventoryAddResult.rejected(
+                        items, InventoryAddResult.Status.CAPACITY_FULL);
+                paid.addAll(items);
+                return new InventoryAddResult(items.stream().map(i -> new InventoryAddResult.Entry(
+                        i.getItemId(), i.getCount(), i.getCount(), InventoryAddResult.Status.ADDED)).toList());
+            }
+        };
+        assertEquals(Retcode.RET_TOWER_NO_SKIP_REWARD, tower.claimSkipReward());
+        data.skipFloorState = 2;
+        data.skipFloorGrantedRewards = Map.of(105005, 2);
+        for (int status : List.of(617, 0, 1535)) {
+            player.packets.clear();
+            router.handle(session, 25502, new byte[0], new byte[0]);
+            assertEquals(25865, player.packets.getFirst().getOpcode());
+            var reply = TakeTowerSkipRewardRsp.parseFrom(player.packets.getFirst().getData());
+            assertEquals(status, reply.getRetcode());
+            assertEquals(status == 617, reply.getIsBagFull());
+            var menu = TowerAllDataRsp.parseFrom(player.packets.getLast().getData());
+            assertEquals(status == 617 ? 0 : 2, menu.getSkipFloorGrantedRewardItemMapOrDefault(105005, 0));
+            player.acceptRewards = true;
+        }
+        assertEquals(1, paid.size());
+        assertEquals(2, paid.getFirst().getCount());
+    }
+
     @Test
     void resultChoiceOnlyAffectsTheCurrentSettlement() throws Exception {
         var player = inTower(9);
@@ -577,7 +687,8 @@ public final class TowerScheduleAvailabilityTest {
     @ParameterizedTest
     @org.junit.jupiter.params.provider.CsvSource({
         "9,1,true,1,0", "9,2,true,1,0", "9,3,true,2,2010",
-        "11,3,true,2,2012", "12,3,true,0,0", "11,1,false,0,0"
+        "11,1,true,1,0", "11,2,true,1,0", "11,3,true,2,2012",
+        "12,1,true,1,0", "12,2,true,1,0", "12,3,true,0,0", "11,1,false,0,0"
     })
     void sendsOneNativeResultAndWaitsForThePlayer(
             int floor, int chamber, boolean won, int action, int nextFloor) throws Exception {
@@ -621,9 +732,9 @@ public final class TowerScheduleAvailabilityTest {
             // Check the wire tags independently of our generated getter names.
             var fields = com.google.protobuf.UnknownFieldSet.parseFrom(detail.toByteArray());
             assertEquals(nextFloor == 0 ? List.of() : List.of((long) nextFloor),
-                    fields.getField(9).getVarintList());
-            assertEquals(action == 0 ? List.of() : List.of((long) action),
                     fields.getField(8).getVarintList());
+            assertEquals(action == 0 ? List.of() : List.of((long) action),
+                    fields.getField(9).getVarintList());
             assertEquals(List.of(1, 2, 3), detail.getFinishedStarCondListList());
             assertEquals(chamber, tower.getChamberRecordForMenu().getCurLevelIndex());
         }
@@ -722,7 +833,7 @@ public final class TowerScheduleAvailabilityTest {
         var winnerPlayer = player(system);
         var winner = new TowerManager(winnerPlayer);
         var otherPlayer = new TowerManager(player(system));
-        var expectedBonus = Map.of(104319, 1, 105006, 5, 105005, 2);
+        var expectedBonus = Map.of(104319, 1);
         var paid = new HashMap<Integer, Integer>();
         isolate(GameData.getItemDataMap());
         for (int id : expectedBonus.keySet()) {
@@ -802,6 +913,139 @@ public final class TowerScheduleAvailabilityTest {
         data.lastRotationPeriod = period;
         assertSame(personal, system.getPlayerSchedule(data, new Date(period + 86_399_999)));
         assertSame(global, system.getPlayerSchedule(data, new Date(period + 86_400_000)));
+    }
+
+    @Test
+    void orderedCycleStartsAtElevenAfterEveryTimeoutAndWrap() throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 45};
+            var system = system(schedule("schedules"));
+            GameData.getTowerScheduleDataMap().put(46, schedule("schedules", 46, SCHEDULE_FLOORS));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.getTowerData().lastScheduleId = 123;
+            var tower = new TowerManager(owner);
+            var records = tower.getRecordMap();
+            var data = tower.getTowerData();
+            assertEquals(46, data.lastScheduleId);
+            assertEquals(2011, system.getNextFloorId(1008));
+            assertTrue(tower.canSelectFloor(2011));
+            assertFalse(tower.canSelectFloor(2012));
+            owner.packets = new java.util.ArrayList<>();
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var start = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
+            assertEquals(18, start.getTotalStarNum());
+            assertEquals(10, start.getLastFloorIndex());
+            assertEquals(3, start.getLastLevelIndex());
+            assertEquals(46, tower.getRotation().scheduleId());
+            assertEquals(data.cycleStartMillis + 86_400_000L, tower.getRotation().endsAt());
+            records.get(2011).setLevelStars(1101, 3);
+            var menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
+            assertEquals(11, menu.getSkipToFloorIndex());
+            assertEquals(3, menu.getTowerSkipFloorStateValue());
+            assertEquals(0, menu.getSkipFloorGrantedRewardItemMapCount());
+            assertEquals(Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN, tower.claimSkipReward());
+            for (int floor : List.of(2009, 2010)) {
+                assertEquals(9, records(menu).get(floor).getFloorStarRewardProgress());
+                assertEquals(9, records.get(floor).getStarCount());
+                assertFalse(tower.claimFloorStarReward(floor));
+                assertFalse(tower.canSelectFloor(floor));
+            }
+            assertEquals(86_400, menu.getNextScheduleChangeTime() - menu.getScheduleStartTime());
+            data.cycleStartMillis -= 3 * 86_400_000L;
+            menu = TowerAllDataRsp.parseFrom(new PacketTowerAllDataRsp(system, tower).getData());
+            assertEquals(45, menu.getTowerScheduleId());
+            assertEquals(11, menu.getSkipToFloorIndex());
+            assertEquals(0, records.get(2011).getStarCount());
+            assertEquals(9, records.get(2009).getStarCount());
+            assertEquals(9, records.get(2010).getStarCount());
+            assertEquals(9, records.get(1008).getStarCount());
+            assertEquals(123, owner.getTowerData().lastScheduleId);
+            data.cycleStartMillis -= 86_400_000L;
+            tower.getRecordMap();
+            assertEquals(46, data.lastScheduleId);
+            assertEquals(11, tower.getSkipToFloorIndex());
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {46, 47};
+            assertNull(tower.getCurrentSchedule());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
+    }
+
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({
+        "0,10,3,18", "1,11,1,20", "2,11,2,23"
+    })
+    void handbookSeparatesAbsoluteFloorFromStars(
+            int clears, int floor, int chamber, int stars) throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {45};
+            var system = system(schedule("schedules"));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.packets = new java.util.ArrayList<>();
+            var tower = new TowerManager(owner);
+            var records = tower.getRecordMap();
+            if (clears > 0) records.get(2011).setLevelStars(1101, 2);
+            if (clears > 1) records.get(2011).setLevelStars(1102, 3);
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var wire = com.google.protobuf.UnknownFieldSet.parseFrom(owner.packets.getLast().getData());
+            assertEquals(List.of((long) floor), wire.getField(7).getVarintList());
+            assertEquals(List.of((long) chamber), wire.getField(1).getVarintList());
+            assertEquals(List.of((long) stars), wire.getField(6).getVarintList());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {2009, 2010, 2011, 2012})
+    void migratingOrderedRunsKeepsUpperFloorProgressAndExpiresLowerClaims(int current) throws Exception {
+        var original = GAME_OPTIONS.tower.orderedScheduleIds;
+        try {
+            GAME_OPTIONS.tower.scheduleId = 0;
+            GAME_OPTIONS.tower.orderedScheduleIds = new int[] {45};
+            var system = system(schedule("schedules"));
+            markFixtureScenesScripted(system);
+            var owner = player(system);
+            owner.packets = new java.util.ArrayList<>();
+            var tower = new TowerManager(owner);
+            var data = tower.getTowerData();
+            data.lastScheduleId = 45;
+            long start = System.currentTimeMillis() - 123_000;
+            data.cycleStartMillis = start;
+            data.currentFloorId = current;
+            data.chamberCheckpoint = true;
+            data.currentLevel = 1;
+            data.skipFloorState = 2;
+            data.skipFloorGrantedRewards = Map.of(201, 500);
+            data.recordMap = new HashMap<>();
+            var lower = new TowerLevelRecord(2009).setLevelStars(901, 1);
+            lower.setChamberRewardPending(901, true);
+            data.recordMap.put(2009, lower);
+            var upper = new TowerLevelRecord(2011).setLevelStars(1101, 3);
+            upper.setFloorStarRewardProgress(3);
+            data.recordMap.put(2011, upper);
+            var records = tower.getRecordMap();
+            assertEquals(start, data.cycleStartMillis);
+            assertEquals(current < 2011 ? 0 : current, data.currentFloorId);
+            assertEquals(current >= 2011, data.chamberCheckpoint);
+            assertSame(upper, records.get(2011));
+            assertEquals(3, upper.getFloorStarRewardProgress());
+            assertFalse(records.get(2009).isChamberRewardPending(901));
+            assertTrue(tower.getSkipFloorGrantedRewards().isEmpty());
+            assertEquals(Retcode.RET_TOWER_SKIP_REWARD_ALREADY_TAKEN, tower.claimSkipReward());
+            tower.refreshScheduleBrief(System.currentTimeMillis());
+            var brief = TowerBriefDataNotify.parseFrom(owner.packets.getLast().getData());
+            assertEquals(21, brief.getTotalStarNum());
+            assertEquals(11, brief.getLastFloorIndex());
+        } finally {
+            GAME_OPTIONS.tower.orderedScheduleIds = original;
+        }
     }
 
     private static TowerScheduleData schedule(String key) {

@@ -44,8 +44,16 @@ final class BackupPartyPresetTest {
         byte[] tap = java.util.HexFormat.of().parseHex("7a148180808030f180808030f380808030bb80808030");
         for (int i = 0; i < 2; i++) {
             assertTrue(PacketOpcodes.SavePartyPresetReq <= 0);
-            new emu.grasscutter.server.packet.recv.HandlerSavePartyPresetReq().handle(session, new byte[0], tap);
-            assertEquals(PacketOpcodes.SavePartyPresetRsp, replies.getLast().getOpcode());
+            if (Boolean.getBoolean("astaps.legacy72Packets")) {
+                router.handle(session, 26362, new byte[0], tap);
+                assertEquals(27059, replies.getLast().getOpcode());
+            } else {
+                router.handle(session, 26362, new byte[0], tap);
+                assertEquals(i, replies.size(), "legacy route is disabled by default");
+                new emu.grasscutter.server.packet.recv.HandlerSavePartyPresetReq()
+                        .handle(session, new byte[0], tap);
+                assertEquals(PacketOpcodes.SavePartyPresetRsp, replies.getLast().getOpcode());
+            }
             var result = SavePartyPresetRsp.parseFrom(replies.getLast().getData());
             assertEquals(0, result.getRetcode());
             assertEquals(guids, result.getAvatarGuidListList());

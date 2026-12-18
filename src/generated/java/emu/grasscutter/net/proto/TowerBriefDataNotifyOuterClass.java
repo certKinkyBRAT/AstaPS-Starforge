@@ -43,16 +43,20 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
     boolean getIsFinishedEntranceFloor();
 
     /**
-     * <code>uint32 last_floor_index = 6;</code>
-     * @return The lastFloorIndex.
-     */
-    int getLastFloorIndex();
-
-    /**
-     * <code>uint32 total_star_num = 7;</code>
+     * <pre>
+     * Windows 7.3 displayed 18 then 20 as the floor when tag 7 held the star count.
+     * </pre>
+     *
+     * <code>uint32 total_star_num = 6;</code>
      * @return The totalStarNum.
      */
     int getTotalStarNum();
+
+    /**
+     * <code>uint32 last_floor_index = 7;</code>
+     * @return The lastFloorIndex.
+     */
+    int getLastFloorIndex();
 
     /**
      * <code>uint32 FIBMNKDMGPD = 9;</code>
@@ -146,26 +150,30 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
       return isFinishedEntranceFloor_;
     }
 
-    public static final int LAST_FLOOR_INDEX_FIELD_NUMBER = 6;
-    private int lastFloorIndex_ = 0;
-    /**
-     * <code>uint32 last_floor_index = 6;</code>
-     * @return The lastFloorIndex.
-     */
-    @java.lang.Override
-    public int getLastFloorIndex() {
-      return lastFloorIndex_;
-    }
-
-    public static final int TOTAL_STAR_NUM_FIELD_NUMBER = 7;
+    public static final int TOTAL_STAR_NUM_FIELD_NUMBER = 6;
     private int totalStarNum_ = 0;
     /**
-     * <code>uint32 total_star_num = 7;</code>
+     * <pre>
+     * Windows 7.3 displayed 18 then 20 as the floor when tag 7 held the star count.
+     * </pre>
+     *
+     * <code>uint32 total_star_num = 6;</code>
      * @return The totalStarNum.
      */
     @java.lang.Override
     public int getTotalStarNum() {
       return totalStarNum_;
+    }
+
+    public static final int LAST_FLOOR_INDEX_FIELD_NUMBER = 7;
+    private int lastFloorIndex_ = 0;
+    /**
+     * <code>uint32 last_floor_index = 7;</code>
+     * @return The lastFloorIndex.
+     */
+    @java.lang.Override
+    public int getLastFloorIndex() {
+      return lastFloorIndex_;
     }
 
     public static final int FIBMNKDMGPD_FIELD_NUMBER = 9;
@@ -232,11 +240,11 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
       if (isFinishedEntranceFloor_ != false) {
         output.writeBool(4, isFinishedEntranceFloor_);
       }
-      if (lastFloorIndex_ != 0) {
-        output.writeUInt32(6, lastFloorIndex_);
-      }
       if (totalStarNum_ != 0) {
-        output.writeUInt32(7, totalStarNum_);
+        output.writeUInt32(6, totalStarNum_);
+      }
+      if (lastFloorIndex_ != 0) {
+        output.writeUInt32(7, lastFloorIndex_);
       }
       if (fIBMNKDMGPD_ != 0) {
         output.writeUInt32(9, fIBMNKDMGPD_);
@@ -262,13 +270,13 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
         size += com.google.protobuf.CodedOutputStream
           .computeBoolSize(4, isFinishedEntranceFloor_);
       }
-      if (lastFloorIndex_ != 0) {
-        size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(6, lastFloorIndex_);
-      }
       if (totalStarNum_ != 0) {
         size += com.google.protobuf.CodedOutputStream
-          .computeUInt32Size(7, totalStarNum_);
+          .computeUInt32Size(6, totalStarNum_);
+      }
+      if (lastFloorIndex_ != 0) {
+        size += com.google.protobuf.CodedOutputStream
+          .computeUInt32Size(7, lastFloorIndex_);
       }
       if (fIBMNKDMGPD_ != 0) {
         size += com.google.protobuf.CodedOutputStream
@@ -314,10 +322,10 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
           != other.getLastLevelIndex()) return false;
       if (getIsFinishedEntranceFloor()
           != other.getIsFinishedEntranceFloor()) return false;
-      if (getLastFloorIndex()
-          != other.getLastFloorIndex()) return false;
       if (getTotalStarNum()
           != other.getTotalStarNum()) return false;
+      if (getLastFloorIndex()
+          != other.getLastFloorIndex()) return false;
       if (getFIBMNKDMGPD()
           != other.getFIBMNKDMGPD()) return false;
       if (getTowerScheduleId()
@@ -342,10 +350,10 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
       hash = (37 * hash) + IS_FINISHED_ENTRANCE_FLOOR_FIELD_NUMBER;
       hash = (53 * hash) + com.google.protobuf.Internal.hashBoolean(
           getIsFinishedEntranceFloor());
-      hash = (37 * hash) + LAST_FLOOR_INDEX_FIELD_NUMBER;
-      hash = (53 * hash) + getLastFloorIndex();
       hash = (37 * hash) + TOTAL_STAR_NUM_FIELD_NUMBER;
       hash = (53 * hash) + getTotalStarNum();
+      hash = (37 * hash) + LAST_FLOOR_INDEX_FIELD_NUMBER;
+      hash = (53 * hash) + getLastFloorIndex();
       hash = (37 * hash) + FIBMNKDMGPD_FIELD_NUMBER;
       hash = (53 * hash) + getFIBMNKDMGPD();
       hash = (37 * hash) + TOWER_SCHEDULE_ID_FIELD_NUMBER;
@@ -491,8 +499,8 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
         bitField0_ = 0;
         lastLevelIndex_ = 0;
         isFinishedEntranceFloor_ = false;
-        lastFloorIndex_ = 0;
         totalStarNum_ = 0;
+        lastFloorIndex_ = 0;
         fIBMNKDMGPD_ = 0;
         towerScheduleId_ = 0;
         nextScheduleChangeTime_ = 0;
@@ -537,10 +545,10 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
           result.isFinishedEntranceFloor_ = isFinishedEntranceFloor_;
         }
         if (((from_bitField0_ & 0x00000004) != 0)) {
-          result.lastFloorIndex_ = lastFloorIndex_;
+          result.totalStarNum_ = totalStarNum_;
         }
         if (((from_bitField0_ & 0x00000008) != 0)) {
-          result.totalStarNum_ = totalStarNum_;
+          result.lastFloorIndex_ = lastFloorIndex_;
         }
         if (((from_bitField0_ & 0x00000010) != 0)) {
           result.fIBMNKDMGPD_ = fIBMNKDMGPD_;
@@ -574,11 +582,11 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
         if (other.getIsFinishedEntranceFloor() != false) {
           setIsFinishedEntranceFloor(other.getIsFinishedEntranceFloor());
         }
-        if (other.getLastFloorIndex() != 0) {
-          setLastFloorIndex(other.getLastFloorIndex());
-        }
         if (other.getTotalStarNum() != 0) {
           setTotalStarNum(other.getTotalStarNum());
+        }
+        if (other.getLastFloorIndex() != 0) {
+          setLastFloorIndex(other.getLastFloorIndex());
         }
         if (other.getFIBMNKDMGPD() != 0) {
           setFIBMNKDMGPD(other.getFIBMNKDMGPD());
@@ -627,12 +635,12 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
                 break;
               } // case 32
               case 48: {
-                lastFloorIndex_ = input.readUInt32();
+                totalStarNum_ = input.readUInt32();
                 bitField0_ |= 0x00000004;
                 break;
               } // case 48
               case 56: {
-                totalStarNum_ = input.readUInt32();
+                lastFloorIndex_ = input.readUInt32();
                 bitField0_ |= 0x00000008;
                 break;
               } // case 56
@@ -737,41 +745,13 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
         return this;
       }
 
-      private int lastFloorIndex_ ;
-      /**
-       * <code>uint32 last_floor_index = 6;</code>
-       * @return The lastFloorIndex.
-       */
-      @java.lang.Override
-      public int getLastFloorIndex() {
-        return lastFloorIndex_;
-      }
-      /**
-       * <code>uint32 last_floor_index = 6;</code>
-       * @param value The lastFloorIndex to set.
-       * @return This builder for chaining.
-       */
-      public Builder setLastFloorIndex(int value) {
-
-        lastFloorIndex_ = value;
-        bitField0_ |= 0x00000004;
-        onChanged();
-        return this;
-      }
-      /**
-       * <code>uint32 last_floor_index = 6;</code>
-       * @return This builder for chaining.
-       */
-      public Builder clearLastFloorIndex() {
-        bitField0_ = (bitField0_ & ~0x00000004);
-        lastFloorIndex_ = 0;
-        onChanged();
-        return this;
-      }
-
       private int totalStarNum_ ;
       /**
-       * <code>uint32 total_star_num = 7;</code>
+       * <pre>
+       * Windows 7.3 displayed 18 then 20 as the floor when tag 7 held the star count.
+       * </pre>
+       *
+       * <code>uint32 total_star_num = 6;</code>
        * @return The totalStarNum.
        */
       @java.lang.Override
@@ -779,24 +759,64 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
         return totalStarNum_;
       }
       /**
-       * <code>uint32 total_star_num = 7;</code>
+       * <pre>
+       * Windows 7.3 displayed 18 then 20 as the floor when tag 7 held the star count.
+       * </pre>
+       *
+       * <code>uint32 total_star_num = 6;</code>
        * @param value The totalStarNum to set.
        * @return This builder for chaining.
        */
       public Builder setTotalStarNum(int value) {
 
         totalStarNum_ = value;
+        bitField0_ |= 0x00000004;
+        onChanged();
+        return this;
+      }
+      /**
+       * <pre>
+       * Windows 7.3 displayed 18 then 20 as the floor when tag 7 held the star count.
+       * </pre>
+       *
+       * <code>uint32 total_star_num = 6;</code>
+       * @return This builder for chaining.
+       */
+      public Builder clearTotalStarNum() {
+        bitField0_ = (bitField0_ & ~0x00000004);
+        totalStarNum_ = 0;
+        onChanged();
+        return this;
+      }
+
+      private int lastFloorIndex_ ;
+      /**
+       * <code>uint32 last_floor_index = 7;</code>
+       * @return The lastFloorIndex.
+       */
+      @java.lang.Override
+      public int getLastFloorIndex() {
+        return lastFloorIndex_;
+      }
+      /**
+       * <code>uint32 last_floor_index = 7;</code>
+       * @param value The lastFloorIndex to set.
+       * @return This builder for chaining.
+       */
+      public Builder setLastFloorIndex(int value) {
+
+        lastFloorIndex_ = value;
         bitField0_ |= 0x00000008;
         onChanged();
         return this;
       }
       /**
-       * <code>uint32 total_star_num = 7;</code>
+       * <code>uint32 last_floor_index = 7;</code>
        * @return This builder for chaining.
        */
-      public Builder clearTotalStarNum() {
+      public Builder clearLastFloorIndex() {
         bitField0_ = (bitField0_ & ~0x00000008);
-        totalStarNum_ = 0;
+        lastFloorIndex_ = 0;
         onChanged();
         return this;
       }
@@ -996,8 +1016,8 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
     java.lang.String[] descriptorData = {
       "\n\032TowerBriefDataNotify.proto\"\366\001\n\024TowerBr" +
       "iefDataNotify\022\030\n\020last_level_index\030\001 \001(\r\022" +
-      "\"\n\032is_finished_entrance_floor\030\004 \001(\010\022\030\n\020l" +
-      "ast_floor_index\030\006 \001(\r\022\026\n\016total_star_num\030" +
+      "\"\n\032is_finished_entrance_floor\030\004 \001(\010\022\026\n\016t" +
+      "otal_star_num\030\006 \001(\r\022\030\n\020last_floor_index\030" +
       "\007 \001(\r\022\023\n\013FIBMNKDMGPD\030\t \001(\r\022\031\n\021tower_sche" +
       "dule_id\030\013 \001(\r\022!\n\031next_schedule_change_ti" +
       "me\030\r \001(\r\022\033\n\023schedule_start_time\030\016 \001(\rB\033\n" +
@@ -1012,7 +1032,7 @@ public final class TowerBriefDataNotifyOuterClass extends com.google.protobuf.Ge
     internal_static_TowerBriefDataNotify_fieldAccessorTable = new
       com.google.protobuf.GeneratedMessage.FieldAccessorTable(
         internal_static_TowerBriefDataNotify_descriptor,
-        new java.lang.String[] { "LastLevelIndex", "IsFinishedEntranceFloor", "LastFloorIndex", "TotalStarNum", "FIBMNKDMGPD", "TowerScheduleId", "NextScheduleChangeTime", "ScheduleStartTime", });
+        new java.lang.String[] { "LastLevelIndex", "IsFinishedEntranceFloor", "TotalStarNum", "LastFloorIndex", "FIBMNKDMGPD", "TowerScheduleId", "NextScheduleChangeTime", "ScheduleStartTime", });
     descriptor.resolveAllFeaturesImmutable();
   }
 

@@ -310,7 +310,14 @@ public final class TowerAbyssFix {
     }
 
     public static boolean isTowerSceneId(int sceneId) {
-        return sceneId >= 33100 && sceneId <= 34999;
+        if (sceneId >= 33100 && sceneId <= 34999) return true;
+        // Older third chambers also use 35xxx. Avoid treating unrelated domains as tower runs.
+        if (sceneId < 35000 || sceneId >= 36000) return false;
+        for (var level : GameData.getTowerLevelDataMap().values()) {
+            var dungeon = GameData.getDungeonDataMap().get(level.getDungeonId());
+            if (dungeon != null && dungeon.getSceneId() == sceneId) return true;
+        }
+        return false;
     }
 
     public static boolean isInTowerDungeon(Player player) {

@@ -14,6 +14,7 @@ import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.StopServerInfoOuterClass.StopServerInfo;
 import emu.grasscutter.server.event.dispatch.*;
 import emu.grasscutter.server.http.Router;
+import emu.grasscutter.server.http.handlers.HighlightsPage;
 import emu.grasscutter.server.http.objects.QueryCurRegionRspJson;
 import emu.grasscutter.utils.*;
 import io.javalin.config.RoutesConfig;
@@ -213,6 +214,7 @@ public final class RegionHandler implements Router {
 
     @Override
     public void applyRoutes(RoutesConfig routes) {
+        new HighlightsPage().applyRoutes(routes);
         routes.get("/query_region_list", RegionHandler::queryRegionList);
         routes.get("/query_cur_region/{region}", RegionHandler::queryCurrentRegion);
         routes.get("/query_server_address", RegionHandler::queryServerAddress);
@@ -575,6 +577,11 @@ public final class RegionHandler implements Router {
         // A downloaded hotfix contains official gate addresses. The game server must still point
         // to this deployment, while all resource/data version fields remain from the hotfix.
         regionInfo.setGateserverIp(getEffectiveGameAddress(ctx));
+        String highlights = HighlightsPage.url(getEffectiveDispatchDomain(ctx));
+        regionInfo.setBeyondVersionHighlightUrl(highlights);
+        // Windows passes an empty web entry to the SDK as an invalid URI. Keep an
+        // explicit handbook destination when the region already provides one.
+        if (regionInfo.getHandbookUrl().isBlank()) regionInfo.setHandbookUrl(highlights);
         if (configuredRegion != null) {
             regionInfo.setGateserverPort(baseQuery.getRegionInfo().getGateserverPort());
         }

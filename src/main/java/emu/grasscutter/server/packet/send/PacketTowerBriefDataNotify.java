@@ -8,9 +8,18 @@ import emu.grasscutter.utils.helpers.DateHelper;
 
 public final class PacketTowerBriefDataNotify extends BasePacket {
     public PacketTowerBriefDataNotify(int scheduleId, ScheduleWindow window, boolean entranceCleared) {
+        this(scheduleId, window, entranceCleared, 0, 0, 0);
+    }
+
+    public PacketTowerBriefDataNotify(
+            int scheduleId, ScheduleWindow window, boolean entranceCleared,
+            int lastFloor, int lastChamber, int stars) {
         super(PacketOpcodes.TowerBriefDataNotify);
         var data = TowerBriefDataNotify.newBuilder()
                 .setTowerScheduleId(scheduleId)
+                .setLastFloorIndex(lastFloor)
+                .setLastLevelIndex(lastChamber)
+                .setTotalStarNum(stars)
                 .setIsFinishedEntranceFloor(entranceCleared)
                 .setScheduleStartTime(DateHelper.getUnixTime(window.startTime()));
         if (emu.grasscutter.game.tower.TowerSystem.hasResetDeadline()) {

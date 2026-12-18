@@ -1,0 +1,8 @@
+	redir /highlights/ /highlights 302
+	@highlights {
+		method GET HEAD
+		path /highlights /highlights/style.css /highlights/journal.js /highlights/rotations.json /highlights/rotation
+	}
+	handle @highlights {
+		reverse_proxy 127.0.0.1:8088
+	}
