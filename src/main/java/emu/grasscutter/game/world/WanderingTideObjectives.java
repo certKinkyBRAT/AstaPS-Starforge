@@ -263,7 +263,7 @@ final class WanderingTideObjectives {
                 int missing = 6 - children.size();
                 for (int i = 0; i < missing; i++) summon(scene, boss, 29170401, wave++ % 6, 6, 12);
             }
-            case EON -> hourglass(scene, now);
+            case EON -> hourglass(scene, boss, now);
         }
     }
 
@@ -274,7 +274,7 @@ final class WanderingTideObjectives {
         return count;
     }
 
-    private void hourglass(Scene scene, int now) {
+    private void hourglass(Scene scene, EntityMonster boss, int now) {
         if (!GameData.getGadgetDataMap().containsKey(42917020)) return;
         int stage = objective.getGlobalAbilityValues().getOrDefault(HOURGLASS, -1f).intValue();
         if (wave == 0 && stage != 0) return;
@@ -307,7 +307,10 @@ final class WanderingTideObjectives {
                 if (stage < current + 2 && now - waveStart < WAVE_MS[wave - 1] + 1000) return;
             }
             signal(objective, HOURGLASS, wave * 2);
-            if (wave == 3) return;
+            if (wave == 3) {
+                if (timeCleared && breakAt < 0) endCast(boss, now);
+                return;
+            }
         }
         removeChildren(scene);
         wave++;
@@ -317,7 +320,10 @@ final class WanderingTideObjectives {
     }
 
     private ElementalTarget spawnMolt(Scene scene, int index) {
-        var orb = new ElementalTarget(scene, 42917020, point(index, wave + 1, 6), 0, objective);
+        // The native shield gives its Owner a count on ANY shield depletion.
+        // Keep the wave relation in children only, so an ordinary hit cannot
+        // increment the hourglass locally before the next server tick.
+        var orb = new ElementalTarget(scene, 42917020, point(index, wave + 1, 6), 0, null);
         orb.initAbilities();
         // The native shield drains ordinary damage against just 18 HP after
         // LifeTimer. Keep it intact until the elemental sequence removes it.

@@ -19,6 +19,8 @@ import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
 import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify;
+import emu.grasscutter.server.packet.send.PacketSceneEntityDisappearNotify;
+import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.utils.Utils;
 import java.util.HashSet;
 import java.util.List;
@@ -40,6 +42,18 @@ public final class WanderingTide {
         return scene != null && scene.getId() == 20412
                 && scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss
                 && boss.isWeeklyMetatron() && boss.isTideSpace();
+    }
+
+    public static boolean discardLocalTimeMolt(EntityClientGadget gadget) {
+        // Hourglass_CreateTimeBolt also sends EvtCreateGadgetNotify from the
+        // owning client. The authoritative 2/3/4 waves already exist for everyone.
+        if (gadget.getGadgetId() != 42917020 || gadget.getScene().getId() != 20412
+                || !(gadget.getScene().getEntities().get(gadget.getOwnerEntityId()) instanceof EntityGadget clock)
+                || clock.getGadgetId() != 42917019 || !(clock.getOwner() instanceof EntityMonster boss)
+                || !boss.isWeeklyMetatron()) return false;
+        gadget.getOwner().sendPacket(new PacketSceneEntityDisappearNotify(
+                gadget, VisionType.VisionType_VISION_REMOVE));
+        return true;
     }
 
     public static void appendAbilities(Scene scene, AbilityControlBlock.Builder block, boolean team) {

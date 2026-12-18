@@ -649,6 +649,37 @@ class WanderingTideTest {
     }
 
     @Test
+    void localTimeBoltsAreRemovedOnlyForTheWeeklyHourglass() throws Exception {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{42917019,42917020}) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            var clock = new EntityGadget(scene, 42917019, new Position(-721.5f,-.6f,-10002.3f));
+            scene.getEntities().put(clock.getId(), clock);
+            var request = EvtCreateGadgetNotify.newBuilder().setConfigId(42917020).setCampId(4001)
+                    .setEntityId((int)2687501590L).setOwnerEntityId(clock.getId()).setLocalId(68331);
+            var local = new EntityClientGadget(scene, player, request.build());
+            assertFalse(WanderingTide.discardLocalTimeMolt(local));
+            clock.setOwner(boss);
+            player.sent.clear();
+            assertTrue(WanderingTide.discardLocalTimeMolt(local));
+            assertEquals(1, player.sent.size());
+            var packet = player.sent.getFirst();
+            assertEquals(PacketOpcodes.SceneEntityDisappearNotify, packet.getOpcode());
+            var data = emu.grasscutter.net.proto.SceneEntityDisappearNotifyOuterClass.SceneEntityDisappearNotify
+                    .parseFrom(packet.getData());
+            assertEquals(java.util.List.of(local.getId()), data.getEntityListList());
+            assertEquals(emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType.VisionType_VISION_REMOVE,
+                    data.getDisappearType());
+            assertFalse(WanderingTide.discardLocalTimeMolt(
+                    new EntityClientGadget(scene, player, request.setConfigId(42917025).build())));
+            assertSame(clock, gadget(42917019));
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @Test
     void timeRequiresTwoOrderedHitsPerOrbEvenWithNativeProgressReports() {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
@@ -663,6 +694,7 @@ class WanderingTideTest {
             clock.getGlobalAbilityValues().put(stage, 0f);
             objectives.tick(scene,boss,3,200);
             var first = gadget(42917020);
+            assertEquals(0, first.toProto().getGadget().getOwnerEntityId());
             float hp = first.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
             for (var type : ElementType.values()) {
                 if (type != ElementType.Ice) first.damage(Float.MAX_VALUE, avatar.getId(), type);
@@ -795,6 +827,7 @@ class WanderingTideTest {
                 fight.tick(scene, 25600 + i*200);
                 assertEquals(2+i, count(42917020));
                 var particle = gadget(42917020);
+                assertEquals(0, particle.toProto().getGadget().getOwnerEntityId());
                 particle.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
                 particle.damage(10000, avatar.getId(), ElementType.Wind);
                 assertEquals(100, particle.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
