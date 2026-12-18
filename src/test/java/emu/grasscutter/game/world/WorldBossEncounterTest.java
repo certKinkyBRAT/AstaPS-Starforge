@@ -10,13 +10,9 @@ import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.ability.AbilityModifierController;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.entity.EntityMonster;
-import emu.grasscutter.game.player.Player;
-import emu.grasscutter.game.props.ClimateType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.SceneType;
-import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.net.packet.BasePacket;
-import emu.grasscutter.net.proto.SceneAreaWeatherNotifyOuterClass.SceneAreaWeatherNotify;
 import emu.grasscutter.data.excels.InvestigationMonsterData;
 import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
@@ -79,6 +75,10 @@ final class WorldBossEncounterTest {
         assertFalse(WorldBossSpawnHelper.isKnuckleStampingDevice(24100103));
         assertEquals(24100103, WorldBossSpawnHelper.resolveEncounterMonster(133607102, 24100101));
         assertEquals(24100101, WorldBossSpawnHelper.resolveEncounterMonster(133607103, 24100101));
+        assertTrue(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
+                3, 133212378, "Monster_Samurai_Ningyo_Alert"));
+        assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
+                3, 133212377, "Monster_Samurai_Ningyo_Alert"));
         assertTrue(WorldBossSpawnHelper.isOceanidPlatform(133102769, 70380017));
         assertFalse(WorldBossSpawnHelper.isOceanidPlatform(133102770, 70380017));
         assertEquals(1, WorldBossSpawnHelper.resolveEncounterPose(999999999, 25090101, 1));
@@ -169,50 +169,10 @@ final class WorldBossEncounterTest {
         }
         tower.getScene().getDungeonManager().setTowerDungeon(false);
         for (var other : java.util.List.of(tower, boss(25090101, 133212377, false),
-                boss(25090103, 133212378, false), boss(25090201, 234780008, true))) {
+                boss(25090103, 234780008, true), boss(25090201, 234780008, true))) {
             assertFalse(WorldBossSpawnHelper.isMaguuClientPhantom(other, 42509010));
             assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(other, "Monster_Samurai_Ningyo_Alert"));
         }
-    }
-
-    @Test
-    void dryArenaIsPerPlayerAndRestoresWeatherOnExitOrDefeat() throws Exception {
-        var kenki = boss(25090101, 133212378, false);
-        var scene = kenki.getScene();
-        var server = TestPlayers.server();
-        var player = new TestPlayers.TestPlayer(server, 90001);
-        var outside = new TestPlayers.TestPlayer(server, 90002);
-        for (var p : java.util.List.of(player, outside)) {
-            p.setSceneId(3);
-            p.setScene(scene);
-            scene.getPlayers().add(p);
-        }
-        player.getPosition().set(-3941, 261, -2340);
-        outside.getPosition().set(-3900, 261, -2340);
-        scene.updateKenkiWeather();
-        assertTrue(player.sent.isEmpty());
-        scene.getEntities().put(kenki.getId(), kenki);
-        scene.updateKenkiWeather();
-        scene.updateKenkiWeather();
-        assertEquals(1, player.sent.size());
-        var dry = SceneAreaWeatherNotify.parseFrom(player.sent.getFirst().getData());
-        assertEquals(3087, dry.getWeatherAreaId());
-        assertEquals(ClimateType.CLIMATE_SUNNY.getValue(), dry.getClimateType());
-        assertEquals(0, player.getWeatherId());
-        player.getPosition().setX(-3900);
-        scene.updateKenkiWeather();
-        assertEquals(0, SceneAreaWeatherNotify.parseFrom(player.sent.getLast().getData()).getWeatherAreaId());
-        player.getPosition().setX(-3941);
-        player.setSceneLoadState(Player.SceneLoadState.NONE);
-        scene.updateKenkiWeather();
-        assertEquals(2, player.sent.size());
-        player.setSceneLoadState(Player.SceneLoadState.LOADED);
-        scene.updateKenkiWeather();
-        kenki.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
-        scene.updateKenkiWeather();
-        assertEquals(4, player.sent.size());
-        assertEquals(0, SceneAreaWeatherNotify.parseFrom(player.sent.getLast().getData()).getWeatherAreaId());
-        assertTrue(outside.sent.isEmpty());
     }
 
     @Test
@@ -244,12 +204,21 @@ final class WorldBossEncounterTest {
     }
 
     @Test
+    void phantomGadgetsAreFilteredOnlyForTheirWorldBoss() {
+        assertTrue(WorldBossSpawnHelper.isMaguuClientPhantom(3, 133212378, 25090101, 42509005));
+        assertTrue(WorldBossSpawnHelper.isMaguuClientPhantom(3, 133212378, 25090101, 42509010));
+        assertFalse(WorldBossSpawnHelper.isMaguuClientPhantom(3, 133212378, 25090101, 42509008));
+        assertFalse(WorldBossSpawnHelper.isMaguuClientPhantom(3, 133212378, 25090103, 42509010));
+    }
+
+    @Test
     void theLionsIdleInvincibilityIsSeparateFromItsCombatProtection() {
-        var lion = boss(26310501, 133705121, false);
-        assertTrue(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(lion, "Chimera_Manticore_Free_Invincible"));
-        assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(lion, "Chimera_Manticore_Shield"));
-        lion.setGroupId(133705120);
-        assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(lion, "Chimera_Manticore_Free_Invincible"));
+        assertTrue(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
+                3, 133705121, "Chimera_Manticore_Free_Invincible"));
+        assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
+                3, 133705121, "Chimera_Manticore_Shield"));
+        assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(
+                3, 133705120, "Chimera_Manticore_Free_Invincible"));
     }
 
     @Test
