@@ -532,6 +532,37 @@ class WanderingTideTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0,1,2,3})
+    void riftFloorDamageOnlyStopsDuringVerifiedTravel(int corner) {
+        var source = rifts[corner];
+        avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 156586f);
+        avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 156586f);
+        player.getPosition().set(source.getPosition());
+        var req = GadgetInteractReq.newBuilder().setGadgetId(source.getGadgetId()).build();
+        var hit = emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult.newBuilder()
+                .setAttackerId(boss.getId()).setDefenseId(avatar.getId()).setDamage(22691f).build();
+        scene.handleAttack(hit);
+        assertEquals(133895f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+        WanderingTide.interact(player, source, req);
+        var crossing = avatar.getTideCrossing();
+        assertNotNull(crossing);
+        WanderingTide.interact(player, source, req);
+        assertSame(crossing, avatar.getTideCrossing());
+        var end = WanderingTide.destination(player, source);
+        var start = source.getPosition();
+        player.getPosition().set((start.getX()+end.getX())/2,1292,(start.getZ()+end.getZ())/2);
+        assertTrue(crossing.protects(avatar, crossing.started()+599_999_999L));
+        scene.handleAttack(hit);
+        assertEquals(133895f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+        assertFalse(crossing.protects(avatar, crossing.started()+700_000_000L));
+        player.getPosition().set(end);
+        finishRecovery();
+        assertNull(avatar.getTideCrossing());
+        scene.handleAttack(hit);
+        assertEquals(111204f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+    }
+
     @Test
     void allFourRiftsLeadToFollowingCorner() {
         for (int i = 0; i < 4; i++) {
@@ -637,6 +668,7 @@ class WanderingTideTest {
         WanderingTide.onRiftPosition(player, avatar, key + "2", expected.getZ() + 5);
         WanderingTide.onRiftPosition(player, boss, key + "2", expected.getZ());
         WanderingTide.onRiftPosition(player, avatar, key + "2", Float.NaN);
+        assertNull(avatar.getTideCrossing());
         assertTrue(player.sent.isEmpty());
         assertEquals(0, player.getPosition().computeDistance(rifts[0].getPosition()));
     }

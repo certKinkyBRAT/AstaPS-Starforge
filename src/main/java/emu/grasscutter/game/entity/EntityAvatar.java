@@ -41,6 +41,16 @@ public class EntityAvatar extends GameEntity {
 
     @Getter private PlayerDieType killedType;
     @Getter private int killedBy;
+    @Getter @Setter private volatile WanderingTide.RiftCrossing tideCrossing;
+
+    @Override
+    public void damage(float amount, int killerId, ElementType attackType) {
+        // Only combat hits go through this overload. HP costs and realm
+        // executions must not be suppressed by a rift crossing.
+        var crossing = tideCrossing;
+        if (crossing != null && crossing.protects(this, System.nanoTime())) return;
+        super.damage(amount, killerId, attackType);
+    }
 
     public EntityAvatar(Avatar avatar) {
         this(null, avatar);

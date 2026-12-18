@@ -2,6 +2,7 @@ package emu.grasscutter.game.world;
 
 import emu.grasscutter.GameConstants;
 import emu.grasscutter.config.Configuration;
+import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
@@ -299,10 +300,33 @@ public final class WanderingTide {
         return 1 + Math.ceilDiv(800, Math.max(1, Configuration.GAME_INFO.tickRateMs));
     }
 
+    // The local 600 ms rush crosses the Void floor before the 700 ms
+    // modifier expires. Never toggle the player's persistent god mode.
+    public record RiftCrossing(int riftId, int bossId, long started) {
+        public boolean protects(EntityAvatar avatar, long now) {
+            long elapsed = now - started;
+            if (elapsed < 0 || elapsed >= 700_000_000L) return false;
+            var scene = avatar.getScene();
+            var player = avatar.getPlayer();
+            return scene != null && scene.getId() == 20412 && player.getScene() == scene
+                    && player.getTeamManager().getCurrentAvatarEntity() == avatar && avatar.isAlive()
+                    && scene.getEntities().get(bossId) instanceof EntityMonster boss
+                    && boss.isWeeklyMetatron() && boss.isAlive() && arena(player.getPosition()) == 0;
+        }
+    }
+
     private static void rush(Player player, EntityClientGadget from, Position exit) {
         var scene = player.getScene();
         var avatar = player.getTeamManager().getCurrentAvatarEntity();
+        long now = System.nanoTime();
+        var previous = avatar.getTideCrossing();
+        // Click, widget and avatar reports describe the same movement.
+        if (previous != null && previous.riftId() == from.getId() && previous.protects(avatar, now)) return;
+        var crossing = new RiftCrossing(from.getId(), from.getOriginalOwnerEntityId(), now);
+        avatar.setTideCrossing(crossing);
         scene.getScheduler().scheduleDelayedTask(() -> {
+            if (avatar.getTideCrossing() != crossing) return;
+            avatar.setTideCrossing(null);
             // Native movement is local. Re-announcing the avatar during the dash
             // cancels its camera and trail. Rescue only a player still at the source.
             if (player.getScene() != scene || player.getTeamManager().getCurrentAvatarEntity() != avatar
