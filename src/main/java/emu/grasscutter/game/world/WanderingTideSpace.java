@@ -65,7 +65,7 @@ final class WanderingTideSpace {
     private final List<EntityGadget> gadgets = new ArrayList<>();
     private EntityMonster owner;
     private int start, exitAt = -1;
-    private boolean complete, success;
+    private boolean complete, lastShieldPending, objectivesCleared;
     private EntityGadget gate;
     private EntityGadget emitter;
     private int lastNote;
@@ -86,6 +86,7 @@ final class WanderingTideSpace {
         if (complete) {
             // The client can finish applying a realm modifier after the exit.
             releaseRealmProtection(boss);
+            if (lastShieldPending && resolveLastShield(boss)) syncHealth(boss);
             return;
         }
         if (exitAt >= 0) {
@@ -152,7 +153,8 @@ final class WanderingTideSpace {
             if (!present(scene, player)
                     || !(player.getPosition().computeDistance(gate.getPosition()) <= 2.5)) continue;
             exitAt = now;
-            success = previousCleared && boss.getGlobalAbilityValues().getOrDefault(SHIELDS, 0f) == 1f;
+            lastShieldPending = boss.getGlobalAbilityValues().getOrDefault(SHIELDS, 0f) == 1f;
+            objectivesCleared = previousCleared;
             stop(scene, 9);
             break;
         }
@@ -355,20 +357,31 @@ final class WanderingTideSpace {
 
     private void finish(EntityMonster boss) {
         var scene = boss.getScene();
-        // Ending the gallery releases combat even on a failed objective. Only a
-        // successful sequence earns LastShield's nonlethal 40% max-HP loss.
-        if (success) {
-            float max = boss.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
-            float hp = boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
-            if (max > 0 && Float.isFinite(max) && hp > 1) {
-                boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, Math.max(1f, hp - .4f * max));
-            }
-        }
         boss.getGlobalAbilityValues().put(END, 1f);
         scene.broadcastPacket(new PacketServerGlobalValueChangeNotify(boss, END, 1f));
         releaseRealmProtection(boss);
-        // Refresh the returning boss bar after the shield ends, even on a failed sequence.
-        scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(boss, List.of(
+        resolveLastShield(boss);
+        syncHealth(boss);
+    }
+
+    private boolean resolveLastShield(EntityMonster boss) {
+        if (!lastShieldPending) return false;
+        // SetWeak breaks the final shield even after a missed Time wave. Its
+        // explicit 1 -> 0 report can arrive just after Stage02_End. A full
+        // server-confirmed clear also works on clients that omit the report.
+        float shields = boss.getGlobalAbilityValues().getOrDefault(SHIELDS, -1f);
+        if (shields == 1f && !objectivesCleared) return false;
+        lastShieldPending = false;
+        if (shields != 0f && shields != 1f) return false;
+        float max = boss.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        float hp = boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
+        if (!Float.isFinite(max) || max <= 0 || !Float.isFinite(hp) || hp <= 1) return false;
+        boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, Math.max(1f, hp - .4f * max));
+        return true;
+    }
+
+    private static void syncHealth(EntityMonster boss) {
+        boss.getScene().broadcastPacket(new PacketEntityFightPropUpdateNotify(boss, List.of(
                 FightProperty.FIGHT_PROP_MAX_HP, FightProperty.FIGHT_PROP_CUR_HP)));
     }
 
@@ -396,7 +409,7 @@ final class WanderingTideSpace {
 
     void reset(Scene scene) {
         stop(scene, 4);
-        complete = success = false;
+        complete = lastShieldPending = objectivesCleared = false;
         exitAt = -1;
     }
 }

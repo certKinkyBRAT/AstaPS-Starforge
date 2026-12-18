@@ -411,6 +411,55 @@ class WanderingTideTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2})
+    void stunUsesTheReportedLastShieldBreakAfterMissingTimeOrbs(int shieldsAtGate) throws Exception {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{73193010, 73193019})
+                saved.put(id, GameData.getGadgetDataMap().put(id,
+                        JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            var stage = new WanderingTideSpace();
+            var manager = new AbilityManager(player);
+            var hp = FightProperty.FIGHT_PROP_CUR_HP;
+            var max = FightProperty.FIGHT_PROP_MAX_HP;
+            boss.setFightProperty(max, 122430950f);
+            boss.setFightProperty(hp, 56837456f);
+            boss.getGlobalAbilityValues().put(WanderingTideSpace.STATE, 2f);
+            report(manager, boss.getId(), WanderingTideSpace.SHIELDS, shieldsAtGate);
+            stage.tick(scene, boss, 4, 0, false);
+            stage.tick(scene, boss, 4, 20000, false);
+            player.getPosition().set(gadget(73193019).getPosition());
+            stage.tick(scene, boss, 4, 22000, false);
+            stage.tick(scene, boss, 4, 25000, false);
+            assertEquals(56837456f, boss.getFightProperty(hp));
+            assertEquals(1f, boss.getGlobalAbilityValues().get(WanderingTideSpace.END));
+            player.sent.clear();
+            // The 7.3 client reports zero just after Stage02_End, before the first attack.
+            report(manager, boss.getId(), WanderingTideSpace.SHIELDS, 0f);
+            stage.tick(scene, boss, 4, 25200, false);
+            float expected = shieldsAtGate == 1 ? 56837456f - .4f * 122430950f : 56837456f;
+            assertEquals(expected, boss.getFightProperty(hp));
+            if (shieldsAtGate == 1) {
+                var packet = player.sent.stream()
+                        .filter(p -> p.getOpcode() == PacketOpcodes.EntityFightPropUpdateNotify)
+                        .findFirst().orElseThrow();
+                var bar = EntityFightPropUpdateNotify.parseFrom(packet.getData());
+                assertEquals(boss.getId(), bar.getEntityId());
+                assertEquals(expected, bar.getFightPropMapOrThrow(hp.getId()));
+                assertEquals(122430950f, bar.getFightPropMapOrThrow(max.getId()));
+            }
+            boss.damage(1000f, avatar.getId(), ElementType.None);
+            report(manager, boss.getId(), WanderingTideSpace.SHIELDS, 0f);
+            stage.tick(scene, boss, 4, 25400, false);
+            assertEquals(expected - 1000f, boss.getFightProperty(hp));
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
     @Test
     void spaceExitReleasesTheTenPercentFloorOnlyAfterTheReturn() {
         var saved = new java.util.HashMap<Integer, GadgetData>();
@@ -943,7 +992,7 @@ class WanderingTideTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean missTimeWave) {
+    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean missTimeWave) throws Exception {
         int[] gadgets = {42917014, 42917018, 42917019, 42917020, 73193006, 73193031, 73193032, 73193019, 73193010};
         int[] actors = {29170201, 29170301, 29170401};
         var savedGadgets = new java.util.HashMap<Integer, GadgetData>();
@@ -1063,6 +1112,9 @@ class WanderingTideTest {
             player.getPosition().set(gadget(73193019).getPosition());
             for (int now : new int[]{52000, 55000, 56000}) fight.tick(scene, now);
             assertEquals(missTimeWave ? 500 : 100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            report(new AbilityManager(player), boss.getId(), WanderingTideSpace.SHIELDS, 0f);
+            fight.tick(scene, 56200);
+            assertEquals(100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
             assertTrue(avatar.isAlive());
             assertSame(boss, scene.getEntityById(boss.getId()));
             assertEquals(0, ((TestWorld.TestScene) scene).kills);
