@@ -921,6 +921,68 @@ class WanderingTideTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void odetteShadowCanPrimeOnlyItsTargetWithoutAdvancingTheHourglass(boolean replace) throws Exception {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{42917019, 42917020}) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            var objectives = new WanderingTideObjectives();
+            boss.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_LAWS_EON_STATE_", 2f);
+            objectives.tick(scene, boss, 3, 0);
+            var clock = gadget(42917019);
+            String countKey = "_MONSTER_METATRON_S01_HOURGLASS_TIMEMOLT_COUNT_";
+            String frozen = "_MONSTER_METATRON_S01_TIMEMOLT_STATE_";
+            clock.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", 0f);
+            objectives.tick(scene, boss, 3, 200);
+            var orb = gadget(42917020);
+            // Odette's MoveAsist selects gadgets whose TargetOriginOwner is a monster.
+            var packet = new emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify(orb);
+            var spawn = emu.grasscutter.net.proto.SceneEntityAppearNotifyOuterClass.SceneEntityAppearNotify
+                    .parseFrom(packet.getData()).getEntityList(0).getGadget();
+            assertSame(boss, scene.getEntityById(spawn.getOwnerEntityId()));
+            assertNotEquals(clock.getId(), spawn.getOwnerEntityId());
+            var assist = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
+                    .setConfigId(41150002).setEntityId(536871020).setOwnerEntityId(avatar.getId()).build());
+            scene.getEntities().put(assist.getId(), assist);
+            var shadow = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
+                    .setConfigId(41150001).setEntityId(536871021).setOwnerEntityId(assist.getId()).build());
+            scene.getEntities().put(shadow.getId(), shadow);
+            var hit = emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult.newBuilder()
+                    .setDefenseId(orb.getId()).setAttackerId(avatar.getId()).setDamage(100000);
+            scene.handleAttack(hit.setElementType(ElementType.Wind.getValue()).build());
+            assertSame(orb, scene.getEntityById(orb.getId()));
+            hit.setAttackerId(shadow.getId()).setElementType(ElementType.Ice.getValue());
+            scene.handleAttack(hit.build());
+            scene.handleAttack(hit.build());
+            assertEquals(1f, orb.getGlobalAbilityValues().get(frozen));
+            // Even a native shield-depletion callback on the owner cannot count a shatter.
+            report(new AbilityManager(player), spawn.getOwnerEntityId(), countKey, 1f);
+            if (replace) scene.getEntities().remove(orb.getId());
+            objectives.tick(scene, boss, 3, 400);
+            assertEquals(2, count(42917020));
+            assertEquals(0f, clock.getGlobalAbilityValues().getOrDefault(countKey, 0f));
+            var primed = scene.getEntities().values().stream()
+                    .filter(e -> e instanceof EntityGadget g && g.getGadgetId() == 42917020
+                            && g.getGlobalAbilityValues().getOrDefault(frozen, 0f) == 1f)
+                    .toList();
+            assertEquals(1, primed.size());
+            var target = primed.getFirst();
+            assertEquals(replace, target != orb);
+            assertEquals(boss.getId(), target.toProto().getGadget().getOwnerEntityId());
+            hit.setAttackerId(avatar.getId()).setDefenseId(target.getId()).setElementType(ElementType.Wind.getValue());
+            scene.handleAttack(hit.build());
+            scene.handleAttack(hit.build());
+            objectives.tick(scene, boss, 3, 600);
+            assertNull(scene.getEntityById(target.getId()));
+            assertEquals(1, count(42917020));
+            assertEquals(1f, clock.getGlobalAbilityValues().get(countKey));
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
     @Test
     void timeRequiresTwoOrderedHitsPerOrbEvenWithNativeProgressReports() throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
@@ -936,7 +998,7 @@ class WanderingTideTest {
             clock.getGlobalAbilityValues().put(stage, 0f);
             objectives.tick(scene,boss,3,200);
             var first = gadget(42917020);
-            assertEquals(0, first.toProto().getGadget().getOwnerEntityId());
+            assertEquals(boss.getId(), first.toProto().getGadget().getOwnerEntityId());
             float hp = first.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
             for (var type : ElementType.values()) {
                 if (type != ElementType.Ice) first.damage(Float.MAX_VALUE, avatar.getId(), type);
@@ -1083,7 +1145,7 @@ class WanderingTideTest {
                 fight.tick(scene, 25600 + i*200);
                 assertEquals(2+i, count(42917020));
                 var particle = gadget(42917020);
-                assertEquals(0, particle.toProto().getGadget().getOwnerEntityId());
+                assertEquals(boss.getId(), particle.toProto().getGadget().getOwnerEntityId());
                 particle.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
                 particle.damage(10000, avatar.getId(), ElementType.Wind);
                 assertEquals(100, particle.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));

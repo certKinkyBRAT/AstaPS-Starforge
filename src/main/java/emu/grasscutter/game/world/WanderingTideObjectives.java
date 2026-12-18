@@ -5,6 +5,7 @@ import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.props.CampTargetType;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.props.LifeState;
@@ -297,7 +298,7 @@ final class WanderingTideObjectives {
                         if (orb.shattered) continue;
                         if (scene.getEntities().get(orb.getId()) != orb) {
                             // A local shield KillSelf is not a successful shatter.
-                            var replacement = spawnMolt(scene, i);
+                            var replacement = spawnMolt(scene, boss, i);
                             replacement.primed = orb.primed;
                             children.set(i, replacement);
                             orb = replacement;
@@ -321,14 +322,15 @@ final class WanderingTideObjectives {
         wave++;
         waveStart = now;
         signal(objective, MOLT_COUNT, 0f);
-        for (int i = 0; i <= wave; i++) children.add(spawnMolt(scene, i));
+        for (int i = 0; i <= wave; i++) children.add(spawnMolt(scene, boss, i));
     }
 
-    private ElementalTarget spawnMolt(Scene scene, int index) {
-        // The native shield gives its Owner a count on ANY shield depletion.
-        // Keep the wave relation in children only, so an ordinary hit cannot
-        // increment the hourglass locally before the next server tick.
-        var orb = new ElementalTarget(scene, 42917020, point(index, wave + 1, 6), 0, null);
+    private ElementalTarget spawnMolt(Scene scene, EntityMonster boss, int index) {
+        // Odette's shadow requires a monster as the gadget's TargetOriginOwner.
+        // Link directly to the boss so native shield depletion cannot increment
+        // the hourglass. Only shattered() advances the wave after Cryo then Anemo.
+        var orb = new ElementalTarget(scene, 42917020, point(index, wave + 1, 6),
+                CampTargetType.Enemy.getValue(), boss);
         orb.initAbilities();
         // The native shield drains ordinary damage against just 18 HP after
         // LifeTimer. Keep it intact until the elemental sequence removes it.
