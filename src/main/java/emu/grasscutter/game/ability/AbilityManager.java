@@ -2051,6 +2051,9 @@ public final class AbilityManager extends BasePlayerManager {
             for (String name : emu.grasscutter.game.world.WanderingTide.RUSHES) {
                 addAbilityByHash(avatar, Utils.abilityHash(name));
             }
+            if (emu.grasscutter.game.world.WanderingTide.inSpace(player.getScene())) {
+                addAbilityByHash(avatar, Utils.abilityHash(emu.grasscutter.game.world.WanderingTide.SPACE_AVATAR));
+            }
         }
     }
 

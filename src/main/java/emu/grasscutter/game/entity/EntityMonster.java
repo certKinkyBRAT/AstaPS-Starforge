@@ -83,6 +83,7 @@ public class EntityMonster extends GameEntity {
     private boolean apepIntroSent;
     private int metatronTarget;
     private WanderingTideEntrance metatronEntrance;
+    @Getter @Setter private boolean tideSpace;
 
     public WanderingTideEntrance metatronEntrance() {
         if (metatronEntrance == null) metatronEntrance = new WanderingTideEntrance();
@@ -1089,6 +1090,13 @@ public class EntityMonster extends GameEntity {
         }
         if (summonAttackTargetId != 0 && getScene().getEntityById(summonAttackTargetId) instanceof EntityAvatar target
                 && target.isAlive()) {
+            monsterInfo.setAttackTargetId(summonAttackTargetId);
+        }
+        if (getMonsterId() == 29170401 && summonAttackTargetId != 0
+                && getScene().getEntityById(summonAttackTargetId) instanceof EntityGadget vessel
+                && vessel.isAlive() && vessel.getGadgetId() == 42917018
+                && vessel.getOwner() instanceof EntityMonster master && master.isWeeklyMetatron()
+                && master.getId() == ownerEntityId) {
             monsterInfo.setAttackTargetId(summonAttackTargetId);
         }
         summonTagMap.forEach((k, v) -> monsterInfo.putSummonTagMap(k, v == null ? 0 : 1));

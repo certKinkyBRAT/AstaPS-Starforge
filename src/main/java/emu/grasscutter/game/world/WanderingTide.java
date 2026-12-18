@@ -2,20 +2,23 @@ package emu.grasscutter.game.world;
 
 import emu.grasscutter.GameConstants;
 import emu.grasscutter.config.Configuration;
-import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
-import emu.grasscutter.net.proto.AbilityEmbryoOuterClass.AbilityEmbryo;
-import emu.grasscutter.utils.Utils;
-import java.util.List;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
+import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.net.proto.AbilityControlBlockOuterClass.AbilityControlBlock;
+import emu.grasscutter.net.proto.AbilityEmbryoOuterClass.AbilityEmbryo;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
 import emu.grasscutter.net.proto.AbilityMixinWidgetMpSupportOuterClass.AbilityMixinWidgetMpSupport;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
 import emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify;
+import emu.grasscutter.utils.Utils;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 public final class WanderingTide {
     // Each rift's TriggerAbility targets the local avatar. AvatarHandler instead
@@ -26,10 +29,20 @@ public final class WanderingTide {
             "Monster_Metatron_S01_Void03_AvatarTransmit",
             "Monster_Metatron_S01_Void04_AvatarTransmit");
     private static final List<String> TEAM = List.of("Monster_Metatron_S01_AvatarHandler");
+    public static final String SPACE_AVATAR = "DynamicAbility_HPBoss_SpaceStage_Avatar";
+    private static final String SPACE_TEAM = "DynamicAbility_HPBoss_SpaceStage_Team";
+
+    public static boolean inSpace(Scene scene) {
+        return scene != null && scene.getId() == 20412
+                && scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss
+                && boss.isWeeklyMetatron() && boss.isTideSpace();
+    }
 
     public static void appendAbilities(Scene scene, AbilityControlBlock.Builder block, boolean team) {
         if (scene == null || scene.getId() != 20412) return;
-        for (String name : team ? TEAM : RUSHES) {
+        var names = new java.util.ArrayList<>(team ? TEAM : RUSHES);
+        if (inSpace(scene)) names.add(team ? SPACE_TEAM : SPACE_AVATAR);
+        for (String name : names) {
             int hash = Utils.abilityHash(name);
             if (block.getAbilityEmbryoListList().stream().anyMatch(e -> e.getAbilityNameHash() == hash))
                 continue;
@@ -41,6 +54,8 @@ public final class WanderingTide {
     }
 
     private final WanderingTideObjectives objectives = new WanderingTideObjectives();
+    private final WanderingTideSeal seal = new WanderingTideSeal();
+    private final WanderingTideSpace space = new WanderingTideSpace();
     // AvatarHandler's arrival points, in travel order. The fifth lower platform
     // is only a loading effect, never a destination for a server correction.
     private static final Position[] ARRIVALS = {
@@ -54,6 +69,35 @@ public final class WanderingTide {
     private int current;
     private int previous;
     private int changedAt;
+    static final String EFFECT = "_MONSTER_METATRON_S01_EFFECT_STATE_";
+    private final Set<Integer> failed = new HashSet<>();
+    private int pendingStrike;
+
+    // DivineLaws_Atk sets EFFECT to 1 when the camera starts and clears it
+    // at impact. DivineLaws_Break also clears the realm but never arms a hit.
+    private void divineLaws(Scene scene, EntityMonster boss, int island) {
+        float effect = boss.getGlobalAbilityValues().getOrDefault(EFFECT, 0f);
+        if (pendingStrike != 0) {
+            if (island != pendingStrike || effect != 0f && effect != 1f) {
+                pendingStrike = 0;
+                return;
+            }
+            if (effect == 1f) return;
+            pendingStrike = 0;
+            for (var player : scene.getPlayers()) {
+                if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                        || arena(player.getPosition()) != island) continue;
+                var avatar = player.getTeamManager().getCurrentAvatarEntity();
+                if (avatar == null || !avatar.isAlive() || scene.getEntities().get(avatar.getId()) != avatar)
+                    continue;
+                float hp = avatar.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+                if (hp > 0 && Float.isFinite(hp)) avatar.loseHpByAbility(hp, true);
+            }
+        } else if (effect == 1f && (objectives.unfinished(island)
+                || island == 4 && boss.isTideSpace()) && failed.add(island)) {
+            pendingStrike = island;
+        }
+    }
 
     private static int arena(Position position) {
         for (int i = 0; i < ARRIVALS.length; i++) {
@@ -110,20 +154,29 @@ public final class WanderingTide {
         return reported;
     }
 
+    private void reset(Scene scene, int id) {
+        objectives.reset(scene);
+        space.reset(scene);
+        seal.clear(scene);
+        actorId = id;
+        pendingStrike = current = previous = 0;
+        failed.clear();
+    }
+
     void tick(Scene scene, int now) {
         if (!(scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss)
                 || !boss.isWeeklyMetatron() || !boss.isAlive()) {
-            objectives.clear(scene);
+            if (actorId != 0) reset(scene, 0);
             return;
         }
-        if (actorId != boss.getId()) {
-            objectives.clear(scene);
-            actorId = boss.getId();
-            current = previous = 0;
-        }
+        if (actorId != boss.getId()) reset(scene, boss.getId());
         int destination = arena(boss.getPosition());
         boss.metatronEntrance().tick(boss, now);
+        seal.tick(scene, boss, destination, now);
         objectives.tick(scene, boss, destination, now);
+        divineLaws(scene, boss, destination);
+        if (failed.contains(4)) space.reset(scene);
+        else space.tick(scene, boss, destination, now, failed.isEmpty() && objectives.cleared());
         if (destination < 0) return;
         if (current != destination) {
             previous = current;

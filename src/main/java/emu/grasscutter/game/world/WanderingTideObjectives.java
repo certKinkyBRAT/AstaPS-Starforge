@@ -4,8 +4,19 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
+import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
+import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
+import emu.grasscutter.net.proto.ChangHpReasonOuterClass.ChangHpReason;
+import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
+import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketDungeonShowReminderNotify;
+import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -34,8 +45,68 @@ final class WanderingTideObjectives {
     private final List<GameEntity> children = new ArrayList<>();
     private int wave;
     private int nextSpawn;
+    private int deaths;
+    private boolean lifeCleared, deathCleared, timeCleared, timeFailed;
+    private static final String HOURGLASS = "_MONSTER_METATRON_S01_HOURGLASS_STAGE_";
+    static final String MISSED_WAVES = "_MONSTER_METATRON_S01_HOURGLASS_FAILED_COUNT_";
+
+    boolean cleared() {
+        return lifeCleared && deathCleared && timeCleared;
+    }
+
+    boolean unfinished(int island) {
+        if (active == null || active.island != island) return false;
+        return switch (active) {
+            case LIFE -> !lifeCleared;
+            case DEATH -> !deathCleared;
+            case EON -> !timeCleared;
+        };
+    }
+
+    void reset(Scene scene) {
+        clear(scene);
+        lifeCleared = deathCleared = timeCleared = timeFailed = false;
+    }
+    private static final String FLOWER_STAGE = "_MONSTER_METATRON_S01_FLOWER_STAGE_";
+    private static final String DOWN = "_MONSTER_METATRON_S01_LAWS_LIFE_UNDERLING_DYINGCOUNT_";
+    static final String CHARGE = "_CHARGEBAR_VALUE";
+
+    // These are ordinary client ability values, not hashed ServerGlobalValues.
+    static void signal(GameEntity entity, String key, float value) {
+        if (entity.getGlobalAbilityValues().getOrDefault(key, 0f) == value) return;
+        entity.getGlobalAbilityValues().put(key, value);
+        var scalar = AbilityScalarValueEntry.newBuilder()
+                .setKey(AbilityString.newBuilder().setStr(key)).setFloatValue(value).build();
+        entity.getScene().broadcastPacket(new PacketAbilityInvocationsNotify(
+                AbilityInvokeEntry.newBuilder().setEntityId(entity.getId())
+                        .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                        .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                        .setAbilityData(scalar.toByteString()).build()));
+    }
 
     void tick(Scene scene, EntityMonster boss, int island, int now) {
+        // Hourglass_FailedCount is applied to AllTeams. Capture it before
+        // Eon_Clear resets the value or the hourglass retires.
+        if (active == Realm.EON && !timeFailed) {
+            for (var player : scene.getPlayers()) {
+                var team = player.getTeamManager().getEntity();
+                if (team != null && team.getGlobalAbilityValues().getOrDefault(MISSED_WAVES, 0f) > 0f) {
+                    timeFailed = true;
+                    timeCleared = false;
+                    break;
+                }
+            }
+        }
+        // A native KillSelf can retire the objective before the next scene tick.
+        if (objective != null) {
+            var values = objective.getGlobalAbilityValues();
+            if (active == Realm.LIFE && wave == 1 && values.getOrDefault(FLOWER_STAGE, 0f) == 2f)
+                lifeCleared = true;
+            if (active == Realm.DEATH && values.getOrDefault(CHARGE, 0f) >= 99.5f)
+                deathCleared = true;
+            if (active == Realm.EON && !timeFailed && wave == 3 && values.getOrDefault(HOURGLASS, -1f) == 6f)
+                timeCleared = true;
+        }
         Realm requested = null;
         for (var realm : Realm.values()) {
             if (realm.island == island && boss.getGlobalAbilityValues().getOrDefault(realm.key, 0f) == 2f)
@@ -45,9 +116,12 @@ final class WanderingTideObjectives {
             clear(scene);
             if (requested == null || !GameData.getGadgetDataMap().containsKey(requested.gadget)) return;
             active = requested;
+            if (active == Realm.LIFE) lifeCleared = deathCleared = timeCleared = timeFailed = false;
             objective = new Objective(scene, active, boss);
             objective.initAbilities();
             scene.addEntity(objective);
+            if (active == Realm.DEATH) scene.broadcastPacket(new PacketDungeonShowReminderNotify(220384021));
+            if (active == Realm.EON) scene.broadcastPacket(new PacketDungeonShowReminderNotify(220384022));
             nextSpawn = now;
         }
         if (active == null || objective == null) return;
@@ -60,37 +134,63 @@ final class WanderingTideObjectives {
             case LIFE -> {
                 // Stage02_SummonHandler is cast by a gadget. Generic Summon requires a monster.
                 float hp = objective.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP);
-                if (wave == 0 && (objective.getGlobalAbilityValues()
-                        .getOrDefault("_MONSTER_METATRON_S01_FLOWER_STAGE_", 0f) == 1f
+                if (wave == 0 && (objective.getGlobalAbilityValues().getOrDefault(FLOWER_STAGE, 0f) == 1f
                         || hp > 0 && hp <= 1)) {
+                    // A scaled flower can have only 8 max HP. Limbo leaves 1 HP,
+                    // so the client's 1% threshold alone will never arm its shield.
+                    signal(objective, FLOWER_STAGE, 1f);
+                    scene.broadcastPacket(new PacketDungeonShowReminderNotify(220384020));
                     wave++;
                     for (int i = 0; i < 5; i++) {
                         summon(scene, boss, i < 2 ? 29170201 : 29170301,
                                 i, 5, i < 2 ? 9 : i < 4 ? 10 : 12.5f);
+                    }
+                } else if (wave == 1) {
+                    int down = 0;
+                    for (var child : children) {
+                        if (child instanceof Creation creation && creation.down(scene, now)) down++;
+                    }
+                    signal(boss, DOWN, down);
+                    if (down == 5) {
+                        lifeCleared = true;
+                        signal(objective, FLOWER_STAGE, 2f);
+                        wave = 2;
+                        removeChildren(scene);
                     }
                 }
             }
             case DEATH -> {
                 // The missing SpawnMonsters Lua callback supplies targets for the charge bar.
                 // Cap concurrent attackers and replace defeated ones in batches.
+                // Count each actual defeat once. A despawn or cleanup gives no credit.
+                for (var it = children.iterator(); it.hasNext();) {
+                    var enemy = it.next();
+                    if (!enemy.isAlive()) deaths++;
+                    else if (scene.getEntityById(enemy.getId()) == enemy) continue;
+                    it.remove();
+                }
+                float charge = Math.min(100f, 5.8f * deaths);
+                float reported = objective.getGlobalAbilityValues().getOrDefault(CHARGE, 0f);
+                if (charge > reported) signal(objective, CHARGE, charge);
+                if (Math.max(reported, charge) >= 99.5f) {
+                    deathCleared = true;
+                    removeChildren(scene);
+                    return;
+                }
                 if (now - nextSpawn < 0) return;
                 nextSpawn = now + 3000;
-                children.removeIf(e -> scene.getEntityById(e.getId()) != e || !e.isAlive());
                 int missing = 6 - children.size();
                 for (int i = 0; i < missing; i++) summon(scene, boss, 29170401, wave++ % 6, 6, 12);
             }
             case EON -> {
                 // The hourglass alternating spawn/absorb stages request 2, 3 and 4 Time Molts.
-                int stage = objective.getGlobalAbilityValues()
-                        .getOrDefault("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", -1f).intValue();
+                int stage = objective.getGlobalAbilityValues().getOrDefault(HOURGLASS, -1f).intValue();
                 if (stage < 0 || stage > 4 || stage % 2 != 0 || stage / 2 < wave) return;
                 removeChildren(scene);
                 wave = stage / 2 + 1;
                 if (!GameData.getGadgetDataMap().containsKey(42917020)) return;
                 for (int i = 0; i <= wave; i++) {
-                    var molt = new EntityGadget(scene, 42917020, point(i, wave + 1, 6),
-                            new Position(), null, 4001, 0, false);
-                    molt.setOwner(objective);
+                    var molt = new ElementalTarget(scene, 42917020, point(i, wave + 1, 6), 0, objective);
                     molt.initAbilities();
                     scene.addEntity(molt);
                     children.add(molt);
@@ -108,12 +208,16 @@ final class WanderingTideObjectives {
     private void summon(Scene scene, EntityMonster boss, int id, int index, int count, float radius) {
         var data = GameData.getMonsterDataMap().get(id);
         if (data == null) return;
-        var actor = new EntityMonster(scene, data, point(index, count, radius),
-                new Position(0, 180 + index * 360f / count, 0), boss.getLevel());
+        var pos = point(index, count, radius);
+        var rot = new Position(0, 180 + index * 360f / count, 0);
+        var actor = active == Realm.LIFE
+                ? new Creation(scene, id, pos, rot, boss.getLevel())
+                : new EntityMonster(scene, data, pos, rot, boss.getLevel());
         actor.setOwnerEntityId(boss.getId());
         actor.setSummonedTag(id);
         var target = scene.getHost().getTeamManager().getCurrentAvatarEntity();
-        if (target != null && target.isAlive()) actor.setSummonAttackTargetId(target.getId());
+        if (active == Realm.DEATH) actor.setSummonAttackTargetId(objective.getId());
+        else if (target != null && target.isAlive()) actor.setSummonAttackTargetId(target.getId());
         scene.addEntity(actor);
         children.add(actor);
     }
@@ -133,6 +237,48 @@ final class WanderingTideObjectives {
         objective = null;
         active = null;
         wave = 0;
+        deaths = 0;
+    }
+
+    private static final class Creation extends EntityMonster {
+        private int downAt = -1;
+
+        Creation(Scene scene, int id, Position pos, Position rot, int level) {
+            super(scene, GameData.getMonsterDataMap().get(id), pos, rot, level);
+            setLimbo(.01f);
+        }
+
+        boolean down(Scene scene, int now) {
+            if (scene.getEntityById(getId()) != this || !isAlive()) return false;
+            float max = getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+            if (max <= 0 || getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) > Math.max(1f, max * .01f)) {
+                downAt = -1;
+                return false;
+            }
+            if (downAt < 0) downAt = now;
+            if (now - downAt < 12000) return true;
+            // Same interval as both Underling_DyingTimer modifiers.
+            setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, max);
+            scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(this, FightProperty.FIGHT_PROP_CUR_HP));
+            downAt = -1;
+            return false;
+        }
+    }
+
+    static final class ElementalTarget extends EntityGadget {
+        ElementalTarget(Scene scene, int id, Position pos, int campType, GameEntity owner) {
+            super(scene, id, pos, new Position(), null, 4001, campType, false);
+            setOwner(owner);
+        }
+
+        @Override
+        public void damage(float amount, int killerId, ElementType element,
+                PropChangeReason reason, ChangHpReason hpReason) {
+            // Generic gadget LockHP still allows lethal hits. Only the native
+            // element/charge modifier should complete these targets via KillSelf.
+            if (getGadgetId() == 42917020 && element == ElementType.Ice)
+                signal(this, "_MONSTER_METATRON_S01_TIMEMOLT_STATE_", 1f);
+        }
     }
 
     private static final class Objective extends EntityGadget {

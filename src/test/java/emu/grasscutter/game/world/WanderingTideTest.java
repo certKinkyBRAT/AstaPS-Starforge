@@ -14,6 +14,8 @@ import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.props.ElementType;
+import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
@@ -28,6 +30,8 @@ import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(ServerResourceFixture.class)
 class WanderingTideTest {
@@ -146,8 +150,148 @@ class WanderingTideTest {
     }
 
     @Test
-    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit() {
-        int[] gadgets = {42917014, 42917018, 42917019, 42917020};
+    void sealCreatesThreeIndependentElementalTargetsOnlyDuringTheCast() {
+        var id = WanderingTideSeal.ENERGY;
+        var old = GameData.getGadgetDataMap().put(id, JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class));
+        try {
+            var seal = new WanderingTideSeal();
+            var values = boss.getGlobalAbilityValues();
+            values.put(WanderingTideSeal.MESH, 1f);
+            seal.tick(scene, boss, 0, 0);
+            seal.tick(scene, boss, 0, 3900);
+            assertNull(gadget(id));
+            seal.tick(scene, boss, 0, 4000);
+            assertEquals(3, count(id));
+            for (int i = 1; i <= 3; i++) {
+                var crystal = gadget(id);
+                assertSame(boss, crystal.getOwner());
+                crystal.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+                crystal.damage(10000, avatar.getId(), ElementType.None);
+                assertEquals(100, crystal.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                crystal.getGlobalAbilityValues().put(WanderingTideObjectives.CHARGE, 100f);
+                seal.tick(scene, boss, 0, 4000 + i * 500);
+                assertEquals(3-i, count(id));
+                assertEquals((float)i, values.get(WanderingTideSeal.COUNT));
+            }
+            seal.tick(scene, boss, 0, 6000);
+            assertNull(gadget(id));
+            values.remove(WanderingTideSeal.MESH);
+            seal.tick(scene, boss, 0, 7000);
+            values.put(WanderingTideSeal.MESH, 1f);
+            seal.tick(scene, boss, 0, 90000);
+            seal.tick(scene, boss, 0, 94000);
+            assertEquals(3, count(id));
+            seal.tick(scene, boss, 1, 95000);
+            assertNull(gadget(id));
+        } finally {
+            GameData.getGadgetDataMap().compute(id, (k,v) -> old);
+        }
+    }
+
+    @Test
+    void spaceRequiresTheGateAndAwardsTheLastShieldOnlyOnceOnSuccess() {
+        int[] ids = {73193006, 73193031, 73193032, 73193019};
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : ids) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            for (boolean cleared : new boolean[]{false, true}) {
+                var stage = new WanderingTideSpace();
+                boss.getGlobalAbilityValues().put(WanderingTideSpace.STATE, 2f);
+                boss.getGlobalAbilityValues().put(WanderingTideSpace.SHIELDS, 1f);
+                boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000);
+                boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 500);
+                player.getPosition().set(1793,.5f,-12528);
+                stage.tick(scene, boss, 4, 0, cleared);
+                assertTrue(WanderingTide.inSpace(scene));
+                var block = AbilityControlBlock.newBuilder();
+                WanderingTide.appendAbilities(scene, block, false);
+                assertEquals(5, block.getAbilityEmbryoListCount());
+                for (int i=0; i<3; i++) assertEquals(1, count(ids[i]));
+                stage.tick(scene, boss, 4, 19999, cleared);
+                assertNull(gadget(73193019));
+                stage.tick(scene, boss, 4, 20000, cleared);
+                var gate = gadget(73193019);
+                assertNotNull(gate);
+                stage.tick(scene, boss, 4, 23000, cleared);
+                assertTrue(boss.isTideSpace());
+                player.getPosition().set(gate.getPosition());
+                stage.tick(scene, boss, 4, 24000, cleared);
+                assertFalse(boss.isTideSpace());
+                for (int id : ids) assertNull(gadget(id));
+                assertEquals(500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                stage.tick(scene, boss, 4, 27000, cleared);
+                stage.tick(scene, boss, 4, 30000, cleared);
+                assertEquals(1f, boss.getGlobalAbilityValues().get(WanderingTideSpace.END));
+                assertEquals(cleared ? 100 : 500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                assertEquals(0, ((TestWorld.TestScene) scene).kills);
+            }
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {1, 2, 3, 4})
+    void divineLawsHitsOnlyTheActiveCharacterOnceAtImpact(int island) {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{42917014, 42917018, 42917019, 73193006, 73193031, 73193032})
+                saved.put(id, GameData.getGadgetDataMap().put(id,
+                        JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            var fight = new WanderingTide();
+            var team = player.getTeamManager();
+            team.setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            var reserve = new EntityAvatar(scene, new Avatar() {
+                @Override public TestPlayers.TestPlayer getPlayer() { return player; }
+            });
+            team.getActiveTeam().add(reserve);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            reserve.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            reserve.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+            boss.getPosition().set(switch (island) {
+                case 1 -> new Position(-701,-.5f,-12507);
+                case 2 -> new Position(1796,-.5f,-10021);
+                case 3 -> new Position(-721,-.5f,-10002);
+                default -> new Position(1794,-.5f,-12521);
+            });
+            player.getPosition().set(boss.getPosition());
+            var values = boss.getGlobalAbilityValues();
+            String key = "_MONSTER_METATRON_S01_LAWS_"
+                    + java.util.List.of("LIFE","DEATH","EON","EONOTHEM").get(island-1) + "_STATE_";
+            values.put(key, 2f);
+            fight.tick(scene, 0);
+            values.put(WanderingTide.EFFECT, 1f);
+            fight.tick(scene, 1000);
+            fight.tick(scene, 7000);
+            assertTrue(avatar.isAlive());
+            values.put(key, 0f);
+            values.put(WanderingTide.EFFECT, 0f);
+            fight.tick(scene, 9000);
+            assertFalse(avatar.isAlive());
+            assertEquals(0, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            team.getActiveTeam().remove(avatar);
+            scene.getEntities().put(reserve.getId(), reserve);
+            values.put(key, 2f);
+            values.put(WanderingTide.EFFECT, 1f);
+            fight.tick(scene, 9200);
+            values.put(WanderingTide.EFFECT, 0f);
+            fight.tick(scene, 9400);
+            assertEquals(100, reserve.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertEquals(1, ((TestWorld.TestScene) scene).kills);
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = {false, true})
+    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean missTimeWave) {
+        int[] gadgets = {42917014, 42917018, 42917019, 42917020, 73193006, 73193031, 73193032, 73193019};
         int[] actors = {29170201, 29170301, 29170401};
         var savedGadgets = new java.util.HashMap<Integer, GadgetData>();
         var savedActors = new java.util.HashMap<Integer, MonsterData>();
@@ -168,40 +312,95 @@ class WanderingTideTest {
             assertSame(boss, flower.getOwner());
             assertTrue(flower.isLimbo());
             assertEquals(0, count(29170201));
-            flower.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_FLOWER_STAGE_", 1f);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 8f);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1f);
             fight.tick(scene, 400);
             fight.tick(scene, 600);
             assertEquals(1, count(42917014));
             assertEquals(2, count(29170201));
             assertEquals(3, count(29170301));
+            assertEquals(1f, flower.getGlobalAbilityValues().get("_MONSTER_METATRON_S01_FLOWER_STAGE_"));
+            var creations = scene.getEntities().values().stream().filter(e ->
+                    e instanceof EntityMonster m && m.getOwnerEntityId() == boss.getId()).toList();
+            for (var creation : creations) {
+                creation.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100f);
+                creation.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100f);
+            }
+            creations.getFirst().damage(1000, avatar.getId(), ElementType.Wind);
+            fight.tick(scene, 700);
+            assertEquals(1, creations.getFirst().getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            fight.tick(scene, 12700);
+            assertEquals(100, creations.getFirst().getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            for (var creation : creations) creation.damage(1000, avatar.getId(), ElementType.Wind);
+            fight.tick(scene, 12800);
+            assertEquals(2f, flower.getGlobalAbilityValues().get("_MONSTER_METATRON_S01_FLOWER_STAGE_"));
+            assertEquals(0, count(29170201) + count(29170301));
             values.put("_MONSTER_METATRON_S01_LAWS_DEATH_STATE_", 2f);
             boss.getPosition().set(1796,-.5f,-10021);
-            fight.tick(scene, 800);
+            fight.tick(scene, 13000);
             assertNull(gadget(42917014));
             assertEquals(0, count(29170201) + count(29170301));
             assertSame(boss, gadget(42917018).getOwner());
             assertEquals(6, count(29170401));
             var foe = scene.getEntities().values().stream().filter(e ->
                     e instanceof EntityMonster m && m.getEntityTypeId() == 29170401).findFirst().orElseThrow();
+            assertEquals(gadget(42917018).getId(), foe.toProto().getMonster().getAttackTargetId());
+            foe.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0f);
+            foe.checkIfDead();
             scene.getEntities().remove(foe.getId());
-            fight.tick(scene, 1200);
+            fight.tick(scene, 13400);
+            fight.tick(scene, 13900);
+            assertEquals(5.8f, gadget(42917018).getGlobalAbilityValues().get(WanderingTideObjectives.CHARGE));
             assertEquals(5, count(29170401));
-            fight.tick(scene, 3800);
+            fight.tick(scene, 16000);
             assertEquals(6, count(29170401));
+            for (int batch = 0; batch < 3; batch++) {
+                var enemies = scene.getEntities().values().stream().filter(e ->
+                        e instanceof EntityMonster m && m.getEntityTypeId() == 29170401).toList();
+                assertEquals(6, enemies.size());
+                for (var enemy : enemies) {
+                    enemy.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0f);
+                    enemy.checkIfDead();
+                    scene.getEntities().remove(enemy.getId());
+                }
+                fight.tick(scene, 19000 + batch*3000);
+            }
+            assertEquals(100f, gadget(42917018).getGlobalAbilityValues().get(WanderingTideObjectives.CHARGE));
             values.put("_MONSTER_METATRON_S01_LAWS_EON_STATE_", 2f);
             boss.getPosition().set(-721,-.5f,-10002);
-            fight.tick(scene, 4200);
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            player.getPosition().set(boss.getPosition());
+            var teamValues = player.getTeamManager().getEntity().getGlobalAbilityValues();
+            fight.tick(scene, 25400);
             assertEquals(0, count(29170401) + count(42917018));
             var clock = gadget(42917019);
             for (int i = 0; i < 3; i++) {
+                teamValues.put(WanderingTideObjectives.MISSED_WAVES, missTimeWave && i == 1 ? 1f : 0f);
                 clock.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", 2f*i);
-                fight.tick(scene, 4400 + i*200);
+                fight.tick(scene, 25600 + i*200);
                 assertEquals(2+i, count(42917020));
+                var particle = gadget(42917020);
+                particle.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+                particle.damage(10000, avatar.getId(), ElementType.Wind);
+                assertEquals(100, particle.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+                particle.damage(10000, avatar.getId(), ElementType.Ice);
+                assertEquals(1f, particle.getGlobalAbilityValues().get("_MONSTER_METATRON_S01_TIMEMOLT_STATE_"));
             }
+            clock.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", 6f);
             scene.getEntities().remove(clock.getId());
-            fight.tick(scene, 5000);
-            fight.tick(scene, 5200);
+            fight.tick(scene, 26200);
+            fight.tick(scene, 26400);
             assertEquals(0, count(42917019) + count(42917020));
+            values.put(WanderingTideSpace.STATE, 2f);
+            values.put(WanderingTideSpace.SHIELDS, 1f);
+            boss.getPosition().set(1794,-.5f,-12521);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000);
+            boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 500);
+            player.getPosition().set(boss.getPosition());
+            for (int now : new int[]{30000, 50000, 52000, 55000, 56000}) fight.tick(scene, now);
+            assertEquals(missTimeWave ? 500 : 100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertTrue(avatar.isAlive());
             assertSame(boss, scene.getEntityById(boss.getId()));
             assertEquals(0, ((TestWorld.TestScene) scene).kills);
         } finally {
