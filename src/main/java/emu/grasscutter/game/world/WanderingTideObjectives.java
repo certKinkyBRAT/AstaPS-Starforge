@@ -90,7 +90,7 @@ final class WanderingTideObjectives {
         return switch (active) {
             case LIFE -> !lifeCleared;
             case DEATH -> !deathCleared && (beaconBroken || beaconAtLimit());
-            case EON -> !timeCleared;
+            case EON -> !timeCleared && !lastWaveCleared();
         };
     }
 
@@ -144,18 +144,27 @@ final class WanderingTideObjectives {
             entity.getScene().broadcastPacket(new PacketServerGlobalValueChangeNotify(entity, key, value));
     }
 
+    private boolean lastWaveCleared() {
+        return !timeFailed && wave == WAVE_MS.length && shattered() == wave + 1;
+    }
+
     void tick(Scene scene, EntityMonster boss, int island, int now) {
-        // Hourglass_FailedCount is applied to AllTeams. Capture it before
-        // Eon_Clear resets the value or the hourglass retires.
-        if (active == Realm.EON && !timeFailed) {
+        // The client's hourglass can report a missed wave long after the server
+        // has advanced. Only an incomplete wave at its own deadline counts.
+        if (active == Realm.EON && !timeCleared && lastWaveCleared()) {
+            timeCleared = true;
             for (var player : scene.getPlayers()) {
                 var team = player.getTeamManager().getEntity();
-                if (team != null && team.getGlobalAbilityValues().getOrDefault(MISSED_WAVES, 0f) > 0f) {
-                    timeFailed = true;
-                    timeCleared = false;
-                    break;
-                }
+                if (team != null) signal(team, MISSED_WAVES, 0f);
             }
+            if (objective != null && scene.getEntityById(objective.getId()) == objective) {
+                signal(objective, MOLT_COUNT, wave + 1);
+                signal(objective, HOURGLASS, wave * 2);
+                scene.removeEntity(objective, VisionType.VisionType_VISION_REMOVE);
+            }
+            objective = null;
+            removeChildren(scene);
+            endCast(boss, now);
         }
         // A native KillSelf can retire the objective before the next scene tick.
         if (objective != null) {
@@ -164,8 +173,6 @@ final class WanderingTideObjectives {
                 if (values.getOrDefault(CHARGE, 0f) >= 99.5f) deathCleared = true;
                 else if (beaconAtLimit()) beaconBroken = true;
             }
-            if (active == Realm.EON && !timeFailed && wave == 3 && shattered() == 4)
-                timeCleared = true;
         }
         Realm requested = null;
         for (var realm : Realm.values()) {
@@ -313,10 +320,7 @@ final class WanderingTideObjectives {
                 if (stage < current + 2 && now - waveStart < WAVE_MS[wave - 1] + 1000) return;
             }
             signal(objective, HOURGLASS, wave * 2);
-            if (wave == 3) {
-                if (timeCleared && breakAt < 0) endCast(boss, now);
-                return;
-            }
+            if (wave == WAVE_MS.length) return;
         }
         removeChildren(scene);
         wave++;

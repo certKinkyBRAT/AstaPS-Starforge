@@ -1007,6 +1007,68 @@ class WanderingTideTest {
         }
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void timeExecutionFollowsActualMissesEvenWhenClientTimersRunLate(int missedWave) throws Exception {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        try {
+            for (int id : new int[]{42917019, 42917020}) saved.put(id, GameData.getGadgetDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
+            var fight = new WanderingTide();
+            var team = new emu.grasscutter.game.entity.EntityTeam(player);
+            player.getTeamManager().setEntity(team);
+            scene.getPlayers().add(player);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100f);
+            boss.getPosition().set(-721, -.5f, -10002);
+            player.getPosition().set(boss.getPosition());
+            var values = boss.getGlobalAbilityValues();
+            String state = "_MONSTER_METATRON_S01_LAWS_EON_STATE_";
+            values.put(state, 2f);
+            fight.tick(scene, 0);
+            var clock = gadget(42917019);
+            String stage = "_MONSTER_METATRON_S01_HOURGLASS_STAGE_";
+            clock.getGlobalAbilityValues().put(stage, 0f);
+            int now = 200;
+            fight.tick(scene, now);
+            for (int wave = 1; wave <= 3; wave++) {
+                assertEquals(wave + 1, count(42917020));
+                // A late report for wave one arrived during wave two in the live run.
+                if (wave == 2) {
+                    team.getGlobalAbilityValues().put(WanderingTideObjectives.MISSED_WAVES, 1f);
+                    clock.getGlobalAbilityValues().put(stage, 1f);
+                    fight.tick(scene, now + 100);
+                }
+                int required = wave + 1 - (wave == missedWave ? 1 : 0);
+                for (int i = 0; i < required; i++) {
+                    var orb = gadget(42917020);
+                    orb.damage(0, avatar.getId(), ElementType.Ice);
+                    orb.damage(0, avatar.getId(), ElementType.Wind);
+                }
+                now += wave == missedWave ? 22000 : 7000;
+                if (wave == 3) player.sent.clear();
+                fight.tick(scene, now);
+            }
+            boolean brokeCast = player.sent.stream().anyMatch(p -> p.getOpcode() == PacketOpcodes.CombatInvocationsNotify);
+            assertEquals(missedWave == 0, brokeCast);
+            if (missedWave == 0) {
+                assertEquals(0, count(42917019));
+                assertEquals(0f, team.getGlobalAbilityValues().get(WanderingTideObjectives.MISSED_WAVES));
+                fight.tick(scene, now + 100);
+                assertEquals(0, count(42917019) + count(42917020));
+            }
+            team.getGlobalAbilityValues().put(WanderingTideObjectives.MISSED_WAVES, 3f);
+            values.put(WanderingTide.EFFECT, 1f);
+            values.put(state, 0f);
+            fight.tick(scene, now + 200);
+            values.put(WanderingTide.EFFECT, 0f);
+            fight.tick(scene, now + 2000);
+            assertEquals(missedWave == 0, avatar.isAlive());
+            assertEquals(missedWave == 0 ? 0 : 1, ((TestWorld.TestScene) scene).kills);
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
     @Test
     void timeRequiresTwoOrderedHitsPerOrbEvenWithNativeProgressReports() throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
@@ -1078,7 +1140,7 @@ class WanderingTideTest {
 
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
-    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean missTimeWave) throws Exception {
+    void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean staleTimeout) throws Exception {
         int[] gadgets = {42917014, 42917018, 42917019, 42917020, 73193006, 73193031, 73193032, 73193019, 73193010};
         int[] actors = {29170201, 29170301, 29170401};
         var savedGadgets = new java.util.HashMap<Integer, GadgetData>();
@@ -1164,7 +1226,7 @@ class WanderingTideTest {
             assertEquals(0, count(29170401) + count(42917018));
             var clock = gadget(42917019);
             for (int i = 0; i < 3; i++) {
-                teamValues.put(WanderingTideObjectives.MISSED_WAVES, missTimeWave && i == 1 ? 1f : 0f);
+                teamValues.put(WanderingTideObjectives.MISSED_WAVES, staleTimeout && i == 1 ? 1f : 0f);
                 clock.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_HOURGLASS_STAGE_", 2f*i);
                 fight.tick(scene, 25600 + i*200);
                 assertEquals(2+i, count(42917020));
@@ -1197,7 +1259,7 @@ class WanderingTideTest {
             fight.tick(scene, 50000);
             player.getPosition().set(gadget(73193019).getPosition());
             for (int now : new int[]{52000, 55000, 56000}) fight.tick(scene, now);
-            assertEquals(missTimeWave ? 500 : 100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertEquals(100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
             report(new AbilityManager(player), boss.getId(), WanderingTideSpace.SHIELDS, 0f);
             fight.tick(scene, 56200);
             assertEquals(100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
