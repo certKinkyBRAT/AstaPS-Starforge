@@ -192,7 +192,7 @@ class WanderingTideTest {
 
     @Test
     void spaceRequiresTheGateAndAwardsTheLastShieldOnlyOnceOnSuccess() {
-        int[] ids = {73193006, 73193031, 73193032, 73193019};
+        int[] ids = {73193006, 73193031, 73193032, 73193009, 73193010, 73193007, 73193019};
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
             for (int id : ids) saved.put(id, GameData.getGadgetDataMap().put(id,
@@ -211,21 +211,38 @@ class WanderingTideTest {
                 var block = AbilityControlBlock.newBuilder();
                 WanderingTide.appendAbilities(scene, block, false);
                 assertEquals(5, block.getAbilityEmbryoListCount());
-                for (int i=0; i<3; i++) assertEquals(1, count(ids[i]));
+                for (int i=0; i<5; i++) assertEquals(1, count(ids[i]));
+                var surface = gadget(73193010).getPosition().getY() + .5f;
+                assertEquals(207.078f, surface, .001f);
+                assertTrue(gadget(73193009).getPosition().getY() < surface - 32);
                 var camera = gadget(73193006);
                 assertEquals(90f, camera.getRotation().getX());
                 assertEquals(-12321.6f, camera.getPosition().getZ(), .01f);
                 player.getPosition().set(1789.913f,207.26f,-12321.749f);
                 stage.tick(scene, boss, 4, 1700, cleared);
-                assertEquals(-.5f, player.getPosition().getY());
+                assertEquals(207.26f, player.getPosition().getY());
                 assertTrue(WanderingTideSpace.onField(player.getPosition()));
+                player.getPosition().set(1799, surface,-12318);
+                var emitter = gadget(73193031);
+                if (cleared) emitter.getGlobalAbilityValues().put("GV_MetatronBullet", 4f);
+                stage.tick(scene, boss, 4, 2600, cleared);
+                assertEquals(1799f, player.getPosition().getX());
+                assertEquals(-12318f, player.getPosition().getZ());
+                assertEquals(cleared ? 0 : 4, count(73193007));
+                assertEquals(cleared ? 4f : 1f, emitter.getGlobalAbilityValues().get("GV_MetatronBullet"));
+                player.getPosition().setY(-.6f);
+                stage.tick(scene, boss, 4, 4600, cleared);
+                assertEquals(207.26f, player.getPosition().getY());
+                assertEquals(cleared ? 4f : 3f, emitter.getGlobalAbilityValues().get("GV_MetatronBullet"));
                 stage.tick(scene, boss, 4, 19999, cleared);
                 assertNull(gadget(73193019));
                 stage.tick(scene, boss, 4, 20000, cleared);
                 var gate = gadget(73193019);
                 assertNotNull(gate);
                 assertEquals(camera.getPosition().getZ(), gate.getPosition().getZ());
-                assertEquals(32, camera.getPosition().getY()-gate.getPosition().getY(), .01f);
+                assertEquals(surface, gate.getPosition().getY(), .01f);
+                assertEquals(18, camera.getPosition().getY()-gate.getPosition().getY(), .01f);
+                assertEquals(0, count(73193007) + count(73193031) + count(73193032));
                 stage.tick(scene, boss, 4, 23000, cleared);
                 assertTrue(boss.isTideSpace());
                 player.getPosition().set(gate.getPosition());
@@ -250,7 +267,7 @@ class WanderingTideTest {
     void divineLawsHitsOnlyTheActiveCharacterOnceAtImpact(int island) {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         try {
-            for (int id : new int[]{42917014, 42917018, 42917019, 73193006, 73193031, 73193032})
+            for (int id : new int[]{42917014, 42917018, 42917019, 73193006, 73193031, 73193032, 73193010})
                 saved.put(id, GameData.getGadgetDataMap().put(id,
                         JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)));
             var fight = new WanderingTide();
@@ -411,7 +428,7 @@ class WanderingTideTest {
     @ParameterizedTest
     @ValueSource(booleans = {false, true})
     void realmObjectivesAndWavesFollowCombatAndCleanUpWithoutBossCredit(boolean missTimeWave) {
-        int[] gadgets = {42917014, 42917018, 42917019, 42917020, 73193006, 73193031, 73193032, 73193019};
+        int[] gadgets = {42917014, 42917018, 42917019, 42917020, 73193006, 73193031, 73193032, 73193019, 73193010};
         int[] actors = {29170201, 29170301, 29170401};
         var savedGadgets = new java.util.HashMap<Integer, GadgetData>();
         var savedActors = new java.util.HashMap<Integer, MonsterData>();
@@ -578,6 +595,45 @@ class WanderingTideTest {
             assertEquals(PacketOpcodes.SceneEntityAppearNotify, player.sent.getLast().getOpcode());
             assertNull(WanderingTide.destination(player, from));
         }
+    }
+
+    @Test
+    void reportedRiftsBlockClientFloorHitsButPreserveHpCosts() throws Exception {
+        var manager = new AbilityManager(player);
+        for (String name : WanderingTide.RUSHES) {
+            var data = new emu.grasscutter.data.binout.AbilityData();
+            data.abilityName = name;
+            avatar.getInstancedAbilities().add(new emu.grasscutter.game.ability.Ability(data, avatar, player));
+        }
+        var floor = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
+                .setOwnerEntityId(boss.getId()).setEntityId(536871081).setConfigId(42917010).build());
+        scene.getEntities().put(floor.getId(), floor);
+        var hit = emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult.newBuilder()
+                .setAttackerId(floor.getId()).setDefenseId(avatar.getId()).setDamage(22691.32f).build();
+        avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 156586f);
+        avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 156586f);
+        // Portal placements and the three final avatar reports from the same run.
+        rifts[0].getPosition().set(3.458069f,1292.7f,-15146.809f);
+        rifts[1].getPosition().set(47.82603f,1292.7f,-15139.479f);
+        rifts[2].getPosition().set(40.47022f,1292.7f,-15095.081f);
+        rifts[3].getPosition().set(-3.946896f,1292.7f,-15102.418f);
+        float[][] reports = {{45.38957f,1292,-15139.881f}, {40.89787f,1292,-15097.547f},
+                {-1.461277f,1292,-15102.009f}};
+        player.getPosition().set(5.672758f,1292,-15145.109f);
+        for (int i = 0; i < reports.length; i++) {
+            for (int axis = 0; axis < 3; axis++) {
+                var key = "_MONSTER_METATRON_S01_AVATARTRANS_POS0" + (i + 1) + "__" + axis;
+                report(manager, avatar.getId(), key, reports[i][axis]);
+            }
+            assertEquals(rifts[i].getId(), avatar.getTideCrossing().riftId());
+            scene.handleAttack(hit);
+            avatar.loseHpByAbility(10f, false);
+            assertEquals(156586f - (i + 1) * 10f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            player.getPosition().set(reports[i][0],1292,reports[i][2]);
+            finishRecovery();
+        }
+        scene.handleAttack(hit);
+        assertEquals(133864.68f, avatar.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP), .02f);
     }
 
     @Test

@@ -19,13 +19,18 @@ import java.util.List;
 final class WanderingTideSpace {
     private static final int GALLERY = 93405;
     private static final int DURATION_MS = 20000;
-    // Eonothem_ClearAtk supplies the X/Z of the separate shooting field.
-    // EnterPos reports Y=207.26, but the client falls through that height.
-    // Use the collision surface actually reported under the entry point.
-    private static final Position CENTER = new Position(1794.25f, -.6f, -12321.6f);
-    private static final Position ENTRY = new Position(1789.91f, -.5f, -12321.75f);
+    // ClearAtk is one metre above the playing surface. The native blink
+    // arrives just above it. The rocks at Y=-0.6 are outside the gallery.
+    private static final Position CENTER = new Position(1794.25f, 207.078f, -12321.6f);
+    private static final Position ENTRY = new Position(1789.913f, 207.26f, -12321.75f);
     private static final Position RETURN = new Position(1793.26f, .5f, -12528.18f);
-    private static final float CAMERA_HEIGHT = 32f;
+    private static final float CAMERA_HEIGHT = 18f;
+    private static final int BACKDROP = 73193009;
+    private static final int FLOOR = 73193010;
+    private static final int WALL = 73193007;
+    private static final String BULLET = "GV_MetatronBullet";
+    // SpecialBulletSpawn's event values select laser, array and area attacks.
+    private static final int[] NOTES = {1, 3, 2, 4, 3, 1, 5, 2};
     static final String STATE = "_MONSTER_METATRON_S01_LAWS_EONOTHEM_STATE_";
     static final String SHIELDS = "_MONSTER_METATRON_S01_STAGE2_SHIELDCONUT_";
     static final String END = "SGV_MONSTER_METATRON_STAGE02_END";
@@ -34,6 +39,9 @@ final class WanderingTideSpace {
     private int start, exitAt = -1;
     private boolean complete, success;
     private EntityGadget gate;
+    private EntityGadget emitter;
+    private int lastNote;
+    private boolean nativeTrack;
 
     static boolean onField(Position pos) {
         return Math.hypot(pos.getX() - CENTER.getX(), pos.getZ() - CENTER.getZ()) < 45;
@@ -60,29 +68,41 @@ final class WanderingTideSpace {
             return;
         }
         if (owner == null) {
+            // Install collision before the team ability blinks the player.
+            if (!GameData.getGadgetDataMap().containsKey(FLOOR)) return;
             start = now;
             owner = boss;
+            spawn(scene, FLOOR);
+            spawn(scene, BACKDROP);
             int seconds = Utils.getCurrentSeconds();
             scene.broadcastPacket(StygianGalleryPackets.init(GALLERY));
             scene.broadcastPacket(StygianGalleryPackets.start(GALLERY, scene.getHost().getUid(),
                     Math.max(1, scene.getPlayerCount()), seconds, seconds + DURATION_MS/1000));
             controls(scene, true);
             spawn(scene, 73193006); // SpaceLevelCamera
-            spawn(scene, 73193031); // SpecialBulletSpawn listens to Metatron2D
+            emitter = spawn(scene, 73193031);
             spawn(scene, 73193032); // TimeTrackPlayerMixin
         }
         for (var player : scene.getPlayers()) {
             if (!present(scene, player)) continue;
             var pos = player.getPosition();
-            // Preserve normal movement once on the field. Correct only the
-            // high native blink or a missing blink from the boss platform.
-            if (onField(pos) && (pos.getY() > 12 || pos.getY() < -5)
+            // Leave the native blink and lateral movement untouched.
+            if (onField(pos) && Math.abs(pos.getY() - CENTER.getY()) > 3
                     || now - start >= 2500 && pos.computeDistance(RETURN) < 65) {
                 WanderingTide.move(player, ENTRY);
             }
         }
-        if (now - start < DURATION_MS) return;
+        if (now - start < DURATION_MS) {
+            attacks(scene, now - start);
+            return;
+        }
         if (gate == null) {
+            // Stop fire while the player approaches the exit.
+            for (var gadget : List.copyOf(gadgets)) {
+                int id = gadget.getGadgetId();
+                if (id == WALL || id == 73193031 || id == 73193032) remove(scene, gadget);
+            }
+            emitter = null;
             gate = spawn(scene, 73193019);
             if (gate == null) {
                 reset(scene);
@@ -102,16 +122,49 @@ final class WanderingTideSpace {
         }
     }
 
+    private void attacks(Scene scene, int elapsed) {
+        // Some 7.3 clients start the shooter but send no Metatron2D notes.
+        // Use the same listener, never catch up several volleys in one tick.
+        if (nativeTrack) return;
+        if (emitter != null && emitter.getGlobalAbilityValues().getOrDefault(BULLET, 0f)
+                != (lastNote == 0 ? 0 : NOTES[lastNote - 1])) {
+            nativeTrack = true;
+            return;
+        }
+        if (elapsed < 2500) return;
+        if (lastNote == 0) {
+            spawn(scene, WALL, -10, 0, 90);
+            spawn(scene, WALL, 10, 0, -90);
+            spawn(scene, WALL, 0, -6, 0);
+            spawn(scene, WALL, 0, 6, 180);
+        }
+        int note = Math.min(NOTES.length, 1 + (elapsed - 2500) / 2000);
+        if (note <= lastNote) return;
+        lastNote = note;
+        if (emitter != null) WanderingTideObjectives.signal(emitter, BULLET, NOTES[note - 1]);
+    }
+
     private EntityGadget spawn(Scene scene, int id) {
+        return spawn(scene, id, 0, 0, 0);
+    }
+
+    private EntityGadget spawn(Scene scene, int id, float dx, float dz, float yaw) {
         if (!GameData.getGadgetDataMap().containsKey(id)) return null;
-        var position = new Position(CENTER);
-        var rotation = new Position();
-        if (id == 73193006) {
+        var position = new Position(CENTER).addX(dx).addZ(dz);
+        var rotation = new Position(0, yaw, 0);
+        if (id == FLOOR) {
+            // Measured in this scene: bases at 2 and 10 landed at 2.5 and 10.5.
+            position.addY(-.5f);
+        } else if (id == BACKDROP) {
+            // The large red cube is a separate visual, not the walkable plane.
+            // Keep its top face behind the player, bullets and exit.
+            position.addY(-36f);
+        } else if (id == 73193006) {
             position.setY(CENTER.getY() + CAMERA_HEIGHT);
             rotation.set(90, 0, 0);
         }
         var gadget = new EntityGadget(scene, id, position, rotation,
-                null, 0, 0, false);
+                null, id == WALL ? 4001 : 0, 0, false);
         gadget.setOwner(owner);
         gadget.initAbilities();
         scene.addEntity(gadget);
@@ -140,15 +193,20 @@ final class WanderingTideSpace {
         }
     }
 
+    private void remove(Scene scene, EntityGadget gadget) {
+        if (scene.getEntityById(gadget.getId()) == gadget)
+            scene.removeEntity(gadget, VisionType.VisionType_VISION_REMOVE);
+        gadgets.remove(gadget);
+    }
+
     private void stop(Scene scene, int reason) {
         if (owner == null) return;
         controls(scene, false);
         scene.broadcastPacket(StygianGalleryPackets.stop(GALLERY, reason));
-        for (var gadget : gadgets) {
-            if (scene.getEntityById(gadget.getId()) == gadget)
-                scene.removeEntity(gadget, VisionType.VisionType_VISION_REMOVE);
-        }
-        gadgets.clear();
+        for (var gadget : List.copyOf(gadgets)) remove(scene, gadget);
+        emitter = null;
+        lastNote = 0;
+        nativeTrack = false;
         for (var player : scene.getPlayers()) {
             if (present(scene, player) && onField(player.getPosition()))
                 WanderingTide.move(player, RETURN);
