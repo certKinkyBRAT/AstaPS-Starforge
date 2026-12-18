@@ -14,6 +14,8 @@ import emu.grasscutter.net.proto.AbilityMixinWidgetMpSupportOuterClass.AbilityMi
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
+import emu.grasscutter.server.packet.send.PacketAvatarFightPropUpdateNotify;
+import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketSceneEntityAppearNotify;
 import emu.grasscutter.utils.Utils;
 import java.util.HashSet;
@@ -90,8 +92,15 @@ public final class WanderingTide {
                 var avatar = player.getTeamManager().getCurrentAvatarEntity();
                 if (avatar == null || !avatar.isAlive() || scene.getEntities().get(avatar.getId()) != avatar)
                     continue;
-                float hp = avatar.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
-                if (hp > 0 && Float.isFinite(hp)) avatar.loseHpByAbility(hp, true);
+                if (player.isInGodMode()) continue;
+                // A failed Divine Law executes the active avatar. Ordinary
+                // damage may still be locked by the cinematic at this tick.
+                var hp = FightProperty.FIGHT_PROP_CUR_HP;
+                avatar.setFightProperty(hp, 0f);
+                avatar.checkIfDead();
+                scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(avatar, hp));
+                player.sendPacket(new PacketAvatarFightPropUpdateNotify(avatar.getAvatar(), hp));
+                scene.killEntity(avatar, boss.getId());
             }
         } else if (effect == 1f && (objectives.unfinished(island)
                 || island == 4 && boss.isTideSpace()) && failed.add(island)) {

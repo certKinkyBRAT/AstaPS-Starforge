@@ -1,7 +1,6 @@
 package emu.grasscutter.game.world;
 
 import emu.grasscutter.data.GameData;
-import emu.grasscutter.game.ability.actions.ActionSetAnimatorTrigger;
 import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
@@ -10,6 +9,11 @@ import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityInvokeEntryHeadOuterClass.AbilityInvokeEntryHead;
+import emu.grasscutter.net.proto.AnimatorParameterValueInfoOuterClass.AnimatorParameterValueInfo;
+import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
+import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
+import emu.grasscutter.net.proto.EvtAnimatorParameterInfoOuterClass.EvtAnimatorParameterInfo;
 import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
@@ -17,6 +21,8 @@ import emu.grasscutter.net.proto.ChangHpReasonOuterClass.ChangHpReason;
 import emu.grasscutter.net.proto.PropChangeReasonOuterClass.PropChangeReason;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
+import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.server.packet.send.PacketDungeonShowReminderNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import java.util.ArrayList;
@@ -48,6 +54,8 @@ final class WanderingTideObjectives {
     private int wave;
     private int nextSpawn;
     private int flowerDyingAt;
+    private int breakAt = -1;
+    private boolean retried;
     private int deaths;
     private int defenseStart;
     private boolean beaconBroken;
@@ -83,6 +91,25 @@ final class WanderingTideObjectives {
     private static final String DOWN = "_MONSTER_METATRON_S01_LAWS_LIFE_UNDERLING_DYINGCOUNT_";
     static final String CHARGE = "_CHARGEBAR_VALUE";
 
+    // The 7.3 Metatron combat stream sends CRC32("PoseID") = -1045283148.
+    // Use the same Unity animator IDs as NarwhalDevour for these triggers.
+    private static void trigger(GameEntity target, String name) {
+        var hash = new java.util.zip.CRC32();
+        hash.update(name.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+        var param = EvtAnimatorParameterInfo.newBuilder().setEntityId(target.getId())
+                .setNameId((int) hash.getValue()).setIsServerCache(true)
+                .setValue(AnimatorParameterValueInfo.newBuilder().setParaType(9).setBoolVal(true)).build();
+        target.getScene().broadcastPacket(new PacketCombatInvocationsNotify(
+                CombatInvokeEntry.newBuilder().setCombatData(param.toByteString())
+                        .setArgumentType(CombatTypeArgument.CombatTypeArgument_COMBAT_ANIMATOR_PARAMETER_CHANGED)
+                        .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL).build()));
+    }
+
+    private void endCast(EntityMonster boss, int now) {
+        breakAt = now;
+        trigger(boss, "DivineLawsBreak");
+    }
+
     // These are ordinary client ability values, not hashed ServerGlobalValues.
     static void signal(GameEntity entity, String key, float value) {
         if (entity.getGlobalAbilityValues().getOrDefault(key, 0f) == value) return;
@@ -91,9 +118,12 @@ final class WanderingTideObjectives {
                 .setKey(AbilityString.newBuilder().setStr(key)).setFloatValue(value).build();
         entity.getScene().broadcastPacket(new PacketAbilityInvocationsNotify(
                 AbilityInvokeEntry.newBuilder().setEntityId(entity.getId())
+                        .setHead(AbilityInvokeEntryHead.getDefaultInstance())
                         .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
                         .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
                         .setAbilityData(scalar.toByteString()).build()));
+        if (CHARGE.equals(key) || FLOWER_STAGE.equals(key))
+            entity.getScene().broadcastPacket(new PacketServerGlobalValueChangeNotify(entity, key, value));
     }
 
     void tick(Scene scene, EntityMonster boss, int island, int now) {
@@ -139,7 +169,13 @@ final class WanderingTideObjectives {
             nextSpawn = now;
             defenseStart = now;
         }
-        if (active == null || objective == null) return;
+        if (active == null) return;
+        if (breakAt >= 0 && !retried && now - breakAt >= 1500
+                && boss.getGlobalAbilityValues().getOrDefault(WanderingTide.EFFECT, 0f) == 0f) {
+            retried = true;
+            trigger(boss, "DivineLawsBreak");
+        }
+        if (objective == null) return;
         if (!objective.isAlive() || scene.getEntityById(objective.getId()) != objective) {
             removeChildren(scene);
             objective = null; // A completed objective must not respawn on the next tick.
@@ -174,11 +210,14 @@ final class WanderingTideObjectives {
                         // The owning client may ignore a forwarded stage update.
                         // Mirror Stage03_Dying and Flower_Success explicitly.
                         objective.clearLimbo();
-                        ActionSetAnimatorTrigger.trigger(objective, "Die");
-                        ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
-                        removeChildren(scene);
+                        trigger(objective, "Die");
+                        endCast(boss, now);
                     }
-                } else if (wave == 2 && now - flowerDyingAt >= 2500) {
+                } else if (wave == 2 && now - flowerDyingAt >= 500) {
+                    // The local client must see the fifth downed Creation
+                    // before a disappearance can reset its dying count.
+                    if (!children.isEmpty()) removeChildren(scene);
+                    if (now - flowerDyingAt < 2500) return;
                     // Allow the native Die track to retire the flower first.
                     // Never issue boss kill credit for a lingering objective.
                     scene.removeEntity(objective, VisionType.VisionType_VISION_DIE);
@@ -187,7 +226,12 @@ final class WanderingTideObjectives {
             }
             case DEATH -> {
                 if (beaconBroken || deathCleared) {
+                    if (deathCleared && breakAt < 0) endCast(boss, now);
                     removeChildren(scene);
+                    if (deathCleared && now - breakAt >= 2500) {
+                        scene.removeEntity(objective, VisionType.VisionType_VISION_REMOVE);
+                        objective = null;
+                    }
                     return;
                 }
                 // The missing SpawnMonsters Lua callback supplies targets for the charge bar.
@@ -205,7 +249,7 @@ final class WanderingTideObjectives {
                 float reported = objective.getGlobalAbilityValues().getOrDefault(CHARGE, 0f);
                 if (charge > reported) signal(objective, CHARGE, charge);
                 if (Math.max(reported, charge) >= 99.5f) {
-                    ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
+                    endCast(boss, now);
                     deathCleared = true;
                     removeChildren(scene);
                     return;
@@ -272,6 +316,8 @@ final class WanderingTideObjectives {
         wave = 0;
         deaths = 0;
         beaconBroken = false;
+        breakAt = -1;
+        retried = false;
     }
 
     private static final class Creation extends EntityMonster {

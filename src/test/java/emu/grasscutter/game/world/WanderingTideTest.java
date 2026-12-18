@@ -288,6 +288,7 @@ class WanderingTideTest {
             fight.tick(scene, 1000);
             fight.tick(scene, 7000);
             assertTrue(avatar.isAlive());
+            avatar.setLockHP(true);
             values.put(key, 0f);
             values.put(WanderingTide.EFFECT, 0f);
             fight.tick(scene, 9000);
@@ -349,7 +350,7 @@ class WanderingTideTest {
     }
 
     @Test
-    void lifeRetiresTheOneHpFlowerAndBreaksTheBossCastOnce() throws Exception {
+    void lifeRetiresTheOneHpFlowerAndRetriesOnlyWhileTheCastRemains() throws Exception {
         var saved = new java.util.HashMap<Integer, GadgetData>();
         var actors = new java.util.HashMap<Integer, MonsterData>();
         try {
@@ -381,6 +382,9 @@ class WanderingTideTest {
             creations.getLast().setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1);
             fight.tick(scene, 300);
             assertFalse(flower.isLimbo());
+            assertEquals(5, count(29170201) + count(29170301));
+            fight.tick(scene, 800);
+            assertEquals(0, count(29170201) + count(29170301));
             fight.tick(scene, 2799);
             assertSame(flower, gadget(42917014));
             fight.tick(scene, 2800);
@@ -393,11 +397,11 @@ class WanderingTideTest {
                 for (var entry : CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeListList()) {
                     var trigger = EvtAnimatorParameterInfo.parseFrom(entry.getCombatData());
                     triggers.add(trigger.getEntityId());
-                    assertEquals(emu.grasscutter.utils.Utils.animatorHash(
-                            trigger.getEntityId() == boss.getId() ? "DivineLawsBreak" : "Die"), trigger.getNameId());
+                    assertEquals(trigger.getEntityId() == boss.getId() ? -1537694875 : 20298039,
+                            trigger.getNameId());
                 }
             }
-            assertEquals(java.util.List.of(flower.getId(), boss.getId()), triggers);
+            assertEquals(java.util.List.of(flower.getId(), boss.getId(), boss.getId()), triggers);
         } finally {
             saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
             actors.forEach((id, old) -> GameData.getMonsterDataMap().compute(id.intValue(), (k,v) -> old));
@@ -450,7 +454,7 @@ class WanderingTideTest {
             for (var creation : creations) creation.damage(1000, avatar.getId(), ElementType.Wind);
             fight.tick(scene, 12800);
             assertEquals(2f, flower.getGlobalAbilityValues().get("_MONSTER_METATRON_S01_FLOWER_STAGE_"));
-            assertEquals(0, count(29170201) + count(29170301));
+            assertEquals(5, count(29170201) + count(29170301));
             values.put("_MONSTER_METATRON_S01_LAWS_DEATH_STATE_", 2f);
             boss.getPosition().set(1796,-.5f,-10021);
             fight.tick(scene, 13000);

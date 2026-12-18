@@ -21,12 +21,8 @@ public final class ActionSetAnimatorTrigger extends AbilityActionHandler {
             ByteString abilityData,
             GameEntity target) {
         if (action.animatorParamName == null || target.getScene() == null) return true;
-        trigger(target, action.animatorParamName);
+        broadcastAnimatorParam(target, action.animatorParamName, TRIGGER_TYPE, true);
         return true;
-    }
-
-    public static void trigger(GameEntity target, String name) {
-        broadcastAnimatorParam(target, name, TRIGGER_TYPE, true);
     }
 
     static void broadcastAnimatorParam(
