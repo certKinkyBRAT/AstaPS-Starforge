@@ -8,6 +8,7 @@ import emu.grasscutter.game.quest.GameQuest;
 import emu.grasscutter.game.quest.QuestValueExec;
 import emu.grasscutter.game.quest.enums.QuestExec;
 import emu.grasscutter.game.quest.handlers.QuestExecHandler;
+import emu.grasscutter.game.world.OrobashiWeather;
 
 /**
  * Controls WeatherExcel gadget activation for quest-driven weather.
@@ -56,6 +57,10 @@ public final class ExecSetWeatherGadget extends QuestExecHandler {
             return false;
         }
         if (activation != 0 && activation != 1) return false;
+
+        // These are regional profiles without gadgets. Scene selects the applicable
+        // one from the host's finished steps, including after a relog or a teleport.
+        if (OrobashiWeather.handles(quest.getSubQuestId(), areaId, activation)) return true;
 
         var data = GameData.getWeatherDataMap().get(areaId);
         if (data == null || data.getGadgetID() <= 0) {
