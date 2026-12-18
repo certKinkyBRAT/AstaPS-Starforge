@@ -218,8 +218,8 @@ class WanderingTideTest {
                 assertEquals(207.078f, surface, .001f);
                 assertTrue(gadget(73193009).getPosition().getY() < surface - 32);
                 var camera = gadget(73193006);
-                assertEquals(90f, camera.getRotation().getX());
-                assertEquals(-12321.6f, camera.getPosition().getZ(), .01f);
+                assertEquals(85f, camera.getRotation().getX());
+                assertEquals(-12323.175f, camera.getPosition().getZ(), .01f);
                 player.getPosition().set(1789.913f,207.26f,-12321.749f);
                 stage.tick(scene, boss, 4, 1700, cleared);
                 assertEquals(207.26f, player.getPosition().getY());
@@ -241,7 +241,8 @@ class WanderingTideTest {
                 stage.tick(scene, boss, 4, 20000, cleared);
                 var gate = gadget(73193019);
                 assertNotNull(gate);
-                assertEquals(camera.getPosition().getZ(), gate.getPosition().getZ());
+                double angle = Math.toRadians(camera.getRotation().getX());
+                assertEquals(gate.getPosition().getZ(), camera.getPosition().getZ() + 18 / Math.tan(angle), .01);
                 assertEquals(surface, gate.getPosition().getY(), .01f);
                 assertEquals(18, camera.getPosition().getY()-gate.getPosition().getY(), .01f);
                 assertEquals(0, count(73193007) + count(73193031) + count(73193032));
@@ -262,6 +263,57 @@ class WanderingTideTest {
         } finally {
             saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
         }
+    }
+
+    @ParameterizedTest
+    @ValueSource(ints = {0, 1, 2, 3})
+    void spaceShotsHitOnlyTheFirstCrossingCube(int mode) {
+        int wallId = 73193007;
+        var old = GameData.getGadgetDataMap().put(wallId,
+                JsonUtils.decode("{id:73193007,type:Gadget}", GadgetData.class));
+        try {
+            boss.setTideSpace(true);
+            var wall = new EntityGadget(scene, wallId, new Position(1804,207.078f,-12321));
+            wall.setOwner(boss);
+            scene.getEntities().put(wall.getId(), wall);
+            var aim = new EntityClientGadget(scene, player, EvtCreateGadgetNotify.newBuilder()
+                    .setEntityId(536879001).setConfigId(73193036).build());
+            scene.getEntities().put(aim.getId(), aim);
+            var shot = projectile(73193011, aim.getId(), 536879002, 1790, mode == 1 ? -12319 : -12321, 90);
+            var cube = projectile(42917025, wall.getId(), 536879003, 1795, -12321, -90);
+            var far = projectile(42917025, wall.getId(), 536879004, 1797, -12321, -90);
+            assertEquals(10f, cube.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            if (mode == 2) {
+                var hit = emu.grasscutter.net.proto.AttackResultOuterClass.AttackResult.newBuilder()
+                        .setAttackerId(shot.getId()).setDefenseId(cube.getId()).setDamage(100).build();
+                scene.handleAttack(hit);
+                assertNull(scene.getEntityById(cube.getId()));
+                scene.handleAttack(hit);
+            }
+            if (mode == 3) scene.onPlayerDestroyGadget(shot.getId());
+            WanderingTideProjectile.resolve(scene, scene.getSceneTime() + 200);
+            assertSame(far, scene.getEntityById(far.getId()));
+            assertEquals(mode == 1 || mode == 3, scene.getEntityById(cube.getId()) == cube);
+            assertEquals(mode == 1, scene.getEntityById(shot.getId()) == shot);
+            assertTrue(boss.isTideSpace());
+            assertFalse(boss.getGlobalAbilityValues().containsKey(WanderingTideSpace.END));
+            assertEquals(0, ((TestWorld.TestScene) scene).kills);
+            boss.setTideSpace(false);
+            assertFalse(projectile(73193011, aim.getId(), 536879005,1790,-12321,90)
+                    instanceof WanderingTideProjectile);
+        } finally {
+            GameData.getGadgetDataMap().compute(wallId, (k,v) -> old);
+        }
+    }
+
+    private EntityClientGadget projectile(int id, int owner, int entity, float x, float z, float yaw) {
+        var p = WanderingTideProjectile.create(scene, player, EvtCreateGadgetNotify.newBuilder()
+                .setConfigId(id).setEntityId(entity).setOwnerEntityId(owner)
+                .setCampId(id == 73193011 ? 1001 : 4001)
+                .setInitPos(new Position(x,207.078f,z).toProto())
+                .setInitEulerAngles(new Position(0,yaw,0).toProto()).build());
+        scene.onPlayerCreateGadget(p);
+        return p;
     }
 
     @ParameterizedTest

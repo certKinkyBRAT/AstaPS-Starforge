@@ -25,6 +25,7 @@ final class WanderingTideSpace {
     private static final Position ENTRY = new Position(1789.913f, 207.26f, -12321.75f);
     private static final Position RETURN = new Position(1793.26f, .5f, -12528.18f);
     private static final float CAMERA_HEIGHT = 18f;
+    private static final float CAMERA_PITCH = 85f;
     private static final int BACKDROP = 73193009;
     private static final int FLOOR = 73193010;
     private static final int WALL = 73193007;
@@ -78,8 +79,8 @@ final class WanderingTideSpace {
             scene.broadcastPacket(StygianGalleryPackets.init(GALLERY));
             scene.broadcastPacket(StygianGalleryPackets.start(GALLERY, scene.getHost().getUid(),
                     Math.max(1, scene.getPlayerCount()), seconds, seconds + DURATION_MS/1000));
-            controls(scene, true);
             spawn(scene, 73193006); // SpaceLevelCamera
+            controls(scene, true);
             emitter = spawn(scene, 73193031);
             spawn(scene, 73193032); // TimeTrackPlayerMixin
         }
@@ -92,6 +93,7 @@ final class WanderingTideSpace {
                 WanderingTide.move(player, ENTRY);
             }
         }
+        WanderingTideProjectile.resolve(scene, now);
         if (now - start < DURATION_MS) {
             attacks(scene, now - start);
             return;
@@ -161,7 +163,10 @@ final class WanderingTideSpace {
             position.addY(-36f);
         } else if (id == 73193006) {
             position.setY(CENTER.getY() + CAMERA_HEIGHT);
-            rotation.set(90, 0, 0);
+            // At 90 degrees the forward vector projects to zero on the floor.
+            // Aim the first camera at the gate while retaining a horizontal basis.
+            position.addZ((float) (-CAMERA_HEIGHT / Math.tan(Math.toRadians(CAMERA_PITCH))));
+            rotation.set(CAMERA_PITCH, 0, 0);
         }
         var gadget = new EntityGadget(scene, id, position, rotation,
                 null, id == WALL ? 4001 : 0, 0, false);
