@@ -90,6 +90,7 @@ public class Scene {
     @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter @Setter private volatile int signoraClimate = 3;
     private int lastSignoraClimateUpdate;
+    @Getter(AccessLevel.PACKAGE) private final WanderingTide wanderingTide;
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
     private final OrobashiWeather orobashiWeather = new OrobashiWeather();
@@ -131,6 +132,7 @@ public class Scene {
         this.lastSceneTimeNanos = sceneTimeSource.getAsLong();
         this.world = world;
         this.sceneData = sceneData;
+        this.wanderingTide = sceneData.getId() == 20412 ? new WanderingTide() : null;
         this.players = new CopyOnWriteArrayList<>();
         this.entities = new ConcurrentHashMap<>();
         this.weaponEntities = new ConcurrentHashMap<>();
@@ -976,6 +978,7 @@ public class Scene {
 
         int sceneMillis = this.getSceneTime();
         polestar.tick(this, sceneMillis);
+        if (wanderingTide != null) wanderingTide.tick(this, sceneMillis);
         if (SignoraCombatStartHelper.isWeeklyArena(this)) {
             int elapsed = sceneMillis - this.lastSignoraClimateUpdate;
             if (elapsed >= 200) {
@@ -1076,6 +1079,13 @@ public class Scene {
         }
     }
 
+    boolean belowSceneFloor(Position pos, float dieY) {
+        // Wandering Tide opens at y=1292. Divine Laws and RipSpace move the same
+        // actors to islands around y=0, beyond the opening block's northern edge.
+        if (getId() == 20412 && pos.getZ() > -14592f) dieY = -20f;
+        return pos.getY() <= dieY;
+    }
+
     protected void checkPlayerRespawn() {
         if (this.getScriptManager().getConfig() == null) return;
         var diePos = this.getScriptManager().getConfig().die_y;
@@ -1083,7 +1093,7 @@ public class Scene {
         this.players.forEach(player -> {
             if (this.getScriptManager().getConfig() == null) return;
 
-            if (diePos >= player.getPosition().getY()) {
+            if (belowSceneFloor(player.getPosition(), diePos)) {
 
                 this.respawnPlayer(player);
             }
@@ -1091,7 +1101,7 @@ public class Scene {
 
         this.getEntities()
                 .forEach((id, entity) -> {
-                    if (diePos >= entity.getPosition().getY()) {
+                    if (belowSceneFloor(entity.getPosition(), diePos)) {
                         this.killEntity(entity);
                     }
                 });
