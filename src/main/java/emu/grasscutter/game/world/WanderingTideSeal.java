@@ -14,6 +14,9 @@ final class WanderingTideSeal {
     static final String MESH = "_MONSTER_METATRON_S01_MESHTYPE_";
     static final String COUNT = "_MONSTER_METATRON_S01_ORIGINALENERGY_COUNT_";
     static final int ENERGY = 42917023;
+    // Seal_Aura gives all three crystals a one-metre vertical offset.
+    // Their pivot is at the centre of the crystal, above the arena floor.
+    private static final float CRYSTAL_Y = 1292f + 1f;
     private static final float[][] OFFSETS = {{-6.155f,-3.622f}, {0,7.18f}, {6.201f,-3.529f}};
     private final List<EntityGadget> targets = new ArrayList<>();
     private int start = -1;
@@ -41,7 +44,7 @@ final class WanderingTideSeal {
                 float x = (float) (Math.cos(yaw)*offset[0] + Math.sin(yaw)*offset[1]);
                 float z = (float) (Math.cos(yaw)*offset[1] - Math.sin(yaw)*offset[0]);
                 var target = new WanderingTideObjectives.ElementalTarget(scene, ENERGY,
-                        new Position(22+x, 1292, -15120.94f+z), CampTargetType.Enemy.getValue(), boss);
+                        new Position(22+x, CRYSTAL_Y, -15120.94f+z), CampTargetType.Enemy.getValue(), boss);
                 target.initAbilities();
                 scene.addEntity(target);
                 targets.add(target);

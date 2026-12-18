@@ -167,6 +167,8 @@ class WanderingTideTest {
             for (int i = 1; i <= 3; i++) {
                 var crystal = gadget(id);
                 assertSame(boss, crystal.getOwner());
+                assertEquals(1293f, crystal.getPosition().getY());
+                assertEquals(1293f, crystal.toProto().getMotionInfo().getPos().getY());
                 crystal.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
                 crystal.damage(10000, avatar.getId(), ElementType.None);
                 assertEquals(100, crystal.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
