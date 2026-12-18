@@ -92,6 +92,7 @@ public class Scene {
     private int lastSignoraClimateUpdate;
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
+    private final OrobashiWeather orobashiWeather = new OrobashiWeather();
     @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
@@ -302,6 +303,7 @@ public class Scene {
 
         getPlayers().remove(player);
         nearbyCraftingBench.remove(player.getUid());
+        orobashiWeather.leave(player);
         polestar.leave(player);
         localLegends.leave(player);
         this.playerEntryCallbacks.leave(player.getUid());
@@ -997,6 +999,7 @@ public class Scene {
 
         // Remote Player may not carry this hook; settle delayed Q BoL clear from the scene tick.
         for (Player player : this.getPlayers()) {
+            if (getId() == 3) orobashiWeather.update(this, player);
             ArlecchinoBurstBoL.onTick(player);
         }
 
