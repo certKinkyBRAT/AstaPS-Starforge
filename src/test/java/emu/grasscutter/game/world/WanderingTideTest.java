@@ -259,46 +259,57 @@ class WanderingTideTest {
     }
 
     @ParameterizedTest
-    @ValueSource(ints = {13, 16})
-    void lifeFlowerCannotRescaleItsOwner(int slot) throws Exception {
-        String name = "Metatron_S01_Flower_CommonSettings";
+    @org.junit.jupiter.params.provider.CsvSource({
+            "Metatron_S01_Flower_CommonSettings, 42917014, 13, -0.92",
+            "Metatron_S01_Flower_CommonSettings, 42917014, 16, -0.92",
+            "Metatron_S01_ReviveBuff_CommonSettings, 42917018, 7, -0.96",
+            "Metatron_S01_TimeMolt_CommonSettings, 42917020, 1, -0.82",
+            "Monster_Metatron_S01_Underling01_StageControl, 29170201, 1, -0.6",
+            "Monster_Metatron_S01_Underling02_StageControl, 29170301, 1, -0.6"
+    })
+    void objectiveCannotRescaleItsOwner(String name, int id, int slot, float ratio) throws Exception {
         var data = JsonUtils.decode("""
-                {abilityName:Metatron_S01_Flower_CommonSettings,
-                 onAdded:[{"$type":"ApplyModifier",modifierName:Metatron_S01_Flower_CommonSettings}],
-                 modifiers:{Metatron_S01_Flower_CommonSettings:{state:Limbo,properties:{Actor_MaxHPRatio:-0.92}}}}
-                """, AbilityData.class);
+                {abilityName:%s,
+                 onAdded:[{"$type":"ApplyModifier",modifierName:SelfStats}],
+                 modifiers:{SelfStats:{state:Limbo,properties:{Actor_MaxHPRatio:%s}}}}
+                """.formatted(name, ratio), AbilityData.class);
         var saved = GameData.getAbilityDataMap().put(name, data);
-        var savedGadget = GameData.getGadgetDataMap().put(42917014,
-                JsonUtils.decode("{id:42917014,type:Gadget}", GadgetData.class));
-        var flower = new EntityGadget(scene, 42917014, new Position(-701.2f, -.6f, -12507.06f));
+        boolean gadget = id >= 40000000;
+        var savedGadget = gadget ? GameData.getGadgetDataMap().put(id,
+                JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class)) : null;
+        var pos = new Position(-701.2f, -.6f, -12507.06f);
+        emu.grasscutter.game.entity.GameEntity objective = gadget
+                ? new EntityGadget(scene, id, pos)
+                : new EntityMonster(scene, JsonUtils.decode("{id:" + id + ",hpBase:100,affix:[]}",
+                        MonsterData.class), pos, new Position(), 1);
         try {
-            scene.getEntities().put(flower.getId(), flower);
-            flower.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 100);
-            flower.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
-            flower.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
-            flower.getInstancedAbilities().add(new Ability(data, flower, player));
+            scene.getEntities().put(objective.getId(), objective);
+            objective.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 100);
+            objective.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+            objective.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            objective.getInstancedAbilities().add(new Ability(data, objective, player));
             boss.setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, 122430950f);
             boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 122430950f);
             boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 60793784f);
             var change = AbilityMetaModifierChange.newBuilder().setAction(ModifierAction.ModifierAction_ADDED)
-                    .setApplyEntityId(flower.getId()).setModifierLocalId(slot);
+                    .setApplyEntityId(objective.getId()).setModifierLocalId(slot);
             change.getParentAbilityNameBuilder().setStr(name);
             new AbilityManager(player).processAbilityInvoke(AbilityInvokeEntry.newBuilder()
                     .setEntityId(boss.getId())
                     .setHead(AbilityInvokeEntryHead.newBuilder().setInstancedAbilityId(1)
-                            .setInstancedModifierId(18).setModifierConfigLocalId(slot).setTargetId(flower.getId()))
+                            .setInstancedModifierId(18).setModifierConfigLocalId(slot).setTargetId(objective.getId()))
                     .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_MODIFIER_CHANGE)
                     .setAbilityData(change.build().toByteString()).build());
-            assertEquals(8, flower.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), .001);
+            assertEquals(100 * (1 + ratio), objective.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), .001);
             assertEquals(122430950f, boss.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
             assertEquals(60793784f, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
             assertFalse(boss.isLimbo());
             assertEquals(0f, AbilityMaxHpRatioHelper.totalRatio(boss));
         } finally {
-            AbilityMaxHpRatioHelper.clear(flower);
+            AbilityMaxHpRatioHelper.clear(objective);
             AbilityMaxHpRatioHelper.clear(boss);
             GameData.getAbilityDataMap().compute(name, (k, v) -> saved);
-            GameData.getGadgetDataMap().compute(42917014, (k, v) -> savedGadget);
+            if (gadget) GameData.getGadgetDataMap().compute(id, (k, v) -> savedGadget);
         }
     }
 

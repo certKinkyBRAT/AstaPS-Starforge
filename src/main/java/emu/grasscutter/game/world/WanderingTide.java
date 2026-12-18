@@ -38,6 +38,14 @@ public final class WanderingTide {
             "Monster_Metatron_S01_Void04_AvatarTransmit");
     private static final List<String> TEAM = List.of("Monster_Metatron_S01_AvatarHandler");
     public static final String SPACE_AVATAR = "DynamicAbility_HPBoss_SpaceStage_Avatar";
+    // Owner callbacks must not replay a summoned entity's HP/limbo initialization
+    // on the weekly boss. WanderingTideObjectives resolves their outcomes.
+    public static final Set<String> OBJECTIVE_ABILITIES = Set.of(
+            "Metatron_S01_Flower_CommonSettings",
+            "Metatron_S01_ReviveBuff_CommonSettings",
+            "Metatron_S01_TimeMolt_CommonSettings",
+            "Monster_Metatron_S01_Underling01_StageControl",
+            "Monster_Metatron_S01_Underling02_StageControl");
     private static final String SPACE_TEAM = "DynamicAbility_HPBoss_SpaceStage_Team";
 
     public static boolean inSpace(Scene scene) {

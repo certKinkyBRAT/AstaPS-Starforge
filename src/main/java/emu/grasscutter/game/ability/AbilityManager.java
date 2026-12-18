@@ -1364,11 +1364,11 @@ public final class AbilityManager extends BasePlayerManager {
                 return;
             }
 
-            // Life reports the flower's modifiers on its owner. Constructing that
-            // ability on the boss replays the flower's -92% HP and Limbo setup.
-            // WanderingTideObjectives already delivers Flower_Success to the boss.
+            // Check before new Ability runs the objective's onAdded actions.
             if (entity instanceof EntityMonster boss && boss.isWeeklyMetatron()
-                    && "Metatron_S01_Flower_CommonSettings".equals(instancedAbilityData.abilityName)) {
+                    && instancedAbilityData.abilityName != null
+                    && emu.grasscutter.game.world.WanderingTide.OBJECTIVE_ABILITIES
+                            .contains(instancedAbilityData.abilityName)) {
                 return;
             }
 
