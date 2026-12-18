@@ -567,23 +567,53 @@ const enemyGroups={
  ],
 };
 const moraBands=[['1–19','14–21'],['20–39','20–31'],['40–59','26–39'],['60–79','30–45'],['80+','32–49']];
-for(const [category,entries] of Object.entries(enemyGroups)){
- const group=el('optgroup');
- group.label=category;
- for(const [id,name] of entries)group.append(new Option(name,id));
- $('enemy').append(group);
+const enemies=Object.entries(enemyGroups).flatMap(([type,entries])=>
+ entries.map(([id,name,drops])=>({id,name,drops,type}))).sort((a,b)=>a.name.localeCompare(b.name));
+let selectedEnemy=enemies.find(enemy=>enemy.id===18);
+function enemyPortrait(id){
+ const icon=el('i',null,'portrait enemy-face');
+ icon.dataset.enemy=String(id);
+ icon.setAttribute('aria-hidden','true');
+ return icon;
 }
-$('enemy').value='18';
 moraBands.forEach(([label],index)=>$('enemy-level').add(new Option(label,index)));
 $('enemy-level').value=4;
 function enemyDrops(){
- const [,name,drops]=Object.values(enemyGroups).flat().find(([id])=>id===Number($('enemy').value));
+ const list=$('enemy'),term=$('enemy-search').value.trim().toLowerCase(),type=$('enemy-type').value;
+ const matches=enemies.filter(enemy=>(!type||enemy.type===type)&&enemy.name.toLowerCase().includes(term));
+ list.textContent='';
+ if(!matches.length){
+  $('enemy-loot').textContent='';
+  list.append(el('p','No matches. Try a shorter name or choose All types.','help'));
+  return;
+ }
+ if(!matches.includes(selectedEnemy))selectedEnemy=matches[0];
+ for(const enemy of matches){
+  const option=button(enemy.name,()=>{
+   selectedEnemy=enemy;
+   choose(list,option);
+   drawEnemyLoot();
+  });
+  option.prepend(enemyPortrait(enemy.id));
+  option.setAttribute('aria-pressed',enemy===selectedEnemy);
+  list.append(option);
+ }
+ const active=list.querySelector('[aria-pressed=true]');
+ list.scrollTop=active.offsetTop-list.firstElementChild.offsetTop;
+ drawEnemyLoot();
+}
+function drawEnemyLoot(){
+ const {id,name,type,drops}=selectedEnemy;
  const out=$('enemy-loot');
  out.textContent='';
  const summary=el('div',null,'enemy-summary');
+ const profile=el('div',null,'profile'),label=el('div');
+ label.append(el('small',type),el('strong',name));
+ profile.append(enemyPortrait(id),label);
  const coin=el('span');
  coin.innerHTML='<svg aria-hidden="true"><use href="#mora"/></svg>';
- summary.append(el('strong',name),coin,el('b',moraBands[$('enemy-level').value][1]+' Mora'));
+ coin.append(el('b',moraBands[$('enemy-level').value][1]+' Mora'));
+ summary.append(profile,coin);
  out.append(summary);
  const list=el('ul',null,'materials');
  for(const [id,expected] of drops){
@@ -601,7 +631,8 @@ function enemyDrops(){
  }
  out.append(list);
 }
-$('enemy').onchange=$('enemy-level').onchange=enemyDrops;
+$('enemy-search').oninput=$('enemy-type').onchange=enemyDrops;
+$('enemy-level').onchange=()=>{if($('enemy').querySelector('button'))drawEnemyLoot()};
 const sources=[
  ['Daily commissions','gem',()=>{
   claim('Full day · including Katheryne',{primo:15000,dust:4,elixir:1});

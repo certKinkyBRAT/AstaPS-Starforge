@@ -168,9 +168,11 @@
 <div class="delivery"><svg aria-hidden="true"><use href="#satchel"/></svg>
 <div><strong>Straight to inventory</strong><br>Mora and materials are collected automatically on land and underwater.</div></div>
 <div class="enemy-filters">
-<label>Open-world enemy<select id="enemy"></select></label>
+<label>Open-world enemy<input type="search" id="enemy-search" placeholder="Find an enemy…" autocomplete="off"></label>
+<label>Type<select id="enemy-type"><option value="">All types</option><option>Common</option><option>Elite</option></select></label>
 <label>Enemy level<select id="enemy-level"></select></label>
 </div>
+<div id="enemy" class="options" role="group" aria-label="Open-world enemies"></div>
 <div id="enemy-loot" aria-live="polite"></div>
 <p class="help">Each material rolls separately. These bonuses apply to eligible common and elite enemies outside domains and quest encounters.</p>
 <p class="help">In co-op, the player who lands the final hit normally gets the bonus. If a stack won’t fit, it stays in the world for pickup. Energy particles still drop as usual.</p>
