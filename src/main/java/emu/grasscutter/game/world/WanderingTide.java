@@ -4,6 +4,7 @@ import emu.grasscutter.GameConstants;
 import emu.grasscutter.config.Configuration;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
+import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
@@ -69,6 +70,7 @@ public final class WanderingTide {
         new Position(1793.26f, .5f, -12528.18f)
     };
     private int actorId;
+    private final Set<Integer> returned = new HashSet<>();
     private int current;
     private int previous;
     private int changedAt;
@@ -170,6 +172,7 @@ public final class WanderingTide {
         space.reset(scene);
         seal.clear(scene);
         actorId = id;
+        if (id != 0) returned.clear();
         pendingStrike = current = previous = 0;
         failed.clear();
     }
@@ -178,6 +181,7 @@ public final class WanderingTide {
         if (!(scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss)
                 || !boss.isWeeklyMetatron() || !boss.isAlive()) {
             if (actorId != 0) reset(scene, 0);
+            returnToReward(scene);
             return;
         }
         if (actorId != boss.getId()) reset(scene, boss.getId());
@@ -209,6 +213,29 @@ public final class WanderingTide {
             }
         }
         previous = current;
+    }
+
+    private void returnToReward(Scene scene) {
+        // The Lua death trigger can run a tick after the boss disappears.
+        // Only its actual blossom proves a clear. Never touch a retry or a wipe.
+        if (!(scene.getEntityByConfigId(1002, 220412001) instanceof EntityGadget blossom)
+                || blossom.getGadgetId() != 70210106 || arena(blossom.getPosition()) != 0) return;
+        for (var player : scene.getPlayers()) {
+            if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                    || returned.contains(player.getUid())) continue;
+            var avatar = player.getTeamManager().getCurrentAvatarEntity();
+            if (avatar == null || !avatar.isAlive() || scene.getEntities().get(avatar.getId()) != avatar)
+                continue;
+            int island = arena(player.getPosition());
+            if (island == 0) {
+                returned.add(player.getUid());
+                continue;
+            }
+            if (island < 0 && !inRipSpace(player.getPosition())) continue;
+            returned.add(player.getUid());
+            player.getRotation().set(0, 270, 0);
+            move(player, ARRIVALS[0]);
+        }
     }
 
     private static boolean isRift(GameEntity entity) {

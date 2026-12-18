@@ -10,6 +10,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.net.proto.VisionTypeOuterClass.VisionType;
 import emu.grasscutter.server.packet.send.PacketAbilityChangeNotify;
+import emu.grasscutter.server.packet.send.PacketEndCameraSceneLookNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketServerGlobalValueChangeNotify;
 import emu.grasscutter.utils.Utils;
@@ -32,6 +33,7 @@ final class WanderingTideSpace {
     private static final int BACKDROP = 73193009;
     private static final int FLOOR = 73193010;
     private static final int WALL = 73193007;
+    private static final int CAMERA = 73193006;
     private static final int LASER = 42917026, STRIPE = 42917029, ARRAY = 42917030;
     // The four-arm cube is a destructible target, separate from the timed area strips.
     static final class LaserCube extends EntityGadget {
@@ -108,7 +110,7 @@ final class WanderingTideSpace {
             scene.broadcastPacket(StygianGalleryPackets.init(GALLERY));
             scene.broadcastPacket(StygianGalleryPackets.start(GALLERY, scene.getHost().getUid(),
                     Math.max(1, scene.getPlayerCount()), seconds, seconds + DURATION_MS/1000));
-            spawn(scene, 73193006); // SpaceLevelCamera
+            spawn(scene, CAMERA);
             controls(scene, true);
             emitter = spawn(scene, 73193031);
             spawn(scene, 73193032); // TimeTrackPlayerMixin
@@ -280,7 +282,7 @@ final class WanderingTideSpace {
             // The large red cube is a separate visual, not the walkable plane.
             // Keep its top face behind the player, bullets and exit.
             position.addY(-36f);
-        } else if (id == 73193006) {
+        } else if (id == CAMERA) {
             position.setY(CENTER.getY() + CAMERA_HEIGHT);
             // At 90 degrees the forward vector projects to zero on the floor.
             // Aim the first camera at the gate while retaining a horizontal basis.
@@ -326,6 +328,12 @@ final class WanderingTideSpace {
 
     private void stop(Scene scene, int reason) {
         if (owner == null) return;
+        // Init_Camera follows this gadget on all teams. Drop its pivot before
+        // removing the 2D controls, which starts the avatar's return camera.
+        for (var gadget : List.copyOf(gadgets)) {
+            if (gadget.getGadgetId() == CAMERA) remove(scene, gadget);
+        }
+        scene.broadcastPacket(new PacketEndCameraSceneLookNotify());
         controls(scene, false);
         clearHazards(scene);
         scene.broadcastPacket(StygianGalleryPackets.stop(GALLERY, reason));
@@ -334,8 +342,12 @@ final class WanderingTideSpace {
         lastNote = 0;
         nativeTrack = false;
         for (var player : scene.getPlayers()) {
-            if (present(scene, player) && onField(player.getPosition()))
-                WanderingTide.move(player, RETURN);
+            if (!present(scene, player) || !onField(player.getPosition())) continue;
+            var boss = owner.getPosition();
+            float yaw = (float) Math.toDegrees(Math.atan2(
+                    boss.getX() - RETURN.getX(), boss.getZ() - RETURN.getZ()));
+            player.getRotation().set(0, yaw, 0);
+            WanderingTide.move(player, RETURN);
         }
         owner = null;
         gate = null;

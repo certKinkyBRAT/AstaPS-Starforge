@@ -61,6 +61,10 @@ final class WanderingTideObjectives {
     private boolean beaconBroken;
     private boolean lifeCleared, deathCleared, timeCleared, timeFailed;
     private static final String HOURGLASS = "_MONSTER_METATRON_S01_HOURGLASS_STAGE_";
+    private static final String MOLT_COUNT = "_MONSTER_METATRON_S01_HOURGLASS_TIMEMOLT_COUNT_";
+    private static final String FROZEN = "_MONSTER_METATRON_S01_TIMEMOLT_STATE_";
+    private static final int[] WAVE_MS = {13000, 14000, 20000};
+    private int waveStart;
     static final String MISSED_WAVES = "_MONSTER_METATRON_S01_HOURGLASS_FAILED_COUNT_";
 
     boolean cleared() {
@@ -148,7 +152,7 @@ final class WanderingTideObjectives {
                 if (values.getOrDefault(CHARGE, 0f) >= 99.5f) deathCleared = true;
                 else if (beaconAtLimit()) beaconBroken = true;
             }
-            if (active == Realm.EON && !timeFailed && wave == 3 && values.getOrDefault(HOURGLASS, -1f) == 6f)
+            if (active == Realm.EON && !timeFailed && wave == 3 && shattered() == 4)
                 timeCleared = true;
         }
         Realm requested = null;
@@ -259,21 +263,68 @@ final class WanderingTideObjectives {
                 int missing = 6 - children.size();
                 for (int i = 0; i < missing; i++) summon(scene, boss, 29170401, wave++ % 6, 6, 12);
             }
-            case EON -> {
-                // The hourglass alternating spawn/absorb stages request 2, 3 and 4 Time Molts.
-                int stage = objective.getGlobalAbilityValues().getOrDefault(HOURGLASS, -1f).intValue();
-                if (stage < 0 || stage > 4 || stage % 2 != 0 || stage / 2 < wave) return;
-                removeChildren(scene);
-                wave = stage / 2 + 1;
-                if (!GameData.getGadgetDataMap().containsKey(42917020)) return;
-                for (int i = 0; i <= wave; i++) {
-                    var molt = new ElementalTarget(scene, 42917020, point(i, wave + 1, 6), 0, objective);
-                    molt.initAbilities();
-                    scene.addEntity(molt);
-                    children.add(molt);
-                }
-            }
+            case EON -> hourglass(scene, now);
         }
+    }
+
+    private int shattered() {
+        int count = 0;
+        for (var child : children)
+            if (child instanceof ElementalTarget target && target.shattered) count++;
+        return count;
+    }
+
+    private void hourglass(Scene scene, int now) {
+        if (!GameData.getGadgetDataMap().containsKey(42917020)) return;
+        int stage = objective.getGlobalAbilityValues().getOrDefault(HOURGLASS, -1f).intValue();
+        if (wave == 0 && stage != 0) return;
+        if (wave > 0) {
+            int count = shattered();
+            // A client may report several shield breaks for the same orb.
+            // The clock follows distinct confirmed Cryo -> Anemo pairs only.
+            signal(objective, MOLT_COUNT, count);
+            if (count != wave + 1) {
+                int current = (wave - 1) * 2;
+                if (now - waveStart < WAVE_MS[wave - 1]) {
+                    if (stage != current) signal(objective, HOURGLASS, current);
+                    for (int i = 0; i < children.size(); i++) {
+                        var orb = (ElementalTarget) children.get(i);
+                        if (orb.shattered) continue;
+                        if (scene.getEntities().get(orb.getId()) != orb) {
+                            // A local shield KillSelf is not a successful shatter.
+                            var replacement = spawnMolt(scene, i);
+                            replacement.primed = orb.primed;
+                            children.set(i, replacement);
+                            orb = replacement;
+                        }
+                        signal(orb, FROZEN, orb.primed ? 1f : 0f);
+                    }
+                    return;
+                }
+                timeFailed = true;
+                if (stage <= current) signal(objective, HOURGLASS, current + 1);
+                // Allow the native one-second absorb animation before the next wave.
+                if (stage < current + 2 && now - waveStart < WAVE_MS[wave - 1] + 1000) return;
+            }
+            signal(objective, HOURGLASS, wave * 2);
+            if (wave == 3) return;
+        }
+        removeChildren(scene);
+        wave++;
+        waveStart = now;
+        signal(objective, MOLT_COUNT, 0f);
+        for (int i = 0; i <= wave; i++) children.add(spawnMolt(scene, i));
+    }
+
+    private ElementalTarget spawnMolt(Scene scene, int index) {
+        var orb = new ElementalTarget(scene, 42917020, point(index, wave + 1, 6), 0, objective);
+        orb.initAbilities();
+        // The native shield drains ordinary damage against just 18 HP after
+        // LifeTimer. Keep it intact until the elemental sequence removes it.
+        for (var prop : List.of(FightProperty.FIGHT_PROP_BASE_HP, FightProperty.FIGHT_PROP_MAX_HP,
+                FightProperty.FIGHT_PROP_CUR_HP)) orb.setFightProperty(prop, 1_000_000_000f);
+        scene.addEntity(orb);
+        return orb;
     }
 
     private Position point(int index, int count, float radius) {
@@ -346,18 +397,29 @@ final class WanderingTideObjectives {
     }
 
     static final class ElementalTarget extends EntityGadget {
+        private volatile boolean primed, shattered;
+
         ElementalTarget(Scene scene, int id, Position pos, int campType, GameEntity owner) {
             super(scene, id, pos, new Position(), null, 4001, campType, false);
             setOwner(owner);
         }
 
         @Override
-        public void damage(float amount, int killerId, ElementType element,
+        public synchronized void damage(float amount, int killerId, ElementType element,
                 PropChangeReason reason, ChangHpReason hpReason) {
-            // Generic gadget LockHP still allows lethal hits. Only the native
-            // element/charge modifier should complete these targets via KillSelf.
-            if (getGadgetId() == 42917020 && element == ElementType.Ice)
-                signal(this, "_MONSTER_METATRON_S01_TIMEMOLT_STATE_", 1f);
+            // Seal crystals remain controlled by their own charge modifier.
+            if (getGadgetId() != 42917020 || shattered || getScene().getEntities().get(getId()) != this) return;
+            var source = getScene().getEntities().get(killerId);
+            if (!(source instanceof emu.grasscutter.game.entity.EntityAvatar)
+                    && !(source instanceof EntityClientGadget)) return;
+            if (element == ElementType.Ice) {
+                primed = true;
+                signal(this, FROZEN, 1f);
+            } else if (primed && element == ElementType.Wind) {
+                shattered = true;
+                setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 0);
+                getScene().removeEntity(this, VisionType.VisionType_VISION_DIE);
+            }
         }
     }
 
