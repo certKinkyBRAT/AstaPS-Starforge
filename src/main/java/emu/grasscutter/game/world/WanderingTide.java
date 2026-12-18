@@ -95,6 +95,14 @@ public final class WanderingTide {
     private final Set<Integer> failed = new HashSet<>();
     private int pendingStrike;
 
+    public static void onSealImpact(Player player, EntityAvatar avatar, EntityMonster boss) {
+        var scene = boss.getScene();
+        if (scene.getWanderingTide() == null || scene.getHost() != player
+                || !player.getTeamManager().getActiveTeam().contains(avatar)
+                || !boss.isWeeklyMetatron() || !boss.isAlive()) return;
+        scene.getWanderingTide().seal.reportImpact(boss);
+    }
+
     // DivineLaws_Atk sets EFFECT to 1 when the camera starts and clears it
     // at impact. DivineLaws_Break also clears the realm but never arms a hit.
     private void divineLaws(Scene scene, EntityMonster boss, int island) {
@@ -106,25 +114,27 @@ public final class WanderingTide {
             }
             if (effect == 1f) return;
             pendingStrike = 0;
-            for (var player : scene.getPlayers()) {
-                if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
-                        || arena(player.getPosition()) != island) continue;
-                var avatar = player.getTeamManager().getCurrentAvatarEntity();
-                if (avatar == null || !avatar.isAlive() || scene.getEntities().get(avatar.getId()) != avatar)
-                    continue;
-                if (player.isInGodMode()) continue;
-                // A failed Divine Law executes the active avatar. Ordinary
-                // damage may still be locked by the cinematic at this tick.
-                var hp = FightProperty.FIGHT_PROP_CUR_HP;
-                avatar.setFightProperty(hp, 0f);
-                avatar.checkIfDead();
-                scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(avatar, hp));
-                player.sendPacket(new PacketAvatarFightPropUpdateNotify(avatar.getAvatar(), hp));
-                scene.killEntity(avatar, boss.getId());
-            }
+            executeActive(scene, boss, island);
         } else if (effect == 1f && (objectives.unfinished(island)
                 || island == 4 && boss.isTideSpace()) && failed.add(island)) {
             pendingStrike = island;
+        }
+    }
+
+    static void executeActive(Scene scene, EntityMonster boss, int island) {
+        for (var player : List.copyOf(scene.getPlayers())) {
+            if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                    || arena(player.getPosition()) != island || player.isInGodMode()) continue;
+            var avatar = player.getTeamManager().getCurrentAvatarEntity();
+            if (avatar == null || !avatar.isAlive() || scene.getEntities().get(avatar.getId()) != avatar)
+                continue;
+            // The cinematic can still be locking ordinary damage at impact.
+            var hp = FightProperty.FIGHT_PROP_CUR_HP;
+            avatar.setFightProperty(hp, 0f);
+            avatar.checkIfDead();
+            scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(avatar, hp));
+            player.sendPacket(new PacketAvatarFightPropUpdateNotify(avatar.getAvatar(), hp));
+            scene.killEntity(avatar, boss.getId());
         }
     }
 

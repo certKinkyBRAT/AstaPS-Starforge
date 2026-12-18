@@ -1309,6 +1309,17 @@ public final class AbilityManager extends BasePlayerManager {
                 resolvedParentName = GameData.getAbilityHashes().get(parentAbStr.getHash());
             }
 
+            // 7.3 reports the Seal finisher on each party member at slot 7.
+            // Building the parent on each avatar replays its camera, not the impact.
+            if (sceneId == 20412 && "Monster_Metatron_S01_Seal".equals(resolvedParentName)
+                    && modChange.getModifierLocalId() == 7 && entity instanceof EntityAvatar avatar
+                    && head.getTargetId() == modChange.getApplyEntityId()
+                    && scene.getEntityById(head.getTargetId()) instanceof EntityMonster boss
+                    && boss.isWeeklyMetatron()) {
+                emu.grasscutter.game.world.WanderingTide.onSealImpact(player, avatar, boss);
+                return;
+            }
+
             if (resolvedParentName != null) {
                 instancedAbilityData = GameData.getAbilityData(resolvedParentName);
                 fromParentName = true;

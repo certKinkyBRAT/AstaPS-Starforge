@@ -20,8 +20,14 @@ final class WanderingTideSeal {
     private static final float[][] OFFSETS = {{-6.155f,-3.622f}, {0,7.18f}, {6.201f,-3.529f}};
     private final List<EntityGadget> targets = new ArrayList<>();
     private int start = -1;
-    private boolean spawned;
+    private volatile boolean spawned;
     private int absorbed;
+    private volatile EntityMonster impact;
+    private boolean resolved;
+
+    void reportImpact(EntityMonster boss) {
+        if (spawned) impact = boss;
+    }
 
     void tick(Scene scene, EntityMonster boss, int arena, int now) {
         var values = boss.getGlobalAbilityValues();
@@ -32,6 +38,7 @@ final class WanderingTideSeal {
         }
         if (start < 0) {
             start = now;
+            impact = null;
             WanderingTideObjectives.signal(boss, COUNT, 0f);
         }
         if (!spawned) {
@@ -65,6 +72,13 @@ final class WanderingTideSeal {
         }
         if (absorbed > values.getOrDefault(COUNT, 0f))
             WanderingTideObjectives.signal(boss, COUNT, absorbed);
+        // Count any last-frame charge before resolving the four party reports
+        // as one hit. A mesh change or a crystal despawn alone is never lethal.
+        if (!resolved && impact == boss) {
+            resolved = true;
+            if (absorbed < 3 && values.getOrDefault(COUNT, 0f) < 3)
+                WanderingTide.executeActive(scene, boss, 0);
+        }
     }
 
     void clear(Scene scene) {
@@ -75,6 +89,8 @@ final class WanderingTideSeal {
         targets.clear();
         start = -1;
         spawned = false;
+        impact = null;
+        resolved = false;
         absorbed = 0;
     }
 }

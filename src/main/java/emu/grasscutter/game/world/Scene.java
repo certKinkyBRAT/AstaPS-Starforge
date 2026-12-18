@@ -90,7 +90,7 @@ public class Scene {
     @Getter @Setter private volatile boolean trouncePhaseTwo;
     @Getter @Setter private volatile int signoraClimate = 3;
     private int lastSignoraClimateUpdate;
-    private final WanderingTide wanderingTide;
+    @Getter(AccessLevel.PACKAGE) private final WanderingTide wanderingTide;
     private volatile boolean erodedBossDefeated;
     @Getter private final LocalLegends localLegends = new LocalLegends();
     @Getter private final PolestarField polestar = new PolestarField();

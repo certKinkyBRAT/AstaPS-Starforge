@@ -200,6 +200,65 @@ class WanderingTideTest {
     }
 
     @ParameterizedTest
+    @ValueSource(ints = {99, 100})
+    void sealFinisherResolvesOnceAgainstTheLastCrystalCharge(int lastCharge) throws Exception {
+        int id = WanderingTideSeal.ENERGY;
+        var saved = GameData.getGadgetDataMap().put(id,
+                JsonUtils.decode("{id:" + id + ",type:Gadget}", GadgetData.class));
+        try {
+            var team = player.getTeamManager();
+            team.setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            var reserve = new EntityAvatar(scene, new Avatar() {
+                @Override public TestPlayers.TestPlayer getPlayer() { return player; }
+            });
+            team.getActiveTeam().add(reserve);
+            scene.getPlayers().add(player);
+            player.getPosition().set(boss.getPosition());
+            for (var member : team.getActiveTeam()) {
+                var handler = new AbilityData();
+                handler.abilityName = "Monster_Metatron_S01_AvatarHandler";
+                member.getInstancedAbilities().add(new Ability(handler, member, player));
+                member.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+                member.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            }
+            var fight = scene.getWanderingTide();
+            var manager = new AbilityManager(player);
+            var change = AbilityMetaModifierChange.newBuilder().setModifierLocalId(7)
+                    .setApplyEntityId(boss.getId()).setAction(ModifierAction.ModifierAction_ADDED);
+            change.getParentAbilityNameBuilder().setStr("Monster_Metatron_S01_Seal");
+            var hit = AbilityInvokeEntry.newBuilder().setEntityId(avatar.getId())
+                    .setHead(AbilityInvokeEntryHead.newBuilder().setInstancedAbilityId(20)
+                            .setInstancedModifierId(29).setModifierConfigLocalId(7).setTargetId(boss.getId()))
+                    .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_MODIFIER_CHANGE)
+                    .setAbilityData(change.build().toByteString());
+            boss.getGlobalAbilityValues().put(WanderingTideSeal.MESH, 1f);
+            fight.tick(scene, 0);
+            manager.processAbilityInvoke(hit.build()); // too early
+            fight.tick(scene, 4000);
+            assertTrue(avatar.isAlive());
+            for (int i = 1; i <= 2; i++) {
+                gadget(id).getGlobalAbilityValues().put(WanderingTideObjectives.CHARGE, 100f);
+                fight.tick(scene, 4000 + i * 1000);
+            }
+            avatar.setLockHP(true);
+            gadget(id).getGlobalAbilityValues().put(WanderingTideObjectives.CHARGE, (float) lastCharge);
+            manager.processAbilityInvoke(hit.build());
+            fight.tick(scene, 30000);
+            assertEquals(lastCharge == 100, avatar.isAlive());
+            if (!avatar.isAlive()) {
+                team.getActiveTeam().remove(avatar);
+                scene.getEntities().put(reserve.getId(), reserve);
+            }
+            manager.processAbilityInvoke(hit.setEntityId(reserve.getId()).build());
+            fight.tick(scene, 30200);
+            assertEquals(100, reserve.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            assertEquals(lastCharge == 100 ? 0 : 1, ((TestWorld.TestScene) scene).kills);
+        } finally {
+            GameData.getGadgetDataMap().compute(id, (k, v) -> saved);
+        }
+    }
+
+    @ParameterizedTest
     @ValueSource(ints = {13, 16})
     void lifeFlowerCannotRescaleItsOwner(int slot) throws Exception {
         String name = "Metatron_S01_Flower_CommonSettings";
