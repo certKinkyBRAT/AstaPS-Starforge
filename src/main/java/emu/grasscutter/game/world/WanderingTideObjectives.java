@@ -1,6 +1,7 @@
 package emu.grasscutter.game.world;
 
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.game.ability.actions.ActionSetAnimatorTrigger;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
@@ -45,6 +46,7 @@ final class WanderingTideObjectives {
     private final List<GameEntity> children = new ArrayList<>();
     private int wave;
     private int nextSpawn;
+    private int flowerDyingAt;
     private int deaths;
     private boolean lifeCleared, deathCleared, timeCleared, timeFailed;
     private static final String HOURGLASS = "_MONSTER_METATRON_S01_HOURGLASS_STAGE_";
@@ -151,12 +153,23 @@ final class WanderingTideObjectives {
                         if (child instanceof Creation creation && creation.down(scene, now)) down++;
                     }
                     signal(boss, DOWN, down);
-                    if (down == 5) {
+                    if (down == 5 || lifeCleared) {
                         lifeCleared = true;
                         signal(objective, FLOWER_STAGE, 2f);
                         wave = 2;
+                        flowerDyingAt = now;
+                        // The owning client may ignore a forwarded stage update.
+                        // Mirror Stage03_Dying and Flower_Success explicitly.
+                        objective.clearLimbo();
+                        ActionSetAnimatorTrigger.trigger(objective, "Die");
+                        ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
                         removeChildren(scene);
                     }
+                } else if (wave == 2 && now - flowerDyingAt >= 2500) {
+                    // Allow the native Die track to retire the flower first.
+                    // Never issue boss kill credit for a lingering objective.
+                    scene.removeEntity(objective, VisionType.VisionType_VISION_DIE);
+                    objective = null;
                 }
             }
             case DEATH -> {
@@ -173,6 +186,7 @@ final class WanderingTideObjectives {
                 float reported = objective.getGlobalAbilityValues().getOrDefault(CHARGE, 0f);
                 if (charge > reported) signal(objective, CHARGE, charge);
                 if (Math.max(reported, charge) >= 99.5f) {
+                    if (!deathCleared) ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
                     deathCleared = true;
                     removeChildren(scene);
                     return;

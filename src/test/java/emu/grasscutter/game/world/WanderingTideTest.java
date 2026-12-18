@@ -22,6 +22,8 @@ import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
 import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
 import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
+import emu.grasscutter.net.proto.CombatInvocationsNotifyOuterClass.CombatInvocationsNotify;
+import emu.grasscutter.net.proto.EvtAnimatorParameterInfoOuterClass.EvtAnimatorParameterInfo;
 import emu.grasscutter.net.proto.AbilityMixinWidgetMpSupportOuterClass.AbilityMixinWidgetMpSupport;
 import emu.grasscutter.net.proto.EvtCreateGadgetNotifyOuterClass.EvtCreateGadgetNotify;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
@@ -285,6 +287,62 @@ class WanderingTideTest {
             assertEquals(1, ((TestWorld.TestScene) scene).kills);
         } finally {
             saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @Test
+    void lifeRetiresTheOneHpFlowerAndBreaksTheBossCastOnce() throws Exception {
+        var saved = new java.util.HashMap<Integer, GadgetData>();
+        var actors = new java.util.HashMap<Integer, MonsterData>();
+        try {
+            saved.put(42917014, GameData.getGadgetDataMap().put(42917014,
+                    JsonUtils.decode("{id:42917014,type:Gadget}", GadgetData.class)));
+            for (int id : new int[]{29170201,29170301}) actors.put(id, GameData.getMonsterDataMap().put(id,
+                    JsonUtils.decode("{id:" + id + ",hpBase:100,affix:[]}", MonsterData.class)));
+            var fight = new WanderingTide();
+            boss.getPosition().set(-701,-.5f,-12507);
+            boss.getGlobalAbilityValues().put("_MONSTER_METATRON_S01_LAWS_LIFE_STATE_", 2f);
+            fight.tick(scene, 0);
+            var flower = gadget(42917014);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 8);
+            flower.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 8);
+            flower.damage(999, avatar.getId(), ElementType.Wind);
+            fight.tick(scene, 100);
+            assertEquals(1, flower.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            var creations = scene.getEntities().values().stream().filter(e ->
+                    e instanceof EntityMonster m && m.getOwnerEntityId() == boss.getId()).toList();
+            assertEquals(5, creations.size());
+            for (var child : creations) {
+                child.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+                child.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1);
+            }
+            creations.getLast().setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            fight.tick(scene, 200);
+            assertTrue(flower.isLimbo());
+            player.sent.clear();
+            creations.getLast().setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1);
+            fight.tick(scene, 300);
+            assertFalse(flower.isLimbo());
+            fight.tick(scene, 2799);
+            assertSame(flower, gadget(42917014));
+            fight.tick(scene, 2800);
+            fight.tick(scene, 3100);
+            assertNull(gadget(42917014));
+            assertEquals(0, ((TestWorld.TestScene) scene).kills);
+            var triggers = new java.util.ArrayList<Integer>();
+            for (var packet : player.sent) {
+                if (packet.getOpcode() != PacketOpcodes.CombatInvocationsNotify) continue;
+                for (var entry : CombatInvocationsNotify.parseFrom(packet.getData()).getInvokeListList()) {
+                    var trigger = EvtAnimatorParameterInfo.parseFrom(entry.getCombatData());
+                    triggers.add(trigger.getEntityId());
+                    assertEquals(emu.grasscutter.utils.Utils.animatorHash(
+                            trigger.getEntityId() == boss.getId() ? "DivineLawsBreak" : "Die"), trigger.getNameId());
+                }
+            }
+            assertEquals(java.util.List.of(flower.getId(), boss.getId()), triggers);
+        } finally {
+            saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+            actors.forEach((id, old) -> GameData.getMonsterDataMap().compute(id.intValue(), (k,v) -> old));
         }
     }
 
