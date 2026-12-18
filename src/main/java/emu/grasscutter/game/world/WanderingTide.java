@@ -100,6 +100,7 @@ public final class WanderingTide {
     }
 
     private static int arena(Position position) {
+        if (WanderingTideSpace.onField(position)) return 4;
         for (int i = 0; i < ARRIVALS.length; i++) {
             if (position.computeDistance(ARRIVALS[i]) < 150) return i;
         }
@@ -173,8 +174,10 @@ public final class WanderingTide {
         int destination = arena(boss.getPosition());
         boss.metatronEntrance().tick(boss, now);
         seal.tick(scene, boss, destination, now);
-        objectives.tick(scene, boss, destination, now);
+        // At failure the client can send EFFECT=1 and clear the realm in
+        // the same batch. Capture the outcome before retiring its objective.
         divineLaws(scene, boss, destination);
+        objectives.tick(scene, boss, destination, now);
         if (failed.contains(4)) space.reset(scene);
         else space.tick(scene, boss, destination, now, failed.isEmpty() && objectives.cleared());
         if (destination < 0) return;
@@ -300,7 +303,7 @@ public final class WanderingTide {
         }, recoveryTicks());
     }
 
-    private static void move(Player player, Position destination) {
+    static void move(Player player, Position destination) {
         // Same-scene correction, preserving the current dungeon and all its entities.
         player.getPosition().set(destination);
         player.getScene().broadcastPacket(new PacketSceneEntityAppearNotify(player));

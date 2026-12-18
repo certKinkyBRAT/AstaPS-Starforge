@@ -212,16 +212,26 @@ class WanderingTideTest {
                 WanderingTide.appendAbilities(scene, block, false);
                 assertEquals(5, block.getAbilityEmbryoListCount());
                 for (int i=0; i<3; i++) assertEquals(1, count(ids[i]));
+                var camera = gadget(73193006);
+                assertEquals(90f, camera.getRotation().getX());
+                assertEquals(-12321.6f, camera.getPosition().getZ(), .01f);
+                player.getPosition().set(1789.913f,207.26f,-12321.749f);
+                stage.tick(scene, boss, 4, 1700, cleared);
+                assertEquals(-.5f, player.getPosition().getY());
+                assertTrue(WanderingTideSpace.onField(player.getPosition()));
                 stage.tick(scene, boss, 4, 19999, cleared);
                 assertNull(gadget(73193019));
                 stage.tick(scene, boss, 4, 20000, cleared);
                 var gate = gadget(73193019);
                 assertNotNull(gate);
+                assertEquals(camera.getPosition().getZ(), gate.getPosition().getZ());
+                assertEquals(32, camera.getPosition().getY()-gate.getPosition().getY(), .01f);
                 stage.tick(scene, boss, 4, 23000, cleared);
                 assertTrue(boss.isTideSpace());
                 player.getPosition().set(gate.getPosition());
                 stage.tick(scene, boss, 4, 24000, cleared);
                 assertFalse(boss.isTideSpace());
+                assertEquals(-12528.18f, player.getPosition().getZ(), .01f);
                 for (int id : ids) assertNull(gadget(id));
                 assertEquals(500, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
                 stage.tick(scene, boss, 4, 27000, cleared);
@@ -267,6 +277,13 @@ class WanderingTideTest {
                     + java.util.List.of("LIFE","DEATH","EON","EONOTHEM").get(island-1) + "_STATE_";
             values.put(key, 2f);
             fight.tick(scene, 0);
+            if (island == 2) {
+                var beacon = gadget(42917018);
+                beacon.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 40000);
+                beacon.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 1);
+                // The logged client sent both changes before the next tick.
+                values.put(key, 0f);
+            }
             values.put(WanderingTide.EFFECT, 1f);
             fight.tick(scene, 1000);
             fight.tick(scene, 7000);
@@ -287,6 +304,47 @@ class WanderingTideTest {
             assertEquals(1, ((TestWorld.TestScene) scene).kills);
         } finally {
             saved.forEach((id, old) -> GameData.getGadgetDataMap().compute(id.intValue(), (k,v) -> old));
+        }
+    }
+
+    @Test
+    void defendBeaconIgnoresFriendlyHitsAndCannotExecuteWhileIntact() {
+        var old = GameData.getGadgetDataMap().put(42917018,
+                JsonUtils.decode("{id:42917018,type:Gadget}", GadgetData.class));
+        var oldAdd = GameData.getMonsterDataMap().put(29170401,
+                JsonUtils.decode("{id:29170401,hpBase:100,affix:[]}", MonsterData.class));
+        try {
+            var fight = new WanderingTide();
+            player.getTeamManager().setEntity(new emu.grasscutter.game.entity.EntityTeam(player));
+            scene.getPlayers().add(player);
+            boss.getPosition().set(1796,-.5f,-10021);
+            player.getPosition().set(boss.getPosition());
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 100);
+            avatar.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 100);
+            var values = boss.getGlobalAbilityValues();
+            values.put("_MONSTER_METATRON_S01_LAWS_DEATH_STATE_", 2f);
+            fight.tick(scene, 0);
+            var beacon = gadget(42917018);
+            beacon.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 40000);
+            beacon.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 40000);
+            beacon.damage(250000, avatar.getId(), ElementType.Wind);
+            assertEquals(40000, beacon.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            for (var e : scene.getEntities().values())
+                if (e instanceof EntityMonster m && m.getEntityTypeId() == 29170401)
+                    beacon.damage(28547, m.getId(), ElementType.None);
+            assertEquals(30400, beacon.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
+            values.put(WanderingTide.EFFECT, 1f);
+            fight.tick(scene, 5000);
+            assertEquals(10f, beacon.getGlobalAbilityValues().get(WanderingTideObjectives.CHARGE));
+            values.put(WanderingTide.EFFECT, 0f);
+            fight.tick(scene, 13000);
+            assertTrue(avatar.isAlive());
+            fight.tick(scene, 50000);
+            assertEquals(100f, beacon.getGlobalAbilityValues().get(WanderingTideObjectives.CHARGE));
+            assertEquals(0, count(29170401));
+        } finally {
+            GameData.getGadgetDataMap().compute(42917018, (k,v) -> old);
+            GameData.getMonsterDataMap().compute(29170401, (k,v) -> oldAdd);
         }
     }
 
@@ -456,7 +514,10 @@ class WanderingTideTest {
             boss.setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, 1000);
             boss.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, 500);
             player.getPosition().set(boss.getPosition());
-            for (int now : new int[]{30000, 50000, 52000, 55000, 56000}) fight.tick(scene, now);
+            fight.tick(scene, 30000);
+            fight.tick(scene, 50000);
+            player.getPosition().set(gadget(73193019).getPosition());
+            for (int now : new int[]{52000, 55000, 56000}) fight.tick(scene, now);
             assertEquals(missTimeWave ? 500 : 100, boss.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP));
             assertTrue(avatar.isAlive());
             assertSame(boss, scene.getEntityById(boss.getId()));

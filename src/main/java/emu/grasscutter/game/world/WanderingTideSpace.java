@@ -19,7 +19,13 @@ import java.util.List;
 final class WanderingTideSpace {
     private static final int GALLERY = 93405;
     private static final int DURATION_MS = 20000;
-    private static final Position CENTER = new Position(1794.26f, -.5f, -12521.18f);
+    // Eonothem_ClearAtk supplies the X/Z of the separate shooting field.
+    // EnterPos reports Y=207.26, but the client falls through that height.
+    // Use the collision surface actually reported under the entry point.
+    private static final Position CENTER = new Position(1794.25f, -.6f, -12321.6f);
+    private static final Position ENTRY = new Position(1789.91f, -.5f, -12321.75f);
+    private static final Position RETURN = new Position(1793.26f, .5f, -12528.18f);
+    private static final float CAMERA_HEIGHT = 32f;
     static final String STATE = "_MONSTER_METATRON_S01_LAWS_EONOTHEM_STATE_";
     static final String SHIELDS = "_MONSTER_METATRON_S01_STAGE2_SHIELDCONUT_";
     static final String END = "SGV_MONSTER_METATRON_STAGE02_END";
@@ -28,6 +34,17 @@ final class WanderingTideSpace {
     private int start, exitAt = -1;
     private boolean complete, success;
     private EntityGadget gate;
+
+    static boolean onField(Position pos) {
+        return Math.hypot(pos.getX() - CENTER.getX(), pos.getZ() - CENTER.getZ()) < 45;
+    }
+
+    private static boolean present(Scene scene, Player player) {
+        if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED)
+            return false;
+        var avatar = player.getTeamManager().getCurrentAvatarEntity();
+        return avatar != null && avatar.isAlive() && scene.getEntities().get(avatar.getId()) == avatar;
+    }
 
     void tick(Scene scene, EntityMonster boss, int island, int now, boolean previousCleared) {
         if (complete) return;
@@ -54,6 +71,16 @@ final class WanderingTideSpace {
             spawn(scene, 73193031); // SpecialBulletSpawn listens to Metatron2D
             spawn(scene, 73193032); // TimeTrackPlayerMixin
         }
+        for (var player : scene.getPlayers()) {
+            if (!present(scene, player)) continue;
+            var pos = player.getPosition();
+            // Preserve normal movement once on the field. Correct only the
+            // high native blink or a missing blink from the boss platform.
+            if (onField(pos) && (pos.getY() > 12 || pos.getY() < -5)
+                    || now - start >= 2500 && pos.computeDistance(RETURN) < 65) {
+                WanderingTide.move(player, ENTRY);
+            }
+        }
         if (now - start < DURATION_MS) return;
         if (gate == null) {
             gate = spawn(scene, 73193019);
@@ -66,9 +93,7 @@ final class WanderingTideSpace {
         // approach in this scene instead of accepting an arbitrary Lua call.
         if (now - start < DURATION_MS + 2000) return;
         for (var player : scene.getPlayers()) {
-            var avatar = player.getTeamManager().getCurrentAvatarEntity();
-            if (player.getScene() != scene || player.getSceneLoadState() != Player.SceneLoadState.LOADED
-                    || avatar == null || !avatar.isAlive() || scene.getEntityById(avatar.getId()) != avatar
+            if (!present(scene, player)
                     || !(player.getPosition().computeDistance(gate.getPosition()) <= 2.5)) continue;
             exitAt = now;
             success = previousCleared && boss.getGlobalAbilityValues().getOrDefault(SHIELDS, 0f) == 1f;
@@ -79,7 +104,13 @@ final class WanderingTideSpace {
 
     private EntityGadget spawn(Scene scene, int id) {
         if (!GameData.getGadgetDataMap().containsKey(id)) return null;
-        var gadget = new EntityGadget(scene, id, new Position(CENTER), new Position(),
+        var position = new Position(CENTER);
+        var rotation = new Position();
+        if (id == 73193006) {
+            position.setY(CENTER.getY() + CAMERA_HEIGHT);
+            rotation.set(90, 0, 0);
+        }
+        var gadget = new EntityGadget(scene, id, position, rotation,
                 null, 0, 0, false);
         gadget.setOwner(owner);
         gadget.initAbilities();
@@ -118,6 +149,10 @@ final class WanderingTideSpace {
                 scene.removeEntity(gadget, VisionType.VisionType_VISION_REMOVE);
         }
         gadgets.clear();
+        for (var player : scene.getPlayers()) {
+            if (present(scene, player) && onField(player.getPosition()))
+                WanderingTide.move(player, RETURN);
+        }
         owner = null;
         gate = null;
     }

@@ -2,6 +2,7 @@ package emu.grasscutter.game.world;
 
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.ability.actions.ActionSetAnimatorTrigger;
+import emu.grasscutter.game.entity.EntityClientGadget;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
@@ -48,6 +49,8 @@ final class WanderingTideObjectives {
     private int nextSpawn;
     private int flowerDyingAt;
     private int deaths;
+    private int defenseStart;
+    private boolean beaconBroken;
     private boolean lifeCleared, deathCleared, timeCleared, timeFailed;
     private static final String HOURGLASS = "_MONSTER_METATRON_S01_HOURGLASS_STAGE_";
     static final String MISSED_WAVES = "_MONSTER_METATRON_S01_HOURGLASS_FAILED_COUNT_";
@@ -60,9 +63,16 @@ final class WanderingTideObjectives {
         if (active == null || active.island != island) return false;
         return switch (active) {
             case LIFE -> !lifeCleared;
-            case DEATH -> !deathCleared;
+            case DEATH -> !deathCleared && (beaconBroken || beaconAtLimit());
             case EON -> !timeCleared;
         };
+    }
+
+    private boolean beaconAtLimit() {
+        if (objective == null || active != Realm.DEATH) return false;
+        float max = objective.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        return max > 0 && objective.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP)
+                <= Math.max(1f, max * .01f);
     }
 
     void reset(Scene scene) {
@@ -104,8 +114,10 @@ final class WanderingTideObjectives {
             var values = objective.getGlobalAbilityValues();
             if (active == Realm.LIFE && wave == 1 && values.getOrDefault(FLOWER_STAGE, 0f) == 2f)
                 lifeCleared = true;
-            if (active == Realm.DEATH && values.getOrDefault(CHARGE, 0f) >= 99.5f)
-                deathCleared = true;
+            if (active == Realm.DEATH) {
+                if (values.getOrDefault(CHARGE, 0f) >= 99.5f) deathCleared = true;
+                else if (beaconAtLimit()) beaconBroken = true;
+            }
             if (active == Realm.EON && !timeFailed && wave == 3 && values.getOrDefault(HOURGLASS, -1f) == 6f)
                 timeCleared = true;
         }
@@ -125,6 +137,7 @@ final class WanderingTideObjectives {
             if (active == Realm.DEATH) scene.broadcastPacket(new PacketDungeonShowReminderNotify(220384021));
             if (active == Realm.EON) scene.broadcastPacket(new PacketDungeonShowReminderNotify(220384022));
             nextSpawn = now;
+            defenseStart = now;
         }
         if (active == null || objective == null) return;
         if (!objective.isAlive() || scene.getEntityById(objective.getId()) != objective) {
@@ -173,6 +186,10 @@ final class WanderingTideObjectives {
                 }
             }
             case DEATH -> {
+                if (beaconBroken || deathCleared) {
+                    removeChildren(scene);
+                    return;
+                }
                 // The missing SpawnMonsters Lua callback supplies targets for the charge bar.
                 // Cap concurrent attackers and replace defeated ones in batches.
                 // Count each actual defeat once. A despawn or cleanup gives no credit.
@@ -182,11 +199,13 @@ final class WanderingTideObjectives {
                     else if (scene.getEntityById(enemy.getId()) == enemy) continue;
                     it.remove();
                 }
-                float charge = Math.min(100f, 5.8f * deaths);
+                // Weekly ReviveBuff gains two points per second in addition
+                // to Underling03's 5.8 on defeat. Never add client echoes twice.
+                float charge = Math.min(100f, 2f * ((now - defenseStart) / 1000) + 5.8f * deaths);
                 float reported = objective.getGlobalAbilityValues().getOrDefault(CHARGE, 0f);
                 if (charge > reported) signal(objective, CHARGE, charge);
                 if (Math.max(reported, charge) >= 99.5f) {
-                    if (!deathCleared) ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
+                    ActionSetAnimatorTrigger.trigger(boss, "DivineLawsBreak");
                     deathCleared = true;
                     removeChildren(scene);
                     return;
@@ -252,6 +271,7 @@ final class WanderingTideObjectives {
         active = null;
         wave = 0;
         deaths = 0;
+        beaconBroken = false;
     }
 
     private static final class Creation extends EntityMonster {
@@ -301,6 +321,27 @@ final class WanderingTideObjectives {
                     null, realm.camp, 0, false);
             setOwner(boss);
             if (realm != Realm.EON) setLimbo(.01f);
+        }
+
+        @Override
+        public void damage(float amount, int killerId, ElementType element,
+                PropChangeReason reason, ChangHpReason hpReason) {
+            if (getGadgetId() == 42917018) {
+                // The allied beacon accepts only its own wave and Death area attacks.
+                var source = getScene().getEntityById(killerId);
+                if (!(getOwner() instanceof EntityMonster boss)) return;
+                boolean attacker = source instanceof EntityMonster add && add.getEntityTypeId() == 29170401
+                        && add.getOwnerEntityId() == boss.getId();
+                boolean area = source instanceof EntityClientGadget projectile
+                        && projectile.getGadgetId() == 42917033 && projectile.getOwnerEntityId() == boss.getId()
+                        || source instanceof EntityGadget hazard && hazard.getGadgetId() == 42917033
+                        && hazard.getOwner() == boss;
+                if ((!attacker && !area) || !(amount > 0) || !Float.isFinite(amount)) return;
+                // The level-90 attackers report 28.5k ATK against a 40k beacon.
+                // Budget a volley instead of letting two hits end the phase.
+                amount = Math.min(amount, .04f * getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
+            }
+            super.damage(amount, killerId, element, reason, hpReason);
         }
     }
 }
