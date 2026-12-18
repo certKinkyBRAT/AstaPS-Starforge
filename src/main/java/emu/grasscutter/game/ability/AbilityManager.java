@@ -1950,7 +1950,7 @@ public final class AbilityManager extends BasePlayerManager {
         }
 
         entity.getGlobalAbilityValues().put(key, value);
-        if (player.getScene().getId() == 20412) {
+        if (key.startsWith("_MONSTER_METATRON_S01_AVATARTRANS_") && player.getScene().getId() == 20412) {
             if (entity instanceof EntityAvatar) {
                 emu.grasscutter.game.world.WanderingTide.onRiftPosition(player, entity, key, value);
             } else if ("_MONSTER_METATRON_S01_AVATARTRANS_STATE_".equals(key)
