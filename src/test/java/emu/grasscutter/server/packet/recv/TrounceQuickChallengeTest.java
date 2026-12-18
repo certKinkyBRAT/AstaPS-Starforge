@@ -32,8 +32,10 @@ import emu.grasscutter.server.game.GameSession;
 import emu.grasscutter.server.packet.send.PacketGetDailyDungeonEntryInfoRsp;
 import emu.grasscutter.utils.JsonUtils;
 import java.io.ByteArrayOutputStream;
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.parallel.ResourceLock;
@@ -138,11 +140,12 @@ final class TrounceQuickChallengeTest {
             assertFalse(quickAvailable(player, sceneId));
             multiplayer.setBoolean(world, false);
 
-            var handbook = new HandlerGetDailyDungeonEntryInfoReq(() -> 0L);
+            var elapsed = new AtomicLong();
+            var handbook = new HandlerGetDailyDungeonEntryInfoReq(elapsed::get);
             var handbookRequest =
                     GetDailyDungeonEntryInfoReq.newBuilder().setSceneId(sceneId).build().toByteArray();
             handbook.handle(session, header, handbookRequest);
-            var initialHandbook = replies.getLast();
+            assertEquals(PacketOpcodes.GetDailyDungeonEntryInfoRsp, replies.getLast().getOpcode());
 
             quick.handle(session, header, request.toByteArray());
             var response = _DungeonQuickOpenRsp.parseFrom(replies.getLast().getData());
@@ -162,12 +165,13 @@ final class TrounceQuickChallengeTest {
             assertEquals(3, menu.getDungeonEntryListCount());
             assertEquals(recommended, menu.getRecommendDungeonId());
 
-            handbook.handle(session, header, handbookRequest);
-            assertEquals(initialHandbook.getOpcode(), replies.getLast().getOpcode());
-            assertArrayEquals(initialHandbook.getData(), replies.getLast().getData());
             int replyCount = replies.size();
-            handbook.handle(session, header, handbookRequest);
-            assertEquals(replyCount, replies.size(), "unchanged Handbook polling still stays quiet");
+            for (int poll = 0; poll < 3; poll++) {
+                elapsed.addAndGet(Duration.ofSeconds(6).toNanos());
+                handbook.handle(session, header, handbookRequest);
+                assertEquals(replyCount, replies.size(), "a poll must not reset the weekly picker");
+                assertEquals(configId, session.getTrounceQuickChallengeEntryId());
+            }
 
             start.handle(
                     session,

@@ -433,6 +433,10 @@ public final class AbilityManager extends BasePlayerManager {
 
     /** Process a client invoke and return whether the original entry may be forwarded. */
     public boolean processAbilityInvoke(AbilityInvokeEntry invoke) throws Exception {
+        if (invoke.getArgumentType() == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_MIXIN_WIDGET_MP_SUPPORT
+                && player.getScene().getId() == 20412) {
+            emu.grasscutter.game.world.WanderingTide.widget(player, invoke);
+        }
         if (invoke.getArgumentType()
                 == AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_CHANGE_NYX_VALUE) {
             NyxHelper.handleChangeNyxValue(this.player, invoke);
@@ -1201,6 +1205,20 @@ public final class AbilityManager extends BasePlayerManager {
         if (ability != null) syncYoimiyaConstellations(ability, head.getInstancedAbilityId());
     }
 
+    static AbilityModifier resolveMetatronModifier(
+            AbilityData ability, AbilityMetaModifierChange change) {
+        var modifier = ability.modifierAt(change.getModifierLocalId());
+        // The 7.3 client attaches RandomAtk_Track at slot 19. The resource dump
+        // labels that slot Invincible. Only the tracking child carries this parent hash.
+        if ("Monster_Metatron_S01_StageControl".equals(ability.abilityName)
+                && change.getModifierLocalId() == 19
+                && change.getAttachedInstancedModifier().getAttachNameHash()
+                        == emu.grasscutter.utils.Utils.abilityHash("UNIQUE_Monster_Metatron_S01_RandomAtk")) {
+            return ability.modifiers.get("Monster_Metatron_S01_RandomAtk_Track");
+        }
+        return modifier;
+    }
+
     private void handleModifierChange(AbilityInvokeEntry invoke) throws Exception {
 
         var modChange = AbilityMetaModifierChange.parseFrom(invoke.getAbilityData());
@@ -1291,6 +1309,17 @@ public final class AbilityManager extends BasePlayerManager {
                 resolvedParentName = GameData.getAbilityHashes().get(parentAbStr.getHash());
             }
 
+            // 7.3 reports the Seal finisher on each party member at slot 7.
+            // Building the parent on each avatar replays its camera, not the impact.
+            if (sceneId == 20412 && "Monster_Metatron_S01_Seal".equals(resolvedParentName)
+                    && modChange.getModifierLocalId() == 7 && entity instanceof EntityAvatar avatar
+                    && head.getTargetId() == modChange.getApplyEntityId()
+                    && scene.getEntityById(head.getTargetId()) instanceof EntityMonster boss
+                    && boss.isWeeklyMetatron()) {
+                emu.grasscutter.game.world.WanderingTide.onSealImpact(player, avatar, boss);
+                return;
+            }
+
             if (resolvedParentName != null) {
                 instancedAbilityData = GameData.getAbilityData(resolvedParentName);
                 fromParentName = true;
@@ -1332,6 +1361,14 @@ public final class AbilityManager extends BasePlayerManager {
                                 parentAbilityName);
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
                         entity, "modifier add: no ability data for parent " + parentAbilityName);
+                return;
+            }
+
+            // Check before new Ability runs the objective's onAdded actions.
+            if (entity instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                    && instancedAbilityData.abilityName != null
+                    && emu.grasscutter.game.world.WanderingTide.OBJECTIVE_ABILITIES
+                            .contains(instancedAbilityData.abilityName)) {
                 return;
             }
 
@@ -1400,7 +1437,9 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                 }
             }
-            var modifierData = instancedAbilityData.modifierAt(modifierLocalId);
+            var modifierData = entity instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                    ? resolveMetatronModifier(instancedAbilityData, modChange)
+                    : instancedAbilityData.modifierAt(modifierLocalId);
             if (modifierData == null) {
                 emu.grasscutter.game.world.BossTraceHelper.dropped(
                         entity,
@@ -1911,6 +1950,14 @@ public final class AbilityManager extends BasePlayerManager {
         }
 
         entity.getGlobalAbilityValues().put(key, value);
+        if (key.startsWith("_MONSTER_METATRON_S01_AVATARTRANS_") && player.getScene().getId() == 20412) {
+            if (entity instanceof EntityAvatar) {
+                emu.grasscutter.game.world.WanderingTide.onRiftPosition(player, entity, key, value);
+            } else if ("_MONSTER_METATRON_S01_AVATARTRANS_STATE_".equals(key)
+                    && entity == player.getTeamManager().getEntity() && previous != value) {
+                emu.grasscutter.game.world.WanderingTide.onRealmTransfer(player, value);
+            }
+        }
         entity.onAbilityValueUpdate();
         SkirkCunningBridge.onGlobalValueChanged(entity, key, previous, value);
         if (ShogunTransformation.STAGE.equals(key)) {
@@ -2019,6 +2066,14 @@ public final class AbilityManager extends BasePlayerManager {
         DiveAbilityHelper.addDiveInstancedAbilities(player, avatar);
         emu.grasscutter.game.icecreature.IceCreatureAbilities.addInstances(player, avatar);
         player.getBuffManager().getJinrenFlight().addInstances(avatar);
+        if (player.getScene() != null && player.getScene().getId() == 20412) {
+            for (String name : emu.grasscutter.game.world.WanderingTide.RUSHES) {
+                addAbilityByHash(avatar, Utils.abilityHash(name));
+            }
+            if (emu.grasscutter.game.world.WanderingTide.inSpace(player.getScene())) {
+                addAbilityByHash(avatar, Utils.abilityHash(emu.grasscutter.game.world.WanderingTide.SPACE_AVATAR));
+            }
+        }
     }
 
     private void invokeAction(

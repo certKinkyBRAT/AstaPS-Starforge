@@ -4,6 +4,8 @@ import emu.grasscutter.game.ability.EscoffierSkillCookHelper;
 import emu.grasscutter.game.ability.IneffaRelayHelper;
 import emu.grasscutter.game.ability.VentiSkillObjHelper;
 import emu.grasscutter.game.entity.*;
+import emu.grasscutter.game.world.WanderingTideProjectile;
+import emu.grasscutter.game.world.WanderingTide;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.EvtCreateGadgetNotifyOuterClass.EvtCreateGadgetNotify;
 import emu.grasscutter.server.game.GameSession;
@@ -27,6 +29,8 @@ public class HandlerEvtCreateGadgetNotify extends PacketHandler {
 
         EntityClientGadget gadget =
                 switch (gadgetId) {
+                    case 73193011, 42917025, 42917026 ->
+                            WanderingTideProjectile.create(scene, session.getPlayer(), notify);
                     case EntitySolarIsotomaClientGadget.GADGET_ID ->
                             new EntitySolarIsotomaClientGadget(
                                     session.getPlayer().getScene(), session.getPlayer(), notify);
@@ -36,6 +40,7 @@ public class HandlerEvtCreateGadgetNotify extends PacketHandler {
                                     session.getPlayer().getScene(), session.getPlayer(), notify);
                 };
 
+        if (WanderingTide.discardLocalTimeMolt(gadget)) return;
         session.getPlayer().getScene().onPlayerCreateGadget(gadget);
         IneffaRelayHelper.onClientRelayCreated(session.getPlayer(), gadget);
         // Venti Stormeye / WindBlade: drop leftover server shells once the real client one exists.

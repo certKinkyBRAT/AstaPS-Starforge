@@ -18,6 +18,20 @@ public final class ActionLoseHP extends AbilityActionHandler {
             GameEntity target) {
         var owner = ability.getOwner();
 
+        // The encounter resolves the weekly strike at camera exit. A client
+        // replay must never claim the character switched in after that hit.
+        if (owner instanceof EntityMonster caster && caster.isWeeklyMetatron()
+                && target instanceof EntityAvatar
+                && "Monster_Metatron_S01_DivineLaws".equals(ability.getData().abilityName)
+                && action.amountByTargetMaxHPRatio.get(ability) == 1f)
+            return true;
+
+        // The weekly final shield is settled exactly once by the four-realm controller.
+        if (target instanceof EntityMonster boss && boss.isWeeklyMetatron()
+                && "Monster_Metatron_S01_StageControl".equals(ability.getData().abilityName)
+                && Math.abs(action.amountByTargetMaxHPRatio.get(ability) - .4f) < .0001f)
+            return true;
+
         if (owner instanceof EntityClientGadget ownerGadget) {
             owner = ownerGadget.getScene().getEntityById(ownerGadget.getOwnerEntityId());
 

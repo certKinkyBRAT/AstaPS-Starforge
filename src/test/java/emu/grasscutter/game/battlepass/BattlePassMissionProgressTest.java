@@ -131,16 +131,48 @@ class BattlePassMissionProgressTest {
     }
 
     @Test
+    void twelveNewAbyssStarsCanBeClaimedAgainWithoutAddingWeeklyPoints() throws Exception {
+        int id = 40413;
+        define(id, "TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE", 12, "", "SCHEDULE");
+        define(40414, "TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE", 6, "", "SCHEDULE");
+        var mission = pass.loadMissionById(id);
+        // A save from before the fix already received the first payout.
+        mission.setStatus(MISSION_STATUS_POINT_TAKEN);
+        mission.setProgress(12);
+        pass.setPlayer(player);
+        assertEquals(MISSION_STATUS_UNFINISHED, mission.getStatus());
+        assertEquals(0, mission.getProgress());
+        assertTrue(claim(id).isEmpty());
+        assertEquals(0, pass.getPoint());
+
+        system.triggerMission(player, TRIGGER_TOWER_STARS_NUM, 0, 11);
+        assertTrue(claim(id).isEmpty());
+        pass.setPlayer(player);
+        pass.resetWeeklyProgress();
+        assertEquals(11, mission.getProgress());
+        system.triggerMission(player, TRIGGER_TOWER_STARS_NUM, 0, 1);
+        assertEquals(List.of(id), claim(id, id));
+        assertEquals(0, mission.getProgress());
+        assertEquals(MISSION_STATUS_UNFINISHED, mission.getStatus());
+        assertTrue(claim(id).isEmpty());
+        system.triggerMission(player, TRIGGER_TOWER_STARS_NUM, 0, 12);
+        assertEquals(List.of(id), claim(id));
+        assertEquals(2 * mission.getData().getAddPoint(), pass.getPoint());
+        assertEquals(0, pass.getCyclePoints());
+        assertFalse(pass.loadMissionById(40414).getData().repeatsAfterClaim());
+    }
+
+    @Test
     void onlySelectedClaimsResetAndOrdinaryWeekliesStayClaimedThroughLogin() throws Exception {
         define(73003, "TRIGGER_MONSTER_DIE", 10, "", true);
         define(73008, "TRIGGER_FINISH_DUNGEON", 10, "", true);
         define(73009, "TRIGGER_FINISH_BLOSSOM_PROGRESS", 15, "", true);
         define(73020, "TRIGGER_WEEKLY_BOSS_KILL", 3, "", true);
         define(40012, "TRIGGER_ROLE_COMBAT_FINISH_ROUND", 1, "8", "SCHEDULE");
-        define(40013, "TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE", 12, "", "SCHEDULE");
+        define(40413, "TRIGGER_TOWER_STARS_NUM_CROSS_BP_SCHEDULE", 12, "", "SCHEDULE");
         define(73006, "TRIGGER_CONSUME_RESIN", 1200, "", true);
         define(40011, "TRIGGER_GACHA_NUM", 50, "", "SCHEDULE");
-        var repeatable = List.of(73003, 73008, 73009, 73020, 40012, 40013);
+        var repeatable = List.of(73003, 73008, 73009, 73020, 40012, 40413);
         var batch = new ArrayList<>(repeatable);
         batch.addAll(List.of(73006, 40011));
         for (int id : batch) {
@@ -171,7 +203,7 @@ class BattlePassMissionProgressTest {
         assertTrue(claim(ids).isEmpty());
         system.triggerMission(player, TRIGGER_TOWER_STARS_NUM, 0, 6);
         pass.resetWeeklyProgress();
-        assertEquals(6, pass.loadMissionById(40013).getProgress());
+        assertEquals(6, pass.loadMissionById(40413).getProgress());
         assertEquals(MISSION_STATUS_POINT_TAKEN, pass.loadMissionById(40011).getStatus());
         system.triggerMission(player, TRIGGER_COST_MATERIAL, 106, 1200);
         assertEquals(List.of(73006), claim(73006));

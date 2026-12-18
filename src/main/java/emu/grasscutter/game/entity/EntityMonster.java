@@ -45,6 +45,7 @@ import emu.grasscutter.server.packet.send.PacketAbilityInvocationsNotify;
 import emu.grasscutter.net.proto.CombatInvokeEntryOuterClass.CombatInvokeEntry;
 import emu.grasscutter.net.proto.CombatTypeArgumentOuterClass.CombatTypeArgument;
 import emu.grasscutter.net.proto.ForwardTypeOuterClass.ForwardType;
+import emu.grasscutter.net.proto.EvtSetAttackTargetInfoOuterClass.EvtSetAttackTargetInfo;
 import emu.grasscutter.server.packet.send.PacketCombatInvocationsNotify;
 import emu.grasscutter.server.packet.send.PacketEntityFightPropUpdateNotify;
 import emu.grasscutter.server.packet.send.PacketLifeStateChangeNotify;
@@ -80,6 +81,46 @@ public class EntityMonster extends GameEntity {
     private boolean moonwitherShadeAlertSent;
 
     private boolean apepIntroSent;
+    private int metatronTarget;
+    private WanderingTideEntrance metatronEntrance;
+    @Getter @Setter private boolean tideSpace;
+
+    public WanderingTideEntrance metatronEntrance() {
+        if (metatronEntrance == null) metatronEntrance = new WanderingTideEntrance();
+        return metatronEntrance;
+    }
+
+    public boolean isWeeklyMetatron() {
+        return getGroupId() == 220412001 && getConfigId() == 1001
+                && getMonsterId() == 29170103 && getScene().getId() == 20412;
+    }
+
+    private EntityAvatar metatronPrey() {
+        var host = getScene().getHost();
+        if (host == null || host.getScene() != getScene()) return null;
+        var avatar = host.getTeamManager().getCurrentAvatarEntity();
+        return avatar != null && avatar.isAlive()
+                && avatar.getPosition().computeDistance(getPosition()) <= 40f ? avatar : null;
+    }
+
+    private void startMetatronCombat() {
+        if (!isWeeklyMetatron() || !isAlive() || metatronEntrance().pending(this)) return;
+        var scene = getScene();
+        var avatar = metatronPrey();
+        if (avatar == null || scene.getHost().getSceneLoadState() != Player.SceneLoadState.LOADED
+                || scene.getEntityById(avatar.getId()) != avatar) return;
+        // Let co-op AI handle changes of aggro after the initial alert.
+        if (metatronTarget == avatar.getId() || (metatronTarget != 0 && scene.getPlayerCount() > 1))
+            return;
+        if (metatronTarget == 0) scene.broadcastPacket(new PacketMonsterForceAlertNotify(getId()));
+        metatronTarget = avatar.getId();
+        var target = EvtSetAttackTargetInfo.newBuilder()
+                .setEntityId(getId()).setAttackTargetId(metatronTarget).build();
+        scene.broadcastPacket(new PacketCombatInvocationsNotify(CombatInvokeEntry.newBuilder()
+                .setArgumentType(CombatTypeArgument.CombatTypeArgument_COMBAT_SET_ATTACK_TARGET)
+                .setForwardType(ForwardType.ForwardType_FORWARD_TO_ALL)
+                .setCombatData(target.toByteString()).build()));
+    }
 
     private boolean isWeeklyApepOpening() {
         return getGroupId() == 220179001 && getConfigId() == 1028
@@ -618,6 +659,7 @@ public class EntityMonster extends GameEntity {
         var mark = aurousBlaze;
         if (mark != null) mark.tick(this, getScene().getSceneTime());
         startFalseMoonCombat();
+        startMetatronCombat();
         alertMoonwitherShade();
         alertApepOnApproach();
         if (isFalseMoonDoctor()) refreshFalseMoonTarget(sceneTime);
@@ -935,7 +977,9 @@ public class EntityMonster extends GameEntity {
                                 == emu.grasscutter.game.dungeons.enums.DungeonType.DUNGEON_BOSS;
         // All spawn paths have resolved the level and applied its curve at this point.
         float multiplier = 1f;
-        if ((overworld || weeklyBoss) && data.getType() == MonsterType.MONSTER_BOSS) {
+        // The six beacon attackers are tagged MONSTER_BOSS in 7.3.
+        boolean beaconAttacker = getScene().getId() == 20412 && data.getId() == 29170401;
+        if ((overworld || weeklyBoss) && !beaconAttacker && data.getType() == MonsterType.MONSTER_BOSS) {
             multiplier = WorldBossSpawnHelper.bossHpMultiplier(getWorld().getWorldLevel());
         } else if (overworld && dungeonManager == null && data.isRegularEnemy()) {
             multiplier = 5f;
@@ -965,7 +1009,8 @@ public class EntityMonster extends GameEntity {
         // These encounters initialize the debut or transformation controls on the first alert.
         boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
         boolean apepIntro = isWeeklyApepOpening();
-        boolean needsFirstAlert = isUnderwaterFontemer() || apepIntro || signoraIntro
+        boolean metatron = isWeeklyMetatron();
+        boolean needsFirstAlert = isUnderwaterFontemer() || apepIntro || signoraIntro || metatron
                 || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
                 || isFalseMoonDoctor()
@@ -974,6 +1019,8 @@ public class EntityMonster extends GameEntity {
         var aiInfo = SceneEntityAiInfo.newBuilder().setIsEnteredCombat(
                 !needsFirstAlert || !playerOnBattle.isEmpty());
         int apepTarget = apepAttackTarget();
+        var prey = metatron && !metatronEntrance().pending(this) ? metatronPrey() : null;
+        if (prey != null) aiInfo.putAiThreatMap(prey.getId(), 1);
         if (apepTarget != 0) aiInfo.putAiThreatMap(apepTarget, 1);
         // The weekly Doctor syncs his cooldowns even when the host has no attack target.
         // Seed the arena host only on spawn. The client handles later target changes.
@@ -1044,6 +1091,10 @@ public class EntityMonster extends GameEntity {
             monsterInfo.setPoseId(1);
         }
         if (apepTarget != 0) monsterInfo.setAttackTargetId(apepTarget);
+        if (metatron) {
+            monsterInfo.setInitPoseId(101).setPoseId(getPoseId() == 0 ? 101 : getPoseId());
+            if (prey != null) monsterInfo.setAttackTargetId(prey.getId());
+        }
         if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
             monsterInfo.setPoseId(301).setInitPoseId(301);
         }
@@ -1054,10 +1105,24 @@ public class EntityMonster extends GameEntity {
                 && target.isAlive()) {
             monsterInfo.setAttackTargetId(summonAttackTargetId);
         }
+        if (getMonsterId() == 29170401 && summonAttackTargetId != 0
+                && getScene().getEntityById(summonAttackTargetId) instanceof EntityGadget vessel
+                && vessel.isAlive() && vessel.getGadgetId() == 42917018
+                && vessel.getOwner() instanceof EntityMonster master && master.isWeeklyMetatron()
+                && master.getId() == ownerEntityId) {
+            monsterInfo.setAttackTargetId(summonAttackTargetId);
+        }
         summonTagMap.forEach((k, v) -> monsterInfo.putSummonTagMap(k, v == null ? 0 : 1));
 
         var names = MonsterNameResolver.resolve(data, this.metaMonster);
         monsterInfo.setTitleId(names.titleId()).setSpecialNameId(names.specialNameId());
+        if (metatron) {
+            // The shipped describe row still points at Ronova (253). The first
+            // new 7.3 title and special-name pair share lab 254. Keep an explicit
+            // two-line fallback for views using SceneEntityInfo.name.
+            monsterInfo.setTitleId(254).setSpecialNameId(2027001);
+            entityInfo.setName(WanderingTideEntrance.NAME + "\n" + WanderingTideEntrance.SUBTITLE);
+        }
         // The two scriptless 7.3 encounters need the named boss display on every appearance.
         if (getScene().getId() == 3) {
             if (getGroupId() == WorldBossSpawnHelper.WAVEBINDER_GROUP && getMonsterId() == 25134601) {
