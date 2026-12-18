@@ -1,0 +1,35 @@
+diff --git a/Repair-AstaPS-Remote.ps1 b/Repair-AstaPS-Remote.ps1
+index 66f11e4..adad998 100644
+--- a/Repair-AstaPS-Remote.ps1
++++ b/Repair-AstaPS-Remote.ps1
+@@ -1,2 +1,3 @@
++param([switch]$BeforeStart)
+ $ErrorActionPreference = 'Stop'
+
+@@ -41,4 +42,15 @@ try {
+     if ($neighbor.LinkLayerAddress -ne $routerMac) { throw 'The gateway does not match the configured AstaPS router.' }
+
++    . (Join-Path $PSScriptRoot 'AstaPS-Lan.ps1')
++    if ($BeforeStart) {
++        Set-AstaLanAddress $serverDir $lan
++        return
++    }
++    try {
++        Sync-AstaLanAddress $serverDir $lan $serverTask
++    } catch {
++        Write-RecoveryLog "Deferred LAN refresh: $($_.Exception.Message)"
++    }
++
+     $https = @(Get-ListenerOwner $mappings[0])
+     if (!$https.Count) {
+diff --git a/Start-AstaPS-Remote.ps1 b/Start-AstaPS-Remote.ps1
+index 855c68e..31e599d 100644
+--- a/Start-AstaPS-Remote.ps1
++++ b/Start-AstaPS-Remote.ps1
+@@ -22,4 +22,6 @@ if ($server) {
+ }
+
++# Reuse the recovery task's verified router check before Java reads its config.
++& (Join-Path $PSScriptRoot 'Repair-AstaPS-Remote.ps1') -BeforeStart
+ Push-Location -LiteralPath $serverDirectory
+ try {
