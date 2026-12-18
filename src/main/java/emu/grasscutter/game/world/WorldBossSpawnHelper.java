@@ -355,20 +355,29 @@ public final class WorldBossSpawnHelper {
                 && monsterId == KNUCKLE_DUCKLE_BATTLE_MONSTER;
     }
 
+    /** The three mask variants have their own poses and linked death mechanics. */
+    public static boolean isTowerKenki(EntityMonster monster) {
+        if (monster.getMonsterData() == null || monster.getEntityTypeId() != 25090101) return false;
+        var dungeon = monster.getScene().getDungeonManager();
+        return dungeon != null && dungeon.isTowerDungeon();
+    }
+
     public static boolean isMaguuClientPhantom(GameEntity entity, int gadgetId) {
         return entity instanceof EntityMonster monster
-                && isMaguuClientPhantom(
-                        monster.getScene().getId(),
-                        monster.getGroupId(),
-                        monster.getMonsterData().getId(),
-                        gadgetId);
+                && (isTowerKenki(monster) ? isMaguuPhantomGadget(gadgetId)
+                        : isMaguuClientPhantom(monster.getScene().getId(), monster.getGroupId(),
+                                monster.getMonsterData().getId(), gadgetId));
     }
 
     static boolean isMaguuClientPhantom(int sceneId, int groupId, int monsterId, int gadgetId) {
         return sceneId == OPEN_WORLD_SCENE_ID
                 && groupId == MAGUU_KENKI_GROUP
                 && monsterId == 25090101
-                && (gadgetId == 42509005 || (gadgetId >= 42509009 && gadgetId <= 42509015));
+                && isMaguuPhantomGadget(gadgetId);
+    }
+
+    private static boolean isMaguuPhantomGadget(int gadgetId) {
+        return gadgetId == 42509005 || (gadgetId >= 42509009 && gadgetId <= 42509015);
     }
 
     public static boolean isKnuckleStampingDevice(int monsterId) {
@@ -387,7 +396,9 @@ public final class WorldBossSpawnHelper {
     public static boolean isUnsupportedBossIntroModifier(
             EntityMonster monster, String modifierName) {
         return isUnsupportedBossIntroModifier(
-                monster.getScene().getId(), monster.getGroupId(), modifierName);
+                        monster.getScene().getId(), monster.getGroupId(), modifierName)
+                || (modifierName != null && MAGUU_INTRO_MODIFIERS.contains(modifierName)
+                        && isTowerKenki(monster));
     }
 
     public static boolean isUnsupportedBossIntroModifier(

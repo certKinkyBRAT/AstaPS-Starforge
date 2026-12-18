@@ -3,6 +3,16 @@ package emu.grasscutter.game.world;
 import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
+import emu.grasscutter.data.binout.AbilityData;
+import emu.grasscutter.data.binout.AbilityModifier;
+import emu.grasscutter.data.excels.dungeon.DungeonData;
+import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.game.ability.AbilityModifierController;
+import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.entity.EntityMonster;
+import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.data.excels.InvestigationMonsterData;
 import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.Test;
@@ -103,6 +113,94 @@ final class WorldBossEncounterTest {
         assertEquals(195.5f, original.getY());
         assertSame(original, WorldBossSpawnHelper.resolveOceanidGadgetPosition(
                 133102770, 769062, 70360001, original));
+    }
+
+    private int millis;
+
+    private EntityMonster boss(int id, int group, boolean tower) {
+        var world = TestWorld.create(new TestWorld.TestPlayer());
+        var scene = new TestWorld.TestScene(world, tower ? 34780 : 3,
+                tower ? SceneType.SCENE_DUNGEON : SceneType.SCENE_WORLD) {
+            @Override public void broadcastPacket(BasePacket packet) {}
+            @Override public int getSceneTime() { return millis; }
+        };
+        if (tower) {
+            var dungeon = new DungeonManager(scene, JsonUtils.decode("{id:3240}", DungeonData.class));
+            dungeon.setTowerDungeon(true);
+            scene.setDungeonManager(dungeon);
+        }
+        var data = JsonUtils.decode("{id:" + id + ",type:MONSTER_BOSS,hpBase:1000,affix:[]}", MonsterData.class);
+        var boss = new EntityMonster(scene, data, new Position(), new Position(), 115);
+        boss.setGroupId(group);
+        boss.setConfigId(tower ? 8001 : 378001);
+        return boss;
+    }
+
+    @Test
+    void soloKenkiUsesTheSamePhantomsAndIntroInBothArenas() {
+        var tower = boss(25090101, 234780008, true);
+        var spawn = tower.toProto().getMonster();
+        assertEquals(1, spawn.getPoseId());
+        assertEquals(234780008, spawn.getGroupId());
+        assertEquals(8001, spawn.getConfigId());
+        tower.setPoseId(201);
+        assertEquals(201, tower.toProto().getMonster().getPoseId());
+        for (var kenki : java.util.List.of(tower, boss(25090101, 133212378, false))) {
+            assertTrue(WorldBossSpawnHelper.isMaguuClientPhantom(kenki, 42509005));
+            assertTrue(WorldBossSpawnHelper.isMaguuClientPhantom(kenki, 42509010));
+            assertFalse(WorldBossSpawnHelper.isMaguuClientPhantom(kenki, 42509008));
+            int instance = 0;
+            for (String name : java.util.List.of("Samurai_Ningyo_SpecailAlertAction",
+                    "Monster_Samurai_Ningyo_OutOfBattle", "Monster_Samurai_Ningyo_01_AlertEndure",
+                    "Monster_Samurai_Ningyo_01_BeforBattleEndure", "Monster_Samurai_Ningyo_Alert")) {
+                var state = name.endsWith("_Alert") ? "LockHP" : "Invincible";
+                var ability = JsonUtils.decode("{modifiers:{" + name + ":{state:" + state + "}}}", AbilityData.class);
+                var data = ability.modifiers.get(name);
+                assertEquals(AbilityModifier.State.valueOf(state), data.state);
+                kenki.onAddAbilityModifier(data, null, name);
+                kenki.getInstancedModifiers().put(++instance, new AbilityModifierController(null, ability, data));
+                assertFalse(kenki.isModifierInvincible() || kenki.isLockHP());
+            }
+            kenki.refreshModifierInvincible();
+            kenki.refreshModifierLockHP();
+            kenki.damage(kenki.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP));
+            assertFalse(kenki.isAlive());
+            assertEquals(1, ((TestWorld.TestScene) kenki.getScene()).kills);
+        }
+        tower.getScene().getDungeonManager().setTowerDungeon(false);
+        for (var other : java.util.List.of(tower, boss(25090101, 133212377, false),
+                boss(25090103, 234780008, true), boss(25090201, 234780008, true))) {
+            assertFalse(WorldBossSpawnHelper.isMaguuClientPhantom(other, 42509010));
+            assertFalse(WorldBossSpawnHelper.isUnsupportedBossIntroModifier(other, "Monster_Samurai_Ningyo_Alert"));
+        }
+    }
+
+    @Test
+    void onlyStuckSoloTowerPhaseRecoversAfterTenSeconds() {
+        var kenki = boss(25090101, 234780008, true);
+        var variant = boss(25090301, 234780008, true);
+        var phase = JsonUtils.decode("{state:Limbo,properties:{Actor_HpThresholdRatio:0.7}}", AbilityModifier.class);
+        for (var enemy : java.util.List.of(kenki, variant)) {
+            millis = 0;
+            enemy.onAddAbilityModifier(phase);
+            float hp = enemy.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+            enemy.damage(hp * .5f);
+            enemy.damage(hp);
+            millis = 9999;
+            enemy.damage(hp);
+            assertTrue(enemy.isAlive());
+            millis++;
+            enemy.damage(hp);
+        }
+        assertFalse(kenki.isAlive());
+        assertTrue(variant.isAlive());
+        var shielded = boss(25090101, 234780008, true);
+        shielded.onAddAbilityModifier(phase);
+        shielded.setModifierInvincible(true);
+        shielded.damage(50000);
+        millis += 20000;
+        shielded.damage(50000);
+        assertTrue(shielded.isAlive());
     }
 
     @Test

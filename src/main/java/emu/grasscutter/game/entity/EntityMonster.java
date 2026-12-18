@@ -598,7 +598,14 @@ public class EntityMonster extends GameEntity {
             protectionSince = -1;
             return false;
         }
-        if (!LocalLegends.isLegend(getScene(), monsterData)) return false;
+        // Kenki's RemoveLimboForSure normally releases StateInitial after ten seconds.
+        // Only recover a missing phase transition, never a different shield or HP lock.
+        boolean kenkiPhase = isLimbo() && getLimboHpThreshold() == 0.7f
+                && !isModifierInvincible() && !isLockHP() && WorldBossSpawnHelper.isTowerKenki(this);
+        if (!kenkiPhase && !LocalLegends.isLegend(getScene(), monsterData)) {
+            protectionSince = -1;
+            return false;
+        }
         int now = getScene().getSceneTime();
         if (protectionSince < 0) protectionSince = now;
         return now - protectionSince >= (getMonsterId() == 25133801 ? 3000 : 10000);
@@ -1029,6 +1036,10 @@ public class EntityMonster extends GameEntity {
                         .setSummonedTag(this.summonedTag)
                         .setOwnerEntityId(this.ownerEntityId)
                         .setBornType(MonsterBornType.MonsterBornType_MONSTER_BORN_DEFAULT);
+        // Tower waves omit the solo boss's authored overworld start pose.
+        if (getPoseId() == 0 && WorldBossSpawnHelper.isTowerKenki(this)) {
+            monsterInfo.setPoseId(1);
+        }
         if (apepIntro && !apepIntroSent && playerOnBattle.isEmpty() && getPoseId() == 0) {
             monsterInfo.setPoseId(1);
         }
