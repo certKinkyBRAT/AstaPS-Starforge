@@ -1931,6 +1931,14 @@ public final class AbilityManager extends BasePlayerManager {
         }
 
         entity.getGlobalAbilityValues().put(key, value);
+        if (player.getScene().getId() == 20412) {
+            if (entity instanceof EntityAvatar) {
+                emu.grasscutter.game.world.WanderingTide.onRiftPosition(player, entity, key, value);
+            } else if ("_MONSTER_METATRON_S01_AVATARTRANS_STATE_".equals(key)
+                    && entity == player.getTeamManager().getEntity() && previous != value) {
+                emu.grasscutter.game.world.WanderingTide.onRealmTransfer(player, value);
+            }
+        }
         entity.onAbilityValueUpdate();
         SkirkCunningBridge.onGlobalValueChanged(entity, key, previous, value);
         if (ShogunTransformation.STAGE.equals(key)) {

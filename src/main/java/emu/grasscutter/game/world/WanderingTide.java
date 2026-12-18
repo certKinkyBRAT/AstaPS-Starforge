@@ -33,6 +33,45 @@ public final class WanderingTide {
         return -1;
     }
 
+    // DivineLaws_SetPos sends this to the team just before the boss blinks.
+    // The client does not always have AvatarHandler to follow it to the island.
+    public static void onRealmTransfer(Player player, float state) {
+        if (!(state >= 1 && state <= 5 && state == (int) state)) return;
+        var scene = player.getScene();
+        var avatar = player.getTeamManager().getCurrentAvatarEntity();
+        if (player.getSceneLoadState() != Player.SceneLoadState.LOADED
+                || avatar == null || !avatar.isAlive() || scene.getEntityById(avatar.getId()) != avatar
+                || !(scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss)
+                || !boss.isWeeklyMetatron() || !boss.isAlive()) return;
+        int target = state == 5 ? 0 : (int) state;
+        int source = arena(player.getPosition());
+        if (source == target) return;
+        if (target != 0) {
+            if (source < 0 || boss.getGlobalAbilityValues()
+                    .getOrDefault("_MONSTER_METATRON_S01_LAWS_STATE_", 0f) != state) return;
+        } else if (source < 0 && !inRipSpace(player.getPosition())) return;
+        move(player, ARRIVALS[target]);
+    }
+
+    private static boolean inRipSpace(Position pos) {
+        return pos.computeDistance(new Position(4000f, -.55f, -12519.3f)) < 150;
+    }
+
+    // While the destination streams, the client reports the boss below ground
+    // (-15.86, -31.09, -35.25 in Life). Never commit a fall through a realm's
+    // platform to the scene. Player falls and real combat deaths are unchanged.
+    public static Position realmLanding(EntityMonster boss, Position reported) {
+        if (reported.getY() < -5 && boss.isWeeklyMetatron() && boss.isAlive()) {
+            for (int i = 1; i < ARRIVALS.length; i++) {
+                var island = ARRIVALS[i];
+                if (Math.hypot(reported.getX() - island.getX(), reported.getZ() - island.getZ()) < 100) {
+                    return new Position(reported.getX(), -.5f, reported.getZ());
+                }
+            }
+        }
+        return reported;
+    }
+
     void tick(Scene scene, int now) {
         if (!(scene.getEntityByConfigId(1001, 220412001) instanceof EntityMonster boss)
                 || !boss.isWeeklyMetatron() || !boss.isAlive()) return;
@@ -54,7 +93,8 @@ public final class WanderingTide {
             var avatar = player.getTeamManager().getCurrentAvatarEntity();
             if (player.getScene() == scene && player.getSceneLoadState() == Player.SceneLoadState.LOADED
                     && avatar != null && avatar.isAlive() && scene.getEntityById(avatar.getId()) == avatar
-                    && arena(player.getPosition()) == previous) {
+                    && (arena(player.getPosition()) == previous
+                            || (current == 0 && inRipSpace(player.getPosition())))) {
                 move(player, ARRIVALS[current]);
             }
         }
@@ -91,6 +131,31 @@ public final class WanderingTide {
         if (!isRift(source)) return;
         var destination = destination(player, (EntityClientGadget) source);
         if (destination != null) move(player, destination);
+    }
+
+    // 7.3 reports the same rush on the team and then the active avatar. Each
+    // axis is cleared before being set. Only act on the avatar's final Z report.
+    private static final String RIFT_POSITION = "_MONSTER_METATRON_S01_AVATARTRANS_POS0";
+
+    public static void onRiftPosition(Player player, GameEntity entity, String key, float z) {
+        if (!key.startsWith(RIFT_POSITION) || key.length() != RIFT_POSITION.length() + 4
+                || !key.endsWith("__2") || z == 0 || !Float.isFinite(z)
+                || entity != player.getTeamManager().getCurrentAvatarEntity()) return;
+        int corner = key.charAt(RIFT_POSITION.length()) - '1';
+        if (corner < 0 || corner > 3) return;
+        String prefix = key.substring(0, key.length() - 1);
+        var values = entity.getGlobalAbilityValues();
+        var reported = new Position(values.getOrDefault(prefix + "0", Float.NaN),
+                values.getOrDefault(prefix + "1", Float.NaN), z);
+        for (var candidate : player.getScene().getEntities().values()) {
+            if (!(candidate instanceof EntityClientGadget from)
+                    || from.getGadgetId() != 42917006 + corner) continue;
+            var exit = destination(player, from);
+            if (exit != null && exit.computeDistance(reported) <= 1.5) {
+                move(player, exit);
+                return;
+            }
+        }
     }
 
     // Void01..04 form a rotated square. Use the next live corner, stopping 2.5 m

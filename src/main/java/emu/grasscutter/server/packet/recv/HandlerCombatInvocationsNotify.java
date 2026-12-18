@@ -244,10 +244,20 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                             }
                         }
 
+                        var position = new Position(motionInfo.getPos());
+                        if (entity instanceof EntityMonster boss && boss.isWeeklyMetatron()) {
+                            var landing = emu.grasscutter.game.world.WanderingTide.realmLanding(boss, position);
+                            if (landing != position) {
+                                position = landing;
+                                motionInfo = motionInfo.toBuilder().setPos(landing.toProto()).clearSpeed().build();
+                                moveInfo = moveInfo.toBuilder().setMotionInfo(motionInfo).build();
+                                entry = entry.toBuilder().setCombatData(moveInfo.toByteString()).build();
+                            }
+                        }
                         EntityMoveEvent event =
                                 new EntityMoveEvent(
                                         entity,
-                                        new Position(motionInfo.getPos()),
+                                        position,
                                         new Position(motionInfo.getRot()),
                                         motionState);
                         event.call();

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.excels.monster.MonsterData;
+import emu.grasscutter.game.ability.AbilityManager;
 import emu.grasscutter.game.avatar.Avatar;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
@@ -13,6 +14,8 @@ import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.net.packet.BasePacket;
 import emu.grasscutter.net.packet.PacketOpcodes;
 import emu.grasscutter.net.proto.AbilityInvokeEntryOuterClass.AbilityInvokeEntry;
+import emu.grasscutter.net.proto.AbilityInvokeArgumentOuterClass.AbilityInvokeArgument;
+import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.AbilityMixinWidgetMpSupportOuterClass.AbilityMixinWidgetMpSupport;
 import emu.grasscutter.net.proto.EvtCreateGadgetNotifyOuterClass.EvtCreateGadgetNotify;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
@@ -76,6 +79,95 @@ class WanderingTideTest {
             assertEquals(PacketOpcodes.SceneEntityAppearNotify, player.sent.getLast().getOpcode());
             assertNull(WanderingTide.destination(player, from));
         }
+    }
+
+    @Test
+    void liveAvatarRushOnRotatedSquare() throws Exception {
+        var manager = new AbilityManager(player);
+        var ability = new emu.grasscutter.data.binout.AbilityData();
+        ability.abilityName = "Monster_Metatron_S01_Void01_AvatarTransmit";
+        avatar.getInstancedAbilities().add(new emu.grasscutter.game.ability.Ability(ability, avatar, player));
+        player.getPosition().set(38.401108f, 1292, -15148.221f);
+        rifts[0].getPosition().set(37.63f, 1292.7f, -15148.66f);
+        rifts[1].getPosition().set(49.72f, 1292.7f, -15105.32f);
+        float[] coordinates = {49.04169f, 1292, -15107.722f};
+        for (int axis = 0; axis < 3; axis++) {
+            String key = "_MONSTER_METATRON_S01_AVATARTRANS_POS01__" + axis;
+            for (float value : new float[] {0, coordinates[axis]}) {
+                assertTrue(player.sent.isEmpty());
+                var scalar = AbilityScalarValueEntry.newBuilder().setFloatValue(value);
+                scalar.getKeyBuilder().setStr(key);
+                manager.processAbilityInvoke(AbilityInvokeEntry.newBuilder()
+                        .setEntityId(avatar.getId())
+                        .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                        .setAbilityData(scalar.build().toByteString()).build());
+            }
+        }
+        assertEquals(1, player.sent.size());
+        assertEquals(PacketOpcodes.SceneEntityAppearNotify, player.sent.getFirst().getOpcode());
+        assertEquals(coordinates[0], player.getPosition().getX(), .03);
+        assertEquals(coordinates[2], player.getPosition().getZ(), .03);
+    }
+
+    @Test
+    void teamTransferFollowsBossSignalThroughAllFourRealmsAndBack() throws Exception {
+        var manager = new AbilityManager(player);
+        var team = new emu.grasscutter.game.entity.EntityTeam(player);
+        player.getTeamManager().setEntity(team);
+        scene.getPlayers().add(player);
+        player.getPosition().set(39.338f, 1292, -15120.763f);
+        var arrivals = new Position[] {
+            new Position(-702.2f, -.5f, -12514.06f),
+            new Position(1795.54f, -.5f, -10028.08f),
+            new Position(-722.5f, -.5f, -10009.3f),
+            new Position(1793.26f, .5f, -12528.18f),
+            new Position(35.55f, 1292.5f, -15121.56f)
+        };
+        for (int i = 1; i <= 5; i++) {
+            if (i < 5) report(manager, boss.getId(), "_MONSTER_METATRON_S01_LAWS_STATE_", i);
+            report(manager, team.getId(), "_MONSTER_METATRON_S01_AVATARTRANS_STATE_", i);
+            assertEquals(0, player.getPosition().computeDistance(arrivals[i-1]), .01);
+            assertSame(boss, scene.getEntityById(boss.getId()));
+        }
+    }
+
+    private static void report(AbilityManager manager, int entity, String key, float value)
+            throws Exception {
+        var scalar = AbilityScalarValueEntry.newBuilder().setFloatValue(value);
+        scalar.getKeyBuilder().setStr(key);
+        manager.processAbilityInvoke(AbilityInvokeEntry.newBuilder().setEntityId(entity)
+                .setArgumentType(AbilityInvokeArgument.AbilityInvokeArgument_ABILITY_META_GLOBAL_FLOAT_VALUE)
+                .setAbilityData(scalar.build().toByteString()).build());
+    }
+
+    @Test
+    void lifeBlinkDoesNotKillBossAsPlatformLoads() {
+        for (float y : new float[] {-15.86f, -31.09f, -35.25f}) {
+            var pos = new Position(-701.2f, y, -12480.06f);
+            var landing = WanderingTide.realmLanding(boss, pos);
+            assertEquals(-.5f, landing.getY());
+            assertFalse(scene.belowSceneFloor(landing, 1282));
+        }
+        var outside = new Position(22, -35, -15121);
+        assertSame(outside, WanderingTide.realmLanding(boss, outside));
+        boss.setGroupId(0);
+        var pos = new Position(-701.2f, -35.25f, -12480.06f);
+        assertSame(pos, WanderingTide.realmLanding(boss, pos));
+    }
+
+    @Test
+    void rejectsStaleOrMismatchedRiftCoordinates() {
+        player.getPosition().set(rifts[0].getPosition());
+        var key = "_MONSTER_METATRON_S01_AVATARTRANS_POS01__";
+        var expected = WanderingTide.destination(player, rifts[0]);
+        WanderingTide.onRiftPosition(player, avatar, key + "2", expected.getZ());
+        avatar.getGlobalAbilityValues().put(key + "0", expected.getX());
+        avatar.getGlobalAbilityValues().put(key + "1", expected.getY());
+        WanderingTide.onRiftPosition(player, avatar, key + "2", expected.getZ() + 5);
+        WanderingTide.onRiftPosition(player, boss, key + "2", expected.getZ());
+        WanderingTide.onRiftPosition(player, avatar, key + "2", Float.NaN);
+        assertTrue(player.sent.isEmpty());
+        assertEquals(0, player.getPosition().computeDistance(rifts[0].getPosition()));
     }
 
     @Test
