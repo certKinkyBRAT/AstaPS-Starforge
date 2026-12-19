@@ -179,6 +179,7 @@ class BlossomNativeEncounterTest {
         "133403332, 332009, 2224.532, 439.98477, 4291.4043",
         "133408594, 594007, 4911.0386, 442.42346, 4577.9517",
         "133520341, 341009, 467.60345, 200.41765, 14317.314",
+        "133520342, 342009, 497.09613, 241.72168, 14382.724",
         "133601196, 196009, 2154.495, 200.35135, 9009.497",
         "133601254, 254009, 2120.4927, 300.57672, 9306.717",
         "133611488, 488009, 6011.5776, 200.94342, 10041.731",
@@ -198,9 +199,14 @@ class BlossomNativeEncounterTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"133403329, 329007, 4, 2", "133403330, 330007, 4, 2", "133408594, 594005, 2, 1"})
-    void fontaineWavesSpawnAboveTheOutcropWithoutOverlapping(
-            int groupId, int outcropId, int firstWave, int secondWave) throws Exception {
+    @CsvSource({
+        "133403329, 329007, 4, 2, 3",
+        "133403330, 330007, 4, 2, 3",
+        "133408594, 594005, 2, 1, 3",
+        "133520342, 342007, 5, 5, 4"
+    })
+    void wavesSpawnAboveTheOutcropWithoutOverlapping(
+            int groupId, int outcropId, int firstWave, int secondWave, int radius) throws Exception {
         ScriptLoader.init();
         var group = SceneGroup.of(groupId).load(3);
         var surface = group.gadgets.get(outcropId).pos;
@@ -211,7 +217,7 @@ class BlossomNativeEncounterTest {
                 var spawn = wave.get(i).pos;
                 assertEquals(1.2, spawn.getY() - surface.getY(), 0.001);
                 assertEquals(
-                        3,
+                        radius,
                         Math.hypot(spawn.getX() - surface.getX(), spawn.getZ() - surface.getZ()),
                         0.001);
                 for (int j = 0; j < i; j++) {
