@@ -40,25 +40,21 @@ public class ShopInfo {
         return clientGoodsId > 0 ? clientGoodsId : goodsId;
     }
 
-    /** The display rows have client-side defaults which are unrelated to our stock. */
-    public boolean isBulkExchange() {
-        if (buyLimit != 0 || goodsItem == null) return false;
-        int count = goodsItem.getCount();
-        if (count == 1) {
-            return (goodsItem.getId() == 107009 && clientGoodsId == 102004)
-                    || (goodsId >= 103140 && goodsId <= 103145 && clientGoodsId >= 203001
-                            && clientGoodsId <= 203006);
-        }
-        // The Gift Shop confirmation dialog can omit the quantity picker.
-        // Separate rows let a single purchase deliver five or ten of the same item.
-        int slot = goodsId - 103146;
-        return slot >= 0 && slot < 12 && clientGoodsId == 302001 + slot
-                && count == (slot < 6 ? 5 : 10);
+    /** Gift Shop uses six unused exchange slots. Saved stock IDs stay local to the shop. */
+    public boolean isFateExchange() {
+        return buyLimit == 0 && goodsItem != null && goodsItem.getCount() == 1
+                && goodsId >= 103140 && goodsId <= 103145
+                && clientGoodsId == 102610 + (goodsId - 103140);
     }
 
-    /** Limit the number of items delivered, including every unit in a pack. */
+    public boolean isBulkExchange() {
+        return isFateExchange()
+                || (buyLimit == 0 && goodsItem != null && goodsItem.getCount() == 1
+                        && goodsItem.getId() == 107009 && clientGoodsId == 102004);
+    }
+
     public int bulkOrderLimit() {
-        return 9_999 / goodsItem.getCount();
+        return 9_999;
     }
 
     public boolean isUnlimitedRefinementMaterial() {

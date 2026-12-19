@@ -6,9 +6,6 @@ import java.util.stream.Collectors;
 
 /** Builds client ShopGoods payloads from server ShopInfo. */
 public final class ShopGoodsBuilder {
-    /** Official shop uses disable_type when goods cannot be bought (sold out / locked). */
-    private static final int DISABLE_TYPE_SOLD_OUT = 1;
-
     private ShopGoodsBuilder() {}
 
     public static ShopGoods.Builder fromShopInfo(
@@ -20,18 +17,17 @@ public final class ShopGoodsBuilder {
         } else {
             bought = Math.max(0, bought);
         }
-        boolean soldOut = buyLimit > 0 && bought >= buyLimit;
         int singleLimit = buyLimit > 0 ? buyLimit - bought : 0;
         if (info.isUnlimitedRefinementMaterial() || info.isBulkExchange()) {
-            // Borrowed slots default to a single purchase. Explicitly allow
-            // a full material stack per transaction without imposing a stock limit.
             singleLimit = info.bulkOrderLimit();
             bought = 0;
+            // The gift panel needs a positive quantity range as well as a per-order
+            // limit. Advertise the range again after checkout. Stock stays unlimited.
+            if (info.isFateExchange()) buyLimit = singleLimit;
         }
+        // The client reads reason 1 as a Stella Fortuna cap, including on outfits.
+        // Stock exhaustion is already encoded by buyLimit, boughtNum and singleLimit.
         int disableType = info.getDisableType();
-        if (soldOut && disableType == 0) {
-            disableType = DISABLE_TYPE_SOLD_OUT;
-        }
 
         ShopGoods.Builder goods =
                 ShopGoods.newBuilder()

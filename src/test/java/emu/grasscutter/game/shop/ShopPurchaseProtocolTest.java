@@ -156,7 +156,7 @@ final class ShopPurchaseProtocolTest {
         int tested = 0;
         var prices = Map.of(113021, 5, 105006, 10, 105005, 15, 104319, 25, 104300, 100, 223, 3);
         var slots = new java.util.HashSet<Integer>();
-        var offers = new java.util.HashSet<String>();
+        var offers = new java.util.HashSet<Integer>();
         for (var shop : shops) {
             int type = shop.getShopId();
             if (type != 1001 && type != 902) continue;
@@ -172,14 +172,15 @@ final class ShopPurchaseProtocolTest {
                 int size = goods.getGoodsItem().getCount();
                 if (type == 902) {
                     assertTrue(slots.add(goods.getClientGoodsId()));
-                    assertTrue(offers.add(item + "/" + size));
-                    assertTrue(List.of(1, 5, 10).contains(size));
+                    assertTrue(offers.add(item));
+                    assertEquals(1, size);
+                    assertEquals(0, goods.getBuyLimit());
                     assertEquals(1, goods.getCostItemList().size());
                     assertEquals(224, goods.getCostItemList().getFirst().getId());
                     assertEquals(prices.get(item) * size, unit);
-                    if (item == 223 && size == 1) assertEquals(203006, goods.getClientGoodsId());
+                    assertEquals(102610 + goods.getGoodsId() - 103140, goods.getClientGoodsId());
                 }
-                int qty = type == 1001 ? 76 : size == 5 ? 1 : 3;
+                int qty = type == 1001 ? 76 : List.of(1, 2, 7, 13, 17, 37).get(offers.size() - 1);
                 var server = serverWith(goods);
                 server.getShopSystem().getShopData().put(type, List.of(goods));
                 var session = new RecordingSession(server);
@@ -195,7 +196,13 @@ final class ShopPurchaseProtocolTest {
                     var bag = player.getInventory();
                     assertTrue(bag.addItem(currency, qty * unit + 1));
                     var offer = ShopGoodsBuilder.fromShopInfo(goods, 1, 0).build();
-                    assertEquals(9999 / size, offer.getSingleLimit());
+                    assertEquals(9999, offer.getSingleLimit());
+                    assertEquals(type == 902 ? 9999 : 0, offer.getBuyLimit());
+                    if (type == 902) {
+                        var fields = readVarints(offer.toByteArray());
+                        assertEquals(9999, fields.get(4));
+                        assertEquals(9999, fields.get(14));
+                    }
                     assertEquals(size, offer.getGoodsItem().getCount());
                     assertEquals(unit, offer.getCostItemList(0).getCount());
                     assertEquals(0, offer.getBoughtNum());
@@ -222,8 +229,34 @@ final class ShopPurchaseProtocolTest {
                 }
             }
         }
-        assertEquals(18, offers.size());
-        assertEquals(19, tested);
+        assertEquals(prices.keySet(), offers);
+        assertEquals(7, tested);
+    }
+
+    @Test
+    void soldOutOutfitsKeepTheirPurchaseLimitWithoutTheStellaWarning() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
+            assertNotNull(stream);
+            var shops = JsonUtils.decode(new String(stream.readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
+            var outfits = java.util.Arrays.stream(shops).filter(x -> x.getShopId() == 1052)
+                    .findFirst().orElseThrow().getItems();
+            assertFalse(outfits.isEmpty());
+            for (var item : outfits) {
+                var available = ShopGoodsBuilder.fromShopInfo(item, 0, 0).build();
+                assertEquals(1, available.getSingleLimit());
+                assertEquals(0, available.getBoughtNum());
+                var owned = ShopGoodsBuilder.fromShopInfo(item, 1, 0).build();
+                assertEquals(1, owned.getBuyLimit());
+                assertEquals(1, owned.getBoughtNum());
+                assertEquals(0, owned.getSingleLimit());
+                assertFalse(readVarints(owned.toByteArray()).containsKey(275));
+                assertEquals(available.getCostItemListList(), owned.getCostItemListList());
+            }
+        }
+        var locked = stardustGoods();
+        locked.setDisableType(2);
+        assertEquals(2, ShopGoodsBuilder.fromShopInfo(locked, 30, 0).getDisableType());
     }
 
     private static ShopInfo stardustGoods() {

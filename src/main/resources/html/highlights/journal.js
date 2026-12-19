@@ -42,7 +42,7 @@ const entries = [
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
  ['gem','Shops & Battle Pass','3 Acquaint Fates for 1 Intertwined Fate',[
-  ['Gift Shop','offers singles and packs of 5 or 10 for all six items. Pay the same Acquaint Fate price per item.'],
+  ['Gift Shop','lists each item once. Check the cost of any quantity in Rewards.'],
   ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
   ['In Mondstadt,','General Goods stocks 78 unlimited ingredients. Sara offers three dishes and ten recipes. Wagner offers 27 weapon refinement materials.']
@@ -961,9 +961,24 @@ const sources=[
  ['Ley Lines','bloom',blossoms],
  ['Statue upgrades','book',statueUpgrades],
  ['Gift Shop','wish',()=>{
-  note('Choose a single item or a pack of 5 or 10. Prices below are the total cost in Acquaint Fates.');
+  note('Choose a quantity to see the total price in Acquaint Fates. Your balance and inventory space determine how many you can buy.');
   const offers=[['Intertwined Fate',3],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
-  rewardTable(['Item','×1','×5','×10'],offers.map(([name,price])=>[name,price,5*price,10*price]));
+  const controls=el('div',null,'gift-quantity'),slider=el('input'),amount=el('input');
+  slider.type='range';amount.type='number';amount.id='gift-count';
+  const label=el('label','Quantity');label.htmlFor=amount.id;
+  slider.setAttribute('aria-label','Gift quantity');
+  for(const input of [slider,amount]){input.min=1;input.max=9999;input.step=1;input.value=1}
+  controls.append(label,slider,amount);$('payout').append(controls);
+  rewardTable(['Item','Each','Total'],offers.map(([name,price])=>[name,price,price]));
+  const rows=$('payout').querySelectorAll('tbody tr');
+  function calculate(n){
+   slider.max=Math.max(100,n);slider.value=n;amount.value=n;
+   rows.forEach((row,i)=>row.cells[2].textContent=(n*offers[i][1]).toLocaleString('en-US'));
+  }
+  slider.oninput=()=>calculate(+slider.value);
+  amount.oninput=()=>{if(amount.value&&amount.validity.valid)calculate(+amount.value)};
+  amount.onchange=()=>calculate(Math.max(1,Math.min(9999,Math.floor(+amount.value))));
+  calculate(1);
   note('Earn Acquaint Fates from perfect Abyss rounds, Local Legends, Adventure Rank, the free Battle Pass and selected offerings. Fragile Resin costs 25 Masterless Starglitter in Starglitter Exchange.');
  }],
  ['First activations','book',()=>{
