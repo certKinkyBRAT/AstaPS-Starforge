@@ -195,6 +195,28 @@ class BlossomNativeEncounterTest {
     }
 
     @Test
+    void elynasWavesSpawnAboveTheMeasuredSurfaceWithoutOverlapping() throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(133403330).load(3);
+        var surface = group.gadgets.get(330007).pos;
+        for (int suite : List.of(2, 3)) {
+            var wave = group.getSuiteByIndex(suite).sceneMonsters;
+            assertEquals(suite == 2 ? 4 : 2, wave.size());
+            for (int i = 0; i < wave.size(); i++) {
+                var spawn = wave.get(i).pos;
+                assertEquals(1.2, spawn.getY() - surface.getY(), 0.001);
+                assertEquals(
+                        3,
+                        Math.hypot(spawn.getX() - surface.getX(), spawn.getZ() - surface.getZ()),
+                        0.001);
+                for (int j = 0; j < i; j++) {
+                    assertTrue(spawn.computeDistance(wave.get(j).pos) >= 4);
+                }
+            }
+        }
+    }
+
+    @Test
     void erinnyesSuccessorsUseTheSurfaceRouteForOutcropsRewardsAndWaves() throws Exception {
         ScriptLoader.init();
         var camps =
