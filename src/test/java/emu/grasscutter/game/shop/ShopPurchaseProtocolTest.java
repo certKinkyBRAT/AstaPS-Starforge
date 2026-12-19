@@ -153,27 +153,18 @@ final class ShopPurchaseProtocolTest {
             shops = JsonUtils.decode(new String(stream.readAllBytes(),
                     java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
         }
-        var giftRows = java.util.Arrays.stream(shops).filter(x -> x.getShopId() == 902)
-                .findFirst().orElseThrow().getItems();
-        var exchange = java.util.Arrays.stream(shops).filter(x -> x.getShopId() == 1001)
-                .findFirst().orElseThrow().getItems();
-        int originalSize = exchange.size();
-        ShopSystem.addFateExchanges(giftRows, exchange);
-        ShopSystem.addFateExchanges(giftRows, exchange);
-        assertEquals(originalSize + 6, exchange.size());
-        assertEquals(exchange.size(), exchange.stream().map(ShopInfo::getClientGoodsId).distinct().count());
         int tested = 0;
         var prices = Map.of(113021, 5, 105006, 10, 105005, 15, 104319, 25, 104300, 100, 223, 3);
         var slots = new java.util.HashSet<Integer>();
         var offers = new java.util.HashSet<Integer>();
-        var bulkOffers = new java.util.HashSet<Integer>();
         for (var shop : shops) {
             int type = shop.getShopId();
             if (type != 1001 && type != 902) continue;
             for (var goods : shop.getItems()) {
                 int item = goods.getGoodsItem().getId();
                 boolean fate = goods.isFateExchange();
-                if (type == 1001 && !fate) {
+                if (type == 1001) {
+                    assertFalse(fate, "Acquaint Fate offers belong only to Gift Shop");
                     assertNotEquals(104300, item);
                     if (item != 107009) continue;
                 }
@@ -182,16 +173,17 @@ final class ShopPurchaseProtocolTest {
                 int unit = goods.getCostItemList().getFirst().getCount();
                 int size = goods.getGoodsItem().getCount();
                 if (fate) {
-                    if (type == 1001) assertTrue(slots.add(goods.getClientGoodsId()));
-                    assertTrue((type == 1001 ? bulkOffers : offers).add(item));
+                    assertEquals(902, type);
+                    assertTrue(slots.add(goods.getClientGoodsId()));
+                    assertTrue(offers.add(item));
                     assertEquals(1, size);
                     assertEquals(0, goods.getBuyLimit());
                     assertEquals(1, goods.getCostItemList().size());
                     assertEquals(224, goods.getCostItemList().getFirst().getId());
                     assertEquals(prices.get(item) * size, unit);
-                    assertEquals(2, goods.getSecondarySheetId());
+                    assertEquals(0, goods.getSecondarySheetId());
                 }
-                int qty = !fate ? 76 : type == 902 ? 1 : List.of(2, 3, 7, 13, 17, 37).get(bulkOffers.size() - 1);
+                int qty = !fate ? 76 : List.of(2, 3, 7, 13, 17, 37).get(offers.size() - 1);
                 var server = serverWith(goods);
                 server.getShopSystem().getShopData().put(type, shop.getItems());
                 var session = new RecordingSession(server);
@@ -241,8 +233,7 @@ final class ShopPurchaseProtocolTest {
             }
         }
         assertEquals(prices.keySet(), offers);
-        assertEquals(prices.keySet(), bulkOffers);
-        assertEquals(13, tested);
+        assertEquals(7, tested);
     }
 
     @Test

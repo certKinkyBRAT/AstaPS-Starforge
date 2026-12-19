@@ -50,19 +50,6 @@ public class ShopSystem extends BaseGameSystem {
         return this.shopChestData.get(chestId);
     }
 
-    // The Gift Shop uses a fixed confirmation dialog. Publish the same offers in the
-    // exchange panel so its quantity picker submits a normal shop 1001 BuyGoodsReq.
-    static void addFateExchanges(List<ShopInfo> gifts, List<ShopInfo> exchange) {
-        if (gifts == null || exchange == null) return;
-        var occupied = new HashSet<Integer>();
-        for (ShopInfo good : exchange) occupied.add(good.getClientGoodsId());
-        for (ShopInfo gift : gifts) {
-            if (!gift.isFateExchange() || !occupied.add(gift.exchangeSlot())) continue;
-            gift.useExchangeSlot();
-            exchange.add(gift);
-        }
-    }
-
     private void loadShop() {
         getShopData().clear();
         try {
@@ -72,7 +59,6 @@ public class ShopSystem extends BaseGameSystem {
                     shopTable.getItems().forEach(ShopInfo::removeVirtualCosts);
                     getShopData().put(shopTable.getShopId(), shopTable.getItems());
                 }
-                addFateExchanges(shopData.get(902), shopData.get(1001));
                 Grasscutter.getLogger().debug("Shop data successfully loaded.");
             } else {
                 Grasscutter.getLogger().error("Unable to load shop data. Shop data size is 0.");

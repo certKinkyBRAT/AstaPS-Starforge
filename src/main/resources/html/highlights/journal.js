@@ -42,7 +42,7 @@ const entries = [
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
  ['gem','Shops & Battle Pass','3 Acquaint Fates for 1 Intertwined Fate',[
-  ['Gift Shop','offers single purchases. For bulk orders, open Paimon’s Bargains → Starglitter Exchange and select the Acquaint Fate price.'],
+  ['Gift Shop','has six Acquaint Fate offers. Check their unit prices and total costs in Rewards.'],
   ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
   ['In Mondstadt,','General Goods stocks 78 unlimited ingredients. Sara offers three dishes and ten recipes. Wagner offers 27 weapon refinement materials.']
@@ -961,7 +961,7 @@ const sources=[
  ['Ley Lines','bloom',blossoms],
  ['Statue upgrades','book',statueUpgrades],
  ['Gift Shop','wish',()=>{
-  note('For bulk purchases, open Paimon’s Bargains → Starglitter Exchange. Look for the blue Acquaint Fate price. Intertwined Fate also has a separate Starglitter offer. Use this calculator to check your total.');
+  note('Spend Acquaint Fates in Gift Shop. Choose a quantity here to calculate the total cost.');
   const offers=[['Intertwined Fate',3],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
   const controls=el('div',null,'gift-quantity'),slider=el('input'),amount=el('input');
   slider.type='range';amount.type='number';amount.id='gift-count';

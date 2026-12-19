@@ -40,25 +40,12 @@ public class ShopInfo {
         return clientGoodsId > 0 ? clientGoodsId : goodsId;
     }
 
-    // These client rows belong to the actual Starglitter sheet (1001, subtab 2).
-    // Keep the six server IDs and the Acquaint Fate costs from the Gift Shop.
-    private static final int[] EXCHANGE_SLOTS = {102067, 102070, 102071, 102072, 102007, 102008};
-
     public boolean isFateExchange() {
         return buyLimit == 0 && goodsItem != null && goodsItem.getCount() == 1
                 && goodsId >= 103140 && goodsId <= 103145
                 && costItemList != null && costItemList.size() == 1
                 && costItemList.getFirst().getId() == 224 && costItemList.getFirst().getCount() > 0
                 && scoin == 0 && hcoin == 0 && mcoin == 0;
-    }
-
-    int exchangeSlot() {
-        return EXCHANGE_SLOTS[goodsId - 103140];
-    }
-
-    void useExchangeSlot() {
-        clientGoodsId = exchangeSlot();
-        secondarySheetId = 2;
     }
 
     boolean isOutfit() {
