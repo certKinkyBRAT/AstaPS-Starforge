@@ -19,6 +19,8 @@ import emu.grasscutter.scripts.serializer.LuaSerializer;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.luaj.vm2.*;
 
 import java.util.List;
@@ -167,6 +169,96 @@ class BlossomNativeEncounterTest {
                             .toList());
             assertEquals(2, group.getSuiteByIndex(2).sceneMonsters.size());
             assertEquals(2, group.getSuiteByIndex(3).sceneMonsters.size());
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "133403314, 314009, 2423.7246, 441.2353, 4567.9688",
+        "133403330, 330009, 2446.9133, 517.2361, 4160.0283",
+        "133403332, 332009, 2224.532, 439.98477, 4291.4043",
+        "133408594, 594007, 4911.0386, 442.42346, 4577.9517",
+        "133501647, 647009, -1568.8213, 128.91356, 8652.413",
+        "133501648, 648009, -1539.6573, 145.79912, 8733.856",
+        "133501649, 649009, -1373.7057, 145.23715, 8607.158",
+        "133501735, 735009, -2097.2385, 346.88345, 8286.269",
+        "133501737, 737009, -2993.695, 200.94461, 8352.274",
+        "133501738, 738009, -3026.7905, 201.59047, 8500.604",
+        "133501739, 739009, -3026.5374, 200.86205, 8592.332",
+        "133504271, 271009, -1746.145, 132.40334, 7954.208",
+        "133504341, 341009, -1629.494, 143.61833, 7919.9478",
+        "133504368, 368009, -1583.0503, 165.44096, 7844.6265",
+        "133504637, 637009, -1049.5835, 199.99742, 9902.283",
+        "133504646, 646009, -927.7612, 199.8934, 9940.983",
+        "133504647, 647009, -842.71155, 199.95786, 9981.117",
+        "133508422, 422009, -770.6754, 199.00482, 9465.05",
+        "133508424, 424009, -1506.7621, 205.09041, 9955.457",
+        "133508425, 425009, -1423.7832, 202.59695, 9902.272",
+        "133520341, 341009, 467.60345, 200.41765, 14317.314",
+        "133520342, 342009, 497.09613, 241.72168, 14382.724",
+        "133520344, 344009, 739.4749, 263.71387, 14795.912",
+        "133601196, 196009, 2154.495, 200.35135, 9009.497",
+        "133601254, 254009, 2120.4927, 300.57672, 9306.717",
+        "133611488, 488009, 6011.5776, 200.94342, 10041.731",
+        "133611489, 489004, 5932.9785, 200.17151, 9953.706",
+        "133611492, 492009, 5707.723, 201.69708, 10057.04",
+        "133611493, 493009, 5690.7554, 201.65761, 10125.652"
+    })
+    void outcropsAndRewardUseTheMeasuredSurfacePosition(
+            int groupId, int rewardId, float x, float y, float z) throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(groupId).load(3);
+        var surface = new Position(x, y, z);
+        for (int configId : List.of(rewardId - 2, rewardId - 1, rewardId)) {
+            assertEquals(0, group.gadgets.get(configId).pos.computeDistance(surface), 0.0001);
+        }
+        assertTrue(group.gadgets.get(rewardId).is_blossom_chest);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+        "133403329, 329007, 4, 2, 3",
+        "133403330, 330007, 4, 2, 3",
+        "133408594, 594005, 2, 1, 3",
+        "133501647, 647007, 5, 2, 4",
+        "133501648, 648007, 2, 3, 3",
+        "133501649, 649007, 4, 2, 3",
+        "133501735, 735007, 3, 4, 3",
+        "133501737, 737007, 5, 5, 4",
+        "133501738, 738007, 1, 1, 3",
+        "133501739, 739007, 6, 5, 5",
+        "133504271, 271007, 4, 5, 4",
+        "133504341, 341007, 4, 2, 3",
+        "133504368, 368007, 5, 2, 4",
+        "133504637, 637007, 5, 5, 4",
+        "133504646, 646007, 5, 5, 4",
+        "133504647, 647007, 3, 3, 3",
+        "133508422, 422007, 3, 5, 4",
+        "133508424, 424007, 3, 4, 3",
+        "133508425, 425007, 1, 0, 3",
+        "133520342, 342007, 5, 5, 4",
+        "133520344, 344007, 4, 4, 3"
+    })
+    void wavesSpawnAboveTheOutcropWithoutOverlapping(
+            int groupId, int outcropId, int firstWave, int secondWave, int radius) throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(groupId).load(3);
+        var surface = group.gadgets.get(outcropId).pos;
+        assertEquals(secondWave == 0 ? 2 : 3, group.suites.size());
+        for (int suite = 2; suite <= group.suites.size(); suite++) {
+            var wave = group.getSuiteByIndex(suite).sceneMonsters;
+            assertEquals(suite == 2 ? firstWave : secondWave, wave.size());
+            for (int i = 0; i < wave.size(); i++) {
+                var spawn = wave.get(i).pos;
+                assertEquals(1.2, spawn.getY() - surface.getY(), 0.001);
+                assertEquals(
+                        radius,
+                        Math.hypot(spawn.getX() - surface.getX(), spawn.getZ() - surface.getZ()),
+                        0.001);
+                for (int j = 0; j < i; j++) {
+                    assertTrue(spawn.computeDistance(wave.get(j).pos) >= 4);
+                }
+            }
         }
     }
 
