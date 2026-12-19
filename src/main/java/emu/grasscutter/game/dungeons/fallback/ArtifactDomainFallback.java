@@ -19,7 +19,8 @@ final class ArtifactDomainFallback {
 
     static boolean supports(DungeonData dungeon) {
         return dungeon.getSubType() == DungeonSubType.DUNGEON_SUB_RELIQUARY
-                && (dungeon.getSceneId() >= 40780 && dungeon.getSceneId() <= 40799
+                && (isMoltenIronFortress(dungeon.getSceneId())
+                        || dungeon.getSceneId() >= 40780 && dungeon.getSceneId() <= 40799
                         || DomainDungeonHelper.isWintersBreach(dungeon.getSceneId())
                         || DomainDungeonHelper.usesRemappedArtifactArena(dungeon));
     }
@@ -49,6 +50,10 @@ final class ArtifactDomainFallback {
     }
 
     static Position rewardPosition(int arenaId) {
+        if (isMoltenIronFortress(arenaId)) {
+            // The four tiers share City of Gold's platform and exit coordinates.
+            return new Position(0.070f, 8.670f, -46.816f);
+        }
         if (DomainDungeonHelper.isWintersBreach(arenaId)) {
             // On the approach to the tree, 14 m in front of quit point 1 (499.81, 71.30, 441.80).
             return new Position(500, 69.849f, 455.80f);
@@ -80,9 +85,14 @@ final class ArtifactDomainFallback {
     }
 
     static int rewardStatueId(int arenaId) {
+        if (isMoltenIronFortress(arenaId)) return FIRE_REWARD_STATUE_GADGET_ID;
         if (DomainDungeonHelper.isWintersBreach(arenaId)) return ICE_REWARD_STATUE_GADGET_ID;
         return arenaId == 40506 || isSanctumArena(arenaId)
                 ? FIRE_REWARD_STATUE_GADGET_ID : REWARD_STATUE_GADGET_ID;
+    }
+
+    private static boolean isMoltenIronFortress(int arenaId) {
+        return arenaId >= 40664 && arenaId <= 40667;
     }
 
     private static boolean isSanctumArena(int arenaId) {

@@ -8,18 +8,24 @@ import emu.grasscutter.data.binout.ScenePointEntry;
 import emu.grasscutter.data.common.PointData;
 import emu.grasscutter.data.excels.GadgetData;
 import emu.grasscutter.data.excels.dungeon.DungeonData;
+import emu.grasscutter.data.excels.dungeon.DungeonPassConfigData;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.game.dungeons.DomainDungeonHelper;
 import emu.grasscutter.game.dungeons.DungeonManager;
+import emu.grasscutter.game.dungeons.DungeonSystem;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.gadget.GadgetRewardStatue;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.systems.TestPlayers;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.TestWorld;
+import emu.grasscutter.game.world.World;
 import emu.grasscutter.scripts.ScriptLoader;
+import emu.grasscutter.server.game.GameServer;
+import emu.grasscutter.server.scheduler.ServerTaskScheduler;
 import emu.grasscutter.utils.JsonUtils;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
@@ -94,19 +100,36 @@ final class ArtifactDomainFallbackTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"40795,5021,70340012,72.208,443.705,3", "40799,5025,70340014,52.744,445.922,1"})
-    void aMissingNatlanGroupProvidesTheStartKeyAndActivatesTheReward(
-            int sceneId, int dungeonId, int treeId, float exitY, float exitZ, int monsterCount) {
+    @CsvSource({
+        "40795,5021,70340012,72.208,443.705,3",
+        "40799,5025,70340014,52.744,445.922,1",
+        "40664,5064,70340012,11.709,-57.137,12",
+        "40665,5065,70340012,11.709,-57.137,9",
+        "40666,5066,70340012,11.709,-57.137,7",
+        "40667,5067,70340012,11.709,-57.137,4"
+    })
+    void aMissingGroupProvidesTheStartKeyAndActivatesTheReward(
+            int sceneId, int dungeonId, int treeId, float exitY, float exitZ, int monsterCount) throws Exception {
         int combatGroupId = (200000 + sceneId) * 1000 + 1;
         int rewardGroupId = combatGroupId + 3;
         int keyConfigId = 9001;
-        int monsterId = dungeonId == 5025 ? 26290101 : 24010101;
+        boolean fortress = sceneId >= 40664 && sceneId <= 40667;
+        int monsterId = switch (dungeonId) {
+            case 5064, 5065 -> 21010101;
+            case 5066 -> 21010201;
+            case 5067 -> 21020201;
+            case 5025 -> 26290101;
+            default -> 24010101;
+        };
         var dungeonData = new DungeonData() {
             @Override public int getId() { return dungeonId; }
             @Override public int getSceneId() { return sceneId; }
             @Override public DungeonSubType getSubType() { return DungeonSubType.DUNGEON_SUB_RELIQUARY; }
-            @Override public Position getStartPosition() { return new Position(500, 50.113f, 510); }
+            @Override public Position getStartPosition() {
+                return fortress ? new Position(0, 9.027f, 28.392f) : new Position(500, 50.113f, 510);
+            }
             @Override public int getShowLevel() { return 90; }
+            @Override public int getPassCond() { return 51; }
             @Override public int[] getPreviewMonsterList() { return new int[] {monsterId}; }
         };
         var gadgets = GameData.getGadgetDataMap();
@@ -122,20 +145,38 @@ final class ArtifactDomainFallbackTest {
         var exit = JsonUtils.decode("{id:1,$type:'DungeonQuitPoint',pos:{x:500,y:%s,z:%s}}"
                 .formatted(exitY, exitZ), PointData.class);
         var oldExit = points.put(exitKey, new ScenePointEntry(sceneId, exit));
-        var world = TestWorld.create(new TestWorld.TestPlayer());
+        var server = TestPlayers.server();
+        var scheduler = new ServerTaskScheduler();
+        var field = GameServer.class.getDeclaredField("scheduler");
+        field.setAccessible(true);
+        field.set(server, scheduler);
+        var system = GameServer.class.getDeclaredField("dungeonSystem");
+        system.setAccessible(true);
+        system.set(server, new DungeonSystem(server));
+        var world = new World(new TestPlayers.TestPlayer(server, 3));
         var scene = new TestWorld.TestScene(world, sceneId, SceneType.SCENE_DUNGEON);
+        var rules = GameData.getDungeonPassConfigDataMap();
+        var oldRule = rules.put(51, JsonUtils.decode("""
+                {id:51,conds:[{condType:'DUNGEON_COND_FINISH_CHALLENGE',param:[1,0,0]}]}
+                """, DungeonPassConfigData.class));
         scene.setDungeonManager(new DungeonManager(scene, dungeonData));
         try {
+            assertTrue(ArtifactDomainFallback.supports(dungeonData));
             int[] wave = java.util.stream.IntStream.range(1001, 1001 + monsterCount).toArray();
             assertTrue(ArtifactDomainFallback.prepare(
                     scene, dungeonData, combatGroupId, rewardGroupId, keyConfigId, 7, new int[][] {wave}));
             var key = assertInstanceOf(EntityGadget.class, scene.getEntityByConfigId(keyConfigId, combatGroupId));
             var tree = assertInstanceOf(EntityGadget.class, scene.getEntityByConfigId(4001, rewardGroupId));
             assertTrue(assertInstanceOf(GadgetWorktop.class, key.getContent()).getWorktopOptions().contains(7));
-            assertEquals(500, key.getPosition().getX());
-            assertEquals(500, key.getPosition().getZ());
-            assertEquals(exitY - (sceneId == 40795 ? 2.35f : 3.1f), tree.getPosition().getY(), 0.001f);
-            assertEquals(exitZ + (sceneId == 40795 ? 14.65f : 10), tree.getPosition().getZ(), 0.001f);
+            assertEquals(fortress ? 0 : 500, key.getPosition().getX());
+            assertEquals(fortress ? 0 : 500, key.getPosition().getZ());
+            if (fortress) {
+                assertEquals(8.670f, tree.getPosition().getY(), 0.001f);
+                assertEquals(-46.816f, tree.getPosition().getZ(), 0.001f);
+            } else {
+                assertEquals(exitY - (sceneId == 40795 ? 2.35f : 3.1f), tree.getPosition().getY(), 0.001f);
+                assertEquals(exitZ + (sceneId == 40795 ? 14.65f : 10), tree.getPosition().getZ(), 0.001f);
+            }
             assertNull(scene.getEntityByConfigId(4002, rewardGroupId));
             assertFalse(tree.isInteractEnabled());
             assertTrue(MissingDomainFallbackManager.handleSelectWorktopOption(scene, key, 7));
@@ -150,12 +191,17 @@ final class ArtifactDomainFallbackTest {
             for (int configId : wave) {
                 scene.getChallenge().onMonsterDeath(
                         assertInstanceOf(EntityMonster.class, scene.getEntityByConfigId(configId, combatGroupId)));
+                scheduler.runTasks();
+                scheduler.runTasks();
             }
             assertTrue(scene.getChallenge().isSuccess());
+            assertTrue(scene.getDungeonManager().isFinishedSuccessfully());
             assertTrue(tree.isInteractEnabled());
             assertEquals(401, tree.getState());
             assertInstanceOf(GadgetRewardStatue.class, tree.getContent());
         } finally {
+            if (oldRule == null) rules.remove(51);
+            else rules.put(51, oldRule);
             if (oldKey == null) gadgets.remove(70360010);
             else gadgets.put(70360010, oldKey);
             if (oldTree == null) gadgets.remove(treeId);
