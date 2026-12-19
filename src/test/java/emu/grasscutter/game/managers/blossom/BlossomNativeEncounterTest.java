@@ -19,6 +19,8 @@ import emu.grasscutter.scripts.serializer.LuaSerializer;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.luaj.vm2.*;
 
 import java.util.List;
@@ -170,15 +172,20 @@ class BlossomNativeEncounterTest {
         }
     }
 
-    @Test
-    void pillarOfEmblaOutcropsAndRewardUseTheMeasuredSurfacePosition() throws Exception {
+    @ParameterizedTest
+    @CsvSource({
+        "133611492, 492009, 5707.723, 201.69708, 10057.04",
+        "133611493, 493009, 5690.7554, 201.65761, 10125.652"
+    })
+    void pillarOfEmblaOutcropsAndRewardUseTheMeasuredSurfacePosition(
+            int groupId, int rewardId, float x, float y, float z) throws Exception {
         ScriptLoader.init();
-        var group = SceneGroup.of(133611492).load(3);
-        var surface = new Position(5707.723f, 201.69708f, 10057.04f);
-        for (int configId : List.of(492007, 492008, 492009)) {
+        var group = SceneGroup.of(groupId).load(3);
+        var surface = new Position(x, y, z);
+        for (int configId : List.of(rewardId - 2, rewardId - 1, rewardId)) {
             assertEquals(0, group.gadgets.get(configId).pos.computeDistance(surface), 0.0001);
         }
-        assertTrue(group.gadgets.get(492009).is_blossom_chest);
+        assertTrue(group.gadgets.get(rewardId).is_blossom_chest);
     }
 
     @Test
