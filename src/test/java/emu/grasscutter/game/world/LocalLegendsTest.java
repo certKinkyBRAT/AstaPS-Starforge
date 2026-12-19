@@ -38,19 +38,21 @@ class LocalLegendsTest {
     }
 
     @Test
-    void fateRollIsOnePercentAndCannotRepeat() {
+    void fateRollHasExclusiveQuantityBandsAndCannotRepeat() {
+        int[] counts = new int[4];
         for(int roll=0;roll<100;roll++) {
             int value=roll;
             var rng=new Random() {
                 @Override public int nextInt(int bound) { assertEquals(100,bound); return value; }
             };
             var mob=new EntityMonster(scene,monster(28022601),new Position(),new Position(),36);
-            assertFalse(mob.rollLegendFate(rng));
+            assertEquals(0, mob.rollLegendFate(rng));
             mob.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP,0);
             mob.checkIfDead();
-            assertEquals(roll==0,mob.rollLegendFate(rng));
-            assertFalse(mob.rollLegendFate(rng));
+            counts[mob.rollLegendFate(rng)]++;
+            assertEquals(0, mob.rollLegendFate(rng));
         }
+        assertArrayEquals(new int[]{79, 15, 5, 1}, counts);
     }
 
     @Test

@@ -34,10 +34,12 @@ class OverworldEnemyHpTest {
         var data = monster("type:MONSTER_ORDINARY");
         for (int city=1; city<=8; city++) {
             var mob = spawn(scene,data);
+            assertEquals(1, mob.getEnemyMaterialRolls());
             var tier = emu.grasscutter.game.reward.BlossomTier.forCity(city);
             mob.applyBlossom(tier);
             mob.applyBlossom(tier);
             assertEquals(2 + (city - 1) / 2, mob.getBlossomEnemyRolls());
+            assertEquals(3, mob.getEnemyMaterialRolls());
             mob.recalcStats();
             assertEquals(1 + new int[]{15,15,20,20,40,40,60,60}[city-1],mob.getLevel());
             assertEquals(40f * new int[]{10,10,12,12,15,15,15,15}[city-1],

@@ -4,7 +4,6 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.CombineData;
-import emu.grasscutter.game.inventory.ArtifactBonusMaterials;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
@@ -176,11 +175,9 @@ public class CombineManger extends BaseGameSystem {
             }
 
             var rewards = rollStrongboxes(possibleDrops, count, ThreadLocalRandom.current());
-            var bonuses = rewards.subList(count, rewards.size());
             // Spending three artifacts frees room for each result even when the bag is full.
             var tab = inventory.getInventoryTab(ItemType.ITEM_RELIQUARY);
-            if (tab.getSize() - input.size() + count > tab.getMaxCapacity()
-                    || !inventory.canAcceptMaterials(bonuses)) {
+            if (tab.getSize() - input.size() + count > tab.getMaxCapacity()) {
                 player.sendPacket(new PacketReliquaryDecomposeRsp(Retcode.RET_ITEM_EXCEED_LIMIT));
                 return;
             }
@@ -195,24 +192,20 @@ public class CombineManger extends BaseGameSystem {
                 player.sendPacket(new PacketReliquaryDecomposeRsp(Retcode.RET_ITEM_EXCEED_LIMIT));
                 return;
             }
-            if (!bonuses.isEmpty()) {
-                player.sendPacket(new PacketItemAddHintNotify(bonuses, ActionReason.Combine));
-            }
             player.sendPacket(new PacketReliquaryDecomposeRsp(
-                    rewards.subList(0, count).stream().map(GameItem::getGuid).toList()));
+                    rewards.stream().map(GameItem::getGuid).toList()));
         }
     }
 
-    /** The Strongbox response takes only artifact GUIDs. Stacked materials follow the artifacts. */
+    /** Each set of three inputs produces only one artifact. */
     static List<GameItem> rollStrongboxes(
             List<Integer> possibleDrops, int count, RandomGenerator random) {
-        List<GameItem> rewards = new ArrayList<>(count + 2);
+        List<GameItem> rewards = new ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             var artifact = new GameItem(possibleDrops.get(random.nextInt(possibleDrops.size())));
             artifact.rollDomainStartingStats();
             rewards.add(artifact);
         }
-        ArtifactBonusMaterials.reroll(rewards, count, random);
         return rewards;
     }
 }

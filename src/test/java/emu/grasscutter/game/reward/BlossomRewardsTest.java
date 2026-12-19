@@ -92,6 +92,8 @@ class BlossomRewardsTest {
         var rng = new Random(391);
         for(int city=1; city<=8; city+=2) {
             int factor = new int[]{5,7,10,14}[city/2];
+            int low = new int[]{25,50,51,80}[city/2];
+            int high = new int[]{25,50,90,140}[city/2];
             int[] hits = new int[4];
             int both=0;
             for(int trial=0;trial<5000;trial++){
@@ -103,17 +105,45 @@ class BlossomRewardsTest {
                     var got=result.get(row[0]);
                     if(got!=null) {
                         hits[index]++;
-                        assertTrue(got>=row[1]*factor/4 && got<=row[2]*factor/4);
+                        if (row[0] == 201) assertTrue(got >= low && got <= high);
+                        else assertTrue(got>=row[1]*factor/4 && got<=row[2]*factor/4);
                     }
                     index++;
                 }
             }
-            int primo = 20 + (city / 2) * 5;
+            int primo = city == 7 ? 85 : 75;
+            int revelation = new int[]{50,60,75,85}[city/2];
             assertEquals(primo * 50, hits[0], 150);
-            assertEquals((primo + 5) * 50, hits[1], 150);
-            assertEquals((primo + 10) * 50, hits[2], 150);
-            assertEquals((primo + 10) * 50, hits[3], 150);
-            assertEquals((primo + 10) * (primo + 10) / 2, both, 120);
+            for (int k = 1; k <= 3; k++) assertEquals(revelation * 50, hits[k], 150);
+            assertEquals(revelation * revelation / 2, both, 150);
+        }
+    }
+
+    @Test
+    void exactChancesAndBothRangeEndpointsAcrossWorldLevels() throws IOException {
+        var config = rewards();
+        for (int city = 1; city <= 8; city++) {
+            int tier = (city - 1) / 2;
+            for (int wl : new int[]{0, 1, 2, 3, 9}) {
+                for (int i = 0; i < 100; i++) {
+                    int roll = i;
+                    var rng = new Random() {
+                        @Override public int nextInt(int bound) { assertEquals(100, bound); return roll; }
+                        @Override public int nextInt(int origin, int bound) {
+                            return roll % 2 == 0 ? origin : bound - 1;
+                        }
+                    };
+                    var wealth = config.rollBlossom("wealth", wl, 1, rng, city);
+                    int[] amounts = i % 2 == 0 ? new int[]{25,50,51,80} : new int[]{25,50,90,140};
+                    assertEquals(i < (tier == 3 ? 85 : 75) ? amounts[tier] : 0, wealth.getOrDefault(201,0));
+                    var books = config.rollBlossom("revelation", wl, 1, rng, city);
+                    boolean hit = i < new int[]{50,60,75,85}[tier];
+                    assertEquals(hit, books.containsKey(101003));
+                    assertEquals(hit, books.containsKey(104002));
+                    assertEquals(hit && wl >= 4, books.containsKey(104003));
+                    assertEquals(wl <= 1 && i < 30 + tier * 5, books.containsKey(104001));
+                }
+            }
         }
     }
 

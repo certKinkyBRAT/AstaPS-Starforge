@@ -75,11 +75,14 @@ public class EntityMonster extends GameEntity {
     private boolean legendFateRolled;
 
     /** Called from the same defeat path and recipient selection as normal monster drops. */
-    public synchronized boolean rollLegendFate(java.util.random.RandomGenerator random) {
+    public synchronized int rollLegendFate(java.util.random.RandomGenerator random) {
         if (legendFateRolled || isAlive() || isQuestEncounter()
-                || !LocalLegends.isLegend(getScene(), monsterData)) return false;
+                || !LocalLegends.isLegend(getScene(), monsterData)) return 0;
         legendFateRolled = true;
-        return random.nextInt(100) == 0;
+        int roll = random.nextInt(100);
+        if (roll < 15) return 1;
+        if (roll < 20) return 2;
+        return roll == 20 ? 3 : 0;
     }
 
     private static boolean combatDomain(Scene scene) {
@@ -101,6 +104,10 @@ public class EntityMonster extends GameEntity {
                     case DUNGEON_SUB_TALENT, DUNGEON_SUB_WEAPON, DUNGEON_SUB_RELIQUARY -> true;
                     default -> false;
                 };
+    }
+
+    public int getEnemyMaterialRolls() {
+        return blossomHp == 0 ? 1 : 3;
     }
 
     public void applyBlossom(emu.grasscutter.game.reward.BlossomTier tier) {

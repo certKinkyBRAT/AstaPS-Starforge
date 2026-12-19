@@ -574,7 +574,7 @@ public class GachaSystem extends BaseGameSystem {
     }
 
     static boolean rollExcessStella(java.util.random.RandomGenerator random) {
-        return random.nextInt(100) < 15;
+        return random.nextInt(100) < 30;
     }
 
     static void grantWishItem(

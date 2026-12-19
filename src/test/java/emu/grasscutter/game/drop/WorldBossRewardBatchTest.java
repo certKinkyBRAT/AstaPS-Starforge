@@ -16,6 +16,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 class WorldBossRewardBatchTest {
     @Test
+    void weeklyAndOverworldMaterialChecksAreIndependentOfGemChecks() {
+        for (int i = 0; i < 100; i++) {
+            int roll = i;
+            var random = new java.util.Random() {
+                @Override public int nextInt(int bound) { assertEquals(100, bound); return roll; }
+                @Override public int nextInt(int origin, int bound) { return bound - 1; }
+            };
+            assertEquals(i < 75 ? 2 : 0, BossRewardPayout.materialCount(-1, true, random));
+            assertEquals(i < 25 ? 3 : 0, BossRewardPayout.materialCount(9, false, random));
+        }
+    }
+
+    @Test
     void baptistPaysEveryWorldLevelWhenItsRewardTablesAreMissing() {
         int[] materialsAndCurrencies = {
             101, 102, 105, 202, 105003, 113045, 104111, 104112, 104121, 104122, 104141, 104142,

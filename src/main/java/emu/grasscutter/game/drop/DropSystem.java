@@ -194,8 +194,9 @@ public final class DropSystem extends BaseGameSystem {
             return true;
         }
 
-        if (recipient != null && monster.rollLegendFate(rand)) {
-            recipient.getInventory().addItem(224, 1, ActionReason.MonsterDie);
+        if (recipient != null) {
+            int fates = monster.rollLegendFate(rand);
+            if (fates > 0) recipient.getInventory().addItem(224, fates, ActionReason.MonsterDie);
         }
 
         int killDropId = 0;

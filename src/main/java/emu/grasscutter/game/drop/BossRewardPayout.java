@@ -14,7 +14,7 @@ public final class BossRewardPayout {
     private BossRewardPayout() {}
 
     static int materialCount(int wl, boolean weekly, RandomGenerator random) {
-        if (random.nextInt(100) >= (weekly ? 30 : 25)) return 0;
+        if (random.nextInt(100) >= (weekly ? 75 : 25)) return 0;
         if (weekly) return random.nextInt(1, 3);
         if (wl < 3) return 1;
         if (wl < 6) return random.nextInt(1, 3);

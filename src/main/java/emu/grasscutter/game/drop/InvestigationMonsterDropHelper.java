@@ -188,9 +188,9 @@ public final class InvestigationMonsterDropHelper {
         if (recipient == null) return;
 
         List<GameItem> items = new ArrayList<>();
-        int rolls = monster.getBlossomEnemyRolls();
+        int moraRolls = monster.getBlossomEnemyRolls();
         int mora = 0;
-        for (int i = 0; i < rolls; i++) mora += moraForLevel(monster.getLevel());
+        for (int i = 0; i < moraRolls; i++) mora += moraForLevel(monster.getLevel());
         if (mora > 0) {
             items.add(new GameItem(202, mora));
         }
@@ -198,7 +198,8 @@ public final class InvestigationMonsterDropHelper {
         for (MatRate rate : rates) {
             int amount = 0;
             // Only repeat the regular enemy material pool. Energy, artifacts and Fate stay single.
-            int attempts = rate.itemId >= 112000 && rate.itemId < 113000 ? rolls : 1;
+            int attempts = rate.itemId >= 112000 && rate.itemId < 113000
+                    ? monster.getEnemyMaterialRolls() : 1;
             for (int i = 0; i < attempts; i++) amount += rollExpected(rate.expected, rng);
             if (amount > 0) {
                 items.add(new GameItem(rate.itemId, amount));

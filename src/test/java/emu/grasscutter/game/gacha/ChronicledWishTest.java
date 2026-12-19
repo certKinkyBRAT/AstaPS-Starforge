@@ -339,14 +339,14 @@ class ChronicledWishTest {
         assertEquals(0, grant(bag, 5, -2).getTransferItemsCount());
         assertEquals(2, bag.stellas);
         assertEquals(2, bag.cards);
-        assertEquals(0, grant(bag, 5, 6, 15).getTransferItemsCount());
+        assertEquals(0, grant(bag, 5, 6, 30).getTransferItemsCount());
         assertEquals(2, bag.stellas);
         bag.reject = true;
         assertEquals(0, grant(bag, 5, 6).getTransferItemsCount());
     }
 
     private static GachaItem grant(RecordingInventory bag, int rank, int level) {
-        return grant(bag, rank, level, 14);
+        return grant(bag, rank, level, 29);
     }
 
     private static GachaItem grant(RecordingInventory bag, int rank, int level, int roll) {
