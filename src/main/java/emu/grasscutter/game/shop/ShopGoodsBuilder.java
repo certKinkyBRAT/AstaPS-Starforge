@@ -41,7 +41,6 @@ public final class ShopGoodsBuilder {
                                         .setItemId(info.getGoodsItem().getId())
                                         .setCount(info.getGoodsItem().getCount())
                                         .build())
-                        .setScoin(info.getScoin())
                         .setHcoin(info.getHcoin())
                         .setMcoin(info.getMcoin())
                         .setBuyLimit(buyLimit)
@@ -65,8 +64,8 @@ public final class ShopGoodsBuilder {
                             .collect(Collectors.toList()));
         }
 
-        // Mora, Primogems and Genesis Crystals as cost items: the currency fields are not placed in
-        // 7.1, cost_item_list is (idea from LunaGC_7.1.0).
+        // 7.3 interprets the separate scoin field as a second Genesis Crystal price.
+        // Advertise Mora only as item 202.
         addCurrencyCost(goods, 202, info.getScoin());
         addCurrencyCost(goods, 201, info.getHcoin());
         addCurrencyCost(goods, 203, info.getMcoin());

@@ -49,7 +49,7 @@ import org.bson.types.ObjectId;
 public class DailyTaskManager {
     private static final int DAILY_TASK_COUNT = 4;
     private static final int PRIMOGEM_ITEM_ID = 201;
-    private static final int COMMISSION_PRIMOGEMS = 3_000;
+    private static final int COMMISSION_PRIMOGEMS = 1_000;
 
     private static final int RANDOM_CITY_ID = 0;
     private static final int MONDSTADT_CITY_ID = 1;
@@ -103,7 +103,6 @@ public class DailyTaskManager {
      */
     private boolean scoreRewardTaken;
     private int claimedScoreRewardId;
-    private boolean claimedScoreRewardIncludesElixir;
 
     /*
      * Calendar day for which dailyTasks was generated.
@@ -348,7 +347,6 @@ public class DailyTaskManager {
 
         this.scoreRewardTaken = false;
         this.claimedScoreRewardId = 0;
-        this.claimedScoreRewardIncludesElixir = false;
 
         if (this.dailyTasks.size() < DAILY_TASK_COUNT) {
             Grasscutter.getLogger()
@@ -1070,7 +1068,7 @@ public class DailyTaskManager {
         int rewardId = this.getScoreRewardId();
 
         if (!this.grantPreviewReward(
-                rewardId, ActionReason.DailyTaskScore, ArtifactTransmuterSystem.ELIXIR_ITEM_ID)) {
+                rewardId, ActionReason.DailyTaskScore)) {
             Grasscutter.getLogger()
                     .warn(
                             "[DailyTask] Failed to grant the four-commission reward {} to UID {}.",
@@ -1081,7 +1079,6 @@ public class DailyTaskManager {
         }
 
         this.claimedScoreRewardId = rewardId;
-        this.claimedScoreRewardIncludesElixir = true;
         this.scoreRewardTaken = true;
         this.save();
         this.syncAll();
@@ -1115,9 +1112,7 @@ public class DailyTaskManager {
             return List.of();
         }
 
-        var items = !this.scoreRewardTaken || this.claimedScoreRewardIncludesElixir
-                ? withCommissionBonus(reward.getPreviewItems(), ArtifactTransmuterSystem.ELIXIR_ITEM_ID)
-                : commissionItems(reward.getPreviewItems(), ArtifactTransmuterSystem.ELIXIR_ITEM_ID, false);
+        var items = commissionItems(reward.getPreviewItems());
         return items.stream()
                 .filter(item -> item != null && item.getId() > 0 && item.getCount() > 0)
                 .map(item -> item.getId() == PRIMOGEM_ITEM_ID
@@ -1126,19 +1121,11 @@ public class DailyTaskManager {
                 .toList();
     }
 
-    private static List<ItemParamData> withCommissionBonus(ItemParamData[] items, int bonusItemId) {
-        return commissionItems(items, bonusItemId, true);
-    }
-
-    // Packs can advertise the bonus themselves. Keep one grant, and preserve pre-bonus receipts.
-    private static List<ItemParamData> commissionItems(
-            ItemParamData[] items, int bonusItemId, boolean includeBonus) {
-        var rewards = new ArrayList<ItemParamData>(items.length + 1);
-        for (var item : items) {
-            if (item == null || item.getId() != bonusItemId) rewards.add(item);
-        }
-        if (includeBonus) rewards.add(new ItemParamData(bonusItemId, 1));
-        return rewards;
+    private static List<ItemParamData> commissionItems(ItemParamData[] items) {
+        return java.util.Arrays.stream(items)
+                .filter(item -> item == null || (item.getId() != ReliquaryDustSystem.DUST_ITEM_ID
+                        && item.getId() != ArtifactTransmuterSystem.ELIXIR_ITEM_ID))
+                .toList();
     }
 
     private static int rewardCount(ItemParamData item) {
@@ -1161,7 +1148,7 @@ public class DailyTaskManager {
         // Same preview can be earned by several different tasks. Keep each payout until admitted.
         for (var pending = pendingTaskRewards.iterator(); pending.hasNext(); ) {
             if (grantPreviewReward(
-                    pending.next(), ActionReason.DailyTaskHost, ReliquaryDustSystem.DUST_ITEM_ID)) {
+                    pending.next(), ActionReason.DailyTaskHost)) {
                 pending.remove();
                 paid = true;
             }
@@ -1169,7 +1156,7 @@ public class DailyTaskManager {
         return paid;
     }
 
-    private boolean grantPreviewReward(int rewardPreviewId, ActionReason reason, int bonusItemId) {
+    private boolean grantPreviewReward(int rewardPreviewId, ActionReason reason) {
         if (this.player == null || rewardPreviewId <= 0) {
             return false;
         }
@@ -1193,7 +1180,7 @@ public class DailyTaskManager {
         }
 
         List<GameItem> grant = new ArrayList<>();
-        for (var item : withCommissionBonus(items, bonusItemId)) {
+        for (var item : commissionItems(items)) {
             if (item == null) {
                 return false;
             }

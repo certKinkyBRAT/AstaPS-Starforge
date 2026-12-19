@@ -57,65 +57,62 @@ class BlossomRewardsTest {
     }
 
     @Test
-    void wealthSupportsSingleDoubleAndTripleClaims() throws IOException {
+    void allRegionsAndWorldLevelsUseIndependentPaymentRolls() throws IOException {
         var config = rewards();
         int[] mora = {12000, 25000, 50000, 75000, 100000, 125000, 150000, 175000, 200000, 225000};
-        int[] primogems = {18, 37, 56, 75, 75, 75, 75, 75, 75, 75};
-        int[] friendship = {10, 15, 15, 15, 15, 20, 20, 20, 20, 20};
-        for (int wl = 0; wl <= 9; wl++) {
-            for (int claims = 1; claims <= 3; claims++) {
-                assertEquals(
-                        Map.of(
-                                102,
-                                600 * claims,
-                                105,
-                                friendship[wl] * claims,
-                                201,
-                                primogems[wl] * claims,
-                                202,
-                                mora[wl] * claims),
-                        config.rollBlossom("wealth", wl, claims, new Random(wl)));
+        int[] factor = {2,2,3,3,4,4,6,6};
+        for (int city=1; city<=8; city++) for (int wl=0; wl<=9; wl++) {
+            for (String kind : java.util.List.of("wealth", "revelation")) {
+                for (int rolls=1; rolls<=3; rolls++) {
+                    var rng = new Random(33);
+                    var expected = new java.util.HashMap<Integer,Integer>();
+                    for (int i=0;i<rolls;i++) {
+                        config.rollBlossom(kind,wl,1,rng,city)
+                                .forEach((k,v)->expected.merge(k,v,Integer::sum));
+                    }
+                    var result = config.rollBlossom(kind,wl,rolls,new Random(33),city);
+                    assertEquals(expected, result);
+                    assertEquals(600*rolls,result.get(102));
+                    assertFalse(result.containsKey(104013));
+                    if(kind.equals("wealth")) {
+                        assertEquals(mora[wl]*factor[city-1]*rolls/2, result.get(202));
+                    } else {
+                        assertFalse(result.containsKey(202));
+                        if (wl<4) assertFalse(result.containsKey(104003));
+                        if (wl>1) assertFalse(result.containsKey(104001));
+                    }
+                }
             }
         }
     }
 
     @Test
-    void revelationUsesIndependentTripleRolls() throws IOException {
+    void successfulQuantityRangesAndDropRates() throws IOException {
         var config = rewards();
-        int[][] advice = {{7, 8}, {10, 12}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}};
-        int[][] adventurer = {{3, 4}, {5, 6}, {10, 11}, {13, 14}, {6, 7}, {6, 7}, {6, 7}};
-        int[][] hero = {
-            {0, 0}, {0, 0}, {0, 0}, {0, 0}, {2, 3}, {3, 4}, {4, 5}, {5, 6}, {6, 7}, {7, 8}
-        };
-        int[] ore = {1, 1, 2, 2, 3, 3, 5, 5, 6, 6};
-        for (int wl = 0; wl <= 9; wl++) {
-            int tier = Math.min(wl, 6);
-            var result = config.rollBlossom("revelation", wl, 1, new Random(wl));
-            assertEquals(600, result.get(102));
-            assertEquals(ore[wl], result.get(104013));
-            assertTrue(result.get(105) > 0);
-            assertFalse(result.containsKey(202));
-            for (var expected :
-                    new Object[][] {
-                        {104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[wl]}
-                    }) {
-                int count = result.getOrDefault((int) expected[0], 0);
-                int[] interval = (int[]) expected[1];
-                assertTrue(
-                        count >= interval[0] && count <= interval[1],
-                        "WL" + wl + " id=" + expected[0] + " count=" + count);
+        var rng = new Random(391);
+        for(int city=1; city<=8; city+=2) {
+            int factor = new int[]{2,3,4,6}[city/2];
+            int[] hits = new int[4];
+            int both=0;
+            for(int trial=0;trial<5000;trial++){
+                var result = new java.util.HashMap<>(config.rollBlossom("wealth",9,1,rng,city));
+                result.putAll(config.rollBlossom("revelation",9,1,rng,city));
+                if(result.containsKey(104002)&&result.containsKey(104003)) both++;
+                int index=0;
+                for(int[] row : new int[][]{{201,20,40},{101003,8,12},{104002,6,7},{104003,7,8}}){
+                    var got=result.get(row[0]);
+                    if(got!=null) {
+                        hits[index]++;
+                        assertTrue(got>=row[1]*factor/2 && got<=row[2]*factor/2);
+                    }
+                    index++;
+                }
             }
-            var tripled = config.rollBlossom("revelation", wl, 3, new Random(wl));
-            assertEquals(1800, tripled.get(102));
-            assertEquals(ore[wl] * 3, tripled.get(104013));
-            for (var expected :
-                    new Object[][] {
-                        {104001, advice[tier]}, {104002, adventurer[tier]}, {104003, hero[wl]}
-                    }) {
-                int count = tripled.getOrDefault((int) expected[0], 0);
-                int[] interval = (int[]) expected[1];
-                assertTrue(count >= interval[0] * 3 && count <= interval[1] * 3);
-            }
+            assertEquals(750,hits[0],120);
+            assertEquals(1000,hits[1],120);
+            assertEquals(1250,hits[2],120);
+            assertEquals(1250,hits[3],120);
+            assertEquals(312,both,80);
         }
     }
 

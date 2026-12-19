@@ -38,6 +38,22 @@ class LocalLegendsTest {
     }
 
     @Test
+    void fateRollIsOnePercentAndCannotRepeat() {
+        for(int roll=0;roll<100;roll++) {
+            int value=roll;
+            var rng=new Random() {
+                @Override public int nextInt(int bound) { assertEquals(100,bound); return value; }
+            };
+            var mob=new EntityMonster(scene,monster(28022601),new Position(),new Position(),36);
+            assertFalse(mob.rollLegendFate(rng));
+            mob.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP,0);
+            mob.checkIfDead();
+            assertEquals(roll==0,mob.rollLegendFate(rng));
+            assertFalse(mob.rollLegendFate(rng));
+        }
+    }
+
+    @Test
     void onlyWorldLegendsReceiveTheNewLevels() {
         var legend = monster(20012301);
         var ordinary = JsonUtils.decode("{id:20010101,affix:[]}", MonsterData.class);

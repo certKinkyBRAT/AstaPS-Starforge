@@ -115,7 +115,9 @@ public class HandlerBuyGoodsReq extends PacketHandler {
             costs.add(new ItemParamData(202, sg.getScoin()));
             costs.add(new ItemParamData(201, sg.getHcoin()));
             costs.add(new ItemParamData(203, sg.getMcoin()));
-            if (sg.isUnlimitedRefinementMaterial()) {
+            if (sg.isUnlimitedRefinementMaterial()
+                    || (buyGoodsReq.getShopType() == 902 && sg.getBuyLimit() == 0 && sg.getGoodsItem().getCount() == 1)
+                    || (buyGoodsReq.getShopType() == 1001 && itemId == 107009)) {
                 // Admit the full stack before charging. No stock counter is needed for
                 // unlimited materials, even if this player bought from an older listing.
                 var inventory = player.getInventory();
@@ -124,7 +126,7 @@ public class HandlerBuyGoodsReq extends PacketHandler {
                                 List.of(new GameItem(itemId, buyCount)),
                                 ActionReason.Shop,
                                 InventoryAddPolicy.ALL_OR_NOTHING,
-                                () -> inventory.payItems(costs, buyCount),
+                                () -> inventory.payItems(costs, buyCount, ActionReason.Shop),
                                 () -> {});
                 if (result.allAccepted()) {
                     session.send(new PacketBuyGoodsRsp(buyGoodsReq.getShopType(), buyCount, 0, sg, 0));
@@ -138,7 +140,7 @@ public class HandlerBuyGoodsReq extends PacketHandler {
                 }
                 continue;
             }
-            if (!player.getInventory().payItems(costs, buyCount)) {
+            if (!player.getInventory().payItems(costs, buyCount, ActionReason.Shop)) {
                 session.send(new PacketBuyGoodsRsp(Retcode.RET_SHOP_CONTENT_NOT_MATCH));
                 continue;
             }

@@ -179,7 +179,8 @@ public final class DomainStatueDropService {
             if (weeklyBoss && rewards != null && !rewards.isEmpty()) {
                 rewards =
                         emu.grasscutter.game.drop.BossRewardPayout.convert(
-                                rewards, java.util.concurrent.ThreadLocalRandom.current());
+                                rewards, java.util.concurrent.ThreadLocalRandom.current(), -1,
+                                WeeklyBossDropResolver.talentPool(dungeonData));
             }
             if (rewards == null || rewards.isEmpty()) {
                 Grasscutter.getLogger()

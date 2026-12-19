@@ -172,7 +172,7 @@ public class ArtifactShop {
         var goods = new ShopInfo();
         goods.setGoodsId(goodsId);
         goods.setGoodsItem(new ItemParamData(piece.getId(), 1));
-        goods.setScoin(options.costMora);
+        goods.setScoin(Math.multiplyExact(options.costMora, 5));
         goods.setHcoin(options.costPrimogems);
         goods.setBuyLimit(options.buyLimit);
         goods.setMinLevel(1);

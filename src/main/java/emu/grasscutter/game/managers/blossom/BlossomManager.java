@@ -12,6 +12,7 @@ import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.InventoryAddPolicy;
 import emu.grasscutter.game.managers.ResinManager;
 import emu.grasscutter.game.managers.blossom.BlossomGraph.CampNode;
+import emu.grasscutter.game.reward.BlossomTier;
 import emu.grasscutter.game.managers.blossom.BlossomGraph.CityGraph;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
@@ -749,6 +750,16 @@ public class BlossomManager {
 
     /** Attach selected native worktops when they enter the scene. */
     public void onSceneEntityCreated(GameEntity entity) {
+        if (entity instanceof emu.grasscutter.game.entity.EntityMonster monster
+                && isNativeCampGroup(monster.getGroupId())) {
+            for (var node : activeCamps()) {
+                var source = gadget(node);
+                if (source != null && source.group.id == monster.getGroupId()) {
+                    monster.applyBlossom(BlossomTier.forCity(node.graph.cityId));
+                    break;
+                }
+            }
+        }
         if (entity instanceof EntityGadget gadget
                 && isAuthoredWorktop(gadget.getGroupId(), gadget.getGadgetId())) {
             initBlossom(gadget);
@@ -927,7 +938,7 @@ public class BlossomManager {
                             .setCityId(refresh.getCityId())
                             .setPos(gadget(spawn).pos.toProto())
                             .setResin(20)
-                            .setMonsterLevel(monsterLevel)
+                            .setMonsterLevel(monsterLevel + BlossomTier.forCity(refresh.getCityId()).levelBonus())
                             .setRewardId(previewReward)
                             .setCircleCampId(campId)
                             .setRefreshId(refreshId)
@@ -1121,7 +1132,8 @@ public class BlossomManager {
                                     type.rewardKind(),
                                     worldLevel,
                                     cost.rolls(),
-                                    java.util.concurrent.ThreadLocalRandom.current());
+                                    java.util.concurrent.ThreadLocalRandom.current(),
+                                    active.source().graph.cityId);
             var items =
                     rolled.entrySet().stream()
                             .map(entry -> new GameItem(entry.getKey(), entry.getValue()))

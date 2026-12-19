@@ -10,6 +10,36 @@ public class ActiveForgeData {
 
     private int startTime;
     private int forgeTime;
+    // Stored with the order so retries, partial collection and reconnects never reroll it.
+    private java.util.List<Integer> oreOutputs;
+    private Integer paidMoraPerCraft;
+
+    public void quote(emu.grasscutter.data.excels.ForgeData data, java.util.random.RandomGenerator random) {
+        paidMoraPerCraft = data.getScoinCost();
+        if (!data.standardMystic()) return;
+        oreOutputs = new java.util.ArrayList<>(count);
+        for (int i = 0; i < count; i++) {
+            int roll = random.nextInt(100);
+            oreOutputs.add(roll < 20 ? 2 : roll < 60 ? 3 : roll < 90 ? 4 : 5);
+        }
+    }
+
+    public int output(int finished, int normalCount) {
+        if (oreOutputs == null) return Math.multiplyExact(finished, normalCount);
+        return oreOutputs.subList(0, finished).stream().mapToInt(Integer::intValue).sum();
+    }
+
+    public int refundPerCraft(int currentPrice) {
+        // Existing orders were paid at the pre-rebalance price.
+        return paidMoraPerCraft == null ? currentPrice / 5 : paidMoraPerCraft;
+    }
+
+    public void carryOver(ActiveForgeData previous, int finished) {
+        paidMoraPerCraft = previous.paidMoraPerCraft;
+        if (previous.oreOutputs != null) {
+            oreOutputs = new java.util.ArrayList<>(previous.oreOutputs.subList(finished, previous.count));
+        }
+    }
 
     private int lastUnfinishedCount;
     private boolean changed;

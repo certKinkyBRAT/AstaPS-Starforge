@@ -520,13 +520,7 @@ public class InventorySystem extends BaseGameSystem {
         // Calculate
         int oldRefineLevel = weapon.getRefinement();
         int targetRefineLevel = Math.min(oldRefineLevel + feed.getRefinement() + 1, 4);
-        int moraCost = 0;
-
-        try {
-            moraCost = weapon.getItemData().getAwakenCosts()[weapon.getRefinement()];
-        } catch (Exception e) {
-            return;
-        }
+        int moraCost = 50_000 * (targetRefineLevel - oldRefineLevel);
 
         // Mora check
         if (player.getMora() < moraCost) {

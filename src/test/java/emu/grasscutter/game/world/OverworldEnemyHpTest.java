@@ -30,6 +30,31 @@ class OverworldEnemyHpTest {
     }
 
     @Test
+    void regionalAndDomainBonusesApplyOnce() {
+        var data = monster("type:MONSTER_ORDINARY");
+        for (int city=1; city<=8; city++) {
+            var mob = spawn(scene,data);
+            var tier = emu.grasscutter.game.reward.BlossomTier.forCity(city);
+            mob.applyBlossom(tier);
+            mob.applyBlossom(tier);
+            mob.recalcStats();
+            assertEquals(1 + new int[]{5,5,8,8,10,10,15,15}[city-1],mob.getLevel());
+            assertEquals(40f * new int[]{10,10,12,12,15,15,15,15}[city-1],
+                    mob.getFightProperty(FIGHT_PROP_MAX_HP));
+        }
+        for (String subtype: java.util.List.of("RELIQUARY","WEAPON","TALENT","NONE")) {
+            var arena = new TestWorld.TestScene(world, 33908, SceneType.SCENE_DUNGEON);
+            var dungeon = JsonUtils.decode("{id:10001,type:DUNGEON_DAILY_FIGHT,subType:DUNGEON_SUB_"
+                    +subtype+"}", emu.grasscutter.data.excels.dungeon.DungeonData.class);
+            arena.setDungeonManager(new emu.grasscutter.game.dungeons.DungeonManager(arena,dungeon));
+            var mob = spawn(arena, data);
+            mob.recalcStats();
+            assertEquals(subtype.equals("NONE")?1:6,mob.getLevel());
+            assertEquals(subtype.equals("NONE")?40f:200f,mob.getFightProperty(FIGHT_PROP_MAX_HP));
+        }
+    }
+
+    @Test
     void scriptedWavesAndPositionedSpawnsScaleAfterWorldLevelSelection() {
         var data = monster("type:MONSTER_ORDINARY,propGrowCurves:["
                 + "{type:FIGHT_PROP_BASE_HP,growCurve:GROW_CURVE_HP}]");

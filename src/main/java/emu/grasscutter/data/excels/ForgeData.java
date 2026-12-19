@@ -31,11 +31,23 @@ public class ForgeData extends GameResource {
 
     // Both starting and cancelling an order must use the same point cost.
     public int getForgePoint() {
-        return resultItemId == MYSTIC_ENHANCEMENT_ORE ? 0 : forgePoint;
+        return 0;
+    }
+
+    public boolean standardMystic() {
+        return resultItemId == MYSTIC_ENHANCEMENT_ORE && resultItemCount == 1;
+    }
+
+    public int getQueueNum() {
+        return standardMystic() ? 100 : queueNum;
+    }
+
+    public int getScoinCost() {
+        return Math.multiplyExact(scoinCost, 5);
     }
 
     public int getForgeTime() {
         // The Resin recipe already produces six ores in five seconds.
-        return resultItemId == MYSTIC_ENHANCEMENT_ORE && resultItemCount == 1 ? 20 : forgeTime;
+        return standardMystic() ? 5 : forgeTime;
     }
 }

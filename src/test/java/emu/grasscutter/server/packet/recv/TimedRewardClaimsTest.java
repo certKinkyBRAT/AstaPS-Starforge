@@ -199,11 +199,9 @@ class TimedRewardClaimsTest {
         player.inventory.accept = true;
         var paid = claimDailyBonus();
         assertEquals(Retcode.RET_SUCC_VALUE, paid.getRetcode());
-        assertEquals(2, paid.getItemListCount());
+        assertEquals(1, paid.getItemListCount());
         assertEquals(201, paid.getItemList(0).getItemId());
-        assertEquals(3_000, paid.getItemList(0).getCount());
-        assertEquals(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, paid.getItemList(1).getItemId());
-        assertEquals(1, paid.getItemList(1).getCount());
+        assertEquals(1_000, paid.getItemList(0).getCount());
         assertTrue(player.daily.isScoreRewardTaken());
         assertTrue(DailyTaskDataNotify.parseFrom(new PacketDailyTaskDataNotify(player).getData())
                 .getIsTakenScoreReward());
@@ -212,7 +210,7 @@ class TimedRewardClaimsTest {
         assertEquals(paid.getItemListList(), repeat.getItemListList());
         generationDate.setInt(player.daily, 20200101);
         assertEquals(Retcode.RET_DAILY_TASK_NOT_FINISH_VALUE, claimDailyBonus().getRetcode());
-        assertEquals(3_001, player.inventory.delivered);
+        assertEquals(1_000, player.inventory.delivered);
     }
 
     private AvatarExpeditionGetRewardRsp claimExpeditions() throws Exception {

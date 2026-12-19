@@ -19,8 +19,6 @@ public final class StatueOfferRewardHelper {
     /** Reminiscence stone. */
     private static final int ITEM_REMINISCE_STONE = 100533;
 
-    /** Acquaint Fate. */
-    private static final int ITEM_ACQUAINT = 224;
 
     /** Adventure EXP and primogems. */
     private static final int ITEM_ADVENTURE_EXP = 102;
@@ -171,13 +169,11 @@ public final class StatueOfferRewardHelper {
             case 6 -> { // Natlan
                 m.put(ITEM_PRIMOGEM, 25);
                 m.put(301, 20); // pyro sigil
-                m.put(ITEM_ACQUAINT, 5);
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
             case 7 -> { // Nod-Krai
                 m.put(ITEM_PRIMOGEM, 25);
                 m.put(308, 20); // lunar sigil
-                m.put(ITEM_ACQUAINT, 10);
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
             case 8 -> { // Snezhnaya

@@ -384,8 +384,9 @@ public class TowerManager extends BasePlayerManager {
     private static final int LEVELS_PER_FLOOR = 3;
     private static final int STARS_PER_LEVEL = 3;
     private static final int STARS_PER_FLOOR = LEVELS_PER_FLOOR * STARS_PER_LEVEL;
-    private static final int CROWN_OF_INSIGHT_ITEM_ID = 104319;
-    private static final Map<Integer, Integer> FULL_CLEAR_REWARDS = Map.of(CROWN_OF_INSIGHT_ITEM_ID, 1);
+    static int perfectClearFates(java.util.random.RandomGenerator random) {
+        return random.nextInt(4, 7);
+    }
 
     public synchronized Map<Integer, TowerLevelRecord> getRecordMap() {
         Map<Integer, TowerLevelRecord> recordMap = getTowerData().recordMap;
@@ -435,7 +436,7 @@ public class TowerManager extends BasePlayerManager {
         nextBriefUpdate = 0;
         refreshScheduleBrief(System.currentTimeMillis());
         player.dropMessage(
-                "Spiral Abyss reset after your 36-star clear. Floor Star Rewards and the full-clear bonus were collected.");
+                "Spiral Abyss reset after your perfect clear. Floor Star Rewards and Acquaint Fates were collected.");
     }
 
     private boolean isFullClear(Map<Integer, TowerLevelRecord> records, List<Integer> floors) {
@@ -453,16 +454,10 @@ public class TowerManager extends BasePlayerManager {
     }
 
     private boolean grantFullClearRewards() {
-        var grant = new ArrayList<GameItem>();
-        for (var reward : FULL_CLEAR_REWARDS.entrySet()) {
-            var item = GameData.getItemDataMap().get(reward.getKey().intValue());
-            if (item == null || item.getItemType() == null) {
-                Grasscutter.getLogger()
-                        .warn("Tower full-clear reward is missing item data for {}", reward.getKey());
-                return false;
-            }
-            grant.addAll(InventoryGrantBuilder.create(item, reward.getValue(), 1));
-        }
+        var item = GameData.getItemDataMap().get(224);
+        if (item == null || item.getItemType() == null) return false;
+        var grant = InventoryGrantBuilder.create(item,
+                perfectClearFates(java.util.concurrent.ThreadLocalRandom.current()), 1);
         return player.getInventory().addItems(grant, ActionReason.TowerFloorStarReward).allAccepted();
     }
 

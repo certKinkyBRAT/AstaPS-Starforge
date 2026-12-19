@@ -170,6 +170,10 @@ final class WeeklyBossDropResolver {
         return preview == null ? Set.of() : preview.getAdvertisedItemIds();
     }
 
+    static Set<Integer> talentPool(DungeonData dungeon) {
+        return dungeon.getShowLevel() < 70 ? Set.of() : bossMaterials(advertisedItems(dungeon));
+    }
+
     private static Set<Integer> bossMaterials(Set<Integer> ids) {
         if (ids == null) return Set.of();
         return ids.stream()

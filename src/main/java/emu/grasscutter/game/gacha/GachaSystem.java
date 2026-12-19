@@ -573,15 +573,25 @@ public class GachaSystem extends BaseGameSystem {
         return item.getRankLevel() == 5 || item.getRankLevel() == 105;
     }
 
+    static boolean rollExcessStella(java.util.random.RandomGenerator random) {
+        return random.nextInt(100) < 15;
+    }
+
     static void grantWishItem(
             Inventory inventory, PlayerWishEvent.WishCompute compute, GameItem item) {
+        grantWishItem(inventory, compute, item, java.util.concurrent.ThreadLocalRandom.current());
+    }
+
+    static void grantWishItem(Inventory inventory, PlayerWishEvent.WishCompute compute,
+            GameItem item, java.util.random.RandomGenerator random) {
         // The avatar card action rejects excess copies. Convert them here, after the wish
         // event, using the projected level so a ten-pull can both reach and exceed C6.
         if (!compute.isExcessCopy() || item.getItemId() != compute.getItem().getItemId()) {
             inventory.addItem(item);
             return;
         }
-        if (!isFiveStar(item.getItemData())) return;
+        if (!isFiveStar(item.getItemData())
+                || !rollExcessStella(random)) return;
 
         boolean first = inventory.getItemCountById(MASTERLESS_STELLA_FORTUNA) == 0;
         if (!inventory.addItem(MASTERLESS_STELLA_FORTUNA, 1)) {

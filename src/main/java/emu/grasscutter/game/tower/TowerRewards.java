@@ -27,15 +27,11 @@ public final class TowerRewards {
 
     /** Keep each star chest individually claimable, including claims made before nine stars. */
     static void addStarTier(Map<Integer, Integer> totals, int floor, int tier) {
-        totals.merge(201, tier == 9 ? 1_000 : 500, Math::addExact);
-        if (tier == 9 && (floor == 11 || floor == 12)) {
-            totals.merge(ReliquaryDustSystem.DUST_ITEM_ID, 2, Math::addExact);
-            totals.merge(ArtifactTransmuterSystem.ELIXIR_ITEM_ID, 1, Math::addExact);
-        }
+        totals.merge(201, tier == 9 ? 500 : 250, Math::addExact);
     }
 
     static boolean isFloorMaterial(int id) {
-        return id == ReliquaryDustSystem.DUST_ITEM_ID || id == ArtifactTransmuterSystem.ELIXIR_ITEM_ID;
+        return id == 104319 || id == ReliquaryDustSystem.DUST_ITEM_ID || id == ArtifactTransmuterSystem.ELIXIR_ITEM_ID;
     }
 
     /** Chamber clears and skips must never pay the nine-star materials. */

@@ -69,7 +69,35 @@ public class EntityMonster extends GameEntity {
     @Getter @Setter private volatile emu.grasscutter.game.ability.AurousBlaze.Mark aurousBlaze;
     @Getter private final ConfigEntityMonster configEntityMonster;
     @Getter private final Position bornPos;
-    @Getter private final int level;
+    @Getter private int level;
+    private int blossomHp;
+    private boolean legendFateRolled;
+
+    /** Called from the same defeat path and recipient selection as normal monster drops. */
+    public synchronized boolean rollLegendFate(java.util.random.RandomGenerator random) {
+        if (legendFateRolled || isAlive() || isQuestEncounter()
+                || !LocalLegends.isLegend(getScene(), monsterData)) return false;
+        legendFateRolled = true;
+        return random.nextInt(100) == 0;
+    }
+
+    private static boolean farmingDomain(Scene scene) {
+        var manager = scene.getDungeonManager();
+        if (manager == null || manager.getDungeonData() == null || manager.isTowerDungeon()) return false;
+        var dungeon = manager.getDungeonData();
+        return dungeon.getType() == emu.grasscutter.game.dungeons.enums.DungeonType.DUNGEON_DAILY_FIGHT
+                && switch (dungeon.getSubType()) {
+                    case DUNGEON_SUB_TALENT, DUNGEON_SUB_WEAPON, DUNGEON_SUB_RELIQUARY -> true;
+                    default -> false;
+                };
+    }
+
+    public void applyBlossom(emu.grasscutter.game.reward.BlossomTier tier) {
+        if (blossomHp != 0) return;
+        level += tier.levelBonus();
+        blossomHp = tier.hp();
+        recalcStats();
+    }
     @Getter private EntityWeapon weaponEntity;
     @Getter private Map<Integer, EntityMonster> summonTagMap;
     @Getter @Setter private int summonedTag;
@@ -426,7 +454,7 @@ public class EntityMonster extends GameEntity {
         this.position = new Position(pos);
         this.rotation = new Position(rot);
         this.bornPos = this.getPosition().clone();
-        this.level = LocalLegends.level(scene, monsterData, level);
+        this.level = farmingDomain(scene) ? level + 5 : LocalLegends.level(scene, monsterData, level);
         this.playerOnBattle = new ArrayList<>();
         this.summonTagMap = new HashMap<>();
         this.summonedTag = 0;
@@ -979,7 +1007,11 @@ public class EntityMonster extends GameEntity {
         float multiplier = 1f;
         // The six beacon attackers are tagged MONSTER_BOSS in 7.3.
         boolean beaconAttacker = getScene().getId() == 20412 && data.getId() == 29170401;
-        if ((overworld || weeklyBoss) && !beaconAttacker && data.getType() == MonsterType.MONSTER_BOSS) {
+        if (blossomHp != 0) {
+            multiplier = blossomHp;
+        } else if (farmingDomain(getScene())) {
+            multiplier = 5f;
+        } else if ((overworld || weeklyBoss) && !beaconAttacker && data.getType() == MonsterType.MONSTER_BOSS) {
             multiplier = WorldBossSpawnHelper.bossHpMultiplier(getWorld().getWorldLevel());
         } else if (overworld && dungeonManager == null && data.isRegularEnemy()) {
             multiplier = 5f;

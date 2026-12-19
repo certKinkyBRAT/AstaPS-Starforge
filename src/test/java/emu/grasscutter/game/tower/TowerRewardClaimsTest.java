@@ -137,11 +137,11 @@ final class TowerRewardClaimsTest {
     void starClaimPaysRotationRewardsAndDoesNotPayTwice() {
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(2000, player.inventory.total());
+        assertEquals(1000, player.inventory.total());
         assertEquals(9, record.getFloorStarRewardProgress());
         assertEquals(ActionReason.TowerFloorStarReward, player.inventory.reason);
         assertFalse(manager.claimFloorStarReward(1044));
-        assertEquals(2000, player.inventory.total());
+        assertEquals(1000, player.inventory.total());
         assertEquals(1, player.saves);
     }
 
@@ -158,7 +158,7 @@ final class TowerRewardClaimsTest {
             record.setLevelStars(130, 3);
             assertTrue(manager.claimFloorStarReward(1044));
             for (var item : player.inventory.grants) {
-                assertEquals(item.getItemId() == 201 ? 500 : 45_000, item.getCount());
+                assertEquals(item.getItemId() == 201 ? 250 : 45_000, item.getCount());
             }
             assertEquals(2, player.inventory.grants.size());
         } finally {
@@ -178,7 +178,7 @@ final class TowerRewardClaimsTest {
 
         player.inventory.allowGrant = true;
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(2000, player.inventory.total());
+        assertEquals(1000, player.inventory.total());
         assertEquals(9, record.getFloorStarRewardProgress());
         assertFalse(manager.claimFloorStarReward(1044));
     }
@@ -187,10 +187,10 @@ final class TowerRewardClaimsTest {
     void earlyClaimOnlyPaysNewlyEarnedTiers() {
         record.setLevelStars(130, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(500, player.inventory.total());
+        assertEquals(250, player.inventory.total());
         record.setLevelStars(131, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(1000, player.inventory.total());
+        assertEquals(500, player.inventory.total());
         assertEquals(6, record.getFloorStarRewardProgress());
     }
 
@@ -199,7 +199,7 @@ final class TowerRewardClaimsTest {
         player.tower.schedule = json("{\"rewardGroup\":4}", TowerScheduleData.class);
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(2000, player.inventory.total());
+        assertEquals(1000, player.inventory.total());
     }
 
     @Test
@@ -208,7 +208,7 @@ final class TowerRewardClaimsTest {
         record.setLevelStars(130, 3).setLevelStars(131, 3).setLevelStars(132, 3);
         assertTrue(manager.claimFloorStarReward(1044));
         assertEquals(3, record.getFloorStarRewardProgress());
-        assertEquals(500, player.inventory.total());
+        assertEquals(250, player.inventory.total());
     }
 
     @Test
@@ -273,20 +273,19 @@ final class TowerRewardClaimsTest {
         }
         record.setLevelStars(130, 3);
         assertTrue(manager.claimFloorStarReward(1044));
-        assertEquals(500, player.inventory.total());
+        assertEquals(250, player.inventory.total());
         assertEquals(Map.of(201, 6), skippedFloorLoot());
     }
 
     @Test
-    void onlyNineStarsOnTheLastTwoFloorsGiveMaterials() {
+    void starChestsOnlyPayPrimogemsBeforeRotationBonus() {
         for (int floor = 9; floor <= 12; floor++) {
             var totals = new HashMap<Integer, Integer>();
             TowerRewards.addStarTier(totals, floor, 3);
             TowerRewards.addStarTier(totals, floor, 6);
-            assertEquals(Map.of(201, 1000), totals);
+            assertEquals(Map.of(201, 500), totals);
             TowerRewards.addStarTier(totals, floor, 9);
-            assertEquals(floor >= 11 ? Map.of(201, 2000, 105005, 1, 105006, 2)
-                    : Map.of(201, 2000), totals);
+            assertEquals(Map.of(201, 1000), totals);
         }
     }
 

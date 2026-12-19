@@ -48,12 +48,16 @@ class WorldBossRewardBatchTest {
             assertFalse(GameData.getDropTableDataMap().containsKey(482001800));
             var drops = new DropSystem(null);
             for (int level = 0; level <= 9; level++) {
-                var payout = drops.rollNativeBossChestDrop("\u6df1\u7f6a\u6d78\u793c\u8005", level);
-                assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 113045));
+                int hits = 0;
+                for (int trial = 0; trial < 100; trial++) {
+                    var payout = drops.rollNativeBossChestDrop("\u6df1\u7f6a\u6d78\u793c\u8005", level);
+                    if (payout.stream().anyMatch(item -> item.getItemId() == 113045)) hits++;
                 assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 105003));
                 assertTrue(
                         payout.stream()
                                 .noneMatch(item -> item.getItemType() == ItemType.ITEM_RELIQUARY));
+                }
+                assertTrue(hits > 0 && hits < 100);
             }
         } finally {
             previous.forEach((id, item) -> {

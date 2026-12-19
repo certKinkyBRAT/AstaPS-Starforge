@@ -9,6 +9,10 @@ final class InventoryPaymentQuote {
     private InventoryPaymentQuote() {}
 
     static Map<Integer, Integer> calculate(Iterable<ItemParamData> costs, int quantity) {
+        return calculate(costs, quantity, false);
+    }
+
+    static Map<Integer, Integer> calculate(Iterable<ItemParamData> costs, int quantity, boolean priced) {
         if (costs == null || quantity <= 0) {
             return null;
         }
@@ -24,6 +28,8 @@ final class InventoryPaymentQuote {
                 return null;
             }
             long multiplied = (long) cost.getCount() * quantity;
+            if (multiplied > Integer.MAX_VALUE) return null;
+            if (cost.getId() == 202 && !priced) multiplied *= 5;
             long combined = result.getOrDefault(cost.getId(), 0) + multiplied;
             if (combined > Integer.MAX_VALUE) {
                 return null;

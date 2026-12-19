@@ -833,10 +833,10 @@ public final class TowerScheduleAvailabilityTest {
         var winnerPlayer = player(system);
         var winner = new TowerManager(winnerPlayer);
         var otherPlayer = new TowerManager(player(system));
-        var expectedBonus = Map.of(104319, 1);
+        var expectedBonus = java.util.Set.of(224);
         var paid = new HashMap<Integer, Integer>();
         isolate(GameData.getItemDataMap());
-        for (int id : expectedBonus.keySet()) {
+        for (int id : expectedBonus) {
             GameData.getItemDataMap().put(id, JsonUtils.decode(
                     "{id:%d,itemType:'ITEM_MATERIAL'}".formatted(id), ItemData.class));
         }
@@ -883,7 +883,8 @@ public final class TowerScheduleAvailabilityTest {
         winnerPlayer.acceptRewards = true;
         winner.resetCompletedSchedule();
         winner.resetCompletedSchedule();
-        assertEquals(expectedBonus, paid);
+        assertEquals(expectedBonus, paid.keySet());
+        assertTrue(paid.get(224) >= 4 && paid.get(224) <= 6);
         assertFalse(records.containsKey(2012));
         assertEquals(0, records.get(2009).getStarCount());
         assertEquals(9, records.get(1008).getStarCount());
