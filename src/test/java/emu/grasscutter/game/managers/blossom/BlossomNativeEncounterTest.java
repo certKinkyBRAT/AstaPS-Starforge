@@ -171,6 +171,17 @@ class BlossomNativeEncounterTest {
     }
 
     @Test
+    void pillarOfEmblaOutcropsAndRewardUseTheMeasuredSurfacePosition() throws Exception {
+        ScriptLoader.init();
+        var group = SceneGroup.of(133611492).load(3);
+        var surface = new Position(5707.723f, 201.69708f, 10057.04f);
+        for (int configId : List.of(492007, 492008, 492009)) {
+            assertEquals(0, group.gadgets.get(configId).pos.computeDistance(surface), 0.0001);
+        }
+        assertTrue(group.gadgets.get(492009).is_blossom_chest);
+    }
+
+    @Test
     void erinnyesSuccessorsUseTheSurfaceRouteForOutcropsRewardsAndWaves() throws Exception {
         ScriptLoader.init();
         var camps =
