@@ -56,7 +56,7 @@ public final class BattlePassCompatHelper {
 
     static int scaledCount(int itemId, int baseCount) {
         return switch (itemId) {
-            case WEAPON_SELECTION_BOX, TRAVELING_BOUNTIES, GUIDES_OF_A_JOURNEY,
+            case 224, WEAPON_SELECTION_BOX, TRAVELING_BOUNTIES, GUIDES_OF_A_JOURNEY,
                     PHILOSOPHIES_OF_A_JOURNEY -> baseCount;
             default -> Math.multiplyExact(baseCount, REWARD_MULTIPLIER);
         };

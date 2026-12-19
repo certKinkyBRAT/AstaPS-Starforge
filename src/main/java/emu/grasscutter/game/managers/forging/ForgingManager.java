@@ -171,8 +171,10 @@ public final class ForgingManager extends BasePlayerManager {
         activeForge.setCount(count);
         activeForge.setStartTime(Utils.getCurrentSeconds());
         activeForge.setForgeTime(forgeData.getForgeTime());
+        activeForge.quote(forgeData, java.util.concurrent.ThreadLocalRandom.current());
 
         this.player.getActiveForges().add(activeForge);
+        this.player.save();
 
         // Done.
         this.sendForgeQueueDataNotify();
@@ -200,7 +202,7 @@ public final class ForgingManager extends BasePlayerManager {
 
         int resultId = data.getResultItemId() > 0 ? data.getResultItemId() : data.getShowItemId();
         ItemData resultItemData = GameData.getItemDataMap().get(resultId);
-        GameItem addItem = new GameItem(resultItemData, data.getResultItemCount() * finished);
+        GameItem addItem = new GameItem(resultItemData, forge.output(finished, data.getResultItemCount()));
 
         // Call the PlayerForgeItemEvent.
         var event = new PlayerForgeItemEvent(this.player, addItem);
@@ -227,6 +229,7 @@ public final class ForgingManager extends BasePlayerManager {
             remainingForge.setAvatarId(forge.getAvatarId());
             remainingForge.setCount(unfinished);
             remainingForge.setForgeTime(forge.getForgeTime());
+            remainingForge.carryOver(forge, finished);
             remainingForge.setStartTime(forge.getStartTime() + finished * forge.getForgeTime());
 
             this.player.getActiveForges().set(queueId - 1, remainingForge);
@@ -272,7 +275,7 @@ public final class ForgingManager extends BasePlayerManager {
             int resultId =
                     data.getResultItemId() > 0 ? data.getResultItemId() : data.getShowItemId();
             ItemData resultItemData = GameData.getItemDataMap().get(resultId);
-            GameItem addItem = new GameItem(resultItemData, data.getResultItemCount() * finished);
+            GameItem addItem = new GameItem(resultItemData, forge.output(finished, data.getResultItemCount()));
 
             var event = new PlayerForgeItemEvent(this.player, addItem);
             if (!event.call()) {
@@ -295,6 +298,7 @@ public final class ForgingManager extends BasePlayerManager {
                 remainingForge.setAvatarId(forge.getAvatarId());
                 remainingForge.setCount(unfinished);
                 remainingForge.setForgeTime(forge.getForgeTime());
+                remainingForge.carryOver(forge, finished);
                 remainingForge.setStartTime(forge.getStartTime() + finished * forge.getForgeTime());
                 remainingForges.put(i, remainingForge);
             }
@@ -379,7 +383,7 @@ public final class ForgingManager extends BasePlayerManager {
                 refund.addAll(
                         InventoryGrantBuilder.create(
                                 GameData.getItemDataMap().get(202),
-                                Math.multiplyExact(data.getScoinCost(), count),
+                                Math.multiplyExact(forge.refundPerCraft(data.getScoinCost()), count),
                                 1));
             }
         } catch (IllegalArgumentException | ArithmeticException invalidRecipe) {

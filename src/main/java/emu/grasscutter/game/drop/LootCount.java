@@ -11,6 +11,12 @@ public final class LootCount {
         int sample(RandomGenerator random);
     }
 
+    public record Range(int low, int high) implements Spec {
+        public int sample(RandomGenerator rng) {
+            return low == high ? low : (int) rng.nextLong(low, (long) high + 1);
+        }
+    }
+
     public static Spec parse(Object raw) {
         if (raw == null) return rng -> 1;
         if (!(raw instanceof Number || raw instanceof String)) {
@@ -23,7 +29,7 @@ public final class LootCount {
             if (parts.length != 2) throw new IllegalArgumentException("Invalid range: " + text);
             int low = integer(parts[0]), high = integer(parts[1]);
             if (high < low) throw new IllegalArgumentException("Reversed range: " + text);
-            return rng -> low == high ? low : (int) rng.nextLong(low, (long) high + 1);
+            return new Range(low, high);
         }
         int count = integer(text);
         return rng -> count;

@@ -123,7 +123,48 @@ final class PlayerLevelRewardClaimTest {
         assertEquals(0, reply().getRetcode());
         var item = player.inventory.grants.getFirst().getFirst();
         assertEquals(201, item.getItemId());
-        assertEquals(100, item.getCount());
+        assertEquals(300, item.getCount());
+    }
+
+    @Test
+    void mixedRankTriplesEverythingExceptAcquaintFateAndDoesNotMutateTheTable() throws Exception {
+        var reward = GameData.getRewardDataMap().get(991001);
+        reward.rewardItemList = List.of(new ItemParamData(224, 3), new ItemParamData(223, 2),
+                new ItemParamData(11406, 1), new ItemParamData(107009, 4));
+        reward.hcoin = 100;
+        reward.scoin = 5000;
+        var map = GameData.getItemDataMap();
+        var originals = new HashMap<Integer, ItemData>();
+        try {
+            for (int id : List.of(224, 223, 11406, 107009, 202)) {
+                String type = id == 11406 ? "ITEM_WEAPON" : id == 202 ? "ITEM_VIRTUAL" : "ITEM_MATERIAL";
+                originals.put(id, map.put(id, new Gson().fromJson(
+                        "{id:" + id + ",itemType:'" + type + "'}", ItemData.class)));
+            }
+            claim(5);
+            assertEquals(0, reply().getRetcode());
+            var totals = new HashMap<Integer, Integer>();
+            for (var item : player.inventory.grants.getFirst()) {
+                totals.merge(item.getItemId(), item.getCount(), Integer::sum);
+            }
+            assertEquals(Map.of(224, 3, 223, 6, 11406, 3, 107009, 12, 201, 300, 202, 15000), totals);
+            assertEquals(3, player.inventory.grants.getFirst().stream().filter(x -> x.getItemId() == 11406).count());
+            assertEquals(4, reward.rewardItemList.getLast().getCount());
+            session.sent.clear();
+            claim(5);
+            assertEquals(1, player.inventory.grants.size());
+        } finally {
+            originals.forEach((id, old) -> map.compute(id.intValue(), (k, v) -> old));
+        }
+    }
+
+    @Test
+    void overflowingRankDoesNotPayOrConsumeClaim() throws Exception {
+        GameData.getRewardDataMap().get(991001).hcoin = Integer.MAX_VALUE;
+        claim(5);
+        assertNotEquals(0, reply().getRetcode());
+        assertTrue(player.inventory.grants.isEmpty());
+        assertTrue(player.getRewardedLevels().isEmpty());
     }
 
     @Test

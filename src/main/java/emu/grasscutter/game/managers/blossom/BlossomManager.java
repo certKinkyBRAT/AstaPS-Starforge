@@ -12,6 +12,7 @@ import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.InventoryAddPolicy;
 import emu.grasscutter.game.managers.ResinManager;
 import emu.grasscutter.game.managers.blossom.BlossomGraph.CampNode;
+import emu.grasscutter.game.reward.BlossomTier;
 import emu.grasscutter.game.managers.blossom.BlossomGraph.CityGraph;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
@@ -749,6 +750,16 @@ public class BlossomManager {
 
     /** Attach selected native worktops when they enter the scene. */
     public void onSceneEntityCreated(GameEntity entity) {
+        if (entity instanceof emu.grasscutter.game.entity.EntityMonster monster
+                && isNativeCampGroup(monster.getGroupId())) {
+            for (var node : activeCamps()) {
+                var source = gadget(node);
+                if (source != null && source.group.id == monster.getGroupId()) {
+                    monster.applyBlossom(BlossomTier.forCity(node.graph.cityId));
+                    break;
+                }
+            }
+        }
         if (entity instanceof EntityGadget gadget
                 && isAuthoredWorktop(gadget.getGroupId(), gadget.getGadgetId())) {
             initBlossom(gadget);
@@ -927,7 +938,7 @@ public class BlossomManager {
                             .setCityId(refresh.getCityId())
                             .setPos(gadget(spawn).pos.toProto())
                             .setResin(20)
-                            .setMonsterLevel(monsterLevel)
+                            .setMonsterLevel(monsterLevel + BlossomTier.forCity(refresh.getCityId()).levelBonus())
                             .setRewardId(previewReward)
                             .setCircleCampId(campId)
                             .setRefreshId(refreshId)
@@ -1047,7 +1058,12 @@ public class BlossomManager {
      */
     static int normalClaimCount(GadgetInteractReqOuterClass.GadgetInteractReq req) {
         int count = req.getResinCostCount();
-        return count == 0 ? 1 : count;
+        return switch (count) {
+            case 0 -> req.getInteractCount() == 2 ? 2 : 1;
+            case 20 -> 1;
+            case 40 -> 2;
+            default -> count;
+        };
     }
 
     public List<GameItem> claimReward(
@@ -1068,7 +1084,13 @@ public class BlossomManager {
             if (type == null) throw new IllegalStateException("Unknown claimed blossom type");
             var costType = req.getResinCostType();
             int normalClaimCount = normalClaimCount(req);
-            var cost = claimCost(costType, player.getResinBuyCount(), normalClaimCount);
+            if (req.getIsUseCondenseResin()
+                    && (costType == ResinCostTypeOuterClass.ResinCostType.ResinCostType_NORMAL
+                            || costType == ResinCostTypeOuterClass.ResinCostType.ResinCostType_NONE)) {
+                costType = ResinCostTypeOuterClass.ResinCostType.ResinCostType_CONDENSE;
+            }
+            final var paymentType = costType;
+            var cost = claimCost(paymentType, player.getResinBuyCount(), normalClaimCount);
             if (cost == null) {
                 Grasscutter.getLogger()
                         .warn(
@@ -1121,7 +1143,8 @@ public class BlossomManager {
                                     type.rewardKind(),
                                     worldLevel,
                                     cost.rolls(),
-                                    java.util.concurrent.ThreadLocalRandom.current());
+                                    java.util.concurrent.ThreadLocalRandom.current(),
+                                    active.source().graph.cityId);
             var items =
                     rolled.entrySet().stream()
                             .map(entry -> new GameItem(entry.getKey(), entry.getValue()))
@@ -1156,7 +1179,7 @@ public class BlossomManager {
                                 public void publish() {}
                             },
                             () ->
-                                    switch (costType) {
+                                    switch (paymentType) {
                                         case ResinCostType_CONDENSE -> resin.useCondensedResin(1);
                                         case ResinCostType_MATERIAL,
                                                 ResinCostType_FRAGILE,

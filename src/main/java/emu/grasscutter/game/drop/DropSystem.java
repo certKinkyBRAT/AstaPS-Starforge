@@ -194,6 +194,11 @@ public final class DropSystem extends BaseGameSystem {
             return true;
         }
 
+        if (recipient != null) {
+            int fates = monster.rollLegendFate(rand);
+            if (fates > 0) recipient.getInventory().addItem(224, fates, ActionReason.MonsterDie);
+        }
+
         int killDropId = 0;
         try {
             if (monster.getMonsterData() != null) {
@@ -430,7 +435,7 @@ public final class DropSystem extends BaseGameSystem {
                 throw new IllegalStateException(
                         "Empty configured world boss rewards: " + dropTag + " WL" + worldLevel);
             }
-            return BossRewardPayout.convert(items, rand);
+            return BossRewardPayout.convert(items, rand, worldLevel, Set.of());
         }
         return rollNativeBossChestDrop(dropTag, worldLevel);
     }
@@ -461,7 +466,7 @@ public final class DropSystem extends BaseGameSystem {
             throw new IllegalStateException(
                     "Native boss drop rolled no rewards: " + dropTag + " WL" + worldLevel);
         }
-        return BossRewardPayout.convert(items, rand);
+        return BossRewardPayout.convert(items, rand, worldLevel, Set.of());
     }
 
     private DropTableData baptistDropTable(int id) {

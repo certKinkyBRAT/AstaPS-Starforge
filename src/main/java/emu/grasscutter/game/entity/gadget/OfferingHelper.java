@@ -397,11 +397,6 @@ public final class OfferingHelper {
                             switch (item.getId()) {
                                 case 104003 ->
                                         (level == 3 || level == 7) && count == 5 ? 15 : count;
-                                case 224 ->
-                                        ((level == 1 || level == 2) && count == 1
-                                                        || level == 5 && count == 2)
-                                                ? count * 10
-                                                : count;
                                 case 223 -> level == 6 && count == 2 ? 20 : count;
                                 case 104319 -> level == 11 && count == 1 ? 2 : count;
                                 default -> count;

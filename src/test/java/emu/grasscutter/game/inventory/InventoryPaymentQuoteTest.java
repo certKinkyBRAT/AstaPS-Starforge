@@ -11,7 +11,7 @@ final class InventoryPaymentQuoteTest {
     @Test
     void combinesRepeatedCurrencyAndMultipliesPurchaseCount() {
         assertEquals(
-                Map.of(202, 600, 201, 10),
+                Map.of(202, 3000, 201, 10),
                 InventoryPaymentQuote.calculate(
                         List.of(
                                 new ItemParamData(202, 100), new ItemParamData(202, 200),
@@ -32,6 +32,14 @@ final class InventoryPaymentQuoteTest {
                                 new ItemParamData(202, Integer.MAX_VALUE),
                                 new ItemParamData(202, 1)),
                         1));
+    }
+
+    @Test
+    void usesTheAdvertisedPriceExactlyOnceAndChecksScaledOverflow() {
+        var priced = List.of(new ItemParamData(202, 2000));
+        assertEquals(Map.of(202, 4000), InventoryPaymentQuote.calculate(priced, 2, true));
+        assertEquals(Map.of(202, 20000), InventoryPaymentQuote.calculate(priced, 2, false));
+        assertNull(InventoryPaymentQuote.calculate(List.of(new ItemParamData(202, 500_000_000)), 1));
     }
 
     @Test

@@ -243,8 +243,7 @@ public final class DungeonManager {
                 useCondensed
                         ? DomainStatueClaimHelper.ClaimMode.CONDENSE
                         : DomainStatueClaimHelper.ClaimMode.NORMAL_1X,
-                groupId,
-                useCondensed ? 2 : 1);
+                groupId);
     }
 
     public boolean handleCost(Player player, boolean useCondensed) {

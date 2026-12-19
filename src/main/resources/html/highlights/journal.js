@@ -2,47 +2,50 @@
 // All copy is local. Schedule data and player clocks are rendered as text only.
 const $ = id => document.getElementById(id);
 const entries = [
- ['swirl','Spiral Abyss','Two floors, 4,000 Primogems and a Crown',[
-  ['Start at Floor 11.','The first 18 stars are credited for Floors 9 and 10. They give no loot. Finish every chamber of Floor 11 with at least six stars in total to open Floor 12.'],
-  ['Each floor','pays 500, 500 and 1,000 Primogems at three, six and nine stars. Nine stars also give one Sanctifying Elixir and two Dust of Enlightenment. Ordinary chamber loot and star chest Mora are tripled.'],
-  ['A perfect round','gives 4,000 Primogems, two Elixirs, four Dust and one Crown of Insight in total. After you leave, the server collects outstanding star chests and starts the next lineup.'],
+ ['swirl','Spiral Abyss','18 stars for 4–6 Acquaint Fates',[
+  ['Start at Floor 11.','Floors 9 and 10 are credited without loot. Finish every chamber on Floor 11 with at least six stars in total to open Floor 12.'],
+  ['Each floor','pays 250, 250 and 500 Primogems at three, six and nine stars. Ordinary chamber loot and star chest Mora are tripled.'],
+  ['A perfect round','pays 2,000 Primogems across both floors. Earn all 18 stars and settle chamber rewards for 4, 5 or 6 Acquaint Fates at reset, all equally likely.'],
   ['Your clock runs for 24 hours.','Claim partial rewards before it expires. A timeout advances one lineup, even after several days away. A chamber already in progress can finish.'],
   ['Enemies','reach levels 105 / 108 / 110 on Floor 11 and 112 / 115 / 118 on Floor 12. Their HP multipliers are 20× and 25× respectively.']
  ]],
- ['gem','Daily commissions','15,000 Primogems for a complete day',[
-  ['Each commission','gives 3,000 Primogems and one Dust of Enlightenment. Finish all four for 12,000 Primogems and four Dust.'],
-  ['Visit Katheryne','after all four to claim another 3,000 Primogems and one Sanctifying Elixir.']
+ ['gem','Daily commissions','3,000 Primogems for a complete day',[
+  ['Four commissions','pay 500 Primogems each. Visit Katheryne after all four for another 1,000.'],
+  ['Adventure Rank','rewards pay triple the base quantities except Acquaint Fates. Ranks 2–60 include 19 Acquaint Fates in total. Previously claimed ranks stay claimed.']
  ]],
- ['bloom','Resin & Ley Lines','2,000 Resin cap · One point every second',[
-  ['Original Resin','refills at one point per second up to 2,000, including time away.'],
-  ['Both blossoms','grant 600 Adventure EXP per roll. At World Level 9, Wealth includes 75 Primogems and Revelation includes six Mystic Enhancement Ore.'],
-  ['Regional routes','include Sumeru, Fontaine, Natlan, Nod-Krai and Snezhnaya. Both blossom types draw on regional camps.']
+ ['bloom','Resin & Ley Lines','Choose a region and payment in Rewards',[
+  ['Original Resin','refills at one point per second up to 2,000. Spend 20 for one roll or 40 for two. Fragile Resin, Condensed Resin or a direct Primogem payment gives three rolls.'],
+  ['Wealth','guarantees Mora. Each roll has a 75% chance of 25 Primogems on Easy, 50 on Medium or 51–65 on Hard. Very Hard gives an 85% chance of 60–75.'],
+  ['Revelation','rolls Crystal Chunks and each available EXP book independently. Both blossoms give 600 Adventure EXP per roll.'],
+  ['Camp enemies','give three material rolls for common enemies and one for elites. Higher difficulties increase enemy levels and Mora rolls.']
  ]],
  ['wish','Chronicled Wish','150 five-star choices · A five-star by wish 50',[
   ['Chart a course','for a character or weapon. Your first five-star has a 30% chance to be the chosen item. A miss gives a standard item of the same type and one Fate Point, guaranteeing your next five-star on that course.'],
   ['Wish odds','start at 0.01% for a five-star on pulls 1–49. Pull 50 guarantees a five-star if you have not drawn one earlier.'],
   ['Version 7.3','adds Anastasya, Danica, Silverdawn and Torrents of Spring to the selection.']
  ]],
- ['feather','Artifacts & domains','Bonus Dust and Elixir on artifact runs',[
-  ['Each bonus roll','has an independent 10% chance for Dust of Enlightenment and 5% for Sanctifying Elixir. Both can drop together.'],
-  ['Condensed Resin','gives two bonus rolls. Fragile Resin gives three. A normal claim gives one.'],
-  ['Artifact rolls','favor CRIT stats. Use Dust to redistribute upgrades between the existing substats, or spend Elixir to craft a piece with the stats you want.']
+ ['feather','Artifacts & domains','6–10 five-star artifacts per top-tier roll',[
+  ['Farming domains','add 25 enemy levels and multiply HP by five. Weapon and talent material quantities are tripled per roll. Trounce enemies also gain 25 levels.'],
+  ['Level 90 artifact domains','give 6–10 five-star pieces per roll. Eligible five-star drops start with four maximum-value substats. CRIT stats have higher selection weights.'],
+  ['Strongboxes','exchange three artifacts for one. Neither Strongboxes nor artifact domains give Dust of Enlightenment or Sanctifying Elixir.']
  ]],
- ['book','Exploration & treasure','8,000 Primogems for a new waypoint',[
-  ['First activations','of regular waypoints, Statues of The Seven and domain entrances award 8,000 Primogems and 50 Adventure EXP. The tutorial waypoint is excluded.'],
-  ['Ordinary treasure chests','give 30 Adventure EXP. Common chests pay 1,000 Primogems, Exquisite 1,250, Precious 2,000 and Luxurious 3,000.'],
-  ['Luxurious chests','also contain two Dust of Enlightenment and two Sanctifying Elixirs.'],
+ ['book','Exploration & treasure','4,000 Primogems per new waypoint',[
+  ['First activations','grant 4,000 Primogems for regular waypoints and 8,000 for Statues of The Seven or eligible domain entrances. Each gives 50 Adventure EXP. The tutorial waypoint is excluded.'],
+  ['Statue upgrades','award 480 Primogems plus 240 for every Oculus required by that level. Partial offerings count toward the completed level. See Rewards for your region.'],
+  ['Ordinary treasure chests','give 30 Adventure EXP. Common chests pay 100 Primogems, Exquisite 200, Precious 400 and Luxurious 1,000. Luxurious chests also give two Dust and two Elixirs.'],
   ['Travel','without spending stamina. Adventure Rank ascensions take place at ranks 25, 35, 45, 50 and 58.']
  ]],
- ['sword','Combat & characters','Tougher enemies and custom character stats',[
-  ['Regular and elite enemies','in the open world have 5× HP. World and weekly bosses have 5× HP up to World Level 6, 10× at 7 and 25× at 8 and 9.'],
+ ['sword','Combat & characters','Local Legends can drop up to 3 Acquaint Fates',[
+  ['Regular and elite enemies','in the open world have 5× HP. World bosses have 5× HP up to World Level 6, 10× at 7 and 25× at 8 and 9.'],
+  ['Local Legends','have one Fate roll per eligible defeat. The chances are 15% for one, 5% for two and 1% for three.'],
   ['Enemy drops','go straight to inventory on land and underwater. Check Rewards for bonus Mora and material chances.'],
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
- ['gem','Shops & Battle Pass','Gnostic Hymn included each period',[
+ ['gem','Shops & Battle Pass','5 Intertwined Fates for 15 Acquaint Fates',[
+  ['Gift Shop','has six Acquaint Fate offers. Check their unit prices and total costs in Rewards.'],
+  ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
-  ['Paimon’s Gift Shop','offers Fragile Resin for 200 Primogems. Mondstadt General Goods stocks 78 unlimited ingredients, and Sara has 16 listings.'],
-  ['Wagner','groups 27 weapon refinement materials in one shop tab for bulk purchases.']
+  ['In Mondstadt,','General Goods stocks 78 unlimited ingredients. Sara offers three dishes and ten recipes. Wagner offers 27 weapon refinement materials.']
  ]]
 ];
 function el(type,text,cls){
@@ -80,6 +83,10 @@ const panels=entries.map(([icon,title,subtitle,items],i)=>{
  if(title==='Combat & characters')info.append(
   button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'),
   button('Enemy drops  →',()=>{openEnemies();$('rewards').scrollIntoView()},'plain'));
+ const shortcut={'Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
+ if(shortcut)info.append(button(shortcut+'  →',()=>{
+  tab('rewards');showSource(sources.findIndex(source=>source[0]===shortcut));$('source').scrollIntoView();
+ },'plain'));
  if(i===0)info.append(button('Explore all 28 lineups  →',()=>{tab('abyss');$('abyss').scrollIntoView()},'plain'));
  panel.append(summary,info);$('entries').append(panel);
  panel.ontoggle=()=>$('all').textContent=panels.every(p=>p.open)?'Collapse all':'Expand all';
@@ -586,7 +593,7 @@ $('lookup').oninput=searchRoster;
 searchRoster();
 
 const loot={
- primo:['Primogems'],dust:['Dust of Enlightenment'],elixir:['Sanctifying Elixir'],crown:['Crown of Insight'],
+ primo:['Primogems'],fate:['Acquaint Fates','wish'],dust:['Dust of Enlightenment'],elixir:['Sanctifying Elixir'],crown:['Crown of Insight'],
  mora:['Mora'],ore:['Mystic Enhancement Ore'],wit:['Hero’s Wit','manual'],experience:['Adventurer’s Experience','manual'],
  advice:['Wanderer’s Advice','manual'],adventure:['Adventure EXP','xp'],friendship:['Companionship EXP','xp']
 };
@@ -603,16 +610,54 @@ function claim(title,items){
  $('payout').append(el('h4',title),row);
 }
 function note(copy){$('payout').append(el('p',copy,'help'))}
-// Per-roll values in rewards/blossoms.lcss, indexed by World Level.
+const regions=['Mondstadt','Liyue','Inazuma','Sumeru','Fontaine','Natlan','Nod-Krai','Snezhnaya'];
+const oculusCosts=[
+ [1,2,4,6,7,8,10,12,15],[2,4,8,12,14,16,20,24,30],
+ [10,12,15,18,20,22,25,28,30],[20,22,25,28,30,32,35,38,40]
+];
+function rewardTable(head,rows){
+ const wrap=el('div',null,'reward-table'),table=el('table'),tr=table.createTHead().insertRow();
+ for(const label of head){const th=el('th',label);th.scope='col';tr.append(th)}
+ if(head.length>3)wrap.classList.add("compact");
+ const body=table.createTBody();
+ for(const row of rows){
+  const cells=body.insertRow();
+  row.forEach((x,i)=>{
+   const cell=cells.insertCell();
+   cell.dataset.label=head[i];
+   cell.textContent=typeof x==='number'?x.toLocaleString('en-US',{maximumFractionDigits:3}):x;
+  });
+ }
+ wrap.append(table);$('payout').append(wrap);
+}
+function statueUpgrades(){
+ const i=$('statue-region').selectedIndex,costs=oculusCosts[Math.min(i,3)];
+ const total=costs.reduce((sum,x)=>sum+x,0);
+ claim(regions[i]+' · levels 2–10',{primo:480*costs.length+240*total});
+ note('Offer '+total+' Oculi in total. Each completed level gives 480 Primogems plus 240 per required Oculus, even when you make several deposits. First activation pays separately.');
+ rewardTable(['Level','Oculi','Primogems'],costs.map((n,j)=>[j+2,n,480+240*n]));
+}
+// The payout range is conditional on a hit. Expected totals include misses.
 function blossoms(){
- const wl=Number($('world').value);
- claim('Both blossoms · per roll',{adventure:600,friendship:wl===0?10:wl<5?15:20});
- claim('Blossom of Wealth',{mora:wl?25000*wl:12000,primo:[18,37,56][wl]||75});
- claim('Blossom of Revelation',{
-  wit:[null,null,null,null,'2–3','3–4','4–5','5–6','6–7','7–8'][wl],
-  experience:['3–4','5–6','10–11','13–14'][wl]||'6–7',
-  advice:['7–8','10–12'][wl],ore:[1,1,2,2,3,3,5,5,6,6][wl]
- });
+ const wl=Number($('world').value),tier=$('area').selectedIndex,n=Number($('rolls').value);
+ const scale=[1.25,1.75,2.5,3.5][tier],chance=[50,60,75,85][tier];
+ const scaled=x=>Math.floor(x*scale);
+ const base=[3,5,10,13][wl]||6;
+ const perClaim=(label,p,a,b)=>[label,p+'%',a===b?a:a+'–'+b,
+  +(100*(1-(1-p/100)**n)).toFixed(2)+'%',+(n*p*(a+b)/200).toFixed(2)];
+ const line=(label,a,b,p=chance)=>perClaim(label,p,scaled(a),scaled(b));
+ const primo=perClaim('Primogems',tier===3?85:75,[25,50,51,60][tier],[25,50,65,75][tier]);
+ const bookRows=[line('Crystal Chunks',8,12),line('Adventurer’s Experience',base,base+1)];
+ if(wl<2)bookRows.push(line('Wanderer’s Advice',wl?10:7,wl?12:8,30+tier*5));
+ if(wl>=4)bookRows.push(line('Hero’s Wit',wl-2,wl-1));
+ const headers=['Reward','Per roll','Per hit','Any hit','Mean'];
+ claim('Either blossom · '+n+' roll'+(n===1?'':'s'),{adventure:600*n,friendship:(wl===0?10:wl<5?15:20)*n});
+ claim('Wealth · guaranteed',{mora:n*scaled(wl?25000*wl:12000)});
+ rewardTable(headers,[primo]);
+ $('payout').append(el('h4','Revelation · independent drops'));
+ rewardTable(headers,bookRows);
+ note('Any hit is the chance of at least one drop across your claim. The mean includes misses. Successful rolls stack.');
+ note('Camp enemies gain +'+[15,20,40,60][tier]+' levels and have '+[10,12,15,15][tier]+'× HP. Each eligible kill gives '+(tier+2)+' Mora rolls. Common enemies roll materials three times and elites once.');
 }
 // Enemy rewards use the installed InvestigationMonster and RewardPreview tables.
 // Labels and icon names from the English Yatta catalog. Rates come only from server data.
@@ -909,34 +954,71 @@ $('enemy-search').oninput=$('enemy-type').onchange=enemyDrops;
 $('enemy-level').onchange=()=>{if($('enemy').querySelector('button'))drawEnemyLoot()};
 const sources=[
  ['Daily commissions','gem',()=>{
-  claim('Full day · including Katheryne',{primo:15000,dust:4,elixir:1});
-  claim('Each of four commissions',{primo:3000,dust:1});
-  claim('Claim from Katheryne after all four',{primo:3000,elixir:1});
+  claim('Complete day · including Katheryne',{primo:3000});
+  claim('Each of four commissions',{primo:500});
+  claim('Katheryne · after all four',{primo:1000});
  }],
  ['Ley Lines','bloom',blossoms],
+ ['Statue upgrades','book',statueUpgrades],
+ ['Gift Shop','wish',()=>{
+  note('Prices are in Acquaint Fates. Each purchase gives 5 Intertwined Fates or 1 of the other items.');
+  const offers=[['Intertwined Fate ×5',15],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
+  const controls=el('div',null,'gift-quantity'),slider=el('input'),amount=el('input');
+  slider.type='range';amount.type='number';amount.id='gift-count';
+  const label=el('label','Purchases');label.htmlFor=amount.id;
+  slider.setAttribute('aria-label','Number of purchases');
+  for(const input of [slider,amount]){input.min=1;input.max=9999;input.step=1;input.value=1}
+  controls.append(label,slider,amount);$('payout').append(controls);
+  rewardTable(['Item','Price','Total'],offers.map(([name,price])=>[name,price,price]));
+  const rows=$('payout').querySelectorAll('tbody tr');
+  function calculate(n){
+   slider.max=Math.max(100,n);slider.value=n;amount.value=n;
+   rows.forEach((row,i)=>row.cells[2].textContent=(n*offers[i][1]).toLocaleString('en-US'));
+  }
+  slider.oninput=()=>calculate(+slider.value);
+  amount.oninput=()=>{if(amount.value&&amount.validity.valid)calculate(+amount.value)};
+  amount.onchange=()=>calculate(Math.max(1,Math.min(9999,Math.floor(+amount.value))));
+  calculate(1);
+  note('Earn Acquaint Fates from perfect Abyss rounds, Local Legends, Adventure Rank, the free Battle Pass and selected offerings. Fragile Resin costs 25 Masterless Starglitter in Starglitter Exchange.');
+ }],
+ ['First activations','book',()=>{
+  claim('Regular waypoints',{primo:4000,adventure:50});
+  claim('Statues & eligible domain entrances',{primo:8000,adventure:50});
+  note('Once per location. The tutorial waypoint grants 10 Adventure EXP only. Special event waypoints can have separate rewards.');
+ }],
  ['Spiral Abyss','swirl',()=>{
-  claim('Perfect round · Floors 11 and 12 combined',{primo:4000,elixir:2,dust:4,crown:1});
-  claim('3 and 6 stars · each tier per floor',{primo:500});
-  claim('9 stars · per floor',{primo:1000,elixir:1,dust:2});
-  note('Chamber loot and star chest Mora are tripled. The Crown comes from a perfect round. Claim partial rewards before the timer ends. Floors 9 and 10 give no loot.');
+  claim('Perfect round · Floors 11 and 12',{primo:2000,fate:'4–6'});
+  claim('3 and 6 stars · each tier per floor',{primo:250});
+  claim('9 stars · per floor',{primo:500});
+  note('Earn 9 stars on each floor and settle all chambers. The reset awards 4, 5 or 6 Acquaint Fates with equal odds. Floors 9 and 10 give no loot.');
  }],
  ['Enemy bonus drops','satchel',enemyDrops],
+ ['Bosses & Legends','sword',()=>{
+  $('payout').append(el('h4','World boss materials · 25% per claim'));
+  rewardTable(['World Level','On success'],[['0–2','1'],['3–5','1–2'],['6–7','2'],['8–9','2–3']]);
+  note('Eligible Trounce claims at advertised level 70 or higher have a 75% chance of 1–2 talent materials. The first three weekly claims cost 30 Resin each, then 60.');
+  note('Both boss types roll a separate 30% gem check. Gem stacks are halved with random rounding, so you can still receive zero. Dream Solvent is available in the Gift Shop.');
+  $('payout').append(el('h4','Local Legends · one roll per eligible defeat'));
+  rewardTable(['Acquaint Fates','Chance'],[[0,'79%'],[1,'15%'],[2,'5%'],[3,'1%']]);
+ }],
  ['Artifact domains','feather',()=>{
-  claim('Chance per bonus roll',{dust:'10%',elixir:'5%'});
-  note('Both items can drop together. Each roll is independent.');
-  $('payout').append(el('h4','Bonus rolls per claim'));
-  note('Original Resin gives one roll, Condensed Resin gives two and Fragile Resin gives three.');
+  $('payout').append(el('h4','Advertised level 90 · five-star artifacts'));
+  rewardTable(['Pieces per roll','Chance'],[[6,'10%'],[7,'20%'],[8,'30%'],[9,'25%'],[10,'15%']]);
+  note('20 Original Resin gives one roll. 40 gives two. Fragile Resin, Condensed Resin and Primogem payments each give three. Three rolls average 24.45 five-star pieces.');
+  note('Strongboxes trade three artifacts for one. Neither source drops Dust of Enlightenment or Sanctifying Elixir.');
  }],
  ['Treasure chests','star',()=>{
   claim('All ordinary chests',{adventure:30});
-  claim('Common',{primo:1000});
-  claim('Exquisite',{primo:1250});
-  claim('Precious',{primo:2000});
-  claim('Luxurious',{primo:3000,dust:2,elixir:2});
+  claim('Common',{primo:100});
+  claim('Exquisite',{primo:200});
+  claim('Precious',{primo:400});
+  claim('Luxurious',{primo:1000,dust:2,elixir:2});
  }],
- ['First activations','book',()=>{
-  claim('Waypoints, Statues & domain entrances',{primo:8000,adventure:50});
-  note('Claim once per location. The tutorial waypoint is excluded.');
+ ['Rank & crafting','book',()=>{
+  claim('Adventure Rank 2–60 · all claims combined',{primo:3300,mora:4710000,fate:19,wit:1215,ore:1713});
+  note('Rewards also include 237 Fragile Resin. Unclaimed ranks pay triple the original quantities except Acquaint Fates. Check inventory for the final amounts.');
+  note('Enemy drops, talent books and weapon ascension materials upgrade at 3 to 1. Most Mora costs are 5× base. Each weapon refinement costs 50,000 Mora.');
+  note('Standard Mystic Enhancement Ore orders allow up to 100 crafts. Each craft costs 4 matching inputs, 250 Mora and 5 seconds. The output is 2, 3, 4 or 5 ores at 20%, 40%, 30% and 10% respectively.');
  }]
 ];
 for(let i=0;i<=9;i++)$('world').add(new Option(i,i));
@@ -945,7 +1027,8 @@ function showSource(index){
  const [title,,render]=sources[index];
  choose($('sources'),$('sources').children[index]);
  $('source').textContent=title;
- $('level').hidden=render!==blossoms;
+ $('level').hidden=$('ley-settings').hidden=render!==blossoms;
+ $('statue-settings').hidden=render!==statueUpgrades;
  $('enemy-drops').hidden=render!==enemyDrops;
  $('payout').hidden=render===enemyDrops;
  $('payout').textContent='';
@@ -959,7 +1042,9 @@ sources.forEach(([title,icon],index)=>{
  option.prepend(art);
  $('sources').append(option);
 });
-$('world').onchange=()=>{$('payout').textContent='';blossoms()};
+for(const name of regions)$('statue-region').add(new Option(name,name));
+$('statue-region').onchange=()=>{$('payout').textContent='';statueUpgrades()};
+$('area').onchange=$('rolls').onchange=$('world').onchange=()=>{$('payout').textContent='';blossoms()};
 showSource(0);
 function openEnemies(){
  tab('rewards');

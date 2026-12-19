@@ -54,6 +54,22 @@ class MonsterLootTest {
         @Override public void sendPacket(BasePacket packet) {}
     }
 
+    @Test
+    void onlyCommonLeyLineMaterialsRepeatAndVariantsUseTheirFamily() {
+        for (int city = 1; city <= 8; city++) {
+            var mob = monster(20080101);
+            assertEquals(1, InvestigationMonsterDropHelper.materialRolls(false, 112080, mob.getEnemyMaterialRolls()));
+            mob.applyBlossom(emu.grasscutter.game.reward.BlossomTier.forCity(city));
+            int normal = mob.getEnemyMaterialRolls();
+            assertEquals(1, InvestigationMonsterDropHelper.materialRolls(true, 112128, normal));
+            assertEquals(1, InvestigationMonsterDropHelper.materialRolls(true, 112130, normal));
+            assertEquals(3, InvestigationMonsterDropHelper.materialRolls(false, 112080, normal));
+            assertEquals(1, InvestigationMonsterDropHelper.materialRolls(false, 224, normal));
+            assertEquals(2 + (city - 1) / 2, mob.getBlossomEnemyRolls());
+        }
+        assertEquals(26260101, InvestigationMonsterDropHelper.campFamily(26260901));
+    }
+
     @BeforeEach void setup() {
         for (var player : List.of(host, guest)) {
             player.setWorld(scene.getWorld());

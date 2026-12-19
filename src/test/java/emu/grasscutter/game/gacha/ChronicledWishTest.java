@@ -317,7 +317,7 @@ class ChronicledWishTest {
     }
 
     @Test
-    void excessFiveStarCopiesGrantOneStellaEachStartingAfterTheSixthConstellation() {
+    void onlySuccessfulExcessFiveStarRollsGrantStellaAfterTheSixthConstellation() {
         var player = player();
         var bag = new RecordingInventory(player);
         var progress = new HashMap<Integer, Integer>();
@@ -339,11 +339,17 @@ class ChronicledWishTest {
         assertEquals(0, grant(bag, 5, -2).getTransferItemsCount());
         assertEquals(2, bag.stellas);
         assertEquals(2, bag.cards);
+        assertEquals(0, grant(bag, 5, 6, 30).getTransferItemsCount());
+        assertEquals(2, bag.stellas);
         bag.reject = true;
         assertEquals(0, grant(bag, 5, 6).getTransferItemsCount());
     }
 
     private static GachaItem grant(RecordingInventory bag, int rank, int level) {
+        return grant(bag, rank, level, 29);
+    }
+
+    private static GachaItem grant(RecordingInventory bag, int rank, int level, int roll) {
         var data =
                 new Gson()
                         .fromJson(
@@ -354,7 +360,9 @@ class ChronicledWishTest {
         var item = new GameItem(data);
         var result = GachaItem.newBuilder();
         var compute = new WishCompute(item, result, 0, 0, level >= 0, level >= 6);
-        GachaSystem.grantWishItem(bag, compute, item);
+        GachaSystem.grantWishItem(bag, compute, item, new java.util.Random() {
+            @Override public int nextInt(int bound) { assertEquals(100, bound); return roll; }
+        });
         return result.build();
     }
 

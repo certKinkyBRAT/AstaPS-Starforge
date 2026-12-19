@@ -8,8 +8,8 @@ import it.unimi.dsi.fastutil.ints.*;
 import java.util.*;
 
 /**
- * Statue / city offering rewards with per-nation multipliers, evenly split across reward levels
- * (typically Lv.2-10 = 9 steps). Stamina is unchanged (still from excel). Protected items keep
+ * Statue Primogems follow the full Oculus cost of each completed level. Other boosted rewards
+ * are split across levels. Stamina is unchanged (still from excel). Protected items keep
  * their original per-level amounts: shrine keys, traveler constellation memories and Crown-tier
  * stones.
  */
@@ -19,8 +19,6 @@ public final class StatueOfferRewardHelper {
     /** Reminiscence stone. */
     private static final int ITEM_REMINISCE_STONE = 100533;
 
-    /** Acquaint Fate. */
-    private static final int ITEM_ACQUAINT = 224;
 
     /** Adventure EXP and primogems. */
     private static final int ITEM_ADVENTURE_EXP = 102;
@@ -83,7 +81,6 @@ public final class StatueOfferRewardHelper {
         // other new regions is used, with the cryo sigil 306.
         if (cityId == 8 && originalsTotal.isEmpty()) {
             originalsTotal.put(ITEM_ADVENTURE_EXP, 2160);
-            originalsTotal.put(ITEM_PRIMOGEM, 900);
             originalsTotal.put(306, 90); // cryo sigil - do NOT use 308, the lunar sigil
             for (var snap : snaps) {
                 snap.items.clear();
@@ -125,9 +122,15 @@ public final class StatueOfferRewardHelper {
                 if (amt > 0) out.put(e.getIntKey(), amt);
             }
 
+            // Partial deposits all contribute to the same level, paid once upon completion.
+            if (snap.oculi > 0) out.put(ITEM_PRIMOGEM, upgradePrimogems(snap.oculi));
             byLevel.put(snap.level, out);
         }
         return byLevel;
+    }
+
+    static int upgradePrimogems(int oculi) {
+        return oculi <= 0 ? 0 : Math.addExact(480, Math.multiplyExact(240, oculi));
     }
 
     private static boolean isProtected(int itemId) {
@@ -144,44 +147,34 @@ public final class StatueOfferRewardHelper {
         Int2IntOpenHashMap m = new Int2IntOpenHashMap();
         switch (cityId) {
             case 1 -> { // Mondstadt
-                m.put(ITEM_PRIMOGEM, 55);
                 m.put(305, 10); // anemo sigil
                 m.put(ITEM_ADVENTURE_EXP, 3);
             }
             case 2 -> { // Liyue
-                m.put(ITEM_PRIMOGEM, 55);
                 m.put(307, 10); // geo sigil
                 m.put(ITEM_ADVENTURE_EXP, 3);
             }
             case 3 -> { // Inazuma
-                m.put(ITEM_PRIMOGEM, 25);
                 m.put(304, 10); // electro sigil
                 m.put(ITEM_ADVENTURE_EXP, 3);
             }
             case 4 -> { // Sumeru
-                m.put(ITEM_PRIMOGEM, 25);
                 m.put(303, 10); // dendro sigil
                 m.put(ITEM_ADVENTURE_EXP, 3);
             }
             case 5 -> { // Fontaine
-                m.put(ITEM_PRIMOGEM, 30);
                 m.put(302, 20); // hydro sigil
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
             case 6 -> { // Natlan
-                m.put(ITEM_PRIMOGEM, 25);
                 m.put(301, 20); // pyro sigil
-                m.put(ITEM_ACQUAINT, 5);
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
             case 7 -> { // Nod-Krai
-                m.put(ITEM_PRIMOGEM, 25);
                 m.put(308, 20); // lunar sigil
-                m.put(ITEM_ACQUAINT, 10);
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
             case 8 -> { // Snezhnaya
-                m.put(ITEM_PRIMOGEM, 25);
                 m.put(306, 20); // cryo sigil
                 m.put(ITEM_ADVENTURE_EXP, 5);
             }
@@ -217,7 +210,11 @@ public final class StatueOfferRewardHelper {
             for (int level = 2; level <= 20; level++) {
                 StatuePromoteData data = GameData.getStatuePromoteData(cityId, level);
                 if (data == null) continue;
-                LevelSnap snap = new LevelSnap(level);
+                var costs = data.getCostItems();
+                var city = GameData.getCityLevelupData(cityId, level);
+                int cost = costs != null && costs.length > 0 ? costs[0].getCount()
+                        : city == null ? 0 : city.getCostItemCount();
+                LevelSnap snap = new LevelSnap(level, cost);
                 if (data.getRewardIdList() != null) {
                     for (int rewardId : data.getRewardIdList()) {
                         addRewardItems(snap.items, rewardId);
@@ -229,7 +226,7 @@ public final class StatueOfferRewardHelper {
             for (int level = 2; level <= 20; level++) {
                 CityLevelupData data = GameData.getCityLevelupData(cityId, level);
                 if (data == null) continue;
-                LevelSnap snap = new LevelSnap(level);
+                LevelSnap snap = new LevelSnap(level, data.getCostItemCount());
                 if (data.getRewardId() > 0) {
                     addRewardItems(snap.items, data.getRewardId());
                 }
@@ -252,9 +249,11 @@ public final class StatueOfferRewardHelper {
 
     private static final class LevelSnap {
         final int level;
+        final int oculi;
         final Int2IntMap items = new Int2IntOpenHashMap();
 
-        LevelSnap(int level) {
+        LevelSnap(int level, int oculi) {
+            this.oculi = oculi;
             this.level = level;
         }
     }

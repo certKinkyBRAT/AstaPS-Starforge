@@ -40,6 +40,30 @@ public class ShopInfo {
         return clientGoodsId > 0 ? clientGoodsId : goodsId;
     }
 
+    public boolean isFateExchange() {
+        return buyLimit == 0 && goodsItem != null
+                && goodsItem.getCount() == (goodsItem.getId() == 223 ? 5 : 1)
+                && goodsId >= 103140 && goodsId <= 103145
+                && costItemList != null && costItemList.size() == 1
+                && costItemList.getFirst().getId() == 224 && costItemList.getFirst().getCount() > 0
+                && scoin == 0 && hcoin == 0 && mcoin == 0;
+    }
+
+    boolean isOutfit() {
+        return goodsItem != null && goodsItem.getId() >= 340000 && goodsItem.getId() < 341000
+                && goodsId >= 106001 && goodsId < 107000 && buyLimit == 1;
+    }
+
+    public boolean isBulkExchange() {
+        return isFateExchange()
+                || (buyLimit == 0 && goodsItem != null && goodsItem.getCount() == 1
+                        && goodsItem.getId() == 107009 && clientGoodsId == 102004);
+    }
+
+    public int bulkOrderLimit() {
+        return 9_999 / goodsItem.getCount();
+    }
+
     public boolean isUnlimitedRefinementMaterial() {
         return buyLimit == 0
                 && clientGoodsId > 0

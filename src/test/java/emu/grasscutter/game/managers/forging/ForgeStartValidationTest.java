@@ -46,7 +46,7 @@ class ForgeStartValidationTest {
     }
 
     @Test
-    void fourFullMysticOreOrdersAtZeroPointsStillChargeMaterialsAndTakeTwentySecondsEach()
+    void fourFullMysticOreOrdersAtZeroPointsStillChargeMaterialsAndTakeFiveSecondsEach()
             throws Exception {
         var recipe =
                 new Gson()
@@ -59,31 +59,58 @@ class ForgeStartValidationTest {
                                 ForgeData.class);
         GameData.getForgeDataMap().put(RECIPE, recipe);
         player.points = 0;
+        assertEquals(250, recipe.getScoinCost());
+        assertEquals(Retcode.RET_FORGE_QUEUE_CAPACITY_VALUE, start(101));
         for (int i = 0; i < 4; i++) {
-            assertEquals(Retcode.RET_SUCC_VALUE, start(10));
+            assertEquals(Retcode.RET_SUCC_VALUE, start(100));
             var order = player.getActiveForges().getLast();
-            assertEquals(0, order.getFinishedCount(order.getStartTime() + 19));
-            assertEquals(1, order.getFinishedCount(order.getStartTime() + 20));
-            assertEquals(200, order.getTotalFinishTimestamp() - order.getStartTime());
+            assertEquals(0, order.getFinishedCount(order.getStartTime() + 4));
+            assertEquals(1, order.getFinishedCount(order.getStartTime() + 5));
+            assertEquals(500, order.getTotalFinishTimestamp() - order.getStartTime());
         }
         assertEquals(0, player.points);
-        assertEquals(40, player.inventory.paidCount);
+        assertEquals(400, player.inventory.paidCount);
         assertEquals(Retcode.RET_FORGE_QUEUE_FULL_VALUE, start(1));
     }
 
     @Test
-    void exhaustedPointsStillAllowSelectingMysticOreButDoNotFundOtherRecipes()
+    void savedOreRollsSurvivePartialClaimsAndLegacyOrdersRetainTheirPrices() {
+        var gson = new Gson();
+        var recipe = gson.fromJson(
+                """
+                {"resultItemId":104013,"resultItemCount":1,"scoinCost":50}
+                """, ForgeData.class);
+        var order = new ActiveForgeData();
+        order.setCount(100);
+        order.quote(recipe, new java.util.Random(17));
+        var restored = gson.fromJson(gson.toJson(order), ActiveForgeData.class);
+        var remainder = new ActiveForgeData();
+        remainder.setCount(63);
+        remainder.carryOver(restored, 37);
+        assertEquals(order.output(100, 1), restored.output(37, 1) + remainder.output(63, 1));
+        for (int i = 1; i <= 100; i++) {
+            int units = restored.output(i, 1) - restored.output(i - 1, 1);
+            assertTrue(units >= 2 && units <= 5);
+        }
+        assertEquals(250, remainder.refundPerCraft(250));
+        var legacy = new ActiveForgeData();
+        assertEquals(50, legacy.refundPerCraft(250));
+        assertEquals(6, legacy.output(1, 6));
+    }
+
+    @Test
+    void exhaustedPointsAllowAllRecipes()
             throws Exception {
         var prop = PlayerProperty.PROP_PLAYER_FORGE_POINT;
         player.points = 0;
         player.getProperties().put(prop.getId(), 0);
         var login = PlayerDataNotify.parseFrom(new PacketPlayerDataNotify(player).getData());
         var update = PlayerPropNotify.parseFrom(new PacketPlayerPropNotify(player, prop).getData());
-        assertEquals(100_000, login.getPropMapOrThrow(prop.getId()).getVal());
-        assertEquals(100_000, update.getPropMapOrThrow(prop.getId()).getIval());
+        assertEquals(1_000_000, login.getPropMapOrThrow(prop.getId()).getVal());
+        assertEquals(1_000_000, update.getPropMapOrThrow(prop.getId()).getIval());
         assertEquals(0, player.getProperty(prop));
         register(true);
-        assertEquals(Retcode.RET_FORGE_POINT_NOT_ENOUGH_VALUE, start(1));
+        assertEquals(Retcode.RET_SUCC_VALUE, start(1));
     }
 
     @Test
@@ -98,7 +125,7 @@ class ForgeStartValidationTest {
 
         assertEquals(Retcode.RET_SUCC_VALUE, start(5));
         assertEquals(5, player.inventory.paidCount);
-        assertEquals(85, player.points);
+        assertEquals(100, player.points);
         assertEquals(5, player.getActiveForges().getFirst().getCount());
     }
 

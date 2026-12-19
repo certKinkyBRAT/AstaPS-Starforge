@@ -296,7 +296,6 @@ public final class DomainRewardStatueHelper {
             Player player,
             EntityGadget entityGadget,
             GadgetInteractReqOuterClass.GadgetInteractReq gadgetInteractReq) {
-        boolean bl;
         DungeonManager dungeonManager;
         if (player == null
                 || entityGadget == null
@@ -324,13 +323,9 @@ public final class DomainRewardStatueHelper {
         if (!dungeonManager.isFinishedSuccessfully()) {
             return false;
         }
-        boolean bl2 =
-                bl =
-                        gadgetInteractReq != null
-                                && gadgetInteractReq.getResinCostType()
-                                        == ResinCostTypeOuterClass.ResinCostType
-                                                .ResinCostType_CONDENSE;
-        if (!bl && DomainRewardStatueHelper.isResinInsufficient(player, dungeonManager)) {
+        var mode = DomainStatueClaimHelper.resolve(gadgetInteractReq);
+        if (mode.originalResinCost > 0
+                && DomainRewardStatueHelper.getCurrentResin(player) < mode.originalResinCost) {
             DomainRewardStatueHelper.sendResinNotEnoughPopup(player, entityGadget);
             return false;
         }
@@ -345,7 +340,7 @@ public final class DomainRewardStatueHelper {
         } catch (Throwable throwable) {
             // empty catch block
         }
-        boolean bl3 = dungeonManager.getStatueDrops(player, bl, entityGadget.getGroupId());
+        boolean bl3 = DomainStatueDropService.claim(player, dungeonManager, mode, entityGadget.getGroupId());
         if (!bl3) {
             DomainRewardStatueHelper.remindAfterFailedClaim(player, dungeonManager, entityGadget);
         }

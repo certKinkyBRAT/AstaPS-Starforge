@@ -30,19 +30,19 @@ chest[type="normal"] {
 /* 固定品级奖励：所有地区使用相同的原石数量。 */
 
 chest[type="normal"][grade="common"] {
-    genshin.currency.primogem: 1000;
+    genshin.currency.primogem: 100;
 }
 
 chest[type="normal"][grade="exquisite"] {
-    genshin.currency.primogem: 1250;
+    genshin.currency.primogem: 200;
 }
 
 chest[type="normal"][grade="precious"] {
-    genshin.currency.primogem: 2000;
+    genshin.currency.primogem: 400;
 }
 
 chest[type="normal"][grade="luxurious"] {
-    genshin.currency.primogem: 3000;
+    genshin.currency.primogem: 1000;
     genshin.material.dust_of_enlightenment: 2;
     genshin.material.sanctifying_elixir: 2;
 }

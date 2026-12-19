@@ -48,13 +48,6 @@ public final class DomainStatueDropService {
     }
 
     public static boolean claim(Player player, DungeonManager dm, ClaimMode mode, int groupId) {
-        return claim(player, dm, mode, groupId, mode == null ? 1 : mode.rollTimes);
-    }
-
-    // Preserve the legacy DungeonManager condensed-claim 2x multiplier while both entry
-    // points share the same reward safety and payment logic.
-    static boolean claim(
-            Player player, DungeonManager dm, ClaimMode mode, int groupId, int rewardRollTimes) {
         if (player == null || dm == null) {
             return false;
         }
@@ -62,10 +55,10 @@ public final class DomainStatueDropService {
         if (isWeeklyBoss(data)) {
             WeeklyBossClaimState state = player.getWeeklyBossClaimState();
             synchronized (state) {
-                return claimLocked(player, dm, mode, groupId, rewardRollTimes, state);
+                return claimLocked(player, dm, mode, groupId, state);
             }
         }
-        return claimLocked(player, dm, mode, groupId, rewardRollTimes, null);
+        return claimLocked(player, dm, mode, groupId, null);
     }
 
     private static boolean claimLocked(
@@ -73,7 +66,6 @@ public final class DomainStatueDropService {
             DungeonManager dm,
             ClaimMode mode,
             int groupId,
-            int rewardRollTimes,
             WeeklyBossClaimState weeklyState) {
         if (mode == null) {
             mode = ClaimMode.NORMAL_1X;
@@ -167,29 +159,32 @@ public final class DomainStatueDropService {
         final WeeklyBossClaimState.Quote payableWeeklyQuote = weeklyQuote;
         final int payableWeeklyBossId = weeklyBossId;
         boolean artifactDomain = dungeonData.getSubType() == DungeonSubType.DUNGEON_SUB_RELIQUARY;
-        int rollTimes = Math.max(1, rewardRollTimes);
+        int rollTimes = mode.rollTimes;
         List<GameItem> rewards;
         int convertedArtifactExp;
         try {
-            rewards =
-                    weeklyBoss
-                            ? WeeklyBossDropResolver.roll(
-                                    player.getServer().getDropSystem(), dungeonData)
-                            : buildRewards(player, dm, dungeonData, preview, hasPreview, rollTimes);
-            if (weeklyBoss && rewards != null && !rewards.isEmpty()) {
-                rewards =
-                        emu.grasscutter.game.drop.BossRewardPayout.convert(
-                                rewards, java.util.concurrent.ThreadLocalRandom.current());
+            rewards = new ArrayList<>();
+            int exp = 0;
+            // Complete all conversions and fallback rolls for each paid unit before
+            // grouping the resulting stacks into one inventory admission and debit.
+            for (int i = 0; i < rollTimes; i++) {
+                var batch = weeklyBoss
+                        ? WeeklyBossDropResolver.roll(player.getServer().getDropSystem(), dungeonData)
+                        : buildRewards(player, dm, dungeonData, preview, hasPreview);
+                if (batch == null || batch.isEmpty()) {
+                    Grasscutter.getLogger().warn("Empty domain reward batch {} for dungeon {}",
+                            i + 1, dungeonData.getId());
+                    return false;
+                }
+                if (weeklyBoss) {
+                    batch = emu.grasscutter.game.drop.BossRewardPayout.convert(
+                            batch, java.util.concurrent.ThreadLocalRandom.current(), -1,
+                            WeeklyBossDropResolver.talentPool(dungeonData));
+                }
+                exp = Math.addExact(exp, ReliquaryDomainBonusHelper.prepareRewards(dm, batch, paymentMode));
+                rewards.addAll(batch);
             }
-            if (rewards == null || rewards.isEmpty()) {
-                Grasscutter.getLogger()
-                        .warn(
-                                "StatueDrop abort: empty rewards dungeon={} statueDrop={}",
-                                dungeonData.getId(),
-                                dungeonData.getStatueDrop());
-                return false;
-            }
-            convertedArtifactExp = ReliquaryDomainBonusHelper.prepareRewards(dm, rewards, paymentMode);
+            convertedArtifactExp = exp;
         } catch (RuntimeException e) {
             Grasscutter.getLogger()
                     .warn(
@@ -481,8 +476,7 @@ public final class DomainStatueDropService {
             DungeonManager dm,
             DungeonData dungeonData,
             RewardPreviewData preview,
-            boolean hasPreview,
-            int rollTimes) {
+            boolean hasPreview) {
         int dungeonId = dungeonData.getId();
         int nativeRoot = dungeonData.getStatueDrop();
         var proxy =
@@ -579,10 +573,10 @@ public final class DomainStatueDropService {
         }
         switch (source) {
             case NATIVE_ROOT:
-                return rollStatueDropTable(player, nativeRoot, rollTimes);
+                return player.getServer().getDropSystem().handleDungeonRewardDrop(nativeRoot, false);
             case VALIDATED_PROXY:
                 try {
-                    return rollDungeonDropJson(dm, dungeonData, rollTimes);
+                    return rollDungeonDropJson(dm, dungeonData);
                 } catch (RuntimeException invalidProxy) {
                     Grasscutter.getLogger()
                             .warn(
@@ -605,30 +599,8 @@ public final class DomainStatueDropService {
         }
     }
 
-    private static List<GameItem> rollStatueDropTable(
-            Player player, int statueDrop, int rollTimes) {
-        if (rollTimes <= 1) {
-            return player.getServer().getDropSystem().handleDungeonRewardDrop(statueDrop, false);
-        }
-        if (rollTimes == 2) {
-            return player.getServer().getDropSystem().handleDungeonRewardDrop(statueDrop, true);
-        }
-        List<GameItem> rewards = new ArrayList<>();
-        List<GameItem> first =
-                player.getServer().getDropSystem().handleDungeonRewardDrop(statueDrop, true);
-        List<GameItem> extra =
-                player.getServer().getDropSystem().handleDungeonRewardDrop(statueDrop, false);
-        if (first != null) {
-            rewards.addAll(first);
-        }
-        if (extra != null) {
-            rewards.addAll(extra);
-        }
-        return rewards;
-    }
-
     private static List<GameItem> rollDungeonDropJson(
-            DungeonManager dm, DungeonData dungeonData, int rollTimes) {
+            DungeonManager dm, DungeonData dungeonData) {
         int dungeonId = dungeonData.getId();
         var entries = GameData.getDungeonDropDataMap().get(dungeonId);
         if (entries == null) {
@@ -639,7 +611,7 @@ public final class DomainStatueDropService {
                         dungeonId,
                         dungeonData.getSubType(),
                         entries,
-                        rollTimes,
+                        1,
                         dm.getScene().getPlayerCount() > 1);
         List<GameItem> rewards = new ArrayList<>();
         for (ItemParamData reward : rolled) {

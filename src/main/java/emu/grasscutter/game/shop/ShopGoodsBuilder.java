@@ -6,9 +6,6 @@ import java.util.stream.Collectors;
 
 /** Builds client ShopGoods payloads from server ShopInfo. */
 public final class ShopGoodsBuilder {
-    /** Official shop uses disable_type when goods cannot be bought (sold out / locked). */
-    private static final int DISABLE_TYPE_SOLD_OUT = 1;
-
     private ShopGoodsBuilder() {}
 
     public static ShopGoods.Builder fromShopInfo(
@@ -20,18 +17,20 @@ public final class ShopGoodsBuilder {
         } else {
             bought = Math.max(0, bought);
         }
-        boolean soldOut = buyLimit > 0 && bought >= buyLimit;
         int singleLimit = buyLimit > 0 ? buyLimit - bought : 0;
-        if (info.isUnlimitedRefinementMaterial()) {
-            // The borrowed weapon slots default to a single purchase. Explicitly allow
-            // a full material stack per transaction without imposing a stock limit.
-            singleLimit = 9_999;
+        if (info.isUnlimitedRefinementMaterial() || info.isBulkExchange()) {
+            singleLimit = info.bulkOrderLimit();
             bought = 0;
         }
-        int disableType = info.getDisableType();
-        if (soldOut && disableType == 0) {
-            disableType = DISABLE_TYPE_SOLD_OUT;
+        // Unpurchased outfits have no stock history. Let the client use its own
+        // one-time outfit metadata instead of sending exchange quantity overrides.
+        // The original ShopInfo still enforces one purchase on the server.
+        boolean availableOutfit = info.isOutfit() && bought == 0;
+        if (availableOutfit) {
+            buyLimit = 0;
+            singleLimit = 0;
         }
+        int disableType = info.getDisableType();
 
         ShopGoods.Builder goods =
                 ShopGoods.newBuilder()
@@ -41,14 +40,13 @@ public final class ShopGoodsBuilder {
                                         .setItemId(info.getGoodsItem().getId())
                                         .setCount(info.getGoodsItem().getCount())
                                         .build())
-                        .setScoin(info.getScoin())
                         .setHcoin(info.getHcoin())
                         .setMcoin(info.getMcoin())
                         .setBuyLimit(buyLimit)
                         .setSingleLimit(singleLimit)
                         .setBeginTime(info.getBeginTime())
                         .setEndTime(info.getEndTime())
-                        .setMinLevel(info.getMinLevel())
+                        .setMinLevel(availableOutfit ? 0 : info.getMinLevel())
                         .setMaxLevel(info.getMaxLevel())
                         .setDisableType(disableType)
                         .setBoughtNum(bought)
@@ -65,8 +63,8 @@ public final class ShopGoodsBuilder {
                             .collect(Collectors.toList()));
         }
 
-        // Mora, Primogems and Genesis Crystals as cost items: the currency fields are not placed in
-        // 7.1, cost_item_list is (idea from LunaGC_7.1.0).
+        // 7.3 interprets the separate scoin field as a second Genesis Crystal price.
+        // Advertise Mora only as item 202.
         addCurrencyCost(goods, 202, info.getScoin());
         addCurrencyCost(goods, 201, info.getHcoin());
         addCurrencyCost(goods, 203, info.getMcoin());

@@ -17,7 +17,7 @@ import org.junit.jupiter.api.parallel.ResourceLock;
 final class StrongboxRewardsTest {
     @Test
     @SuppressWarnings("unchecked")
-    void threeLineBasesGetFourMaxRollsAndEachOutputRollsBothBonuses() throws Exception {
+    void threeLineBasesGetFourMaxRollsWithoutMaterialBonuses() throws Exception {
         var gson = new Gson();
         var items = GameData.getItemDataMap();
         var affixes = GameData.getReliquaryAffixDataMap();
@@ -49,26 +49,22 @@ final class StrongboxRewardsTest {
                 }
             }
             var slots = List.of(0, 1, 0, 1).iterator();
-            var draws = List.of(9, 4, 10, 5, 9, 5, 10, 4).iterator();
             var rewards = CombineManger.rollStrongboxes(List.of(994201, 994202), 4, new Random() {
                 @Override
                 public int nextInt(int bound) {
-                    if (bound == 2) return slots.next();
-                    assertEquals(100, bound);
-                    return draws.next();
+                    assertEquals(2, bound);
+                    return slots.next();
                 }
             });
-            assertFalse(draws.hasNext());
-            assertEquals(List.of(994201, 994202, 994201, 994202, 105006, 105005),
+            assertFalse(slots.hasNext());
+            assertEquals(List.of(994201, 994202, 994201, 994202),
                     rewards.stream().map(GameItem::getItemId).toList());
             assertNotSame(rewards.get(0), rewards.get(2));
-            for (var artifact : rewards.subList(0, 4)) {
+            for (var artifact : rewards) {
                 assertEquals(4, artifact.getAppendPropIdList().size());
                 assertEquals(Set.of(9942101, 9942103, 9942105, 9942107),
                         Set.copyOf(artifact.getAppendPropIdList()));
             }
-            assertEquals(2, rewards.get(4).getCount());
-            assertEquals(2, rewards.get(5).getCount());
         } finally {
             if (oldDepot == null) depots.remove(9942);
             else depots.put(9942, oldDepot);

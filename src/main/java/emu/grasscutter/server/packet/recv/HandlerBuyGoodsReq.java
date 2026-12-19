@@ -52,6 +52,10 @@ public class HandlerBuyGoodsReq extends PacketHandler {
                 continue;
             }
             ShopInfo sg = sg2.get();
+            if (sg.isBulkExchange() && buyCount > sg.bulkOrderLimit()) {
+                session.send(new PacketBuyGoodsRsp(Retcode.RET_SHOP_BATCH_BUY_COUNT_LIMIT));
+                continue;
+            }
             int goodsId = sg.getGoodsId();
             int itemId = sg.getGoodsItem().getId();
             AvatarCostumeData costumeData = GameData.getAvatarCostumeDataItemIdMap().get(itemId);
@@ -115,16 +119,17 @@ public class HandlerBuyGoodsReq extends PacketHandler {
             costs.add(new ItemParamData(202, sg.getScoin()));
             costs.add(new ItemParamData(201, sg.getHcoin()));
             costs.add(new ItemParamData(203, sg.getMcoin()));
-            if (sg.isUnlimitedRefinementMaterial()) {
+            if (sg.isUnlimitedRefinementMaterial() || sg.isBulkExchange()) {
                 // Admit the full stack before charging. No stock counter is needed for
                 // unlimited materials, even if this player bought from an older listing.
+                int quantity = Math.multiplyExact(buyCount, sg.getGoodsItem().getCount());
                 var inventory = player.getInventory();
                 var result =
                         inventory.addItems(
-                                List.of(new GameItem(itemId, buyCount)),
+                                List.of(new GameItem(itemId, quantity)),
                                 ActionReason.Shop,
                                 InventoryAddPolicy.ALL_OR_NOTHING,
-                                () -> inventory.payItems(costs, buyCount),
+                                () -> inventory.payItems(costs, buyCount, ActionReason.Shop),
                                 () -> {});
                 if (result.allAccepted()) {
                     session.send(new PacketBuyGoodsRsp(buyGoodsReq.getShopType(), buyCount, 0, sg, 0));
@@ -138,7 +143,7 @@ public class HandlerBuyGoodsReq extends PacketHandler {
                 }
                 continue;
             }
-            if (!player.getInventory().payItems(costs, buyCount)) {
+            if (!player.getInventory().payItems(costs, buyCount, ActionReason.Shop)) {
                 session.send(new PacketBuyGoodsRsp(Retcode.RET_SHOP_CONTENT_NOT_MATCH));
                 continue;
             }

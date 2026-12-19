@@ -13,18 +13,52 @@ public final class BossRewardPayout {
 
     private BossRewardPayout() {}
 
+    static int materialCount(int wl, boolean weekly, RandomGenerator random) {
+        if (random.nextInt(100) >= (weekly ? 75 : 25)) return 0;
+        if (weekly) return random.nextInt(1, 3);
+        if (wl < 3) return 1;
+        if (wl < 6) return random.nextInt(1, 3);
+        return wl < 8 ? 2 : random.nextInt(2, 4);
+    }
+
     public static List<GameItem> convert(List<GameItem> drops, RandomGenerator random) {
+        return convert(drops, random, -1, java.util.Set.of());
+    }
+
+    public static List<GameItem> convert(List<GameItem> drops, RandomGenerator random,
+            int worldLevel, java.util.Set<Integer> eligibleTalents) {
+        boolean weekly = worldLevel < 0;
+        boolean gems = random.nextInt(100) < 30;
+        int quantity = materialCount(worldLevel, weekly, random);
+        var materials = new java.util.LinkedHashSet<>(eligibleTalents);
+
         var payout = new ArrayList<GameItem>();
         long artifactExp = 0;
         for (var item : drops) {
+            int id = item.getItemId();
+            if (id == 113021) continue;
+            if (id >= 113000 && id < 114000) {
+                materials.add(id);
+                continue;
+            }
             if (item.getItemType() == ItemType.ITEM_RELIQUARY) {
                 artifactExp += (long) item.getItemData().getBaseConvExp() * item.getCount();
             } else if (isAscensionGem(item.getItemId())) {
+                if (!gems) continue;
                 int count = roundExpected(item.getCount(), 2, random);
                 if (count > 0) payout.add(new GameItem(item.getItemData(), count));
             } else {
                 payout.add(item);
             }
+        }
+        if (quantity > 0 && !materials.isEmpty()) {
+            var pool = new ArrayList<>(materials);
+            // One material family per reward. Weekly units roll their own type.
+            var counts = new java.util.LinkedHashMap<Integer, Integer>();
+            for (int n = 0; n < (weekly ? quantity : 1); n++) {
+                counts.merge(pool.get(random.nextInt(pool.size())), weekly ? 1 : quantity, Integer::sum);
+            }
+            counts.forEach((id, count) -> DropSystem.appendNativeDrop(id, count, payout));
         }
         int existingEssence = payout.stream().filter(item -> item.getItemId() == ESSENCE)
                 .mapToInt(GameItem::getCount).sum();

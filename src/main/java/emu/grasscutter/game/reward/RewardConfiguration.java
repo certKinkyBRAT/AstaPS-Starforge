@@ -241,6 +241,11 @@ public final class RewardConfiguration {
     /** Each paid reward set is rolled independently, including Luna I triple claims. */
     public Map<Integer, Integer> rollBlossom(
             String type, int worldLevel, int rolls, RandomGenerator random) {
+        return rollBlossom(type, worldLevel, rolls, random, 1);
+    }
+
+    public Map<Integer, Integer> rollBlossom(
+            String type, int worldLevel, int rolls, RandomGenerator random, int city) {
         if (type == null
                 || type.isBlank()
                 || worldLevel < 0
@@ -252,6 +257,13 @@ public final class RewardConfiguration {
         }
         var attrs = Map.of("type", (Object) type, "WR", (Object) worldLevel);
         var total = new java.util.TreeMap<Integer, Integer>();
+        if (type.equals("wealth") || type.equals("revelation")) {
+            var selected = css.resolve("blossom", attrs);
+            requireBlossomRewardKeys(selected, attrs);
+            var tier = BlossomTier.forCity(city);
+            for (int i = 0; i < rolls; i++) tier.roll(selected, loot, random, total);
+            return Map.copyOf(total);
+        }
         for (int i = 0; i < rolls; i++) {
             roll("blossom", attrs, random)
                     .forEach((id, count) -> total.merge(id, count, Math::addExact));

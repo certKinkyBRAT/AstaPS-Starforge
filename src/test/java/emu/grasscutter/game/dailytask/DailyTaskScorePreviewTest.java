@@ -57,25 +57,25 @@ final class DailyTaskScorePreviewTest {
             assertTrue(manager.claimScoreReward());
             assertEquals(16, player.getLevel());
             assertEquals(5575, player.moraPaid);
-            assertEquals(3_000, player.primogemsPaid);
-            assertEquals(1, player.elixirsPaid);
+            assertEquals(1_000, player.primogemsPaid);
+            assertEquals(0, player.elixirsPaid);
             assertEquals(2003, manager.getScoreRewardId());
             assertEquals(5575, manager.getScoreRewardItems().getFirst().getCount());
-            assertEquals(3_000, manager.getScoreRewardItems().get(1).getCount());
-            assertEquals(105005, manager.getScoreRewardItems().getLast().getId());
-            assertEquals(1, manager.getScoreRewardItems().getLast().getCount());
+            assertEquals(1_000, manager.getScoreRewardItems().get(1).getCount());
+            assertEquals(2, manager.getScoreRewardItems().size());
+            assertEquals(201, manager.getScoreRewardItems().getLast().getId());
             assertEquals(8_000, previews.get(2003).getPreviewItems()[1].getCount());
             assertFalse(manager.claimScoreReward());
-            assertEquals(1, player.elixirsPaid);
+            assertEquals(0, player.elixirsPaid);
 
             var saved = GSON.toJsonTree(manager).getAsJsonObject();
             var reloaded = GSON.fromJson(saved, RecordingManager.class);
             reloaded.setPlayer(player);
             assertEquals(2003, reloaded.getScoreRewardId());
             assertEquals(5575, reloaded.getScoreRewardItems().getFirst().getCount());
-            assertEquals(105005, reloaded.getScoreRewardItems().getLast().getId());
+            assertEquals(2, reloaded.getScoreRewardItems().size());
 
-            saved.remove("claimedScoreRewardIncludesElixir");
+            saved.addProperty("claimedScoreRewardIncludesElixir", true);
             var legacy = GSON.fromJson(saved, RecordingManager.class);
             legacy.setPlayer(player);
             assertTrue(legacy.isScoreRewardTaken());

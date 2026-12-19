@@ -162,7 +162,7 @@ class BundledChestRewardsTest {
         var loot = loot();
         var css = CssRewards.parse(chestCss(), items(), loot);
         String[] kinds = {"common", "exquisite", "precious", "luxurious"};
-        int[] primogems = {1000, 1250, 2000, 3000};
+        int[] primogems = {100, 200, 400, 1000};
         for (int k = 0; k < kinds.length; k++) {
             int artifactMaterials = "luxurious".equals(kinds[k]) ? 2 : 0;
             assertEquals(
@@ -270,7 +270,7 @@ class BundledChestRewardsTest {
             int city = i + 5;
             var normal = Map.of("type", "normal", "grade", "exquisite", "level", 1, "city", city);
             var rolled = config.roll("chest", normal, new Random(1));
-            assertEquals(1250, rolled.get(201));
+            assertEquals(200, rolled.get(201));
             assertEquals(3, rolled.get(sigils[i]));
         }
         for (int city : new int[] {7, 8}) {

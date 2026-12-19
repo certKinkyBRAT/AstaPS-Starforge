@@ -630,10 +630,10 @@ public final class DailyTaskGroupLifecycleTest {
                 "actual normal death-notification chain reaches capped8/8");
         check(
                 owner.inventory.receipts == 1
-                        && owner.inventory.primogems == 3_000
-                        && owner.inventory.dust == 1
+                        && owner.inventory.primogems == 500
+                        && owner.inventory.dust == 0
                         && owner.saves == 1,
-                "commission completion pays 3000 Primogems and one Dust once and saves the player");
+                "commission completion pays 500 Primogems without Dust once and saves the player");
         manager.onMonsterDeath(scene, group.id, owner.position);
         manager.onMonsterDeath(scene, 999, owner.position);
         check(

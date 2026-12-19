@@ -2,7 +2,6 @@ package emu.grasscutter.game.dungeons;
 
 import emu.grasscutter.game.dungeons.DomainStatueClaimHelper.ClaimMode;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
-import emu.grasscutter.game.inventory.ArtifactBonusMaterials;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.ItemType;
 import java.util.List;
@@ -36,13 +35,8 @@ final class ReliquaryDomainBonusHelper {
     }
 
     static void rollBonusMaterials(List<GameItem> rewards, ClaimMode mode, RandomGenerator random) {
-        // Condensed Resin has two bonus rolls even when the tree grants triple regular rewards.
-        int rolls = switch (mode) {
-            case FRAGILE -> 3;
-            case CONDENSE -> 2;
-            case NORMAL_1X, NORMAL_2X, HCOIN -> 1;
-        };
-        ArtifactBonusMaterials.reroll(rewards, rolls, random);
+        // Strongbox rewards are independent of domain loot.
+        rewards.removeIf(item -> item.getItemId() == 105005 || item.getItemId() == 105006);
     }
 
     static int replaceLowRarityArtifacts(List<GameItem> rewards) {

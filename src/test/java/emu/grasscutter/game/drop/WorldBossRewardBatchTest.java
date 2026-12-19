@@ -16,6 +16,19 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 class WorldBossRewardBatchTest {
     @Test
+    void weeklyAndOverworldMaterialChecksAreIndependentOfGemChecks() {
+        for (int i = 0; i < 100; i++) {
+            int roll = i;
+            var random = new java.util.Random() {
+                @Override public int nextInt(int bound) { assertEquals(100, bound); return roll; }
+                @Override public int nextInt(int origin, int bound) { return bound - 1; }
+            };
+            assertEquals(i < 75 ? 2 : 0, BossRewardPayout.materialCount(-1, true, random));
+            assertEquals(i < 25 ? 3 : 0, BossRewardPayout.materialCount(9, false, random));
+        }
+    }
+
+    @Test
     void baptistPaysEveryWorldLevelWhenItsRewardTablesAreMissing() {
         int[] materialsAndCurrencies = {
             101, 102, 105, 202, 105003, 113045, 104111, 104112, 104121, 104122, 104141, 104142,
@@ -48,12 +61,16 @@ class WorldBossRewardBatchTest {
             assertFalse(GameData.getDropTableDataMap().containsKey(482001800));
             var drops = new DropSystem(null);
             for (int level = 0; level <= 9; level++) {
-                var payout = drops.rollNativeBossChestDrop("\u6df1\u7f6a\u6d78\u793c\u8005", level);
-                assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 113045));
+                int hits = 0;
+                for (int trial = 0; trial < 100; trial++) {
+                    var payout = drops.rollNativeBossChestDrop("\u6df1\u7f6a\u6d78\u793c\u8005", level);
+                    if (payout.stream().anyMatch(item -> item.getItemId() == 113045)) hits++;
                 assertTrue(payout.stream().anyMatch(item -> item.getItemId() == 105003));
                 assertTrue(
                         payout.stream()
                                 .noneMatch(item -> item.getItemType() == ItemType.ITEM_RELIQUARY));
+                }
+                assertTrue(hits > 0 && hits < 100);
             }
         } finally {
             previous.forEach((id, item) -> {
