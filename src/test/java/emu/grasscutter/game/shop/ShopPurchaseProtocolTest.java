@@ -146,6 +146,27 @@ final class ShopPurchaseProtocolTest {
     }
 
     @Test
+    void paimonExchangeKeepsTheResinSlotUniqueAndDoesNotSellAcquaintFates() throws Exception {
+        for (String file : List.of("data/Shop.json", "src/main/resources/defaults/data/Shop.json")) {
+            var shops = JsonUtils.decode(java.nio.file.Files.readString(java.nio.file.Path.of(file)),
+                    ShopTable[].class);
+            var exchange = java.util.Arrays.stream(shops).filter(s -> s.getShopId() == 1001)
+                    .findFirst().orElseThrow().getItems();
+            var slots = new java.util.HashSet<Integer>();
+            for (var good : exchange) {
+                assertTrue(slots.add(good.getClientGoodsId()), file + " slot " + good.getClientGoodsId());
+                assertNotEquals(224, good.getGoodsItem().getId(), file);
+                assertFalse(good.isFateExchange(), file);
+            }
+            var resin = exchange.stream().filter(g -> g.getClientGoodsId() == 102004)
+                    .findFirst().orElseThrow();
+            assertEquals(107009, resin.getGoodsItem().getId());
+            assertEquals(221, resin.getCostItemList().getFirst().getId());
+            assertEquals(25, resin.getCostItemList().getFirst().getCount());
+        }
+    }
+
+    @Test
     void resinAndFateShopsPayForTheExactQuantityAndReturnTheSameSlot() throws Exception {
         ShopTable[] shops;
         try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
