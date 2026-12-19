@@ -174,10 +174,11 @@ class BlossomNativeEncounterTest {
 
     @ParameterizedTest
     @CsvSource({
+        "133601254, 254009, 2120.4927, 300.57672, 9306.717",
         "133611492, 492009, 5707.723, 201.69708, 10057.04",
         "133611493, 493009, 5690.7554, 201.65761, 10125.652"
     })
-    void pillarOfEmblaOutcropsAndRewardUseTheMeasuredSurfacePosition(
+    void nodKraiOutcropsAndRewardUseTheMeasuredSurfacePosition(
             int groupId, int rewardId, float x, float y, float z) throws Exception {
         ScriptLoader.init();
         var group = SceneGroup.of(groupId).load(3);
