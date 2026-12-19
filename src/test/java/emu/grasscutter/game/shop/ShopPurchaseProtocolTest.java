@@ -30,6 +30,24 @@ final class ShopPurchaseProtocolTest {
     private static final int STARDUST_ID = 222;
 
     @Test
+    void saraKeepsDishesAndRecipesWhileGeneralGoodsKeepsAllIngredients() throws Exception {
+        try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
+            assertNotNull(stream);
+            var shops = JsonUtils.decode(new String(stream.readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
+            var stock = new java.util.HashMap<Integer, List<Integer>>();
+            for (var shop : shops) {
+                stock.put(shop.getShopId(), shop.getItems().stream()
+                        .map(info -> info.getGoodsItem().getId()).toList());
+            }
+            assertEquals(List.of(108005, 108002, 108012, 109401, 109103, 109203, 109106,
+                    109107, 109304, 109445, 109444, 109580, 109581), stock.get(1005));
+            assertTrue(stock.get(1004).containsAll(List.of(110001, 110002, 110003, 110004,
+                    110005, 110006, 100074, 110008, 110009, 110010, 110011)));
+        }
+    }
+
+    @Test
     void wagnerUsesTabbedClientSlotsWithoutSharingPurchaseLimits() throws Exception {
         try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
             assertNotNull(stream);

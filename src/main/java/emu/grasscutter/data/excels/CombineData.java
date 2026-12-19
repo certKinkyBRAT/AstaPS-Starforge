@@ -9,11 +9,6 @@ import java.util.stream.Collectors;
 public class CombineData extends GameResource {
 
     private int combineId;
-    private transient boolean fiveToOne;
-
-    public boolean isFiveToOne() {
-        return fiveToOne;
-    }
     private int playerLevel;
     private boolean isDefaultShow;
     private int combineType;
@@ -37,12 +32,6 @@ public class CombineData extends GameResource {
         // the whole of CombineExcelConfigData.json down with it, not just the row.
         randomItems = withoutPlaceholders(randomItems);
         materialItems = withoutPlaceholders(materialItems);
-        // Talent books, weapon ascension, elite and common drops only.
-        if (subCombineType >= 120000 && subCombineType < 160000 && materialItems.size() == 1
-                && materialItems.getFirst().getCount() == 3 && resultItemCount == 1) {
-            fiveToOne = true;
-            materialItems = List.of(new ItemParamData(materialItems.getFirst().getId(), 5));
-        }
     }
 
     /** Drops the id-0 padding entries the resource files use to fill fixed-width lists. */
