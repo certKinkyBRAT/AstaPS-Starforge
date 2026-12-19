@@ -33,7 +33,9 @@ public final class InvestigationMonsterDropHelper {
             FileUtils.getExcelPath("RewardPreviewExcelConfigData.json");
 
     /** monsterId -> material entries (expected counts from preview). */
-    private static volatile Map<Integer, List<MatRate>> byMonsterId;
+    private static volatile Map<Integer, MonsterDrops> byMonsterId;
+
+    private record MonsterDrops(List<MatRate> rates, boolean elite) {}
 
     private InvestigationMonsterDropHelper() {}
 
@@ -55,7 +57,7 @@ public final class InvestigationMonsterDropHelper {
             if (byMonsterId != null) {
                 return;
             }
-            Map<Integer, List<MatRate>> map = new HashMap<>();
+            Map<Integer, MonsterDrops> map = new HashMap<>();
             try {
                 Map<Integer, List<MatRate>> previews = loadPreviews();
                 JsonArray invest =
@@ -80,7 +82,7 @@ public final class InvestigationMonsterDropHelper {
                         continue;
                     }
                     for (JsonElement mid : o.getAsJsonArray("monsterIdList")) {
-                        map.put(mid.getAsInt(), rates);
+                        map.put(mid.getAsInt(), new MonsterDrops(rates, "Elite".equals(cat)));
                         linked++;
                     }
                 }
@@ -157,6 +159,11 @@ public final class InvestigationMonsterDropHelper {
         };
     }
 
+    static int materialRolls(boolean elite, int itemId, int normalRolls) {
+        // One elite preview already contains a full stack. Only common materials repeat.
+        return !elite && itemId >= 112000 && itemId < 113000 ? normalRolls : 1;
+    }
+
     public static void tryDrop(EntityMonster monster) {
         if (monster == null || monster.getScene() == null) return;
         tryDrop(monster, MonsterLoot.recipient(monster, null));
@@ -180,12 +187,11 @@ public final class InvestigationMonsterDropHelper {
         }
         ensureLoaded();
         int id = monster.getMonsterData().getId();
-        List<MatRate> rates = byMonsterId.get(id);
-        if (rates == null && monster.getBlossomEnemyRolls() > 1) rates = byMonsterId.get(campFamily(id));
-        if (rates == null || rates.isEmpty()) {
-            return;
+        MonsterDrops drops = byMonsterId.get(id);
+        if (drops == null && monster.getBlossomEnemyRolls() > 1) {
+            drops = byMonsterId.get(campFamily(id));
         }
-        if (recipient == null) return;
+        if (drops == null || recipient == null) return;
 
         List<GameItem> items = new ArrayList<>();
         int moraRolls = monster.getBlossomEnemyRolls();
@@ -195,11 +201,9 @@ public final class InvestigationMonsterDropHelper {
             items.add(new GameItem(202, mora));
         }
         ThreadLocalRandom rng = ThreadLocalRandom.current();
-        for (MatRate rate : rates) {
+        for (MatRate rate : drops.rates()) {
             int amount = 0;
-            // Only repeat the regular enemy material pool. Energy, artifacts and Fate stay single.
-            int attempts = rate.itemId >= 112000 && rate.itemId < 113000
-                    ? monster.getEnemyMaterialRolls() : 1;
+            int attempts = materialRolls(drops.elite(), rate.itemId, monster.getEnemyMaterialRolls());
             for (int i = 0; i < attempts; i++) amount += rollExpected(rate.expected, rng);
             if (amount > 0) {
                 items.add(new GameItem(rate.itemId, amount));

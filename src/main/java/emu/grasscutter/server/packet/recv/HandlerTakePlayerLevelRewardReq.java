@@ -15,6 +15,8 @@ import java.util.*;
 
 @Opcodes(PacketOpcodes.TakePlayerLevelRewardReq)
 public class HandlerTakePlayerLevelRewardReq extends PacketHandler {
+    private static final int ACQUAINT_FATE = 224;
+
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         int level;
@@ -55,10 +57,12 @@ public class HandlerTakePlayerLevelRewardReq extends PacketHandler {
                     rewardItems.addAll(
                             InventoryGrantBuilder.create(
                                     GameData.getItemDataMap().get(item.getId()),
-                                    item.getCount(),
+                                    item.getId() == ACQUAINT_FATE
+                                            ? item.getCount()
+                                            : Math.multiplyExact(item.getCount(), 3),
                                     1));
                 }
-            } catch (IllegalArgumentException invalidReward) {
+            } catch (IllegalArgumentException | ArithmeticException invalidReward) {
                 session.send(new PacketTakePlayerLevelRewardRsp(level, 0));
                 return;
             }
