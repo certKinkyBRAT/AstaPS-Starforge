@@ -179,6 +179,7 @@ class BlossomNativeEncounterTest {
         "133403332, 332009, 2224.532, 439.98477, 4291.4043",
         "133408594, 594007, 4911.0386, 442.42346, 4577.9517",
         "133508424, 424009, -1506.7621, 205.09041, 9955.457",
+        "133508425, 425009, -1423.7832, 202.59695, 9902.272",
         "133520341, 341009, 467.60345, 200.41765, 14317.314",
         "133520342, 342009, 497.09613, 241.72168, 14382.724",
         "133520344, 344009, 739.4749, 263.71387, 14795.912",
@@ -206,6 +207,7 @@ class BlossomNativeEncounterTest {
         "133403330, 330007, 4, 2, 3",
         "133408594, 594005, 2, 1, 3",
         "133508424, 424007, 3, 4, 3",
+        "133508425, 425007, 1, 0, 3",
         "133520342, 342007, 5, 5, 4",
         "133520344, 344007, 4, 4, 3"
     })
@@ -214,7 +216,8 @@ class BlossomNativeEncounterTest {
         ScriptLoader.init();
         var group = SceneGroup.of(groupId).load(3);
         var surface = group.gadgets.get(outcropId).pos;
-        for (int suite : List.of(2, 3)) {
+        assertEquals(secondWave == 0 ? 2 : 3, group.suites.size());
+        for (int suite = 2; suite <= group.suites.size(); suite++) {
             var wave = group.getSuiteByIndex(suite).sceneMonsters;
             assertEquals(suite == 2 ? firstWave : secondWave, wave.size());
             for (int i = 0; i < wave.size(); i++) {
