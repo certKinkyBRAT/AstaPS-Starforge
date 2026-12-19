@@ -41,7 +41,8 @@ public class ShopInfo {
     }
 
     public boolean isFateExchange() {
-        return buyLimit == 0 && goodsItem != null && goodsItem.getCount() == 1
+        return buyLimit == 0 && goodsItem != null
+                && goodsItem.getCount() == (goodsItem.getId() == 223 ? 5 : 1)
                 && goodsId >= 103140 && goodsId <= 103145
                 && costItemList != null && costItemList.size() == 1
                 && costItemList.getFirst().getId() == 224 && costItemList.getFirst().getCount() > 0
@@ -60,7 +61,7 @@ public class ShopInfo {
     }
 
     public int bulkOrderLimit() {
-        return 9_999;
+        return 9_999 / goodsItem.getCount();
     }
 
     public boolean isUnlimitedRefinementMaterial() {

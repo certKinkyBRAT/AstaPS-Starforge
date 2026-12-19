@@ -41,7 +41,7 @@ const entries = [
   ['Enemy drops','go straight to inventory on land and underwater. Check Rewards for bonus Mora and material chances.'],
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
- ['gem','Shops & Battle Pass','3 Acquaint Fates for 1 Intertwined Fate',[
+ ['gem','Shops & Battle Pass','5 Intertwined Fates for 15 Acquaint Fates',[
   ['Gift Shop','has six Acquaint Fate offers. Check their unit prices and total costs in Rewards.'],
   ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
@@ -961,15 +961,15 @@ const sources=[
  ['Ley Lines','bloom',blossoms],
  ['Statue upgrades','book',statueUpgrades],
  ['Gift Shop','wish',()=>{
-  note('Spend Acquaint Fates in Gift Shop. Choose a quantity here to calculate the total cost.');
-  const offers=[['Intertwined Fate',3],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
+  note('Prices are in Acquaint Fates. Each purchase gives 5 Intertwined Fates or 1 of the other items.');
+  const offers=[['Intertwined Fate ×5',15],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
   const controls=el('div',null,'gift-quantity'),slider=el('input'),amount=el('input');
   slider.type='range';amount.type='number';amount.id='gift-count';
-  const label=el('label','Quantity');label.htmlFor=amount.id;
-  slider.setAttribute('aria-label','Gift quantity');
+  const label=el('label','Purchases');label.htmlFor=amount.id;
+  slider.setAttribute('aria-label','Number of purchases');
   for(const input of [slider,amount]){input.min=1;input.max=9999;input.step=1;input.value=1}
   controls.append(label,slider,amount);$('payout').append(controls);
-  rewardTable(['Item','Each','Total'],offers.map(([name,price])=>[name,price,price]));
+  rewardTable(['Item','Price','Total'],offers.map(([name,price])=>[name,price,price]));
   const rows=$('payout').querySelectorAll('tbody tr');
   function calculate(n){
    slider.max=Math.max(100,n);slider.value=n;amount.value=n;

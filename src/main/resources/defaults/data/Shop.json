@@ -17160,14 +17160,14 @@
         "goodsId": 103145,
         "goodsItem": {
           "id": 223,
-          "count": 1
+          "count": 5
         },
         "scoin": 0,
         "hcoin": 0,
         "costItemList": [
           {
             "id": 224,
-            "count": 3
+            "count": 15
           }
         ],
         "buyLimit": 0,

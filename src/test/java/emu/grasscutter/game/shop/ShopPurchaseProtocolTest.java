@@ -176,7 +176,7 @@ final class ShopPurchaseProtocolTest {
                     assertEquals(902, type);
                     assertTrue(slots.add(goods.getClientGoodsId()));
                     assertTrue(offers.add(item));
-                    assertEquals(1, size);
+                    assertEquals(item == 223 ? 5 : 1, size);
                     assertEquals(0, goods.getBuyLimit());
                     assertEquals(1, goods.getCostItemList().size());
                     assertEquals(224, goods.getCostItemList().getFirst().getId());
@@ -197,28 +197,43 @@ final class ShopPurchaseProtocolTest {
                 var oldItem = items.putIfAbsent(item, material(item));
                 try {
                     var bag = player.getInventory();
-                    assertTrue(bag.addItem(currency, qty * unit + 1));
                     var offer = ShopGoodsBuilder.fromShopInfo(goods, 1, 0).build();
-                    assertEquals(9999, offer.getSingleLimit());
+                    assertEquals(9999 / size, offer.getSingleLimit());
                     assertEquals(0, offer.getBuyLimit());
                     if (fate) {
                         var fields = readVarints(offer.toByteArray());
                         assertFalse(fields.containsKey(4));
-                        assertEquals(9999, fields.get(14));
+                        assertEquals(9999 / size, fields.get(14));
                     }
                     assertEquals(size, offer.getGoodsItem().getCount());
                     assertEquals(unit, offer.getCostItemList(0).getCount());
                     assertEquals(0, offer.getBoughtNum());
                     var req = BuyGoodsReq.newBuilder().setShopType(type).setGoods(offer).setBuyCount(qty).build();
+                    if (item == 223) {
+                        var single = req.toBuilder().setBuyCount(1).build();
+                        assertEquals(15, unit);
+                        assertTrue(bag.addItem(224, 14));
+                        new HandlerBuyGoodsReq().handle(session, new byte[0], single.toByteArray());
+                        assertNotEquals(0, BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
+                        assertEquals(14, bag.getItemCountById(224));
+                        assertEquals(0, bag.getItemCountById(223));
+                        assertTrue(bag.addItem(224, 1));
+                        new HandlerBuyGoodsReq().handle(session, new byte[0], single.toByteArray());
+                        assertEquals(0, BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
+                        assertEquals(0, bag.getItemCountById(224));
+                        assertEquals(5, bag.getItemCountById(223));
+                    }
+                    int initial = bag.getItemCountById(item);
+                    assertTrue(bag.addItem(currency, qty * unit + 1));
                     new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
                     var rsp = BuyGoodsRsp.parseFrom(session.reply.getData());
                     assertEquals(0, rsp.getRetcode());
-                    assertEquals(qty * size, bag.getItemCountById(item));
+                    assertEquals(initial + qty * size, bag.getItemCountById(item));
                     assertEquals(1, bag.getItemCountById(currency));
                     assertEquals(offer, rsp.getGoodsList(0));
                     new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
                     assertNotEquals(0, BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
-                    assertEquals(qty * size, bag.getItemCountById(item));
+                    assertEquals(initial + qty * size, bag.getItemCountById(item));
                     assertEquals(1, bag.getItemCountById(currency));
                     var oversized = req.toBuilder().setBuyCount(9999 / size + 1).build();
                     new HandlerBuyGoodsReq().handle(session, new byte[0], oversized.toByteArray());
