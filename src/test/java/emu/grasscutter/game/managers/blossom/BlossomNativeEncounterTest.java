@@ -194,11 +194,13 @@ class BlossomNativeEncounterTest {
         assertTrue(group.gadgets.get(rewardId).is_blossom_chest);
     }
 
-    @Test
-    void elynasWavesSpawnAboveTheMeasuredSurfaceWithoutOverlapping() throws Exception {
+    @ParameterizedTest
+    @CsvSource({"133403329, 329007", "133403330, 330007"})
+    void elynasWavesSpawnAboveTheOutcropWithoutOverlapping(int groupId, int outcropId)
+            throws Exception {
         ScriptLoader.init();
-        var group = SceneGroup.of(133403330).load(3);
-        var surface = group.gadgets.get(330007).pos;
+        var group = SceneGroup.of(groupId).load(3);
+        var surface = group.gadgets.get(outcropId).pos;
         for (int suite : List.of(2, 3)) {
             var wave = group.getSuiteByIndex(suite).sceneMonsters;
             assertEquals(suite == 2 ? 4 : 2, wave.size());
