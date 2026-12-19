@@ -62,6 +62,10 @@ public class CombineManger extends BaseGameSystem {
         return true;
     }
 
+    static int affordableUpgrades(int owned, int mora, int fee) {
+        return fee == 0 ? owned / 5 : Math.min(owned / 5, mora / fee);
+    }
+
     public CombineResult combineItem(Player player, int cid, int count) {
         Grasscutter.getLogger()
                 .debug(
@@ -89,6 +93,22 @@ public class CombineManger extends BaseGameSystem {
 
         if (!player.getUnlockedCombines().contains(cid)) {
             player.getUnlockedCombines().add(cid);
+        }
+
+        if (combineData.isFiveToOne()) {
+            var input = combineData.getMaterialItems().getFirst();
+            int owned = player.getInventory().getItemCountById(input.getId());
+            int fee = combineData.getScoinCost();
+            int max = affordableUpgrades(owned, player.getMora(), fee);
+            if (count > max) {
+                player.sendPacket(new PacketCombineRsp(Retcode.RET_ITEM_EXCEED_LIMIT_VALUE));
+                player.sendPacket(new emu.grasscutter.server.packet.send.PacketShowCommonTipsNotify(
+                        "Crafting • 5 materials per upgrade",
+                        "You can craft " + max + ". You have " + owned + " materials.\n"
+                                + count + " need " + (5L * count) + " materials and "
+                                + (long) fee * count + " Mora. Nothing spent.", 6));
+                return null;
+            }
         }
 
         List<ItemParamData> material = buildMaterialCost(combineData);

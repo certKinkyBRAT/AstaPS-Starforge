@@ -127,6 +127,65 @@ final class ShopPurchaseProtocolTest {
         }
     }
 
+    @Test
+    void resinAndFateShopsPayForTheExactQuantityAndReturnTheSameSlot() throws Exception {
+        ShopTable[] shops;
+        try (var stream = getClass().getResourceAsStream("/defaults/data/Shop.json")) {
+            assertNotNull(stream);
+            shops = JsonUtils.decode(new String(stream.readAllBytes(),
+                    java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
+        }
+        int tested = 0;
+        for (var shop : shops) {
+            int type = shop.getShopId();
+            if (type != 1001 && type != 902) continue;
+            for (var goods : shop.getItems()) {
+                int item = goods.getGoodsItem().getId();
+                if (type == 1001) {
+                    assertNotEquals(104300, item);
+                    if (item != 107009) continue;
+                }
+                assertTrue(goods.isBulkExchange());
+                int currency = type == 1001 ? 221 : 224;
+                int unit = goods.getCostItemList().getFirst().getCount();
+                int qty = type == 1001 ? 76 : 3;
+                var server = serverWith(goods);
+                server.getShopSystem().getShopData().put(type, List.of(goods));
+                var session = new RecordingSession(server);
+                var player = new Player() {
+                    @Override public void save() {}
+                    @Override public void sendPacket(BasePacket packet) {}
+                };
+                session.setPlayer(player);
+                var items = GameData.getItemDataMap();
+                var oldCurrency = items.putIfAbsent(currency, material(currency));
+                var oldItem = items.putIfAbsent(item, material(item));
+                try {
+                    var bag = player.getInventory();
+                    assertTrue(bag.addItem(currency, qty * unit + 1));
+                    var offer = ShopGoodsBuilder.fromShopInfo(goods, 1, 0).build();
+                    assertEquals(9999, offer.getSingleLimit());
+                    assertEquals(0, offer.getBoughtNum());
+                    var req = BuyGoodsReq.newBuilder().setShopType(type).setGoods(offer).setBuyCount(qty).build();
+                    new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
+                    var rsp = BuyGoodsRsp.parseFrom(session.reply.getData());
+                    assertEquals(0, rsp.getRetcode());
+                    assertEquals(qty, bag.getItemCountById(item));
+                    assertEquals(1, bag.getItemCountById(currency));
+                    assertEquals(offer, rsp.getGoodsList(0));
+                    new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
+                    assertNotEquals(0, BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
+                    assertEquals(qty, bag.getItemCountById(item));
+                    tested++;
+                } finally {
+                    if (oldCurrency == null) items.remove(currency);
+                    if (oldItem == null) items.remove(item);
+                }
+            }
+        }
+        assertEquals(6, tested);
+    }
+
     private static ShopInfo stardustGoods() {
         return JsonUtils.decode(
                 """

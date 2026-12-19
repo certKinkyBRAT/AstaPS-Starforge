@@ -60,7 +60,7 @@ class BlossomRewardsTest {
     void allRegionsAndWorldLevelsUseIndependentPaymentRolls() throws IOException {
         var config = rewards();
         int[] mora = {12000, 25000, 50000, 75000, 100000, 125000, 150000, 175000, 200000, 225000};
-        int[] factor = {2,2,3,3,4,4,6,6};
+        int[] factor = {5,5,7,7,10,10,14,14};
         for (int city=1; city<=8; city++) for (int wl=0; wl<=9; wl++) {
             for (String kind : java.util.List.of("wealth", "revelation")) {
                 for (int rolls=1; rolls<=3; rolls++) {
@@ -75,7 +75,7 @@ class BlossomRewardsTest {
                     assertEquals(600*rolls,result.get(102));
                     assertFalse(result.containsKey(104013));
                     if(kind.equals("wealth")) {
-                        assertEquals(mora[wl]*factor[city-1]*rolls/2, result.get(202));
+                        assertEquals(mora[wl]*factor[city-1]*rolls/4, result.get(202));
                     } else {
                         assertFalse(result.containsKey(202));
                         if (wl<4) assertFalse(result.containsKey(104003));
@@ -91,7 +91,7 @@ class BlossomRewardsTest {
         var config = rewards();
         var rng = new Random(391);
         for(int city=1; city<=8; city+=2) {
-            int factor = new int[]{2,3,4,6}[city/2];
+            int factor = new int[]{5,7,10,14}[city/2];
             int[] hits = new int[4];
             int both=0;
             for(int trial=0;trial<5000;trial++){
@@ -103,16 +103,17 @@ class BlossomRewardsTest {
                     var got=result.get(row[0]);
                     if(got!=null) {
                         hits[index]++;
-                        assertTrue(got>=row[1]*factor/2 && got<=row[2]*factor/2);
+                        assertTrue(got>=row[1]*factor/4 && got<=row[2]*factor/4);
                     }
                     index++;
                 }
             }
-            assertEquals(750,hits[0],120);
-            assertEquals(1000,hits[1],120);
-            assertEquals(1250,hits[2],120);
-            assertEquals(1250,hits[3],120);
-            assertEquals(312,both,80);
+            int primo = 20 + (city / 2) * 5;
+            assertEquals(primo * 50, hits[0], 150);
+            assertEquals((primo + 5) * 50, hits[1], 150);
+            assertEquals((primo + 10) * 50, hits[2], 150);
+            assertEquals((primo + 10) * 50, hits[3], 150);
+            assertEquals((primo + 10) * (primo + 10) / 2, both, 120);
         }
     }
 

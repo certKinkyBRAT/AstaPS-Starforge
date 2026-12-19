@@ -1983,7 +1983,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204104
       },
       {
         "goodsId": 204005,
@@ -1999,7 +2000,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204105
       },
       {
         "goodsId": 204006,
@@ -2015,7 +2017,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204106
       },
       {
         "goodsId": 204007,
@@ -2031,7 +2034,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204107
       },
       {
         "goodsId": 204008,
@@ -2047,7 +2051,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204108
       },
       {
         "goodsId": 204009,
@@ -2063,7 +2068,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204109
       },
       {
         "goodsId": 204010,
@@ -2079,7 +2085,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204110
       },
       {
         "goodsId": 204011,
@@ -2095,7 +2102,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204111
       },
       {
         "goodsId": 204012,
@@ -2111,7 +2119,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204112
       },
       {
         "goodsId": 204013,
@@ -2127,7 +2136,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204113
       },
       {
         "goodsId": 204014,
@@ -2143,7 +2153,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_WEEKLY",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 204114
       },
       {
         "goodsId": 204015,
@@ -14267,9 +14278,10 @@
         "endTime": 2051193600,
         "minLevel": 4,
         "maxLevel": 99,
-        "secondarySheetId": 3,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
+        "secondarySheetId": 2,
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 0,
+        "clientGoodsId": 102004
       },
       {
         "goodsId": 102013,
@@ -15253,27 +15265,6 @@
         "beginTime": 1575129600,
         "endTime": 2051193600,
         "minLevel": 35,
-        "maxLevel": 99,
-        "secondarySheetId": 3,
-        "refreshType": "SHOP_REFRESH_MONTHLY",
-        "shopRefreshParam": 1
-      },
-      {
-        "goodsId": 102067,
-        "goodsItem": {
-          "id": 104300,
-          "count": 1
-        },
-        "costItemList": [
-          {
-            "id": 221,
-            "count": 300
-          }
-        ],
-        "buyLimit": 0,
-        "beginTime": 1575129600,
-        "endTime": 2051193600,
-        "minLevel": 55,
         "maxLevel": 99,
         "secondarySheetId": 3,
         "refreshType": "SHOP_REFRESH_MONTHLY",
@@ -17257,7 +17248,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203001
       },
       {
         "goodsId": 103141,
@@ -17279,7 +17271,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203002
       },
       {
         "goodsId": 103142,
@@ -17301,7 +17294,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203003
       },
       {
         "goodsId": 103143,
@@ -17323,7 +17317,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203004
       },
       {
         "goodsId": 103144,
@@ -17345,7 +17340,8 @@
         "minLevel": 1,
         "maxLevel": 99,
         "refreshType": "SHOP_REFRESH_NONE",
-        "shopRefreshParam": 1
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203005
       }
     ]
   },

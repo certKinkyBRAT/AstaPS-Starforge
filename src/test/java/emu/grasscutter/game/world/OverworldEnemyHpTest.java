@@ -37,8 +37,9 @@ class OverworldEnemyHpTest {
             var tier = emu.grasscutter.game.reward.BlossomTier.forCity(city);
             mob.applyBlossom(tier);
             mob.applyBlossom(tier);
+            assertEquals(2 + (city - 1) / 2, mob.getBlossomEnemyRolls());
             mob.recalcStats();
-            assertEquals(1 + new int[]{5,5,8,8,10,10,15,15}[city-1],mob.getLevel());
+            assertEquals(1 + new int[]{15,15,20,20,40,40,60,60}[city-1],mob.getLevel());
             assertEquals(40f * new int[]{10,10,12,12,15,15,15,15}[city-1],
                     mob.getFightProperty(FIGHT_PROP_MAX_HP));
         }
@@ -49,7 +50,7 @@ class OverworldEnemyHpTest {
             arena.setDungeonManager(new emu.grasscutter.game.dungeons.DungeonManager(arena,dungeon));
             var mob = spawn(arena, data);
             mob.recalcStats();
-            assertEquals(subtype.equals("NONE")?1:6,mob.getLevel());
+            assertEquals(26, mob.getLevel());
             assertEquals(subtype.equals("NONE")?40f:200f,mob.getFightProperty(FIGHT_PROP_MAX_HP));
         }
     }

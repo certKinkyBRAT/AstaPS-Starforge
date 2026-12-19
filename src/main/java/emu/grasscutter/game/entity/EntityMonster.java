@@ -71,6 +71,7 @@ public class EntityMonster extends GameEntity {
     @Getter private final Position bornPos;
     @Getter private int level;
     private int blossomHp;
+    @Getter private int blossomEnemyRolls = 1;
     private boolean legendFateRolled;
 
     /** Called from the same defeat path and recipient selection as normal monster drops. */
@@ -79,6 +80,16 @@ public class EntityMonster extends GameEntity {
                 || !LocalLegends.isLegend(getScene(), monsterData)) return false;
         legendFateRolled = true;
         return random.nextInt(100) == 0;
+    }
+
+    private static boolean combatDomain(Scene scene) {
+        var manager = scene.getDungeonManager();
+        if (manager == null || manager.getDungeonData() == null || manager.isTowerDungeon()) return false;
+        return switch (manager.getDungeonData().getType()) {
+            case DUNGEON_DAILY_FIGHT, DUNGEON_WEEKLY_FIGHT, DUNGEON_FIGHT, DUNGEON_BOSS,
+                    DUNGEON_ELEMENT_CHALLENGE -> true;
+            default -> false;
+        };
     }
 
     private static boolean farmingDomain(Scene scene) {
@@ -96,6 +107,7 @@ public class EntityMonster extends GameEntity {
         if (blossomHp != 0) return;
         level += tier.levelBonus();
         blossomHp = tier.hp();
+        blossomEnemyRolls = tier.enemyRolls();
         recalcStats();
     }
     @Getter private EntityWeapon weaponEntity;
@@ -454,7 +466,7 @@ public class EntityMonster extends GameEntity {
         this.position = new Position(pos);
         this.rotation = new Position(rot);
         this.bornPos = this.getPosition().clone();
-        this.level = farmingDomain(scene) ? level + 5 : LocalLegends.level(scene, monsterData, level);
+        this.level = combatDomain(scene) ? level + 25 : LocalLegends.level(scene, monsterData, level);
         this.playerOnBattle = new ArrayList<>();
         this.summonTagMap = new HashMap<>();
         this.summonedTag = 0;

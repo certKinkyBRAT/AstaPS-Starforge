@@ -1058,7 +1058,12 @@ public class BlossomManager {
      */
     static int normalClaimCount(GadgetInteractReqOuterClass.GadgetInteractReq req) {
         int count = req.getResinCostCount();
-        return count == 0 ? 1 : count;
+        return switch (count) {
+            case 0 -> req.getInteractCount() == 2 ? 2 : 1;
+            case 20 -> 1;
+            case 40 -> 2;
+            default -> count;
+        };
     }
 
     public List<GameItem> claimReward(
@@ -1079,7 +1084,13 @@ public class BlossomManager {
             if (type == null) throw new IllegalStateException("Unknown claimed blossom type");
             var costType = req.getResinCostType();
             int normalClaimCount = normalClaimCount(req);
-            var cost = claimCost(costType, player.getResinBuyCount(), normalClaimCount);
+            if (req.getIsUseCondenseResin()
+                    && (costType == ResinCostTypeOuterClass.ResinCostType.ResinCostType_NORMAL
+                            || costType == ResinCostTypeOuterClass.ResinCostType.ResinCostType_NONE)) {
+                costType = ResinCostTypeOuterClass.ResinCostType.ResinCostType_CONDENSE;
+            }
+            final var paymentType = costType;
+            var cost = claimCost(paymentType, player.getResinBuyCount(), normalClaimCount);
             if (cost == null) {
                 Grasscutter.getLogger()
                         .warn(
@@ -1168,7 +1179,7 @@ public class BlossomManager {
                                 public void publish() {}
                             },
                             () ->
-                                    switch (costType) {
+                                    switch (paymentType) {
                                         case ResinCostType_CONDENSE -> resin.useCondensedResin(1);
                                         case ResinCostType_MATERIAL,
                                                 ResinCostType_FRAGILE,

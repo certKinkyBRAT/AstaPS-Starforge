@@ -22,8 +22,10 @@ public final class ShopGoodsBuilder {
         }
         boolean soldOut = buyLimit > 0 && bought >= buyLimit;
         int singleLimit = buyLimit > 0 ? buyLimit - bought : 0;
-        if (info.isUnlimitedRefinementMaterial()) {
-            // The borrowed weapon slots default to a single purchase. Explicitly allow
+        // Sara's ingredient rows use the weekly stock counter only.
+        if (info.getGoodsId() >= 204004 && info.getGoodsId() <= 204014) singleLimit = 0;
+        if (info.isUnlimitedRefinementMaterial() || info.isBulkExchange()) {
+            // Borrowed slots default to a single purchase. Explicitly allow
             // a full material stack per transaction without imposing a stock limit.
             singleLimit = 9_999;
             bought = 0;

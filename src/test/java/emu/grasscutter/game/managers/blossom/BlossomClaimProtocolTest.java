@@ -49,6 +49,23 @@ final class BlossomClaimProtocolTest {
     }
 
     @Test
+    void originalResinCountsAndAmountsAgreeAcrossBothClaimPaths() {
+        for (int wire : new int[] {1, 2, 20, 40}) {
+            var req = GadgetInteractReq.newBuilder().setResinCostCount(wire)
+                    .setResinCostType(ResinCostType.ResinCostType_NORMAL).build();
+            int rolls = (wire == 1 || wire == 20) ? 1 : 2;
+            assertEquals(rolls, BlossomManager.normalClaimCount(req));
+            assertEquals(rolls, DomainStatueClaimHelper.resolve(req).rollTimes);
+        }
+        for (var type : new ResinCostType[]{ResinCostType.ResinCostType_FRAGILE,
+                ResinCostType.ResinCostType_HCOIN, ResinCostType.ResinCostType_CONDENSE}) {
+            var req = GadgetInteractReq.newBuilder().setResinCostType(type).build();
+            assertEquals(3, DomainStatueClaimHelper.resolve(req).rollTimes);
+            assertEquals(3, BlossomManager.claimCost(type, 0, 1).rolls());
+        }
+    }
+
+    @Test
     void worldOwnerBlossomBriefInfoNotifyUsesVerifiedSevenThreeOpcode() {
         assertEquals(1886, PacketOpcodes.WorldOwnerBlossomBriefInfoNotify);
     }

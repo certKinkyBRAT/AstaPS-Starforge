@@ -141,6 +141,22 @@ public final class InvestigationMonsterDropHelper {
         return out;
     }
 
+    // Regional camp variants omitted by the 7.3 handbook. Use the same family's
+    // material preview only for a Ley Line kill with no explicit entry.
+    static int campFamily(int id) {
+        return switch (id) {
+            case 25410201, 25410301, 25410401 -> 25210101; // Eremites
+            case 25500201, 25501301, 25502401, 25504201, 25505301 -> 25500101;
+            case 25510801, 25511101 -> 25510101; // Tribal warriors
+            case 26260901 -> 26260101; // Wayob
+            case 26250101 -> 26200101; // Young saurian
+            case 26250201 -> 26200201;
+            case 26300401 -> 26300101; // Radiant beast
+            case 26310701, 26310801 -> 26310101; // Chimera
+            default -> id; // Wildlife keeps its own drops.
+        };
+    }
+
     public static void tryDrop(EntityMonster monster) {
         if (monster == null || monster.getScene() == null) return;
         tryDrop(monster, MonsterLoot.recipient(monster, null));
@@ -163,20 +179,27 @@ public final class InvestigationMonsterDropHelper {
             return;
         }
         ensureLoaded();
-        List<MatRate> rates = byMonsterId.get(monster.getMonsterData().getId());
+        int id = monster.getMonsterData().getId();
+        List<MatRate> rates = byMonsterId.get(id);
+        if (rates == null && monster.getBlossomEnemyRolls() > 1) rates = byMonsterId.get(campFamily(id));
         if (rates == null || rates.isEmpty()) {
             return;
         }
         if (recipient == null) return;
 
         List<GameItem> items = new ArrayList<>();
-        int mora = moraForLevel(monster.getLevel());
+        int rolls = monster.getBlossomEnemyRolls();
+        int mora = 0;
+        for (int i = 0; i < rolls; i++) mora += moraForLevel(monster.getLevel());
         if (mora > 0) {
             items.add(new GameItem(202, mora));
         }
         ThreadLocalRandom rng = ThreadLocalRandom.current();
         for (MatRate rate : rates) {
-            int amount = rollExpected(rate.expected, rng);
+            int amount = 0;
+            // Only repeat the regular enemy material pool. Energy, artifacts and Fate stay single.
+            int attempts = rate.itemId >= 112000 && rate.itemId < 113000 ? rolls : 1;
+            for (int i = 0; i < attempts; i++) amount += rollExpected(rate.expected, rng);
             if (amount > 0) {
                 items.add(new GameItem(rate.itemId, amount));
             }

@@ -40,6 +40,14 @@ public class ShopInfo {
         return clientGoodsId > 0 ? clientGoodsId : goodsId;
     }
 
+    /** The display rows have client-side defaults which are unrelated to our stock. */
+    public boolean isBulkExchange() {
+        if (buyLimit != 0 || goodsItem == null || goodsItem.getCount() != 1) return false;
+        return (goodsItem.getId() == 107009 && clientGoodsId == 102004)
+                || (goodsId >= 103140 && goodsId <= 103144 && clientGoodsId >= 203001
+                        && clientGoodsId <= 203005);
+    }
+
     public boolean isUnlimitedRefinementMaterial() {
         return buyLimit == 0
                 && clientGoodsId > 0
