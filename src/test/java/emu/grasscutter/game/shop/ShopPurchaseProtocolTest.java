@@ -154,7 +154,9 @@ final class ShopPurchaseProtocolTest {
                     java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
         }
         int tested = 0;
-        boolean hasIntertwined = false;
+        var prices = Map.of(113021, 5, 105006, 10, 105005, 15, 104319, 25, 104300, 100, 223, 3);
+        var slots = new java.util.HashSet<Integer>();
+        var offers = new java.util.HashSet<String>();
         for (var shop : shops) {
             int type = shop.getShopId();
             if (type != 1001 && type != 902) continue;
@@ -167,15 +169,17 @@ final class ShopPurchaseProtocolTest {
                 assertTrue(goods.isBulkExchange());
                 int currency = type == 1001 ? 221 : 224;
                 int unit = goods.getCostItemList().getFirst().getCount();
-                if (type == 902 && item == 223) {
-                    assertFalse(hasIntertwined);
-                    hasIntertwined = true;
-                    assertEquals(203006, goods.getClientGoodsId());
+                int size = goods.getGoodsItem().getCount();
+                if (type == 902) {
+                    assertTrue(slots.add(goods.getClientGoodsId()));
+                    assertTrue(offers.add(item + "/" + size));
+                    assertTrue(List.of(1, 5, 10).contains(size));
                     assertEquals(1, goods.getCostItemList().size());
                     assertEquals(224, goods.getCostItemList().getFirst().getId());
-                    assertEquals(3, unit);
+                    assertEquals(prices.get(item) * size, unit);
+                    if (item == 223 && size == 1) assertEquals(203006, goods.getClientGoodsId());
                 }
-                int qty = type == 1001 ? 76 : 3;
+                int qty = type == 1001 ? 76 : size == 5 ? 1 : 3;
                 var server = serverWith(goods);
                 server.getShopSystem().getShopData().put(type, List.of(goods));
                 var session = new RecordingSession(server);
@@ -191,18 +195,26 @@ final class ShopPurchaseProtocolTest {
                     var bag = player.getInventory();
                     assertTrue(bag.addItem(currency, qty * unit + 1));
                     var offer = ShopGoodsBuilder.fromShopInfo(goods, 1, 0).build();
-                    assertEquals(9999, offer.getSingleLimit());
+                    assertEquals(9999 / size, offer.getSingleLimit());
+                    assertEquals(size, offer.getGoodsItem().getCount());
+                    assertEquals(unit, offer.getCostItemList(0).getCount());
                     assertEquals(0, offer.getBoughtNum());
                     var req = BuyGoodsReq.newBuilder().setShopType(type).setGoods(offer).setBuyCount(qty).build();
                     new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
                     var rsp = BuyGoodsRsp.parseFrom(session.reply.getData());
                     assertEquals(0, rsp.getRetcode());
-                    assertEquals(qty, bag.getItemCountById(item));
+                    assertEquals(qty * size, bag.getItemCountById(item));
                     assertEquals(1, bag.getItemCountById(currency));
                     assertEquals(offer, rsp.getGoodsList(0));
                     new HandlerBuyGoodsReq().handle(session, new byte[0], req.toByteArray());
                     assertNotEquals(0, BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
-                    assertEquals(qty, bag.getItemCountById(item));
+                    assertEquals(qty * size, bag.getItemCountById(item));
+                    assertEquals(1, bag.getItemCountById(currency));
+                    var oversized = req.toBuilder().setBuyCount(9999 / size + 1).build();
+                    new HandlerBuyGoodsReq().handle(session, new byte[0], oversized.toByteArray());
+                    assertEquals(Retcode.RET_SHOP_BATCH_BUY_COUNT_LIMIT.getNumber(),
+                            BuyGoodsRsp.parseFrom(session.reply.getData()).getRetcode());
+                    assertEquals(1, bag.getItemCountById(currency));
                     tested++;
                 } finally {
                     if (oldCurrency == null) items.remove(currency);
@@ -210,8 +222,8 @@ final class ShopPurchaseProtocolTest {
                 }
             }
         }
-        assertTrue(hasIntertwined);
-        assertEquals(7, tested);
+        assertEquals(18, offers.size());
+        assertEquals(19, tested);
     }
 
     private static ShopInfo stardustGoods() {

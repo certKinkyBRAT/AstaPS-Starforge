@@ -25,7 +25,7 @@ public final class ShopGoodsBuilder {
         if (info.isUnlimitedRefinementMaterial() || info.isBulkExchange()) {
             // Borrowed slots default to a single purchase. Explicitly allow
             // a full material stack per transaction without imposing a stock limit.
-            singleLimit = 9_999;
+            singleLimit = info.bulkOrderLimit();
             bought = 0;
         }
         int disableType = info.getDisableType();

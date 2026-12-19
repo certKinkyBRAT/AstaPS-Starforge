@@ -42,7 +42,7 @@ const entries = [
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
  ['gem','Shops & Battle Pass','3 Acquaint Fates for 1 Intertwined Fate',[
-  ['Gift Shop','exchanges Acquaint Fates for Intertwined Fates, Dream Solvent, Dust of Enlightenment, Sanctifying Elixir, Crowns and Masterless Stella Fortuna.'],
+  ['Gift Shop','offers singles and packs of 5 or 10 for all six items. Pay the same Acquaint Fate price per item.'],
   ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
   ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
   ['In Mondstadt,','General Goods stocks 78 unlimited ingredients. Sara offers three dishes and ten recipes. Wagner offers 27 weapon refinement materials.']
@@ -961,8 +961,9 @@ const sources=[
  ['Ley Lines','bloom',blossoms],
  ['Statue upgrades','book',statueUpgrades],
  ['Gift Shop','wish',()=>{
-  note('Spend Acquaint Fates in Paimon’s Gift Shop. Each price buys one item. You can exchange several at once.');
-  rewardTable(['Item','Acquaint Fates'],[['Intertwined Fate',3],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]]);
+  note('Choose a single item or a pack of 5 or 10. Prices below are the total cost in Acquaint Fates.');
+  const offers=[['Intertwined Fate',3],['Dream Solvent',5],['Dust of Enlightenment',10],['Sanctifying Elixir',15],['Crown of Insight',25],['Masterless Stella Fortuna',100]];
+  rewardTable(['Item','×1','×5','×10'],offers.map(([name,price])=>[name,price,5*price,10*price]));
   note('Earn Acquaint Fates from perfect Abyss rounds, Local Legends, Adventure Rank, the free Battle Pass and selected offerings. Fragile Resin costs 25 Masterless Starglitter in Starglitter Exchange.');
  }],
  ['First activations','book',()=>{

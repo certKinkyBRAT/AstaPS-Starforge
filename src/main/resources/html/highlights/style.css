@@ -412,6 +412,7 @@ summary{gap:11px;padding:15px 13px}summary b{font-size:20px}summary span:last-ch
  .reward-table.compact table,.reward-table.compact tbody{display:block}
  .reward-table.compact thead{position:absolute;clip-path:inset(100%);height:1px;width:1px;overflow:hidden}
  .reward-table.compact tr{display:grid;grid-template-columns:1fr 1fr;padding:9px 12px;gap:4px 12px}
+ .reward-table.compact tr:has(>td:nth-child(4):last-child){grid-template-columns:repeat(3,1fr)}
  .reward-table.compact td{text-align:left;padding:0;font-size:14px}
  .reward-table.compact td:first-child{grid-column:1/-1;font-weight:650;color:var(--teal)}
  .reward-table.compact td:not(:first-child)::before{content:attr(data-label);display:block;color:#626276;font-size:12px;font-weight:400}
