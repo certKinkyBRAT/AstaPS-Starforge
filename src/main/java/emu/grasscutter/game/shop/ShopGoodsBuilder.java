@@ -21,12 +21,15 @@ public final class ShopGoodsBuilder {
         if (info.isUnlimitedRefinementMaterial() || info.isBulkExchange()) {
             singleLimit = info.bulkOrderLimit();
             bought = 0;
-            // The gift panel needs a positive quantity range as well as a per-order
-            // limit. Advertise the range again after checkout. Stock stays unlimited.
-            if (info.isFateExchange()) buyLimit = singleLimit;
         }
-        // The client reads reason 1 as a Stella Fortuna cap, including on outfits.
-        // Stock exhaustion is already encoded by buyLimit, boughtNum and singleLimit.
+        // Unpurchased outfits have no stock history. Let the client use its own
+        // one-time outfit metadata instead of sending exchange quantity overrides.
+        // The original ShopInfo still enforces one purchase on the server.
+        boolean availableOutfit = info.isOutfit() && bought == 0;
+        if (availableOutfit) {
+            buyLimit = 0;
+            singleLimit = 0;
+        }
         int disableType = info.getDisableType();
 
         ShopGoods.Builder goods =
@@ -43,7 +46,7 @@ public final class ShopGoodsBuilder {
                         .setSingleLimit(singleLimit)
                         .setBeginTime(info.getBeginTime())
                         .setEndTime(info.getEndTime())
-                        .setMinLevel(info.getMinLevel())
+                        .setMinLevel(availableOutfit ? 0 : info.getMinLevel())
                         .setMaxLevel(info.getMaxLevel())
                         .setDisableType(disableType)
                         .setBoughtNum(bought)
