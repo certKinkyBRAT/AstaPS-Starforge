@@ -211,6 +211,11 @@ public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
         return addItem(itemParam.getId(), itemParam.getCount(), reason);
     }
 
+    public synchronized boolean canAcceptMaterials(Collection<GameItem> materials) {
+        return materials.isEmpty()
+                || InventoryRewardAdmission.canAccept(materials, this::getInventoryTab);
+    }
+
     /** Default to complete delivery. Callers must explicitly request partial delivery. */
     public InventoryAddResult addItems(Collection<GameItem> items) {
         return addItems(items, null, InventoryAddPolicy.ALL_OR_NOTHING);
