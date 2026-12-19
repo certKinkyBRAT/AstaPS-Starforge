@@ -65,7 +65,7 @@
 <div class="intro">
 <div class="eyebrow">Traveler’s journal <i></i> Version 7.3</div>
 <h1>Version Highlights</h1>
-<p>Explore character bonuses, rewards and Abyss lineups.</p>
+<p>Compare regional rewards, character bonuses and Abyss lineups.</p>
 </div>
 <svg class="art" aria-hidden="true" viewBox="0 0 540 310">
 <defs>
@@ -164,6 +164,11 @@
 <div class="directory"><div id="sources" class="options" role="group" aria-label="Reward sources"></div></div>
 <article class="sheet">
 <div class="sheet-heading"><h3 id="source"></h3><label id="level" hidden>World Level <select id="world"></select></label></div>
+<div class="payout-filters" id="ley-settings" hidden>
+<label>Region<select id="area"><option>Easy · Mondstadt &amp; Liyue</option><option>Medium · Inazuma &amp; Sumeru</option><option>Hard · Fontaine &amp; Natlan</option><option selected>Very Hard · Nod-Krai &amp; Snezhnaya</option></select></label>
+<label>Payment<select id="rolls"><option value="1">20 Original Resin · 1 roll</option><option value="2">40 Original Resin · 2 rolls</option><option value="3">Fragile Resin · 3 rolls</option><option value="3">Condensed Resin · 3 rolls</option><option value="3">Transient Resin · 3 rolls</option><option value="3">Primogems · 3 rolls</option></select></label>
+</div>
+<div class="payout-filters" id="statue-settings" hidden><label>Region<select id="statue-region"></select></label></div>
 <div id="enemy-drops" hidden>
 <div class="delivery"><svg aria-hidden="true"><use href="#satchel"/></svg>
 <div><strong>Straight to inventory</strong><br>Mora and materials are collected automatically on land and underwater.</div></div>
@@ -174,7 +179,7 @@
 </div>
 <div id="enemy" class="options" role="group" aria-label="Open-world enemies"></div>
 <div id="enemy-loot" aria-live="polite"></div>
-<p class="help">Each material rolls separately. These bonuses apply to eligible common and elite enemies outside domains and quest encounters.</p>
+<p class="help">Amounts below are per roll. Each material rolls separately. In Ley Line camps, common enemies get three material rolls and elites get one. Mora rolls run from two on Easy to five on Very Hard. These bonuses apply to eligible common and elite enemies outside domains and quest encounters.</p>
 <p class="help">In co-op, the player who lands the final hit normally gets the bonus. If a stack won’t fit, it stays in the world for pickup. Energy particles still drop as usual.</p>
 </div>
 <div id="payout" aria-live="polite"></div>

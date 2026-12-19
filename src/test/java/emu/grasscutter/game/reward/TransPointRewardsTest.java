@@ -49,7 +49,7 @@ final class TransPointRewardsTest {
                 CssRewards.parse(
                         RewardConfiguration.readBundled("transpoints.lcss"), registry, loot);
         var standard = Map.of(102, 50, 201, 8000);
-        assertEquals(standard, roll(css, loot, "waypoint", 3, 8));
+        assertEquals(Map.of(102, 50, 201, 4000), roll(css, loot, "waypoint", 3, 8));
         assertEquals(standard, roll(css, loot, "statue", 3, 3));
         assertEquals(standard, roll(css, loot, "domain", 3, 48));
         assertEquals(Map.of(102, 10), roll(css, loot, "waypoint", 3, 6));

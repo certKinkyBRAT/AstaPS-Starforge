@@ -49,7 +49,8 @@ import org.bson.types.ObjectId;
 public class DailyTaskManager {
     private static final int DAILY_TASK_COUNT = 4;
     private static final int PRIMOGEM_ITEM_ID = 201;
-    private static final int COMMISSION_PRIMOGEMS = 1_000;
+    private static final int COMMISSION_PRIMOGEMS = 500;
+    private static final int COMPLETION_PRIMOGEMS = 1_000;
 
     private static final int RANDOM_CITY_ID = 0;
     private static final int MONDSTADT_CITY_ID = 1;
@@ -1116,7 +1117,7 @@ public class DailyTaskManager {
         return items.stream()
                 .filter(item -> item != null && item.getId() > 0 && item.getCount() > 0)
                 .map(item -> item.getId() == PRIMOGEM_ITEM_ID
-                        ? new ItemParamData(item.getId(), rewardCount(item))
+                        ? new ItemParamData(item.getId(), rewardCount(item, ActionReason.DailyTaskScore))
                         : item)
                 .toList();
     }
@@ -1128,10 +1129,9 @@ public class DailyTaskManager {
                 .toList();
     }
 
-    private static int rewardCount(ItemParamData item) {
-        return item.getId() == PRIMOGEM_ITEM_ID && item.getCount() > 0
-                ? COMMISSION_PRIMOGEMS
-                : item.getCount();
+    private static int rewardCount(ItemParamData item, ActionReason reason) {
+        if (item.getId() != PRIMOGEM_ITEM_ID || item.getCount() <= 0) return item.getCount();
+        return reason == ActionReason.DailyTaskScore ? COMPLETION_PRIMOGEMS : COMMISSION_PRIMOGEMS;
     }
 
     private void queueTaskReward(int rewardId) {
@@ -1188,7 +1188,7 @@ public class DailyTaskManager {
             if (item.getCount() == 0) continue;
             var data = GameData.getItemDataMap().get(item.getId());
             try {
-                grant.addAll(InventoryGrantBuilder.create(data, rewardCount(item), 1));
+                grant.addAll(InventoryGrantBuilder.create(data, rewardCount(item, reason), 1));
             } catch (IllegalArgumentException ex) {
                 return false;
             }

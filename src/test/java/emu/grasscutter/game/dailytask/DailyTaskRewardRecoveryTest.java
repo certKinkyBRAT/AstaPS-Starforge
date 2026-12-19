@@ -68,7 +68,7 @@ class DailyTaskRewardRecoveryTest {
             assertTrue(reloaded.getPendingTaskRewards().isEmpty());
             reloaded.onPlayerLogin();
             assertEquals(4, player.inventory.delivered);
-            assertEquals(2_000, player.inventory.primogems);
+            assertEquals(1_000, player.inventory.primogems);
             assertEquals(0, player.inventory.dust);
         } finally {
             if (oldItem == null) GameData.getItemDataMap().remove(MATERIAL);
