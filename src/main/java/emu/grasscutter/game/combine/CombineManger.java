@@ -4,16 +4,20 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.CombineData;
+import emu.grasscutter.game.inventory.ArtifactBonusMaterials;
 import emu.grasscutter.game.inventory.GameItem;
+import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.quest.LiyuePerfumeQuestSupport;
+import emu.grasscutter.game.systems.ReliquarySystem;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.*;
 import emu.grasscutter.server.packet.send.*;
-import emu.grasscutter.utils.Utils;
 import it.unimi.dsi.fastutil.ints.*;
 import java.util.*;
+import java.util.concurrent.ThreadLocalRandom;
+import java.util.random.RandomGenerator;
 import java.util.stream.Collectors;
 
 public class CombineManger extends BaseGameSystem {
@@ -143,45 +147,72 @@ public class CombineManger extends BaseGameSystem {
                 .collect(Collectors.toList());
     }
 
-    public synchronized void decomposeReliquaries(
+    public void decomposeReliquaries(
             Player player, int configId, int count, List<Long> input) {
         List<Integer> possibleDrops = reliquaryDecomposeData.get(configId);
-        if (possibleDrops == null) {
+        if (possibleDrops == null
+                || possibleDrops.isEmpty()
+                || count <= 0
+                || input.size() != count * 3L
+                || new HashSet<>(input).size() != input.size()) {
             player.sendPacket(
                     new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
             return;
         }
 
-        if (input.size() != count * 3) {
-            player.sendPacket(
-                    new PacketReliquaryDecomposeRsp(Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
-            return;
-        }
+        var inventory = player.getInventory();
+        synchronized (inventory) {
+            for (long guid : input) {
+                var relic = inventory.getItemByGuid(guid);
+                if (relic == null
+                        || relic.getItemType() != ItemType.ITEM_RELIQUARY
+                        || relic.getItemData().getRankLevel() != 5
+                        || !relic.isDestroyable()
+                        || ReliquarySystem.pending(player, relic)) {
+                    player.sendPacket(new PacketReliquaryDecomposeRsp(
+                            Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+                    return;
+                }
+            }
 
-        for (long guid : input) {
-            var relic = player.getInventory().getItemByGuid(guid);
-            if (relic == null
-                    || emu.grasscutter.game.systems.ReliquarySystem.pending(player, relic)) {
-                player.sendPacket(
-                        new PacketReliquaryDecomposeRsp(
-                                Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+            var rewards = rollStrongboxes(possibleDrops, count, ThreadLocalRandom.current());
+            var bonuses = rewards.subList(count, rewards.size());
+            // Spending three artifacts frees room for each result even when the bag is full.
+            var tab = inventory.getInventoryTab(ItemType.ITEM_RELIQUARY);
+            if (tab.getSize() - input.size() + count > tab.getMaxCapacity()
+                    || !inventory.canAcceptMaterials(bonuses)) {
+                player.sendPacket(new PacketReliquaryDecomposeRsp(Retcode.RET_ITEM_EXCEED_LIMIT));
                 return;
             }
+            for (long guid : input) {
+                if (!inventory.removeItem(guid)) {
+                    player.sendPacket(new PacketReliquaryDecomposeRsp(
+                            Retcode.RET_RELIQUARY_DECOMPOSE_PARAM_ERROR));
+                    return;
+                }
+            }
+            if (!inventory.addItems(rewards).allAccepted()) {
+                player.sendPacket(new PacketReliquaryDecomposeRsp(Retcode.RET_ITEM_EXCEED_LIMIT));
+                return;
+            }
+            if (!bonuses.isEmpty()) {
+                player.sendPacket(new PacketItemAddHintNotify(bonuses, ActionReason.Combine));
+            }
+            player.sendPacket(new PacketReliquaryDecomposeRsp(
+                    rewards.subList(0, count).stream().map(GameItem::getGuid).toList()));
         }
+    }
 
-        for (long guid : input) {
-            player.getInventory().removeItem(guid);
-        }
-
-        List<Long> resultItems = new ArrayList<>();
+    /** The Strongbox response takes only artifact GUIDs. Stacked materials follow the artifacts. */
+    static List<GameItem> rollStrongboxes(
+            List<Integer> possibleDrops, int count, RandomGenerator random) {
+        List<GameItem> rewards = new ArrayList<>(count + 2);
         for (int i = 0; i < count; i++) {
-            int itemId = Utils.drawRandomListElement(possibleDrops);
-            GameItem newReliquary = new GameItem(itemId, 1);
-
-            player.getInventory().addItem(newReliquary);
-            resultItems.add(newReliquary.getGuid());
+            var artifact = new GameItem(possibleDrops.get(random.nextInt(possibleDrops.size())));
+            artifact.rollDomainStartingStats();
+            rewards.add(artifact);
         }
-
-        player.sendPacket(new PacketReliquaryDecomposeRsp(resultItems));
+        ArtifactBonusMaterials.reroll(rewards, count, random);
+        return rewards;
     }
 }

@@ -2,6 +2,7 @@ package emu.grasscutter.game.dungeons;
 
 import emu.grasscutter.game.dungeons.DomainStatueClaimHelper.ClaimMode;
 import emu.grasscutter.game.dungeons.enums.DungeonSubType;
+import emu.grasscutter.game.inventory.ArtifactBonusMaterials;
 import emu.grasscutter.game.inventory.GameItem;
 import emu.grasscutter.game.inventory.ItemType;
 import java.util.List;
@@ -11,8 +12,6 @@ import java.util.random.RandomGenerator;
 final class ReliquaryDomainBonusHelper {
     private static final int SANCTIFYING_ESSENCE = 105003;
     private static final int SANCTIFYING_UNCTION = 105002;
-    private static final int SANCTIFYING_ELIXIR = 105005;
-    private static final int DUST_OF_ENLIGHTENMENT = 105006;
 
     private ReliquaryDomainBonusHelper() {}
 
@@ -43,16 +42,7 @@ final class ReliquaryDomainBonusHelper {
             case CONDENSE -> 2;
             case NORMAL_1X, NORMAL_2X, HCOIN -> 1;
         };
-        rewards.removeIf(item ->
-                item.getItemId() == DUST_OF_ENLIGHTENMENT || item.getItemId() == SANCTIFYING_ELIXIR);
-        int dust = 0;
-        int elixir = 0;
-        for (int i = 0; i < rolls; i++) {
-            if (random.nextInt(100) < 10) dust++;
-            if (random.nextInt(100) < 5) elixir++;
-        }
-        if (dust > 0) rewards.add(new GameItem(DUST_OF_ENLIGHTENMENT, dust));
-        if (elixir > 0) rewards.add(new GameItem(SANCTIFYING_ELIXIR, elixir));
+        ArtifactBonusMaterials.reroll(rewards, rolls, random);
     }
 
     static int replaceLowRarityArtifacts(List<GameItem> rewards) {
