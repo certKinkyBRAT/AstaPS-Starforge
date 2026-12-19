@@ -92,8 +92,8 @@ class BlossomRewardsTest {
         var rng = new Random(391);
         for(int city=1; city<=8; city+=2) {
             int factor = new int[]{5,7,10,14}[city/2];
-            int low = new int[]{25,50,51,80}[city/2];
-            int high = new int[]{25,50,90,140}[city/2];
+            int low = new int[]{25,50,51,60}[city/2];
+            int high = new int[]{25,50,65,75}[city/2];
             int[] hits = new int[4];
             int both=0;
             for(int trial=0;trial<5000;trial++){
@@ -134,7 +134,7 @@ class BlossomRewardsTest {
                         }
                     };
                     var wealth = config.rollBlossom("wealth", wl, 1, rng, city);
-                    int[] amounts = i % 2 == 0 ? new int[]{25,50,51,80} : new int[]{25,50,90,140};
+                    int[] amounts = i % 2 == 0 ? new int[]{25,50,51,60} : new int[]{25,50,65,75};
                     assertEquals(i < (tier == 3 ? 85 : 75) ? amounts[tier] : 0, wealth.getOrDefault(201,0));
                     var books = config.rollBlossom("revelation", wl, 1, rng, city);
                     boolean hit = i < new int[]{50,60,75,85}[tier];

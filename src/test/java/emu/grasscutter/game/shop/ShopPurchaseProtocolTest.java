@@ -154,6 +154,7 @@ final class ShopPurchaseProtocolTest {
                     java.nio.charset.StandardCharsets.UTF_8), ShopTable[].class);
         }
         int tested = 0;
+        boolean hasIntertwined = false;
         for (var shop : shops) {
             int type = shop.getShopId();
             if (type != 1001 && type != 902) continue;
@@ -166,6 +167,14 @@ final class ShopPurchaseProtocolTest {
                 assertTrue(goods.isBulkExchange());
                 int currency = type == 1001 ? 221 : 224;
                 int unit = goods.getCostItemList().getFirst().getCount();
+                if (type == 902 && item == 223) {
+                    assertFalse(hasIntertwined);
+                    hasIntertwined = true;
+                    assertEquals(203006, goods.getClientGoodsId());
+                    assertEquals(1, goods.getCostItemList().size());
+                    assertEquals(224, goods.getCostItemList().getFirst().getId());
+                    assertEquals(3, unit);
+                }
                 int qty = type == 1001 ? 76 : 3;
                 var server = serverWith(goods);
                 server.getShopSystem().getShopData().put(type, List.of(goods));
@@ -201,7 +210,8 @@ final class ShopPurchaseProtocolTest {
                 }
             }
         }
-        assertEquals(6, tested);
+        assertTrue(hasIntertwined);
+        assertEquals(7, tested);
     }
 
     private static ShopInfo stardustGoods() {

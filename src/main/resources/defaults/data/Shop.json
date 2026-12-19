@@ -17155,6 +17155,29 @@
         "refreshType": "SHOP_REFRESH_NONE",
         "shopRefreshParam": 1,
         "clientGoodsId": 203005
+      },
+      {
+        "goodsId": 103145,
+        "goodsItem": {
+          "id": 223,
+          "count": 1
+        },
+        "scoin": 0,
+        "hcoin": 0,
+        "costItemList": [
+          {
+            "id": 224,
+            "count": 3
+          }
+        ],
+        "buyLimit": 0,
+        "beginTime": 0,
+        "endTime": 2051215200,
+        "minLevel": 1,
+        "maxLevel": 99,
+        "refreshType": "SHOP_REFRESH_NONE",
+        "shopRefreshParam": 1,
+        "clientGoodsId": 203006
       }
     ]
   },

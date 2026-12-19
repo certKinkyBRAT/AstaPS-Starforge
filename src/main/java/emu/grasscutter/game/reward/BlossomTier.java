@@ -11,8 +11,8 @@ public record BlossomTier(int levelBonus, int hp, int quarterYield, int primoCha
     public static BlossomTier forCity(int city) {
         return switch (city) {
             case 3, 4 -> new BlossomTier(20, 12, 7, 75, 50, 50, 60, 35, 3);
-            case 5, 6 -> new BlossomTier(40, 15, 10, 75, 51, 90, 75, 40, 4);
-            case 7, 8 -> new BlossomTier(60, 15, 14, 85, 80, 140, 85, 45, 5);
+            case 5, 6 -> new BlossomTier(40, 15, 10, 75, 51, 65, 75, 40, 4);
+            case 7, 8 -> new BlossomTier(60, 15, 14, 85, 60, 75, 85, 45, 5);
             default -> new BlossomTier(15, 10, 5, 75, 25, 25, 50, 30, 2);
         };
     }

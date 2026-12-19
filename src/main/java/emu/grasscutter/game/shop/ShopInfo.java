@@ -44,8 +44,8 @@ public class ShopInfo {
     public boolean isBulkExchange() {
         if (buyLimit != 0 || goodsItem == null || goodsItem.getCount() != 1) return false;
         return (goodsItem.getId() == 107009 && clientGoodsId == 102004)
-                || (goodsId >= 103140 && goodsId <= 103144 && clientGoodsId >= 203001
-                        && clientGoodsId <= 203005);
+                || (goodsId >= 103140 && goodsId <= 103145 && clientGoodsId >= 203001
+                        && clientGoodsId <= 203006);
     }
 
     public boolean isUnlimitedRefinementMaterial() {
