@@ -124,6 +124,22 @@ class OpenWorldRefreshLookupTest {
     }
 
     @Test
+    void impromptuChangeOfPlanReusesBothMillelithTypesWithoutWaitingForCampRespawn() {
+        for (int id : new int[] {25050101, 25050201}) {
+            var monster = emu.grasscutter.utils.JsonUtils.decode(
+                    "{id:" + id + ",type:'MONSTER_ORDINARY'}", MonsterData.class);
+            var previous = GameData.getMonsterDataMap().put(id, monster);
+            try {
+                assertFalse(OpenWorldSpawnHelper.usesTimedMonsterCooldown(scene, 133103903, id));
+                assertTrue(OpenWorldSpawnHelper.usesTimedMonsterCooldown(scene, 7, id));
+            } finally {
+                if (previous == null) GameData.getMonsterDataMap().remove(id);
+                else GameData.getMonsterDataMap().put(id, previous);
+            }
+        }
+    }
+
+    @Test
     void oldSpecialtyRecordUsesSixHoursAndOtherGatherKeepsItsOwnPolicy() throws Exception {
         var gather = new GatherData();
         var itemId = GatherData.class.getDeclaredField("itemId");

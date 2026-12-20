@@ -1,6 +1,7 @@
 package emu.grasscutter.game.dungeons.challenge.trigger;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.dungeons.challenge.WorldChallenge;
 import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.props.FightProperty;
@@ -13,6 +14,11 @@ public class GuardTrigger extends ChallengeTrigger {
 
     public GuardTrigger(int entityToProtectCFGId) {
         this.entityToProtectCFGId = entityToProtectCFGId;
+    }
+
+    private static int hpSlot(WorldChallenge challenge) {
+        // The three Turning Point sub-progress templates each display #1#%.
+        return TurningPointDefense.isBallistaChallenge(challenge) ? 1 : 2;
     }
 
     @Override
@@ -50,7 +56,7 @@ public class GuardTrigger extends ChallengeTrigger {
         lastSendPercent = challenge.getGuardEntityHpPercent();
         challenge
                 .getScene()
-                .broadcastPacket(new PacketChallengeDataNotify(challenge, 2, lastSendPercent));
+                .broadcastPacket(new PacketChallengeDataNotify(challenge, hpSlot(challenge), lastSendPercent));
     }
 
     @Override
@@ -63,7 +69,7 @@ public class GuardTrigger extends ChallengeTrigger {
         if (percent != lastSendPercent) {
             challenge
                     .getScene()
-                    .broadcastPacket(new PacketChallengeDataNotify(challenge, 2, percent));
+                    .broadcastPacket(new PacketChallengeDataNotify(challenge, hpSlot(challenge), percent));
             lastSendPercent = percent;
         }
 

@@ -136,6 +136,15 @@ public final class SceneGroup {
         // Eval script
         try {
             if (cs != null) ScriptLoader.eval(cs, this.bindings);
+            if (sceneId == 20128 && id == 220128004 && !bindings.containsKey("LF_Clear")) {
+                // The four post-combat actions call this before restoring controls and beams.
+                ScriptLoader.evalSource("RuneRoomClear", """
+                        function LF_Clear(context)
+                            ScriptLib.KillExtraGroupSuite(context, 220128004, 19)
+                            ScriptLib.SetGroupVariableValue(context, "canTurn", 1)
+                        end
+                        """, bindings);
+            }
             if (sceneId == 3 && id == emu.grasscutter.game.world.PuzzleDomains.DREAMS
                     && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
                 // Fragment of Childhood Dreams adds the second target to the first

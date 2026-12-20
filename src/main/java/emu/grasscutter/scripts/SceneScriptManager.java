@@ -361,7 +361,12 @@ public class SceneScriptManager {
         if (prevSuiteIndex != 0) {
             prevSuiteData = group.getSuiteByIndex(prevSuiteIndex);
             if (prevSuiteData != null) {
-                if (prevSuiteData.ban_refresh && !suiteData.ban_refresh) {
+                // Wangshu's explicit post-battle suite is empty. Deferring it leaves the
+                // live Hunter suite cached after the quest has advanced to dialogue.
+                boolean wangshuCleanup =
+                        group.id == emu.grasscutter.game.quest.LiyueSceneGroupRecovery.WANGSHU_HUNTER
+                                && suiteIndex == 3;
+                if (prevSuiteData.ban_refresh && !suiteData.ban_refresh && !wangshuCleanup) {
                     waitForOne = true;
                 }
             }
@@ -382,6 +387,14 @@ public class SceneScriptManager {
             removeGroupSuite(group, prevSuiteData);
         } // Remove old group suite
 
+        // Cloud Retainer adds a success/failure pair after each torch. A retry or new
+        // round must not evaluate the next pair against the previous round's input.
+        if (group.id == 201052009 && scene.getId() == 1052 && suiteIndex == 1) {
+            for (int i = 2; i <= 6; i++) {
+                var step = group.getSuiteByIndex(i);
+                if (step != null) deregisterTrigger(step.sceneTriggers);
+            }
+        }
         this.addGroupSuite(groupInstance, suiteData, entitiesAdded);
 
         // refreshGroup may be called by a trigger.
@@ -1119,7 +1132,12 @@ public class SceneScriptManager {
      * Drops a finished or discarded encounter's tides so stale counts cannot leak into a new one.
      */
     public synchronized void unloadMonsterTides(int groupId) {
+        unloadMonsterTides(groupId, null);
+    }
+
+    synchronized void unloadMonsterTides(int groupId, String source) {
         for (var tide : getMonsterTides(groupId)) {
+            if (source != null && !source.equals(tide.getSource())) continue;
             tide.unload();
             this.monsterTides.remove(tide);
             if (this.scriptMonsterTideService == tide) this.scriptMonsterTideService = null;
@@ -1184,6 +1202,11 @@ public class SceneScriptManager {
                         getScene(), params.getGroupId())) {
             return enqueueAmberQuestEvent(params);
         }
+        // Keep puzzle counters and nested defense callbacks in the order the scene issued them.
+        if (params.getGroupId() == 201051003 || params.getGroupId() == 220128004
+                || params.getGroupId() == 220127002
+                || (params.getGroupId() >= 220129016 && params.getGroupId() <= 220129019))
+            return enqueueGroupEvent(params);
         if (LiyueCloudDungeonSupport.isFireLinkGroup(getScene(), params.getGroupId())) {
             return enqueueLiyueFireEvent(params);
         }
@@ -1753,7 +1776,15 @@ public class SceneScriptManager {
         entity.setPointType(g.point_type);
         entity.setRouteConfig(oceanidPlatform ? null : BaseRoute.fromSceneGadget(g));
         entity.setMetaGadget(g);
+        if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && scene.getId() == 20128)
+            emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();
+        // These domain puzzles declare their first options on the gadget, before any Lua event.
+        if ((scene.getId() == 20128 || scene.getId() == 20129)
+                && g.worktop_config != null
+                && entity.getContent() instanceof emu.grasscutter.game.entity.gadget.GadgetWorktop worktop) {
+            worktop.getWorktopOptions().addAll(g.worktop_config.init_options);
+        }
 
         return entity;
     }
@@ -2023,6 +2054,13 @@ public class SceneScriptManager {
             timers.add(new Pair<>(source, timer[0]));
         }
         return 0;
+    }
+
+    public synchronized void cancelGroupTimers(int groupId) {
+        var timers = activeGroupTimers.remove(groupId);
+        if (timers == null) return;
+        for (var timer : timers) scene.getScheduler().cancelTask(timer.component2());
+        timers.clear();
     }
 
     public int cancelGroupTimerEvent(int groupID, String source) {

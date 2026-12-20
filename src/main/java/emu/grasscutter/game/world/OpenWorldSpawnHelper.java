@@ -113,6 +113,8 @@ public final class OpenWorldSpawnHelper {
     // Windrise's Eye belongs to quest 37303. Both the legacy grid and saved suite 2 can
     // otherwise restore it after the objective has ended. Sucrose uses a separate group.
     public static boolean maySpawnMonster(Scene scene, int groupId, int configId, int monsterId) {
+        if (groupId == emu.grasscutter.game.quest.LiyueSceneGroupRecovery.WANGSHU_HUNTER)
+            return emu.grasscutter.game.quest.LiyueSceneGroupRecovery.isActiveBattle(scene, groupId);
         if (!LocalLegends.maySpawn(scene, groupId, monsterId)) return false;
         if (monsterId == IceboundCamps.MONSTER && scene != null && scene.getId() == 3)
             return IceboundCamps.available(scene.getWorld(), groupId);
@@ -181,6 +183,11 @@ public final class OpenWorldSpawnHelper {
 
     public static boolean usesFixedMonsterCooldown(Scene scene, int groupId, int monsterId) {
         if (groupId == 133001305 && monsterId == 20020101) return false;
+        // MQ1002 reuses six Millelith slots for 14 immediate Lua replacements.
+        // The camp timer would block both CreateMonster and a retry of the fight.
+        if (groupId == 133103903 && (monsterId == 25050101 || monsterId == 25050201)) return false;
+        if (emu.grasscutter.game.quest.LiyueSceneGroupRecovery.isActiveBattle(scene, groupId))
+            return false;
         if (monsterId <= 0
                 || scene == null
                 || scene.getSceneType() != SceneType.SCENE_WORLD

@@ -278,6 +278,9 @@ public final class ResourceLoader {
                 }
 
                 if (config.points == null) return;
+                if (sceneId == 3 && !config.points.containsKey(461)) {
+                    restoreBeishtEntry(config, getScriptPath("Scene/3/scene3_point.json"));
+                }
 
                 val scenePoints = new IntArrayList();
                 config.points.forEach((pointId, pointData) -> {
@@ -295,6 +298,22 @@ public final class ResourceLoader {
         } catch (IOException ignored) {
             Grasscutter.getLogger()
                     .error("Scene point files cannot be found, you cannot use teleport waypoints!");
+        }
+    }
+
+    /** The 7.2 point export omits the hidden story door present in the scene script. */
+    static void restoreBeishtEntry(ScenePointConfig config, Path script) {
+        if (config.points.containsKey(461) || !Files.isRegularFile(script)) return;
+        try {
+            var scene = JsonUtils.loadToClass(script, ScenePointConfig.class);
+            var point = scene.points == null ? null : scene.points.get(461);
+            if (point != null && "DungeonEntry".equals(point.getType())
+                    && point.isForbidSimpleUnlock() && point.getPos() != null
+                    && Arrays.equals(point.getDungeonIds(), new int[] {1126})) {
+                config.points.put(461, point);
+            }
+        } catch (IOException | RuntimeException e) {
+            Grasscutter.getLogger().warn("Could not read Beisht's story entrance from {}", script, e);
         }
     }
 

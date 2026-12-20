@@ -51,6 +51,12 @@ public class SceneGadget extends SceneObject {
     public int route_id;
     public boolean start_route = true;
     public boolean is_use_point_array = false;
+    public WorktopConfig worktop_config;
+
+    @Setter
+    public static class WorktopConfig {
+        public java.util.List<Integer> init_options = java.util.List.of();
+    }
     public boolean persistent = false;
     public int mark_flag;
     public Explore explore;

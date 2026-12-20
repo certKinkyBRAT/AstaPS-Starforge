@@ -11,6 +11,7 @@ import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
+import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
 import emu.grasscutter.game.dungeons.challenge.factory.ChallengeFactory;
 import emu.grasscutter.game.entity.*;
@@ -392,6 +393,9 @@ public class ScriptLib {
     }
 
     public int AddQuestProgress(String var1) {
+        if ("20105100301".equals(var1) && getSceneScriptManager().getScene().getId() == 1051
+                && (!(getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense)
+                    || !defense.claimProgress())) return 0;
         logger.debug("[LUA] Call AddQuestProgress with {}", var1);
         boolean liyueProgress =
                 getSceneScriptManager().getScene().getId() == 3
@@ -448,6 +452,9 @@ public class ScriptLib {
 
     public int AttachChildChallenge(
             int var1, int var2, int var3, int[] var4, LuaTable var5, LuaTable var6) {
+        if (var1 == TurningPointDefense.INDEX
+                && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense)
+            return defense.attach(var2, var3, var4);
         logger.warn(
                 "[LUA] Call unimplemented AttachChildChallenge with {} {} {} {} {} {}",
                 var1,
@@ -483,11 +490,19 @@ public class ScriptLib {
         var scripts = getSceneScriptManager();
         var dungeon = scripts.getScene().getDungeonManager();
         int maximum =
-                dungeon != null && dungeon.isTowerDungeon()
+                (dungeon != null && dungeon.isTowerDungeon()) || groupId == TurningPointDefense.GROUP
                         ? Math.max(sceneLimit, param6)
                         : sceneLimit;
         scripts.startMonsterTideInGroup(
                 Integer.toString(sourceId), group, ordersConfigId, tideCount, sceneLimit, maximum);
+        return 0;
+    }
+
+    public int EndMonsterTide(int groupId, int sourceId, int endType) {
+        // Turning Point cancels individual reinforcements while other tides remain live.
+        // Cancellation must not simulate kills or advance the quest.
+        if (endType != 0 || groupId <= 0 || sourceId <= 0) return 1;
+        getSceneScriptManager().unloadMonsterTides(groupId, Integer.toString(sourceId));
         return 0;
     }
 
@@ -598,7 +613,37 @@ public class ScriptLib {
     }
 
     public int ChangeToTargetLevelTag(int var1) {
+        var group = currentGroup.getIfExists();
+        if (group != null && group.id == 220127002 && getSceneScriptManager().getScene().getId() == 20127)
+            return changeChasmPlatform(var1);
         logger.warn("[LUA] Call unimplemented ChangeToTargetLevelTag with {}", var1);
+        return 0;
+    }
+
+    private int changeChasmPlatform(int tag) {
+        var scripts = getSceneScriptManager();
+        var scene = scripts.getScene();
+        int config = tag / 100;
+        int state = tag % 100;
+        if (config < 2040 || config > 2043 || state > 13 || state % 10 > 3
+                || !(scene.getEntityByConfigId(config, 220127002) instanceof EntityGadget gear))
+            return 1;
+        // LF_Rotate writes SGV_<config> before it requests the matching environment tag.
+        int[] tags = new int[4];
+        for (int i = 0; i < tags.length; i++) {
+            int id = 2040 + i;
+            tags[i] = id == config ? tag : id * 100 + scripts.getGroupTempValue(220127002, "SGV_" + id);
+        }
+        scene.broadcastPacket(new PacketLevelTagDataNotify(tags));
+        // A client that never sends the idle transition must not leave the worktop disabled.
+        int revision = scripts.getGroupTempValue(220127002, "turn_" + config) + 1;
+        scripts.setGroupTempValue(220127002, "turn_" + config, revision);
+        scene.getScheduler().scheduleDelayedTask(() -> {
+            if (scene.getEntities().get(gear.getId()) == gear
+                    && scripts.getGroupTempValue(220127002, "turn_" + config) == revision
+                    && gear.getState() == ScriptGadgetState.GearStart)
+                gear.updateState(ScriptGadgetState.Default);
+        }, LiyueCloudDungeonSupport.ticksForSeconds(4));
         return 0;
     }
 
@@ -700,6 +745,15 @@ public class ScriptLib {
     }
 
     public int CreateFatherChallenge(int var1, int var2, int var3, LuaTable var4) {
+        if (var1 == TurningPointDefense.INDEX && var2 == var1) {
+            var scene = getSceneScriptManager().getScene();
+            var group = currentGroup.getIfExists();
+            if (scene.getId() == 1051 && group != null && group.id == TurningPointDefense.GROUP) {
+                if (scene.getChallenge() != null && scene.getChallenge().inProgress()) return 1;
+                scene.setChallenge(new TurningPointDefense(scene, group, var3));
+                return 0;
+            }
+        }
         logger.warn(
                 "[LUA] Call unimplemented CreateFatherChallenge with {} {} {} {}",
                 var1,
@@ -754,6 +808,27 @@ public class ScriptLib {
             throw new LuaError("Failed to create selected ley-line gadget " + configId);
         }
         return 1;
+    }
+
+    public int CreateGadgetByConfigIdByPos(int configId, LuaTable bornPos, LuaTable face) {
+        var group = currentGroup.getIfExists();
+        if (group == null || group.gadgets == null) return 1;
+        var definition = group.gadgets.get(configId);
+        var pos = luaTablePosition(bornPos);
+        var rot = luaTablePosition(face);
+        if (definition == null || pos == null || rot == null) return 1;
+        var manager = getSceneScriptManager();
+        var scene = manager.getScene();
+        synchronized (scene) {
+            if (scene.getEntityByConfigId(configId, group.id) != null) return 0;
+            var entity = manager.createGadget(group.id, group.block_id, definition);
+            if (entity == null) return 1;
+            // Each Fantastic Compass has its own saved angle. Keep shared Lua data intact.
+            entity.getPosition().set(pos);
+            entity.getRotation().set(rot);
+            manager.addEntity(entity);
+        }
+        return 0;
     }
 
     public int CreateGroupTimerEvent(int groupID, String source, double time) {
@@ -1008,6 +1083,16 @@ public class ScriptLib {
                         .getScene()
                         .getEntityByConfigId(configId, getCurrentGroup().get().id);
         return entity != null ? entity.getId() : 0;
+    }
+
+    public int GetGadgetConfigId(LuaTable params) {
+        int id = params.get("gadget_eid").optint(0);
+        var scene = getSceneScriptManager().getScene();
+        // Group ability calls provide the source gadget through setCurrentEntity.
+        var entity = id == 0 ? currentEntity.getIfExists() : scene.getEntityById(id);
+        return entity instanceof EntityGadget && entity.getScene() == scene
+                        && scene.getEntityById(entity.getId()) == entity
+                ? entity.getConfigId() : 0;
     }
 
     public int GetGadgetIdByEntityId(int entityId) {
@@ -1918,6 +2003,11 @@ public class ScriptLib {
     public int SetGroupVariableValue(String var, int value) {
         logger.debug("[LUA] Call SetGroupVariableValue with {},{}", var, value);
         val groupId = currentGroup.get().id;
+        if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && "Turn".equals(var)
+                && value >= 1 && value <= 4 && getSceneScriptManager().getScene().getId() == 20128) {
+            emu.grasscutter.game.quest.LiyueRuneRoom.turn(getSceneScriptManager(), value);
+            return 0;
+        }
         val variables = getSceneScriptManager().getVariables(groupId);
         val old = variables.getOrDefault(var, value);
         variables.put(var, value);
@@ -1970,6 +2060,11 @@ public class ScriptLib {
 
     public int SetPlatformPointArray(
             int entityConfigId, int pointArrayId, int[] var3, LuaTable var4) {
+        var scene = getSceneScriptManager().getScene();
+        var group = currentGroup.getIfExists();
+        if (scene.getId() == 20129 && group != null && group.id >= 220129016 && group.id <= 220129019) {
+            return CompassRoute.move(scene, group.id, entityConfigId, pointArrayId, var3);
+        }
         logger.debug(
                 "[LUA] Call unchecked SetPlatformPointArray with {} {} {} {}",
                 entityConfigId,
@@ -2222,6 +2317,16 @@ public class ScriptLib {
     }
 
     public int ShowReminderRadius(int var1, LuaTable var2, int var3) {
+        var manager = sceneScriptManager.getIfExists();
+        if (manager != null && manager.getScene().getId() == 20121) {
+            var center = luaTablePosition(var2);
+            if (center == null || var3 <= 0) return 1;
+            for (var player : manager.getScene().getPlayers()) {
+                if (player.getPosition() != null && player.getPosition().computeDistance(center) <= var3)
+                    player.sendPacket(new PacketDungeonShowReminderNotify(var1));
+            }
+            return 0;
+        }
         logger.warn(
                 "[LUA] Call unimplemented ShowReminderRadius with {} {} {}",
                 var1,
@@ -2232,6 +2337,11 @@ public class ScriptLib {
     }
 
     public int StartFatherChallenge(int var1) {
+        if (var1 == TurningPointDefense.INDEX
+                && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense) {
+            defense.start();
+            return defense.inProgress() ? 0 : 1;
+        }
         logger.warn("[LUA] Call unimplemented StartFatherChallenge with {}", var1);
 
         return 0;

@@ -14,6 +14,13 @@ public class ContentInteractGadget extends BaseContent {
             QuestData.QuestContentCondition condition,
             String paramStr,
             int... params) {
-        return params[0] == condition.getParam()[0];
+        if (params.length == 0 || condition.getParam() == null || condition.getParam().length == 0)
+            return false;
+        int expected = condition.getParam()[0];
+        if (params[0] == expected) return true;
+        // Q18000ShareConfig places 70710243 at Q18000investigate1 after the enemies
+        // are cleared. The quest export references the other ID for this same clue.
+        return quest.getMainQuestId() == 18000 && quest.getSubQuestId() == 1800012
+                && expected == 71700740 && params[0] == 70710243;
     }
 }

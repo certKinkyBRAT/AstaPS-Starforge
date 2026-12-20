@@ -108,6 +108,27 @@ final class ParentQuestRewardTest {
         });
     }
 
+    @ParameterizedTest
+    @ValueSource(ints = {1023, 1024})
+    void paidLiyueReplayKeepsItsReceiptAndDoesNotPayTwice(int id) throws Exception {
+        field("parentQuestId").setInt(parent, id);
+        field("completionRewardId").set(parent, 100000 + id);
+        assertFalse(parent.hasPaidLiyueReplayReward());
+        field("completionRewardGranted").set(parent, true);
+        assertTrue(parent.hasPaidLiyueReplayReward());
+        if (id == 1024) {
+            child().setState(QuestState.QUEST_STATE_UNSTARTED);
+            assertNull(parent.resumeOnLogin());
+            assertEquals(QuestState.QUEST_STATE_UNSTARTED, child().getState());
+        }
+        child().setState(QuestState.QUEST_STATE_FINISHED);
+        parent.finish();
+        assertTrue(parent.isFinished());
+        assertEquals(Boolean.TRUE, parent.lastSavedGranted);
+        assertEquals(100000 + id, field("completionRewardId").get(parent));
+        assertTrue(player.inventory.grants.isEmpty());
+    }
+
     @Test
     void rewardSelectorUsesTheRegisteredMainQuestStateHandler() {
         var handlers = new Int2ObjectOpenHashMap<QuestExecHandler>();

@@ -57,6 +57,14 @@ public class QuestData extends GameResource {
     public void onLoad() {
         this.acceptCond = acceptCond.stream().filter(p -> p.getType() != null).toList();
         this.finishCond = finishCond.stream().filter(p -> p.getType() != null).toList();
+        // Perilous Trail's travel step has no exported finish event. Its successor
+        // 101901 starts the actual plot at guide_Q101901 in the underground Chasm.
+        if (mainId == 1019 && subId == 101907 && finishCond.isEmpty()) {
+            var arrival = new QuestContentCondition();
+            arrival.setType(QuestContent.QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE);
+            arrival.setParam(new int[] {6, 0});
+            finishCond = List.of(arrival);
+        }
         this.failCond = failCond.stream().filter(p -> p.getType() != null).toList();
 
         this.beginExec = beginExec.stream().filter(p -> p.type != null).toList();
@@ -95,6 +103,34 @@ public class QuestData extends GameResource {
         this.finishParent = additionalData.isFinishParent();
         this.beginExec = effectiveExecList(this.beginExec, additionalData.getBeginExec());
         this.finishExec = effectiveExecList(this.finishExec, additionalData.getFinishExec());
+        // Both 7.2 exports omit the transition from Wangshu's prop to the live Ruin Hunter.
+        // Use the normal quest action so start, rewind and deferred scene loads share one path.
+        if (mainId == 1003 && subId == 100314 && beginExec.isEmpty()
+                && finishCond != null && finishCond.size() == 1
+                && finishCond.getFirst().getType() == QuestContent.QUEST_CONTENT_CLEAR_GROUP_MONSTER
+                && Arrays.equals(finishCond.getFirst().getParam(), new int[] {133104424, 0})
+                && finishExec.stream().anyMatch(e ->
+                        e.getType() == QuestExec.QUEST_EXEC_REFRESH_GROUP_SUITE
+                                && Arrays.equals(e.getParam(), new String[] {"3", "133104424,3"}))) {
+            var battle = new QuestExecParam();
+            battle.setType(QuestExec.QUEST_EXEC_REFRESH_GROUP_SUITE);
+            battle.setParam(new String[] {"3", "133104424,2"});
+            this.beginExec = List.of(battle);
+        }
+        // Sea Gazer's Seelie circles in suite 1 during the introduction. Only suite 2
+        // listens for the player approaching and reports the final point of the escort.
+        if (mainId == 11013 && subId == 1101306 && beginExec.isEmpty()
+                && finishCond != null && finishCond.size() == 1
+                && finishCond.getFirst().getType() == QuestContent.QUEST_CONTENT_LUA_NOTIFY
+                && "1331072041".equals(finishCond.getFirst().getParamStr())
+                && finishExec.stream().anyMatch(e ->
+                        e.getType() == QuestExec.QUEST_EXEC_UNREGISTER_DYNAMIC_GROUP
+                                && Arrays.equals(e.getParam(), new String[] {"133107204"}))) {
+            var escort = new QuestExecParam();
+            escort.setType(QuestExec.QUEST_EXEC_REFRESH_GROUP_SUITE);
+            escort.setParam(new String[] {"3", "133107204,2"});
+            this.beginExec = List.of(escort);
+        }
         this.failExec = effectiveExecList(this.failExec, additionalData.getFailExec());
         this.gainItems = effectiveGainItems(this.gainItems, additionalData.getGainItems());
         this.finishCondComb =

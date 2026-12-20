@@ -7,8 +7,10 @@ import emu.grasscutter.game.world.SceneGroupInstance;
 import emu.grasscutter.server.packet.send.PacketGroupSuiteNotify;
 import java.util.concurrent.ThreadLocalRandom;
 
-/** Scene-load overrides only for MQ1008's task amber/NPC and MQ1009's three offerings. */
+/** Recover Liyue quest groups without resetting unrelated overworld encounters. */
 public final class LiyueSceneGroupRecovery {
+    public static final int WANGSHU_HUNTER = 133104424;
+
     private LiyueSceneGroupRecovery() {}
 
     private static GameMainQuest activeMain(Scene scene, int id) {
@@ -34,9 +36,38 @@ public final class LiyueSceneGroupRecovery {
         return suite >= 2 && suite <= 6;
     }
 
+    /** Retrying a fight must not leave a wave empty and unable to send its last-death event. */
+    public static boolean isActiveBattle(Scene scene, int group) {
+        int step = switch (group) {
+            case WANGSHU_HUNTER -> 100314;
+            case 133001092 -> 101103;
+            case 133001378 -> 101127;
+            case 133107080 -> 101510;
+            case 133107108 -> 102005;
+            case 133107923 -> 102109;
+            case 133107922 -> 102102;
+            case 133104626 -> 102205;
+            case 133004922 -> 800204;
+            default -> 0;
+        };
+        if (step == 0 || scene == null) return false;
+        var main = activeMain(scene, step / 100);
+        if (main == null) return false;
+        // Moonfinger and Wolvendom stage the enemies before the fight objective starts.
+        return state(main, step, QuestState.QUEST_STATE_UNFINISHED)
+                || (group == 133001092 && state(main, 101102, QuestState.QUEST_STATE_UNFINISHED))
+                || (group == 133004922 && state(main, 800203, QuestState.QUEST_STATE_UNFINISHED));
+    }
+
     /** Zero means retain the normal loader's behavior for unrelated groups/phases. */
     public static int selectSuite(Scene scene, SceneGroupInstance instance) {
         int group = instance.getGroupId();
+        if (group == WANGSHU_HUNTER) {
+            var main = activeMain(scene, 1003);
+            if (main != null && state(main, 100314, QuestState.QUEST_STATE_UNFINISHED)) return 2;
+            if (main != null && state(main, 100314, QuestState.QUEST_STATE_FINISHED)) return 3;
+            return instance.getActiveSuiteId() == 2 ? 1 : 0;
+        }
         if (group >= 133101914 && group <= 133101916) {
             var main = activeMain(scene, 1009);
             if (main == null || !state(main, 100906, QuestState.QUEST_STATE_FINISHED)) return 0;

@@ -34,6 +34,7 @@ import emu.grasscutter.game.dungeons.enums.DungeonSubType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ClimateType;
 import emu.grasscutter.game.props.SceneType;
+import emu.grasscutter.game.quest.LiyueTurningPoint;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.game.world.data.TeleportProperties;
@@ -395,6 +396,9 @@ public final class DomainDungeonHelper {
                     && manager.getDungeonData().getId() == n2
                     && scene.getPrevScenePoint() == n;
         }
+        // The story requests the next dungeon from inside the Golden House after the final talk.
+        if (n2 == 102 && scene.getId() == 20101
+                && LiyueTurningPoint.canTransfer(player, n, dungeonData)) return true;
         // Event dungeons have entry points in activity scenes, and some in rooms; the point below
         // still has to offer the dungeon and the player has to stand at it.
         if (scene.getSceneType() != SceneType.SCENE_WORLD
@@ -418,6 +422,10 @@ public final class DomainDungeonHelper {
             return false;
         }
         PointData pointData = scenePointEntry.getPointData();
+        // Beisht's hidden door belongs only to the active interlude entry objective.
+        if (scene.getId() == 3 && n == 461 && n2 == 1126
+                && !player.getQuestManager().questsForDungeon(scenePointEntry).contains(n2))
+            return false;
         if (!DomainDungeonHelper.containsDungeonId(pointData, n2)
                 && !player.getQuestManager().questsForDungeon(scenePointEntry).contains(n2)) {
             Grasscutter.getLogger()
@@ -426,7 +434,8 @@ public final class DomainDungeonHelper {
                             new Object[] {player.getUid(), n, n2});
             return false;
         }
-        if (!DomainDungeonHelper.isNearEntryPoint(player.getPosition(), pointData)) {
+        if (!DomainDungeonHelper.isNearEntryPoint(player.getPosition(), pointData)
+                && !LiyueTurningPoint.atGuideEntrance(player, n, dungeonData)) {
             Position position = DomainDungeonHelper.resolveEntryAnchor(pointData);
             Position position2 = player.getPosition();
             Grasscutter.getLogger()
