@@ -12,6 +12,7 @@ import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.AdventureRankAscension;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.quest.content.CollectionProgress;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.proto.ChildQuestOuterClass.ChildQuest;
@@ -280,8 +281,11 @@ public class GameMainQuest {
 
             this.isFinished = true;
             this.state = ParentQuestState.PARENT_QUEST_STATE_FINISHED;
-            this.completionRewardGranted = false;
-            this.completionRewardId = this.resolveCompletionRewardId();
+            // A replay retains its original paid receipt, even while the story is unfinished.
+            if (!hasPaidLiyueReplayReward()) {
+                this.completionRewardGranted = false;
+                this.completionRewardId = this.resolveCompletionRewardId();
+            }
             this.save();
         }
 
@@ -295,6 +299,7 @@ public class GameMainQuest {
         this.getOwner().getSession().send(new PacketFinishedParentQuestUpdateNotify(this));
         this.getOwner().getSession().send(new PacketCodexDataUpdateNotify(this));
 
+        QuestPointUnlocks.afterFinale(this);
         this.tryGrantCompletionReward();
 
         if (QuestManager.isQuestingActive()
@@ -413,6 +418,12 @@ public class GameMainQuest {
         }
     }
 
+    boolean hasPaidLiyueReplayReward() {
+        return (parentQuestId == 1023 || parentQuestId == 1024)
+                && Boolean.TRUE.equals(completionRewardGranted)
+                && Integer.valueOf(100000 + parentQuestId).equals(completionRewardId);
+    }
+
     private Integer resolveCompletionRewardId() {
         var data = GameData.getMainQuestDataMap().get(this.parentQuestId);
         if (data == null) return null;
@@ -481,11 +492,16 @@ public class GameMainQuest {
     /** Resume reviewed parallel stages without replaying completed talks or resetting counters. */
     public List<Position> resumeOnLogin() {
         if (this.questManager == null) this.questManager = getOwner().getQuestManager();
+        // Keep the paid Turning Point document dormant until the Golden House sets variable 10009.
+        if (parentQuestId == 1024 && hasPaidLiyueReplayReward()
+                && childQuests.values().stream()
+                        .allMatch(q -> q.getState() == QuestState.QUEST_STATE_UNSTARTED)) return null;
         if (WitchHomework.isHomeworkParent(getParentQuestId())) return null;
         // The second conversation is hidden. Rewinding to the first would replay the unlock.
         if (QuestManager.isReputationGuide(getParentQuestId()) && !getActiveQuests().isEmpty())
             return null;
         if (QuestManager.isQuestingActive()) {
+            if (LiyueTurningPoint.pendingGuideTransfer(this)) return null;
             var jadePosition = LiyueJadeChamberRecovery.resumeOnLogin(this);
             if (jadePosition != null) return jadePosition;
         }
@@ -823,7 +839,7 @@ public class GameMainQuest {
                                 paramStr,
                                 params);
 
-                if (progressChanged)
+                if (progressChanged || CollectionProgress.matches(subQuestWithCond, condType, paramStr, params))
                     getOwner().sendPacket(new PacketQuestProgressUpdateNotify(subQuestWithCond));
                 boolean shouldFinish =
                         LogicType.calculate(

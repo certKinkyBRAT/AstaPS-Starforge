@@ -455,12 +455,17 @@ public final class QuestManager extends BasePlayerManager {
      * null activity manager.
      */
     public void onActivitiesReady() {
-        if (isQuestingActive())
+        if (isQuestingActive()) {
             eventExecutor.submit(() -> LiyueActFourEntrySupport.resumeNextChapter(this));
+            // Perilous Trail's three gates still require their story prerequisites.
+            // Historical events do not emit a new end notification at login.
+            queueEvent(QuestCond.QUEST_COND_ACTIVITY_END, 2013001);
+        }
     }
 
     public void onLogin() {
         this.retryPendingCompletionRewards();
+        QuestPointUnlocks.onLogin(this);
         if (this.isQuestingEnabled()) {
             // The sweep is what fills a fresh quest log at login; see questing.triggerAllOnLogin.
             if (GAME_OPTIONS.questing.triggerAllOnLogin) {
@@ -546,6 +551,7 @@ public final class QuestManager extends BasePlayerManager {
         int previous = lastReadySceneId;
         lastReadySceneId = sceneId;
         if (previous == 0) {
+            if (sceneId == 3) LiyueTurningPoint.resumeGuideTransfer(player);
             int windriseTalk = WindriseTalkRecovery.completedTalk(getMainQuestById(311));
             if (windriseTalk > 0)
                 this.queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, windriseTalk);
@@ -1033,6 +1039,8 @@ public final class QuestManager extends BasePlayerManager {
                 .forEach(type -> queueEvent(type));
         if (isQuestingActive()) LiyueRescuePlotRecovery.replayReportedCompletion(quest);
         // Keep replay checks on the quest event queue, after any queued begin actions.
+        if (quest.getSubQuestId() == 102407)
+            eventExecutor.submit(() -> LiyueTurningPoint.recheckReturn(quest));
         eventExecutor.submit(() -> conditions.forEach(this::recheckWithEventParams));
     }
 

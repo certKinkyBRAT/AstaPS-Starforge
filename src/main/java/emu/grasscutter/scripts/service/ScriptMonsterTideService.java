@@ -1,5 +1,6 @@
 package emu.grasscutter.scripts.service;
 
+import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.scripts.SceneScriptManager;
 import emu.grasscutter.scripts.constants.EventType;
@@ -153,7 +154,11 @@ public final class ScriptMonsterTideService {
         }
     }
 
-    public SceneMonster getNextMonster() {
+    public synchronized SceneMonster getNextMonster() {
+        // Osial's timed waves request 999 spawns from short ordered attack formations.
+        // Repeating only the last slot pins every reinforcement to one portal and one enemy.
+        if (currentGroup.id == TurningPointDefense.GROUP && monsterConfigOrders.isEmpty())
+            monsterConfigOrders.addAll(monsterConfigIds);
         var nextId = this.monsterConfigOrders.poll();
         if (nextId == null) {
             // AutoMonsterTide has been called with fewer monster config IDs than the total tide

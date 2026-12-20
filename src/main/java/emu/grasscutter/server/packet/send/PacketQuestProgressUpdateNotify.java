@@ -1,6 +1,7 @@
 package emu.grasscutter.server.packet.send;
 
 import emu.grasscutter.game.quest.GameQuest;
+import emu.grasscutter.game.quest.content.CollectionProgress;
 import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.QuestProgressUpdateNotifyOuterClass.QuestProgressUpdateNotify;
 
@@ -12,8 +13,9 @@ public class PacketQuestProgressUpdateNotify extends BasePacket {
         QuestProgressUpdateNotify.Builder proto =
                 QuestProgressUpdateNotify.newBuilder().setQuestId(quest.getSubQuestId());
 
-        if (quest.getFinishProgressList() != null) {
-            for (int i : quest.getFinishProgressList()) {
+        var display = CollectionProgress.forClient(quest);
+        if (display != null) {
+            for (int i : display) {
                 proto.addFinishProgressList(i);
             }
         }

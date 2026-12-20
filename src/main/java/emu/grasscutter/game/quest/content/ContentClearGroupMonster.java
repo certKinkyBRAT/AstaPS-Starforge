@@ -29,12 +29,15 @@ public class ContentClearGroupMonster extends BaseContent {
                                 && (quest.getSubQuestId() == 102102
                                         || quest.getSubQuestId() == 102109)
                         || quest.getMainQuestId() == 1022 && quest.getSubQuestId() == 102205;
-        if (jadeBattle) {
+        boolean wangshu = quest.getMainQuestId() == 1003 && quest.getSubQuestId() == 100314;
+        if (jadeBattle || wangshu) {
             var scene = quest.getOwner().getScene();
             if (scene == null || scene.getId() != 3) return false;
             var instance = scene.getScriptManager().getGroupInstanceById(groupId);
             // An empty default suite cannot complete the task before its battle has spawned.
             if (instance == null || instance.getActiveSuiteId() < 2) return false;
+            if (wangshu && (groupId != LiyueSceneGroupRecovery.WANGSHU_HUNTER
+                    || instance.getActiveSuiteId() != 2)) return false;
         }
         return quest.getOwner().getScene().getScriptManager().isClearedGroupMonsters(groupId);
     }

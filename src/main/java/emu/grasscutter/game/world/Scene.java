@@ -604,6 +604,8 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
+            if (getId() == SeaGazerAbode.SCENE
+                    && SeaGazerAbode.hit(chestGadget, result.getAttackerId(), result.getDamage())) return;
             if (SwordCemetery.hit(chestGadget, attackType)
                     || PuzzleDomains.hit(chestGadget, attackType)) return;
             try {
@@ -960,6 +962,7 @@ public class Scene {
 
             this.checkGroups();
             PuzzleDomains.checkLoaded(this);
+            if (getId() == SeaGazerAbode.SCENE) SeaGazerAbode.tick(this);
             desertPuzzles.tick(this);
         } else {
 
@@ -2046,6 +2049,8 @@ public class Scene {
 
         if (entity instanceof EntityGadget gadget) {
             if (gadget.getContent() instanceof GadgetWorktop worktop) {
+                if (getId() == SeaGazerAbode.SCENE
+                        && SeaGazerAbode.select(gadget, req.getOptionId())) return;
                 boolean shouldDelete = worktop.onSelectWorktopOption(req);
                 if (shouldDelete) {
                     entity.getScene().removeEntity(entity, VisionType.VisionType_VISION_REMOVE);

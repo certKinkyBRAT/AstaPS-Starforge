@@ -3,6 +3,7 @@ package emu.grasscutter.game.entity;
 import static emu.grasscutter.scripts.constants.EventType.EVENT_SPECIFIC_GADGET_HP_CHANGE;
 
 import emu.grasscutter.data.binout.config.ConfigEntityGadget;
+import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.props.ElementType;
 import emu.grasscutter.game.props.FightProperty;
 import emu.grasscutter.game.quest.enums.QuestContent;
@@ -96,6 +97,11 @@ public abstract class EntityBaseGadget extends GameEntity {
         }
     }
 
+    // The three ballistas are created before their group and config IDs are assigned.
+    private boolean isTurningPointBallista() {
+        return getGadgetId() == 72000007 && getScene() != null && getScene().getId() == 1051;
+    }
+
     private boolean isTowerMonolith() {
         // These two Mamolu variants share the invincible overworld gadget template.
         if (getGadgetId() != 70350450 && getGadgetId() != 70350035) return false;
@@ -106,7 +112,14 @@ public abstract class EntityBaseGadget extends GameEntity {
     @Override
     public void damage(float amount, int killerId, ElementType attackType,
             PropChangeReason propChangeReason, ChangHpReason changeHpReason) {
-        if (isTowerMonolith()) {
+        if (isTurningPointBallista()) {
+            if (!(getScene().getChallenge() instanceof TurningPointDefense defense)
+                    || !defense.isDefending(this)) return;
+            var attacker = getScene().getEntityById(killerId);
+            if (attacker instanceof EntityClientGadget projectile)
+                attacker = getScene().getEntityById(projectile.getOriginalOwnerEntityId());
+            if (!(attacker instanceof EntityMonster)) return;
+        } else if (isTowerMonolith()) {
             var challenge = getScene().getChallenge();
             if (challenge == null || !challenge.inProgress() || challenge.getGuardEntity() != this)
                 return;
@@ -129,7 +142,7 @@ public abstract class EntityBaseGadget extends GameEntity {
         var targetHp = combatProperties.getHP();
         setFightProperty(FightProperty.FIGHT_PROP_MAX_HP, targetHp);
         setFightProperty(FightProperty.FIGHT_PROP_BASE_HP, targetHp);
-        if (combatProperties.isInvincible() && !isTowerMonolith()) {
+        if (combatProperties.isInvincible() && !isTowerMonolith() && !isTurningPointBallista()) {
             targetHp = Float.POSITIVE_INFINITY;
         }
         setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, targetHp);

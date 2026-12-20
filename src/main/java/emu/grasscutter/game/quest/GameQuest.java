@@ -63,7 +63,8 @@ public class GameQuest {
     }
 
     public void start() {
-        if (!this.getMainQuest().prepareRewardIndexActions(this.questData.getBeginExec())) return;
+        var actions = LiyueVillageSearch.beginActions(this.questData);
+        if (!this.getMainQuest().prepareRewardIndexActions(actions)) return;
         this.acceptTime = Utils.getCurrentSeconds();
         this.startTime = this.acceptTime;
         var world = getOwner() == null ? null : getOwner().getWorld();
@@ -92,13 +93,14 @@ public class GameQuest {
         // different MainQuests)
         this.triggerStateEvents();
 
-        this.executeActions(this.questData.getBeginExec());
+        this.executeActions(actions);
         this.getOwner().getQuestManager().activateStepGivings(this);
         this.getOwner().getQuestManager().checkQuestAlreadyFulfilled(this);
         MondstadtStoryQuestSupport.enableDungeonEntry(this);
         WitchHomework.enableDungeonEntrance(this);
         AmberFlightExamSupport.ensure(this);
         RazorWolfQuestSupport.ensure(this);
+        if (subQuestId == 1101509) BeishtTransfer.onEntryStep(this);
         if (this.mainQuestId == 1012 && this.subQuestId == 101210)
             LiyuePerfumeQuestSupport.sendFormulas(getOwner());
 
@@ -460,8 +462,9 @@ public class GameQuest {
                         .setStartGameTime(438)
                         .setAcceptTime(getAcceptTime());
 
-        if (getFinishProgressList() != null) {
-            for (int i : getFinishProgressList()) {
+        var display = emu.grasscutter.game.quest.content.CollectionProgress.forClient(this);
+        if (display != null) {
+            for (int i : display) {
                 proto.addFinishProgressList(i);
             }
         }

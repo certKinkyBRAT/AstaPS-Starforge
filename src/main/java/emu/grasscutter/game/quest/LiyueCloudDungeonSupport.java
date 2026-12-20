@@ -31,7 +31,8 @@ public final class LiyueCloudDungeonSupport {
     }
 
     public static boolean isFireLinkGroup(Scene scene, int group) {
-        if (scene == null || scene.getId() != 1052 || group != 201052013) return false;
+        if (scene == null || scene.getId() != 1052
+                || (group != 201052013 && group != 201052009)) return false;
         var dungeon = scene.getDungeonManager();
         // A login into the saved scene has no DungeonManager yet. This exact native group still
         // needs ordered links and its fractional timer; an identified different dungeon stays out.

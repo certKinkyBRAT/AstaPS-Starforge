@@ -10,6 +10,53 @@ import org.junit.jupiter.api.Test;
 final class QuestBinExecFallbackTest {
     private static final Gson GSON = new Gson();
 
+    private static QuestData seaGazerEscort() {
+        return GSON.fromJson("""
+                {mainId:11013,subId:1101306,beginExec:[{}],
+                 finishCond:[{type:'QUEST_CONTENT_LUA_NOTIFY',param:[0,0],param_str:'1331072041'}],
+                 finishExec:[{type:'QUEST_EXEC_UNLOCK_POINT',param:['3','430']},
+                             {type:'QUEST_EXEC_UNREGISTER_DYNAMIC_GROUP',param:['133107204']}]}
+                """, QuestData.class);
+    }
+
+    @Test
+    void seaGazerActivatesEscortOnceAndKeepsNativeArrivalAndCleanup() {
+        var quest = seaGazerEscort();
+        var bin = GSON.fromJson("{subId:1101306}", MainQuestData.SubQuestData.class);
+        quest.applyFrom(bin);
+        quest.applyFrom(bin);
+        assertEquals(1, quest.getBeginExec().size());
+        var escort = quest.getBeginExec().getFirst();
+        assertEquals("QUEST_EXEC_REFRESH_GROUP_SUITE", escort.getType().name());
+        assertArrayEquals(new String[] {"3", "133107204,2"}, escort.getParam());
+        assertEquals("1331072041", quest.getFinishCond().getFirst().getParamStr());
+        assertEquals(2, quest.getFinishExec().size());
+        assertArrayEquals(new String[] {"3", "430"}, quest.getFinishExec().getFirst().getParam());
+        assertEquals("133107204", quest.getFinishExec().getLast().getParam()[0]);
+    }
+
+    @Test
+    void seaGazerRespectsAuthoredStartAndRequiresMatchingRouteAndGroup() {
+        var nativeStart = GSON.fromJson("""
+                {subId:1101306,beginExec:[{type:'QUEST_EXEC_REFRESH_GROUP_SUITE',
+                                          param:['3','133107204,3']}]}
+                """, MainQuestData.SubQuestData.class);
+        var quest = seaGazerEscort();
+        quest.applyFrom(nativeStart);
+        assertEquals(1, quest.getBeginExec().size());
+        assertEquals("133107204,3", quest.getBeginExec().getFirst().getParam()[1]);
+
+        var bin = GSON.fromJson("{subId:1101306}", MainQuestData.SubQuestData.class);
+        var otherRoute = seaGazerEscort();
+        otherRoute.getFinishCond().getFirst().setParamStr("1331072042");
+        otherRoute.applyFrom(bin);
+        assertTrue(otherRoute.getBeginExec().isEmpty());
+        var otherGroup = seaGazerEscort();
+        otherGroup.getFinishExec().getLast().setParam(new String[] {"133107205"});
+        otherGroup.applyFrom(bin);
+        assertTrue(otherGroup.getBeginExec().isEmpty());
+    }
+
     private static QuestData.QuestExecParam exec(String type) {
         return GSON.fromJson(
                 "{\"type\":\"" + type + "\",\"param\":[\"3\",\"133003002,2\"]}",
