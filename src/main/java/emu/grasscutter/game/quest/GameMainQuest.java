@@ -12,6 +12,7 @@ import emu.grasscutter.game.inventory.*;
 import emu.grasscutter.game.player.AdventureRankAscension;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.quest.content.CollectionProgress;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.proto.ChildQuestOuterClass.ChildQuest;
@@ -298,6 +299,7 @@ public class GameMainQuest {
         this.getOwner().getSession().send(new PacketFinishedParentQuestUpdateNotify(this));
         this.getOwner().getSession().send(new PacketCodexDataUpdateNotify(this));
 
+        QuestPointUnlocks.afterFinale(this);
         this.tryGrantCompletionReward();
 
         if (QuestManager.isQuestingActive()
@@ -837,7 +839,7 @@ public class GameMainQuest {
                                 paramStr,
                                 params);
 
-                if (progressChanged)
+                if (progressChanged || CollectionProgress.matches(subQuestWithCond, condType, paramStr, params))
                     getOwner().sendPacket(new PacketQuestProgressUpdateNotify(subQuestWithCond));
                 boolean shouldFinish =
                         LogicType.calculate(

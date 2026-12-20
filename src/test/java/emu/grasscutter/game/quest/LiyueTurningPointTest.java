@@ -96,6 +96,60 @@ class LiyueTurningPointTest {
     }
 
     @Test
+    void beishtAcceptsTheCutsceneAndRetryMarkerOnlyDuringTheEntryStep() {
+        player.setScene(new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD));
+        player.setSceneId(3);
+        var main = new GameMainQuest(player, 11015);
+        player.getQuestManager().getMainQuests().put(11015, main);
+        var guide = step(main, 1101506, "{type:'QUEST_CONTENT_COMPLETE_TALK',param:[1101502,0]}");
+        var entry = step(main, 1101509, "{type:'QUEST_CONTENT_ENTER_DUNGEON',param:[1126,461]}");
+        var door = JsonUtils.decode("""
+                {$type:'DungeonEntry',dungeonIds:[1126],pos:{x:-464.3237,y:201.3633,z:-823.3459}}
+                """, PointData.class);
+        door.setId(461);
+        int key = (3 << 16) + 461;
+        var points = GameData.getScenePointEntryMap();
+        var dungeons = GameData.getDungeonDataMap();
+        var oldPoint = points.put(key, new ScenePointEntry(3, door));
+        var oldDungeon = dungeons.put(1126, JsonUtils.decode("{id:1126,sceneId:20120}", DungeonData.class));
+        var quests = GameData.getQuestDataMap();
+        var oldGuide = quests.put(1101506, guide.getQuestData());
+        var oldEntry = quests.put(1101509, entry.getQuestData());
+        try {
+            SERVER.game.enableScriptInBigWorld = true;
+            player.getPosition().set(-778.075f, 301.118f, 405.67f);
+            entry.setState(QUEST_STATE_UNFINISHED);
+            assertFalse(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            assertFalse(BeishtTransfer.ready(entry));
+            guide.setState(QUEST_STATE_FINISHED);
+            assertTrue(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            assertTrue(BeishtTransfer.ready(entry));
+            player.getPosition().set(-771.801f, 301.17f, 396.435f);
+            assertFalse(BeishtTransfer.ready(entry));
+            player.getPosition().set(-792.1946f, 237.45757f, 414.1063f);
+            assertFalse(BeishtTransfer.ready(entry));
+            assertTrue(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            player.getForceLockedScenePoints(3).add(461);
+            player.getPosition().set(-778.075f, 301.118f, 405.67f);
+            assertFalse(BeishtTransfer.ready(entry));
+            assertFalse(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            player.getForceLockedScenePoints(3).remove(461);
+            player.getPosition().set(-792f, 270f, 414f);
+            assertFalse(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            player.getPosition().set(-793f, 237f, 414f);
+            entry.setState(QUEST_STATE_FINISHED);
+            assertFalse(DomainDungeonHelper.canEnterDungeonFromOpenWorld(player, 461, 1126));
+            player.getPosition().set(-778.075f, 301.118f, 405.67f);
+            assertFalse(BeishtTransfer.ready(entry));
+        } finally {
+            if (oldPoint == null) points.remove(key); else points.put(key, oldPoint);
+            if (oldDungeon == null) dungeons.remove(1126); else dungeons.put(1126, oldDungeon);
+            if (oldGuide == null) quests.remove(1101506); else quests.put(1101506, oldGuide);
+            if (oldEntry == null) quests.remove(1101509); else quests.put(1101509, oldEntry);
+        }
+    }
+
+    @Test
     void guideRetryAtTheDialoguePositionSurvivesLoginWithoutOpeningRemoteAccess() {
         player.setScene(new TestWorld.TestScene(world, 3, SceneType.SCENE_WORLD));
         player.setSceneId(3);

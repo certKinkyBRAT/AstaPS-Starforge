@@ -409,8 +409,16 @@ public class ScriptLib {
         // Always provide the neutral value, including the Golden House completion callback.
         int[] params = new int[] {0};
         for (var player : getSceneScriptManager().getScene().getPlayers()) {
-            player.getPlayerProgress().addToCurrentProgress(var1, 1);
-            if (liyueProgress) player.save();
+            if ("1331072051".equals(var1) && getSceneScriptManager().getScene().getId() == 3) {
+                var group = currentGroup.getIfExists();
+                if (group == null || group.id != 133107205 || player != getSceneScriptManager().getScene().getHost()
+                        || !emu.grasscutter.game.quest.content.CollectionProgress.recordIron(
+                                player, getSceneScriptManager().getVariables(group.id))) continue;
+                player.save();
+            } else {
+                player.getPlayerProgress().addToCurrentProgress(var1, 1);
+                if (liyueProgress) player.save();
+            }
             player.getQuestManager().queueEvent(QuestCond.QUEST_COND_LUA_NOTIFY, var1, params);
             player.getQuestManager()
                     .queueEvent(QuestContent.QUEST_CONTENT_LUA_NOTIFY, var1, params);

@@ -52,7 +52,9 @@ public final class GadgetGatherPoint extends GadgetContent implements CreditsOwn
         // Glaze Lily, Starconch and Nilotpala Lotus can be targeted through either entity.
         // Share the child's one-shot guard and gather bookkeeping.
         int itemId = getItemId();
-        if (itemId == 107010 || itemId == 100030 || itemId == 100033 || itemId == 101215) {
+        if (itemId == 107010 || itemId == 100030 || itemId == 100033 || itemId == 101215
+                || (itemId == 101609 && getGadget().getGroupId() == 133107205)
+                || (itemId == 101610 && getGadget().getGroupId() == 133107208)) {
             if (getGadget().getScene().getEntityById(gatherObjectChild.getId())
                     == gatherObjectChild) gatherObjectChild.onInteract(player, req);
             return false;

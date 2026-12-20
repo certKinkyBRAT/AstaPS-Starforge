@@ -289,6 +289,17 @@ public class ActionCreateGadget extends AbilityActionHandler {
                         ? new Position(createGadget.getPos())
                         : entity.getPosition().clone();
 
+        // Beisht's DiveOut turns immediately toward a gadget marked PlatForm_Center.
+        // Replayed Initialize modifiers can lack a position. Spawning that marker
+        // at its owner makes subsequent heads aim at a swimming head instead.
+        if (action.gadgetID == 42608006 && entity instanceof EntityMonster head
+                && head.getScene().getId() == 20120 && head.getEntityTypeId() == 26080101
+                && head.getGroupId() == 220120001 && head.getConfigId() >= 1001
+                && head.getConfigId() <= 1003) {
+            // AureaePoint 1, also reported as Minor_CenterPosition by all three heads.
+            pos = new Position(524.89f, 80.51267f, 460.01f);
+        }
+
         var rot =
                 createGadget.hasRot()
                         ? new Position(createGadget.getRot())

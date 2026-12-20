@@ -450,7 +450,15 @@ public class EntityMonster extends GameEntity {
     @Getter @Setter private int aiId = -1;
 
     @Getter private List<Player> playerOnBattle;
-    @Nullable @Getter @Setter private SceneMonster metaMonster;
+    @Nullable @Getter private SceneMonster metaMonster;
+
+    public void setMetaMonster(SceneMonster monster) {
+        boolean first = this.metaMonster == null && monster != null;
+        this.metaMonster = monster;
+        if (first && getScene().getId() == 20120 && getMonsterId() == 26080101) {
+            initAbilities();
+        }
+    }
 
     /**
      * Set when gather reward was already granted via interact (avoid double drop on killEntity).
@@ -509,7 +517,9 @@ public class EntityMonster extends GameEntity {
         }
 
         this.recalcStats();
-        this.initAbilities();
+        // Beisht's pre-add abilities depend on the head's scene metadata. The scene
+        // loader assigns that after construction, before announcing the monster.
+        if (scene.getId() != 20120 || getMonsterId() != 26080101) this.initAbilities();
     }
 
     private void addConfigAbility(String name) {
@@ -527,7 +537,10 @@ public class EntityMonster extends GameEntity {
                         .filter(g -> g.id == this.getGroupId())
                         .findAny();
         List<Integer> affixes = null;
-        if (optionalGroup.isPresent()) {
+        if (getScene().getId() == 20120 && getGroupId() == 220120001
+                && getMonsterId() == 26080101 && metaMonster != null) {
+            affixes = metaMonster.affix;
+        } else if (optionalGroup.isPresent()) {
             var group = optionalGroup.get();
 
             var monster = group.monsters.get(getConfigId());
@@ -703,6 +716,10 @@ public class EntityMonster extends GameEntity {
     public void onTick(int sceneTime) {
         if (!isModifierInvincible() && !isLockHP() && !isLimbo()) protectionSince = -1;
         super.onTick(sceneTime);
+        if (getGroupId() == 220120001) {
+            if (emu.grasscutter.game.dungeons.BeishtDefeat.check(this)) return;
+            emu.grasscutter.game.dungeons.BeishtArena.correctLanding(this);
+        }
         var mark = aurousBlaze;
         if (mark != null) mark.tick(this, getScene().getSceneTime());
         startFalseMoonCombat();
@@ -1061,6 +1078,8 @@ public class EntityMonster extends GameEntity {
         boolean signoraIntro = SignoraCombatStartHelper.hasWeeklyIntro(this);
         boolean apepIntro = isWeeklyApepOpening();
         boolean metatron = isWeeklyMetatron();
+        boolean beisht = getScene().getId() == 20120 && getGroupId() == 220120001
+                && getMonsterId() == 26080101 && metaMonster != null && metaMonster.affix != null;
         boolean needsFirstAlert = isUnderwaterFontemer() || apepIntro || signoraIntro || metatron
                 || AzhdahaCombatStartHelper.hasWeeklyIntro(this)
                 || ShogunTransformation.isWeeklyBoss(this)
@@ -1073,17 +1092,17 @@ public class EntityMonster extends GameEntity {
         var prey = metatron && !metatronEntrance().pending(this) ? metatronPrey() : null;
         if (prey != null) aiInfo.putAiThreatMap(prey.getId(), 1);
         if (apepTarget != 0) aiInfo.putAiThreatMap(apepTarget, 1);
-        // The weekly Doctor syncs his cooldowns even when the host has no attack target.
+        // The weekly Doctor and Beisht need a combat target when their controllers start.
         // Seed the arena host only on spawn. The client handles later target changes.
-        EntityAvatar falseMoonTarget = null;
-        if (isFalseMoonDoctor()) {
+        EntityAvatar spawnTarget = null;
+        if (isFalseMoonDoctor() || beisht) {
             var host = getScene().getHost();
             if (host != null && host.getScene() == getScene()) {
-                falseMoonTarget = host.getTeamManager().getCurrentAvatarEntity();
-                if (falseMoonTarget != null && falseMoonTarget.isAlive()) {
-                    aiInfo.setIsEnteredCombat(true).putAiThreatMap(falseMoonTarget.getId(), 1);
+                spawnTarget = host.getTeamManager().getCurrentAvatarEntity();
+                if (spawnTarget != null && spawnTarget.isAlive()) {
+                    aiInfo.setIsEnteredCombat(true).putAiThreatMap(spawnTarget.getId(), 1);
                 } else {
-                    falseMoonTarget = null;
+                    spawnTarget = null;
                 }
             }
         }
@@ -1149,8 +1168,14 @@ public class EntityMonster extends GameEntity {
         if (narwhalDevour != null && narwhalDevour.awaitingReturn()) {
             monsterInfo.setPoseId(301).setInitPoseId(301);
         }
-        if (falseMoonTarget != null) {
-            monsterInfo.setAttackTargetId(falseMoonTarget.getId()).setInitPoseId(getPoseId());
+        if (spawnTarget != null) {
+            monsterInfo.setAttackTargetId(spawnTarget.getId()).setInitPoseId(getPoseId());
+        }
+        if (beisht) {
+            // Center controls RoundStart and NextHead. Side heads start underwater.
+            var affixes = new LinkedHashSet<>(metaMonster.affix);
+            affixes.addAll(data.getAffix());
+            monsterInfo.clearAffixList().addAllAffixList(affixes).setInitPoseId(metaMonster.pose_id);
         }
         if (summonAttackTargetId != 0 && getScene().getEntityById(summonAttackTargetId) instanceof EntityAvatar target
                 && target.isAlive()) {

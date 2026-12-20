@@ -35,6 +35,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ClimateType;
 import emu.grasscutter.game.props.SceneType;
 import emu.grasscutter.game.quest.LiyueTurningPoint;
+import emu.grasscutter.game.quest.enums.QuestState;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.game.world.data.TeleportProperties;
@@ -422,10 +423,24 @@ public final class DomainDungeonHelper {
             return false;
         }
         PointData pointData = scenePointEntry.getPointData();
-        // Beisht's hidden door belongs only to the active interlude entry objective.
-        if (scene.getId() == 3 && n == 461 && n2 == 1126
-                && !player.getQuestManager().questsForDungeon(scenePointEntry).contains(n2))
-            return false;
+        // Point 461 is at the return port. The client requests the battle from the
+        // upper deck (Q11015PlayerPreBoss) or the quest marker after a failed transfer.
+        boolean beishtTransfer = false;
+        if (scene.getId() == 3 && n == 461 && n2 == 1126) {
+            var quests = player.getQuestManager();
+            if (!quests.questsForDungeon(scenePointEntry).contains(n2)) return false;
+            var entry = quests.getQuestById(1101509);
+            var dialogue = quests.getQuestById(1101506);
+            var pos = player.getPosition();
+            beishtTransfer = dungeonData.getSceneId() == 20120
+                    && scene.getSceneType() == SceneType.SCENE_WORLD
+                    && scene.getWorld().getHost() == player
+                    && entry != null && entry.getState() == QuestState.QUEST_STATE_UNFINISHED
+                    && dialogue != null && dialogue.getState() == QuestState.QUEST_STATE_FINISHED
+                    && pos != null
+                    && (pos.computeDistance(new Position(-771.801f, 301.17f, 396.435f)) <= 16
+                            || pos.computeDistance(new Position(-793.067f, 237.39f, 414.128f)) <= 12);
+        }
         if (!DomainDungeonHelper.containsDungeonId(pointData, n2)
                 && !player.getQuestManager().questsForDungeon(scenePointEntry).contains(n2)) {
             Grasscutter.getLogger()
@@ -435,6 +450,7 @@ public final class DomainDungeonHelper {
             return false;
         }
         if (!DomainDungeonHelper.isNearEntryPoint(player.getPosition(), pointData)
+                && !beishtTransfer
                 && !LiyueTurningPoint.atGuideEntrance(player, n, dungeonData)) {
             Position position = DomainDungeonHelper.resolveEntryAnchor(pointData);
             Position position2 = player.getPosition();

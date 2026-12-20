@@ -465,6 +465,7 @@ public final class QuestManager extends BasePlayerManager {
 
     public void onLogin() {
         this.retryPendingCompletionRewards();
+        QuestPointUnlocks.onLogin(this);
         if (this.isQuestingEnabled()) {
             // The sweep is what fills a fresh quest log at login; see questing.triggerAllOnLogin.
             if (GAME_OPTIONS.questing.triggerAllOnLogin) {
