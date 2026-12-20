@@ -372,12 +372,22 @@ public class GameMainQuest {
             if (this.completionRewardId != 0) {
                 RewardData reward = GameData.getRewardDataMap().get((int) this.completionRewardId);
                 if (reward == null) return false;
+                var quest = GameData.getMainQuestDataMap().get(this.parentQuestId);
                 for (var item : reward.getAllRewardItems())
                     items.addAll(
                             InventoryGrantBuilder.create(
                                     GameData.getItemDataMap().get(item.getId()),
-                                    item.getCount(),
+                                    QuestRewardAmounts.count(quest, item),
                                     1));
+            }
+            // Deliver the bonus and the selected reward together, including on login retries.
+            int fates = QuestFateRewards.count(this.parentQuestId);
+            if (fates > 0) {
+                items.addAll(
+                        InventoryGrantBuilder.create(
+                                GameData.getItemDataMap().get(QuestFateRewards.INTERTWINED_FATE),
+                                fates,
+                                1));
             }
             Runnable confirm =
                     () -> {

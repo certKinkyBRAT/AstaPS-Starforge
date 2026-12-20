@@ -36,6 +36,7 @@ import org.bson.Document;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
 @ExtendWith(ServerResourceFixture.class)
@@ -61,13 +62,13 @@ final class ParentQuestRewardTest {
         oldMain = GameData.getMainQuestDataMap().get(MAIN);
         oldSub = GameData.getQuestDataMap().get(SUB);
         oldCombat = GameData.getConfigGlobalCombat();
-        for (int id : new int[] {ITEM, OTHER, 102, 201, 202}) {
+        for (int id : new int[] {ITEM, OTHER, 102, 201, 202, 223}) {
             var item =
                     gson.fromJson(
                             "{id:"
                                     + id
                                     + ",itemType:'"
-                                    + (id < 1000 ? "ITEM_VIRTUAL" : "ITEM_MATERIAL")
+                                    + (id < 1000 && id != 223 ? "ITEM_VIRTUAL" : "ITEM_MATERIAL")
                                     + "',stackLimit:999999}",
                             ItemData.class);
             oldItems.put(id, GameData.getItemDataMap().put(id, item));
@@ -158,13 +159,96 @@ final class ParentQuestRewardTest {
         parent.finish();
         assertTrue(parent.isFinished());
         assertEquals(ParentQuestState.PARENT_QUEST_STATE_FINISHED, parent.getState());
-        assertEquals(Map.of(ITEM, 2, 202, 7, 201, 3, 102, 5), player.inventory.grants);
+        assertEquals(Map.of(ITEM, 2, 202, 7, 201, 3, 102, 33), player.inventory.grants);
         assertEquals(Boolean.TRUE, parent.getCompletionRewardGranted());
         assertEquals(Boolean.TRUE, parent.lastSavedGranted);
         assertEquals(1, player.inventory.admissions);
         parent.finish();
         player.getQuestManager().retryPendingCompletionRewards();
         assertEquals(1, player.inventory.admissions);
+    }
+
+    @Test
+    void explicitAdventureExpIsScaledOnceOnRetryWithoutChangingTheSharedReward() {
+        reward(FIRST, 102, 800);
+        player.inventory.refuse = true;
+        parent.finish();
+        assertTrue(player.inventory.grants.isEmpty());
+        player.inventory.refuse = false;
+        player.getQuestManager().retryPendingCompletionRewards();
+        player.getQuestManager().retryPendingCompletionRewards();
+        assertEquals(Map.of(102, 5_242), player.inventory.grants);
+        assertEquals(800, GameData.getRewardDataMap().get(FIRST).getAllRewardItems().getFirst().getCount());
+    }
+
+    @ParameterizedTest
+    @CsvSource({"AQ,5733", "LQ,5733", "WQ,13125", "EQ,13125"})
+    void adventureExpUsesTheParentQuestType(String type, int expected) {
+        var row = gson.toJsonTree(GameData.getMainQuestDataMap().get(MAIN)).getAsJsonObject();
+        row.addProperty("type", type);
+        GameData.getMainQuestDataMap().put(MAIN, gson.fromJson(row, MainQuestData.class));
+        reward(FIRST, 102, 875);
+        parent.finish();
+        assertEquals(Map.of(102, expected), player.inventory.grants);
+    }
+
+    @Test
+    void characterFatesPayOnlyOnTheFinalActOrCompletedTribalChronicle() {
+        for (int first : new int[] {11024, 12018, 12013, 13015, 13011, 15000, 15001, 15033}) {
+            assertEquals(0, QuestFateRewards.count(first));
+        }
+        for (int last : new int[] {11123, 12042, 13032, 13027, 13039, 15004, 15032, 16020}) {
+            assertEquals(10, QuestFateRewards.count(last));
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource({"11123,10", "15032,10", "3036,10", "6038,50"})
+    void finaleRetriesTheWholeRewardOnceAndKeepsNormalExp(int id, int fates) throws Exception {
+        var mains = GameData.getMainQuestDataMap();
+        var previous = mains.put(id, gson.fromJson(
+                "{id:" + id + ",rewardIdList:[" + FIRST + "]}", MainQuestData.class));
+        try {
+            field("parentQuestId").setInt(parent, id);
+            reward(FIRST, 102, 875);
+            player.inventory.refuse = true;
+            parent.finish();
+            assertEquals(Boolean.FALSE, parent.getCompletionRewardGranted());
+            assertTrue(player.inventory.grants.isEmpty());
+            player.inventory.refuse = false;
+            assertTrue(parent.tryGrantCompletionReward());
+            parent.finish();
+            assertTrue(parent.tryGrantCompletionReward());
+            assertEquals(Map.of(102, 5_733, 223, fates), player.inventory.grants);
+            assertEquals(2, player.inventory.admissions);
+        } finally {
+            if (previous == null) mains.remove(id);
+            else mains.put(id, previous);
+        }
+    }
+
+    @Test
+    void archonActWithoutBaseRewardStillPaysOnce() throws Exception {
+        field("parentQuestId").setInt(parent, 311);
+        field("completionRewardId").set(parent, 0);
+        field("isFinished").setBoolean(parent, true);
+        assertTrue(parent.tryGrantCompletionReward());
+        assertTrue(parent.tryGrantCompletionReward());
+        assertEquals(Map.of(223, 10), player.inventory.grants);
+        assertEquals(1, player.inventory.admissions);
+    }
+
+    @Test
+    void regionalFinalesReplaceActRewardsAndOrdinaryQuestStepsDoNotPay() {
+        for (int id : new int[] {396, 1025, 2021, 3026, 4025, 5029, 6038, 7037}) {
+            assertEquals(50, QuestFateRewards.count(id));
+        }
+        for (int id : new int[] {384, 8003, 3032, 8021, 5026, 3036, 7034}) {
+            assertEquals(10, QuestFateRewards.count(id));
+        }
+        for (int id : new int[] {1023, 1024, 3013, 6036, 18000, 25001, 15039}) {
+            assertEquals(0, QuestFateRewards.count(id));
+        }
     }
 
     @Test

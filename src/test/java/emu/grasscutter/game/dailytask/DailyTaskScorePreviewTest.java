@@ -34,6 +34,7 @@ final class DailyTaskScorePreviewTest {
         var oldHighLevel = levels.put(4, level(4, 16, 20, 2004));
         var oldLowPreview = previews.put(2003, preview(2003, 5575));
         var oldHighPreview = previews.put(2004, preview(2004, 6425));
+        var oldExp = items.put(102, GSON.fromJson("{id:102,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldMora =
                 items.put(202, GSON.fromJson("{id:202,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldPrimogem =
@@ -54,7 +55,9 @@ final class DailyTaskScorePreviewTest {
                             RecordingManager.class);
             manager.setPlayer(player);
             assertEquals(2003, manager.getScoreRewardId());
+            assertEquals(500, manager.getScoreRewardItems().get(2).getCount());
             assertTrue(manager.claimScoreReward());
+            assertEquals(500, player.adventureExpPaid);
             assertEquals(16, player.getLevel());
             assertEquals(5575, player.moraPaid);
             assertEquals(1_000, player.primogemsPaid);
@@ -62,10 +65,12 @@ final class DailyTaskScorePreviewTest {
             assertEquals(2003, manager.getScoreRewardId());
             assertEquals(5575, manager.getScoreRewardItems().getFirst().getCount());
             assertEquals(1_000, manager.getScoreRewardItems().get(1).getCount());
-            assertEquals(2, manager.getScoreRewardItems().size());
-            assertEquals(201, manager.getScoreRewardItems().getLast().getId());
+            assertEquals(3, manager.getScoreRewardItems().size());
+            assertEquals(102, manager.getScoreRewardItems().getLast().getId());
+            assertEquals(500, previews.get(2003).getPreviewItems()[2].getCount());
             assertEquals(8_000, previews.get(2003).getPreviewItems()[1].getCount());
             assertFalse(manager.claimScoreReward());
+            assertEquals(500, player.adventureExpPaid);
             assertEquals(0, player.elixirsPaid);
 
             var saved = GSON.toJsonTree(manager).getAsJsonObject();
@@ -73,7 +78,8 @@ final class DailyTaskScorePreviewTest {
             reloaded.setPlayer(player);
             assertEquals(2003, reloaded.getScoreRewardId());
             assertEquals(5575, reloaded.getScoreRewardItems().getFirst().getCount());
-            assertEquals(2, reloaded.getScoreRewardItems().size());
+            assertEquals(3, reloaded.getScoreRewardItems().size());
+            assertEquals(500, reloaded.getScoreRewardItems().getLast().getCount());
 
             saved.addProperty("claimedScoreRewardIncludesElixir", true);
             var legacy = GSON.fromJson(saved, RecordingManager.class);
@@ -86,6 +92,7 @@ final class DailyTaskScorePreviewTest {
             restore(previews, 2003, oldLowPreview);
             restore(previews, 2004, oldHighPreview);
             restore(items, 202, oldMora);
+            restore(items, 102, oldExp);
             restore(items, 201, oldPrimogem);
             restore(items, 105005, oldElixir);
         }
@@ -100,7 +107,7 @@ final class DailyTaskScorePreviewTest {
 
     private static RewardPreviewData preview(int id, int mora) {
         return GSON.fromJson(
-                "{id:%d,previewItemsArray:[{id:202,count:%d},{id:201,count:8000},{id:105005,count:1}]}"
+                "{id:%d,previewItemsArray:[{id:202,count:%d},{id:201,count:8000},{id:102,count:500},{id:105005,count:1}]}"
                         .formatted(id, mora),
                 RewardPreviewData.class);
     }
@@ -119,6 +126,7 @@ final class DailyTaskScorePreviewTest {
         int rank = 15;
         int moraPaid;
         int primogemsPaid;
+        int adventureExpPaid;
         int elixirsPaid;
         private final Inventory inventory =
                 new Inventory(this) {
@@ -134,6 +142,7 @@ final class DailyTaskScorePreviewTest {
                         for (var item : items) {
                             if (item.getItemId() == 202) recordPayout(item.getCount());
                             if (item.getItemId() == 201) primogemsPaid += item.getCount();
+                            if (item.getItemId() == 102) adventureExpPaid += item.getCount();
                             if (item.getItemId() == 105005) elixirsPaid += item.getCount();
                         }
                         return new InventoryAddResult(
