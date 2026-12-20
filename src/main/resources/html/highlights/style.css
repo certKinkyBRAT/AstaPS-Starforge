@@ -419,3 +419,24 @@ summary{gap:11px;padding:15px 13px}summary b{font-size:20px}summary span:last-ch
  .reward-table.compact td:first-child{grid-column:1/-1;font-weight:650;color:var(--teal)}
  .reward-table.compact td:not(:first-child)::before{content:attr(data-label);display:block;color:#626276;font-size:12px;font-weight:400}
 }
+/* Quest reward guide */
+.quest-rules{background:#f4ebda;padding:0 16px;font-size:15px}
+.quest-rules summary{padding:9px 0;min-height:44px;color:var(--teal);font-weight:650}
+.quest-rules[open]{padding-bottom:16px}
+.quest-rules p{margin:8px 0}
+.quest-search,.quest-pages{display:flex;align-items:center;gap:10px}
+.quest-search input{flex:1;text-transform:none}
+.quest-search select{width:auto;max-width:100%;margin:0}
+.quest-pages{justify-content:space-between;margin-top:16px;color:var(--teal);font-size:14px;font-variant-numeric:tabular-nums}
+.quest-pages button{padding:8px 14px;background:#ffedc6}
+.quest-pages button:disabled{opacity:.5;cursor:default}
+.quest-results td:first-child{overflow-wrap:anywhere;font-weight:600}
+.quest-results small{margin-top:3px;color:#6b6259;font-weight:400;text-transform:none;letter-spacing:normal;font-size:13px}
+.quest-results td:nth-child(3){font-weight:650}
+@media(max-width:550px){
+ .quest-search{display:grid;gap:8px}
+ .quest-search input,.quest-search select{width:100%}
+ .quest-pages,.quest-pages button{font-size:13px}
+ .quest-pages button{padding:8px 10px}
+ .quest-pages{gap:4px}
+}

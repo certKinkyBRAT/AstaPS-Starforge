@@ -33,9 +33,11 @@ class DailyTaskRewardRecoveryTest {
                         ItemData.class);
         var reward =
                 GSON.fromJson(
-                        "{id:991902,previewItemsArray:[{id:991901,count:2},{id:201,count:3000},{id:105006,count:1}]}",
+                        "{id:991902,previewItemsArray:[{id:991901,count:2},{id:201,count:3000},{id:102,count:175},{id:105006,count:1}]}",
                         RewardPreviewData.class);
         var oldItem = GameData.getItemDataMap().put(MATERIAL, item);
+        var oldExp = GameData.getItemDataMap().put(
+                102, GSON.fromJson("{id:102,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldPrimogem = GameData.getItemDataMap().put(
                 201, GSON.fromJson("{id:201,itemType:ITEM_VIRTUAL}", ItemData.class));
         var oldDust = GameData.getItemDataMap().put(
@@ -69,8 +71,11 @@ class DailyTaskRewardRecoveryTest {
             reloaded.onPlayerLogin();
             assertEquals(4, player.inventory.delivered);
             assertEquals(1_000, player.inventory.primogems);
+            assertEquals(350, player.inventory.adventureExp);
             assertEquals(0, player.inventory.dust);
         } finally {
+            if (oldExp == null) GameData.getItemDataMap().remove(102);
+            else GameData.getItemDataMap().put(102, oldExp);
             if (oldItem == null) GameData.getItemDataMap().remove(MATERIAL);
             else GameData.getItemDataMap().put(MATERIAL, oldItem);
             if (oldPrimogem == null) GameData.getItemDataMap().remove(201);
@@ -129,6 +134,7 @@ class DailyTaskRewardRecoveryTest {
         private boolean accept;
         private int delivered;
         private int primogems;
+        private int adventureExp;
         private int dust;
 
         private RewardInventory(Player player) {
@@ -143,6 +149,7 @@ class DailyTaskRewardRecoveryTest {
             for (var item : items) {
                 if (item.getItemId() == MATERIAL) delivered += item.getCount();
                 if (item.getItemId() == 201) primogems += item.getCount();
+                if (item.getItemId() == 102) adventureExp += item.getCount();
                 if (item.getItemId() == 105006) dust += item.getCount();
             }
             return new InventoryAddResult(
