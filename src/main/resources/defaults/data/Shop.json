@@ -673,7 +673,7 @@
           "id": 100001,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 200,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -689,7 +689,7 @@
           "id": 100002,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 170,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -705,7 +705,7 @@
           "id": 100011,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 180,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -721,7 +721,7 @@
           "id": 100012,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 200,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -737,7 +737,7 @@
           "id": 100013,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 260,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -753,7 +753,7 @@
           "id": 100014,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 350,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -769,7 +769,7 @@
           "id": 100015,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 280,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -785,7 +785,7 @@
           "id": 100016,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 150,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -801,7 +801,7 @@
           "id": 100017,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -817,7 +817,7 @@
           "id": 100018,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 120,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -849,7 +849,7 @@
           "id": 100026,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 300,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -865,7 +865,7 @@
           "id": 100032,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -897,7 +897,7 @@
           "id": 100061,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -913,7 +913,7 @@
           "id": 100062,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 200,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -929,7 +929,7 @@
           "id": 100063,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 300,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -945,7 +945,7 @@
           "id": 100064,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -961,7 +961,7 @@
           "id": 100073,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -977,7 +977,7 @@
           "id": 100074,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 1125,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -993,7 +993,7 @@
           "id": 100075,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 60,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1009,7 +1009,7 @@
           "id": 100076,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 80,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1025,7 +1025,7 @@
           "id": 100077,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 80,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1041,7 +1041,7 @@
           "id": 100078,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1057,7 +1057,7 @@
           "id": 100079,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 120,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1073,7 +1073,7 @@
           "id": 100080,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 120,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1089,7 +1089,7 @@
           "id": 100084,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1105,7 +1105,7 @@
           "id": 100088,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 60,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1121,7 +1121,7 @@
           "id": 100089,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 120,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1137,7 +1137,7 @@
           "id": 100091,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1153,7 +1153,7 @@
           "id": 100092,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1169,7 +1169,7 @@
           "id": 100093,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 120,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1201,7 +1201,7 @@
           "id": 100095,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1217,7 +1217,7 @@
           "id": 100096,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1249,7 +1249,7 @@
           "id": 100098,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1265,7 +1265,7 @@
           "id": 100099,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1281,7 +1281,7 @@
           "id": 100100,
           "count": 1
         },
-        "scoin": 2000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1297,7 +1297,7 @@
           "id": 101210,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1313,7 +1313,7 @@
           "id": 101211,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1329,7 +1329,7 @@
           "id": 101212,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1345,7 +1345,7 @@
           "id": 101216,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1361,7 +1361,7 @@
           "id": 101218,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1393,7 +1393,7 @@
           "id": 101221,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1409,7 +1409,7 @@
           "id": 101230,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1425,7 +1425,7 @@
           "id": 101231,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1441,7 +1441,7 @@
           "id": 101234,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1457,7 +1457,7 @@
           "id": 101242,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1473,7 +1473,7 @@
           "id": 101243,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1489,7 +1489,7 @@
           "id": 101245,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1505,7 +1505,7 @@
           "id": 101246,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1521,7 +1521,7 @@
           "id": 101251,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1569,7 +1569,7 @@
           "id": 101262,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1633,7 +1633,7 @@
           "id": 101278,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1649,7 +1649,7 @@
           "id": 101279,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1665,7 +1665,7 @@
           "id": 101280,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1681,7 +1681,7 @@
           "id": 101281,
           "count": 1
         },
-        "scoin": 2500,
+        "scoin": 240,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1697,7 +1697,7 @@
           "id": 110001,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 150,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1713,7 +1713,7 @@
           "id": 110002,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 150,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1729,7 +1729,7 @@
           "id": 110003,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 900,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1745,7 +1745,7 @@
           "id": 110004,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 270,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1761,7 +1761,7 @@
           "id": 110005,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 630,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1777,7 +1777,7 @@
           "id": 110006,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 450,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1793,7 +1793,7 @@
           "id": 110008,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 1475,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1809,7 +1809,7 @@
           "id": 110009,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 420,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1825,7 +1825,7 @@
           "id": 110010,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 720,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1841,7 +1841,7 @@
           "id": 110011,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 840,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1857,7 +1857,7 @@
           "id": 110014,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 540,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1873,7 +1873,7 @@
           "id": 110015,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 150,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1889,7 +1889,7 @@
           "id": 110016,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 150,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,
@@ -1905,7 +1905,7 @@
           "id": 110017,
           "count": 1
         },
-        "scoin": 3000,
+        "scoin": 100,
         "costItemList": [],
         "buyLimit": 0,
         "beginTime": 0,

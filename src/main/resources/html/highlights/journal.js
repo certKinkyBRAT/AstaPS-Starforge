@@ -667,7 +667,7 @@ function blossoms(){
  if(wl>=4)bookRows.push(line('Hero’s Wit',wl-2,wl-1));
  const headers=['Reward','Per roll','Per hit','Any hit','Mean'];
  claim('Either blossom · '+n+' roll'+(n===1?'':'s'),{adventure:600*n,friendship:(wl===0?10:wl<5?15:20)*n});
- claim('Wealth · guaranteed',{mora:n*scaled(wl?25000*wl:12000)});
+ claim('Wealth · guaranteed',{mora:n*scaled(wl?5000*wl:2400)});
  rewardTable(headers,[primo]);
  $('payout').append(el('h4','Revelation · independent drops'));
  rewardTable(headers,bookRows);
@@ -1082,8 +1082,8 @@ const sources=[
  ['Rank & crafting','book',()=>{
   claim('Adventure Rank 2–60 · all claims combined',{primo:3300,mora:4710000,fate:19,wit:1215,ore:1713});
   note('Rewards also include 237 Fragile Resin. Unclaimed ranks pay triple the original quantities except Acquaint Fates. Check inventory for the final amounts.');
-  note('Enemy drops, talent books and weapon ascension materials upgrade at 3 to 1. Most Mora costs are 5× base. Each weapon refinement costs 50,000 Mora.');
-  note('Standard Mystic Enhancement Ore orders allow up to 100 crafts. Each craft costs 4 matching inputs, 250 Mora and 5 seconds. The output is 2, 3, 4 or 5 ores at 20%, 40%, 30% and 10% respectively.');
+  note('Enemy drops, talent books and weapon ascension materials upgrade at 3 to 1. Mora fees follow game data. Weapon refinement fees vary by weapon and rank.');
+  note('Standard Mystic Enhancement Ore orders allow up to 100 crafts. Each craft costs 4 matching inputs, 50 Mora and 5 seconds. The output is 2, 3, 4 or 5 ores at 20%, 40%, 30% and 10% respectively.');
  }]
 ];
 for(let i=0;i<=9;i++)$('world').add(new Option(i,i));

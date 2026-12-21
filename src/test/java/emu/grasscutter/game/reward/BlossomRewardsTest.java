@@ -59,7 +59,7 @@ class BlossomRewardsTest {
     @Test
     void allRegionsAndWorldLevelsUseIndependentPaymentRolls() throws IOException {
         var config = rewards();
-        int[] mora = {12000, 25000, 50000, 75000, 100000, 125000, 150000, 175000, 200000, 225000};
+        int[] mora = {2400, 5000, 10000, 15000, 20000, 25000, 30000, 35000, 40000, 45000};
         int[] factor = {5,5,7,7,10,10,14,14};
         for (int city=1; city<=8; city++) for (int wl=0; wl<=9; wl++) {
             for (String kind : java.util.List.of("wealth", "revelation")) {

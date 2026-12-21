@@ -59,7 +59,7 @@ class ForgeStartValidationTest {
                                 ForgeData.class);
         GameData.getForgeDataMap().put(RECIPE, recipe);
         player.points = 0;
-        assertEquals(250, recipe.getScoinCost());
+        assertEquals(50, recipe.getScoinCost());
         assertEquals(Retcode.RET_FORGE_QUEUE_CAPACITY_VALUE, start(101));
         for (int i = 0; i < 4; i++) {
             assertEquals(Retcode.RET_SUCC_VALUE, start(100));
@@ -92,9 +92,11 @@ class ForgeStartValidationTest {
             int units = restored.output(i, 1) - restored.output(i - 1, 1);
             assertTrue(units >= 2 && units <= 5);
         }
-        assertEquals(250, remainder.refundPerCraft(250));
+        assertEquals(50, remainder.refundPerCraft(50));
         var legacy = new ActiveForgeData();
-        assertEquals(50, legacy.refundPerCraft(250));
+        assertEquals(50, legacy.refundPerCraft(50));
+        var prepaid = gson.fromJson("{\"paidMoraPerCraft\":250}", ActiveForgeData.class);
+        assertEquals(250, prepaid.refundPerCraft(50));
         assertEquals(6, legacy.output(1, 6));
     }
 
