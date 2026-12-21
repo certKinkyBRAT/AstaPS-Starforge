@@ -351,6 +351,12 @@ public final class SceneGroup {
 
             // Add monsters and gadgets to suite
             this.suites.forEach(i -> i.init(this));
+            // Trial props must return after a partial timeout. Only the tablet and chest
+            // in this group should retain the authored one-time flag.
+            if (id == 111101056) {
+                this.gadgets.values().stream().filter(g -> g.gadget_id == 70220005)
+                        .forEach(g -> g.isOneoff = false);
+            }
             this.timeTrial = sceneId > 0 && sceneId < 10
                     && emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
