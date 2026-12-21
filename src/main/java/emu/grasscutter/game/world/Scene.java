@@ -856,9 +856,15 @@ public class Scene {
         }
 
         var world = this.getWorld();
+        // A drowning report or an NPC kill has no hunter. Don't let the shared
+        // loot fallback turn it into an automatic pickup for the world host.
+        boolean unclaimedWildlife = getId() == 3 && target instanceof EntityMonster
+                && target.getEntityTypeId() / 1_000_000 == 28
+                && !(attacker instanceof EntityAvatar avatar && players.contains(avatar.getPlayer()))
+                && !(attacker instanceof EntityClientGadget gadget && players.contains(gadget.getOwner()));
         if (target instanceof EntityMonster monster
                 && this.getSceneType() != SceneType.SCENE_DUNGEON
-                && !monster.isQuestEncounter()) {
+                && !monster.isQuestEncounter() && !unclaimedWildlife) {
             if (getId() == 3) localLegends.onMonsterDeath(this, monster);
             var recipient = MonsterLoot.recipient(monster, attacker);
             boolean handled = world.getServer().getDropSystem().handleMonsterDrop(monster, recipient);
@@ -1105,7 +1111,15 @@ public class Scene {
         this.getEntities()
                 .forEach((id, entity) -> {
                     if (belowSceneFloor(entity.getPosition(), diePos)) {
-                        this.killEntity(entity);
+                        // Animals can fall through unloaded terrain. Despawn them
+                        // without a death notification, loot or a respawn cooldown.
+                        if (getId() == 3 && entity instanceof EntityMonster monster
+                                && monster.getEntityTypeId() / 1_000_000 == 28
+                                && !monster.isQuestEncounter()) {
+                            removeEntity(monster, VisionType.VisionType_VISION_REMOVE);
+                        } else {
+                            this.killEntity(entity);
+                        }
                     }
                 });
     }
