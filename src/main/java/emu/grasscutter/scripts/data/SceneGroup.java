@@ -203,6 +203,58 @@ public final class SceneGroup {
                     && !bindings.containsKey("LF_PointLook")) {
                 ScriptLoader.evalSource("TrialLook", "function LF_PointLook(context) end", bindings);
             }
+            if (id == 199004216 && !bindings.containsKey("KeepRotType")) {
+                ScriptLoader.evalSource("IslandTrialCamera", "KeepRotType = { KEEP_ROT_X = 0 }", bindings);
+            }
+            if (id == 133107081) {
+                // Two reinforcement suites leave their parent triggers registered. Limit each
+                // request to the deaths of the parent wave so it cannot spawn itself again.
+                ScriptLoader.evalSource("CheckpointWaves", """
+                        local first = condition_EVENT_ANY_MONSTER_DIE_81033
+                        local last = condition_EVENT_ANY_MONSTER_DIE_81052
+                        function condition_EVENT_ANY_MONSTER_DIE_81033(context, evt)
+                            return (evt.param1 == 81005 or evt.param1 == 81006 or evt.param1 == 81032)
+                                and first(context,evt)
+                        end
+                        function condition_EVENT_ANY_MONSTER_DIE_81052(context, evt)
+                            return (evt.param1 == 81048 or evt.param1 == 81049 or evt.param1 == 81050)
+                                and last(context,evt)
+                        end
+                        """, bindings);
+            }
+            if (id == 133217283) {
+                // Multiple explosions can be queued before the first death callback runs.
+                ScriptLoader.evalSource("BarrelWaves", """
+                        for _, trigger in pairs(triggers) do
+                            if trigger.name == "ANY_GADGET_DIE_283045" then trigger.trigger_count = 1 end
+                        end
+                        function condition_EVENT_ANY_GADGET_DIE_283045(context, evt)
+                            return ScriptLib.CheckRemainGadgetCountByGroupId(context, {group_id=133217283}) <= 6
+                        end
+                        """, bindings);
+            }
+            if (id == 133212166) {
+                ScriptLoader.evalSource("TideRetry", """
+                        local reset = action_EVENT_CHALLENGE_FAIL_166008
+                        function action_EVENT_CHALLENGE_FAIL_166008(context, evt)
+                            ScriptLib.SetGadgetStateByConfigId(context, 166004, GadgetState.Default)
+                            ScriptLib.SetGadgetStateByConfigId(context, 166022, GadgetState.Default)
+                            return reset(context, evt)
+                        end
+                        """, bindings);
+            }
+            if (id == 133307416 || id == 133314105 || id == 133314133 || id == 133314311) {
+                // The common controller depends on an unavailable cross-group sandworm service.
+                // Use scene ticks for its aimed strikes. Keep the local start, rock and reward events.
+                ScriptLoader.evalSource("SandwormTrial", """
+                        function LF_Summon_Direct_Sandworm_By_Avatar(context, uid, count) return 0 end
+                        for i = #suites[1].triggers, 1, -1 do
+                            if string.find(suites[1].triggers[i], "_challenge_sandworm$") then
+                                table.remove(suites[1].triggers, i)
+                            end
+                        end
+                        """, bindings);
+            }
             if (id == 133314327) {
                 // The six-kill trial ships two Eremites in an unused suite and an empty
                 // combat suite. Reuse the authored pair for three waves, including retries.
@@ -299,7 +351,8 @@ public final class SceneGroup {
 
             // Add monsters and gadgets to suite
             this.suites.forEach(i -> i.init(this));
-            this.timeTrial = emu.grasscutter.game.world.TimeTrial.isTrial(this);
+            this.timeTrial = sceneId > 0 && sceneId < 10
+                    && emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
         } catch (ScriptException e) {
             Grasscutter.getLogger()

@@ -38,10 +38,9 @@ public class TriggerInTimeChallengeFactoryHandler implements ChallengeFactoryHan
         if (LiyueCloudDungeonSupport.isFireChallenge(scene, group, challengeIndex, challengeId))
             return LiyueCloudDungeonSupport.createFireChallenge(
                     scene, group, challengeIndex, challengeId, timeLimit, triggerTag, triggerCount);
-        // Flight routes have one tagged finish region. The last argument is a time
-        // bonus, unlike the number of independent checkpoints in ordinary routes.
-        boolean flight = emu.grasscutter.data.GameData.getDungeonChallengeConfigDataMap()
-                .get(challengeId).getChallengeType() == ChallengeType.CHALLENGE_TRIGGER_IN_TIME_FLY;
+        // Flight routes have one tagged finish region regardless of the last UI parameter.
+        var data = emu.grasscutter.data.GameData.getDungeonChallengeConfigDataMap().get(challengeId);
+        boolean flight = data != null && data.getChallengeType() == ChallengeType.CHALLENGE_TRIGGER_IN_TIME_FLY;
         return new WorldChallenge(
                 scene,
                 group,

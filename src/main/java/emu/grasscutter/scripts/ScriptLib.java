@@ -94,6 +94,10 @@ public class ScriptLib {
         this.callParams.set(callArgs);
     }
 
+    public boolean isExecuting(SceneGroup group) {
+        return currentGroup.getIfExists() == group;
+    }
+
     public Optional<SceneGroup> getCurrentGroup() {
         return Optional.of(this.currentGroup.get());
     }
@@ -1745,6 +1749,12 @@ public class ScriptLib {
 
         var currentEvent = callParams.getIfExists();
 
+        // The tablets have already reset to Default and removed their targets in the fail
+        // handler. Refreshing the one-off tablet as well removes the only way to retry.
+        if ((groupId == 111101055 || groupId == 111101056 || groupId == 111101087) && suite == 1
+                && currentEvent != null && currentEvent.type == EventType.EVENT_CHALLENGE_FAIL)
+            return 0;
+
         // This Qingyun Peak gadget is part of suite 1. Refreshing that suite from its creation
         // event spawns the same gadget and queues another identical event.
         if (isQingyunCreationRefresh(manager.getScene().getId(), groupId, suite, currentEvent)) {
@@ -1775,6 +1785,10 @@ public class ScriptLib {
         }
 
         manager.refreshGroup(groupInstance, suite, excludePrev);
+        // Only re-enable a previously unlocked pedestal on failure. Initial load stays locked.
+        if (groupId == 177007002 && suite == 1 && currentEvent != null
+                && currentEvent.type == EventType.EVENT_CHALLENGE_FAIL)
+            SetGadgetStateByConfigId(2006, ScriptGadgetState.Default);
         return 0;
     }
 

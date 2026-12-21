@@ -1228,7 +1228,7 @@ public class SceneScriptManager {
             return enqueueGroupEvent(params);
         }
         var activeScene = getScene();
-        var eventGroup = sceneGroups.get(params.getGroupId());
+        var eventGroup = sceneGroups == null ? null : sceneGroups.get(params.getGroupId());
         if (eventGroup != null && eventGroup.timeTrial
                 && activeScene.getSceneType() == SceneType.SCENE_WORLD)
             return enqueueGroupEvent(params);

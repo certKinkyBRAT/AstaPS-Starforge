@@ -97,6 +97,7 @@ public class Scene {
     @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
+    private final TimeTrial.Sandworm sandworm = new TimeTrial.Sandworm();
     @Getter @Setter private volatile WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
     @Getter @Setter private int prevScene;
@@ -980,6 +981,8 @@ public class Scene {
             WorldBossSpawnHelper.spawnMissingWorldBosses(this);
         if (getSceneType() == SceneType.SCENE_WORLD) localLegends.tick(this);
         TimeTrial.tick(this);
+        if (getSceneType() == SceneType.SCENE_WORLD && getHost() != null)
+            sandworm.tick(this, getHost().getPosition());
         this.scriptManager.checkRegions();
         this.scriptManager.getSealBattleManager().onTick();
 

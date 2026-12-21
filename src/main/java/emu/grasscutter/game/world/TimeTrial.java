@@ -19,6 +19,8 @@ public final class TimeTrial {
     }
 
     public static boolean isTrial(SceneGroup group) {
+        if (group.id == 111101055 || group.id == 111101056 || group.id == 111101087
+                || group.id == 133212160 || group.id == 133212575) return true;
         return group.triggers != null && group.gadgets != null
                 && group.triggers.values().stream().anyMatch(t -> t.getEvent() == EventType.EVENT_CHALLENGE_SUCCESS)
                 && group.gadgets.values().stream().anyMatch(g -> isStarter(g.gadget_id));
@@ -36,7 +38,11 @@ public final class TimeTrial {
     public static boolean temporaryOperator(SceneGroup group, int config) {
         if (!group.timeTrial) return false;
         var gadget = group.gadgets.get(config);
-        return gadget != null && (gadget.gadget_id == 70360001 || gadget.gadget_id == 70290206);
+        if (gadget == null) return false;
+        return switch (gadget.gadget_id) {
+            case 70360001, 70290206, 70350085, 70710126, 70360025 -> true;
+            default -> false;
+        };
     }
 
     public static boolean isTrialStarter(EntityGadget gadget) {
@@ -52,8 +58,12 @@ public final class TimeTrial {
     }
 
     public static boolean interact(EntityGadget gadget, Player player) {
-        if (gadget.getGadgetId() != 70290206 || !isTrialStarter(gadget)) return false;
-        boolean allowed = !busy(gadget.getScene()) && gadget.getState() == ScriptGadgetState.Default
+        boolean tablet = gadget.getGadgetId() == 70900051
+                && (gadget.getGroupId() == 111101055 || gadget.getGroupId() == 111101056
+                        || gadget.getGroupId() == 111101087);
+        if (!tablet && (gadget.getGadgetId() != 70290206 || !isTrialStarter(gadget))) return false;
+        boolean allowed = !busy(gadget.getScene())
+                && (gadget.getState() == ScriptGadgetState.Default || (tablet && gadget.getState() == 901))
                 && player.getPosition().computeDistance(gadget.getPosition()) <= 5;
         if (allowed) gadget.updateState(ScriptGadgetState.GearStart);
         player.sendPacket(new PacketGadgetInteractRsp(
@@ -96,9 +106,11 @@ public final class TimeTrial {
     // EVENT_ANY_GADGET_DIE also fires when Lua removes a worktop, platform or indicator.
     public static boolean acceptsDeath(WorldChallenge challenge, int config) {
         int id = challenge.getChallengeId();
-        if (!particleTrial(id) && id != 200 && id != 201 && id != 132 && id != 221 && id != 75 && id != 63)
-            return true;
+        if (!particleTrial(id) && id != 200 && id != 201 && id != 132 && id != 221 && id != 75
+                && id != 63 && id != 2012001) return true;
+        if (challenge.getGroup() == null || challenge.getGroup().gadgets == null) return false;
         var meta = challenge.getGroup().gadgets.get(config);
+        if (id == 2012001) return meta != null && meta.gadget_id == 70290624;
         return meta != null && (particle(id, meta.gadget_id) || destructible(id, meta.gadget_id));
     }
 
@@ -106,7 +118,7 @@ public final class TimeTrial {
         return trial != null && trial.inProgress() && trial.getGroup() != null
                 && trial.getGroup().id == gadget.getGroupId()
                 && trial.getScene().getSceneType() == SceneType.SCENE_WORLD
-                && trial.getScene().getEntityById(gadget.getId()) == gadget;
+                && trial.getScene().getEntities().get(gadget.getId()) == gadget;
     }
 
     /** The combat configs mark these targets invincible. An actual hit drives their scripted death. */
@@ -172,6 +184,61 @@ public final class TimeTrial {
         }
     }
 
+    /** Two aimed attacks per 15-second cycle in the four desert rock challenges. */
+    public static final class Sandworm {
+        private WorldChallenge attempt;
+        private EntityGadget warning;
+        private int nextAim, impact;
+        private boolean second;
+
+        public void tick(Scene scene, Position player) {
+            var trial = scene.getChallenge();
+            if (attempt != null && (trial != attempt || !attempt.inProgress())) {
+                clear(scene);
+                attempt = null;
+            }
+            if (trial == null || trial.getChallengeId() != 2012001 || !trial.inProgress()) return;
+            var group = trial.getGroup();
+            if (group == null || !group.timeTrial) return;
+            int now = scene.getSceneTimeSeconds();
+            if (attempt == null) {
+                attempt = trial;
+                nextAim = now + 1;
+                second = false;
+            }
+            if (warning != null) {
+                if (now < impact) return;
+                var center = warning.getPosition().clone();
+                clear(scene);
+                for (var entity : scene.getEntities().values()) {
+                    if (entity instanceof EntityGadget rock && rock.getGadgetId() == 70290624
+                            && active(trial, rock) && center.computeDistance(rock.getPosition()) <= 6)
+                        consume(trial, rock, 0);
+                }
+                return;
+            }
+            if (now < nextAim || player == null || group.gadgets.values().stream().noneMatch(
+                    g -> g.gadget_id == 70290624 && player.computeDistance(g.pos) <= 60)) return;
+            for (var meta : group.gadgets.values()) {
+                if (meta.gadget_id != 70290628) continue;
+                warning = scene.getScriptManager().createGadget(group.id, group.block_id, meta);
+                if (warning == null) return;
+                warning.getPosition().set(player);
+                scene.addEntity(warning);
+                impact = now + 2;
+                nextAim = now + (second ? 9 : 6);
+                second = !second;
+                break;
+            }
+        }
+
+        private void clear(Scene scene) {
+            if (warning != null && scene.getEntities().get(warning.getId()) == warning)
+                scene.removeEntity(warning);
+            warning = null;
+        }
+    }
+
     public static void tick(Scene scene) {
         if (scene.getSceneType() != SceneType.SCENE_WORLD) return;
         for (var player : scene.getPlayers()) {
@@ -186,6 +253,8 @@ public final class TimeTrial {
                 if (entity instanceof EntityGadget board && board.getGadgetId() == 70360005
                         && board.getState() == ScriptGadgetState.Default && isTrialStarter(board)
                         && pos.computeDistance(board.getPosition()) <= 1.5) {
+                    // This quest route starts from EVENT_QUEST_START, even though it has a board.
+                    if (board.getGroupId() == 133302722) continue;
                     board.updateState(ScriptGadgetState.GearStart);
                     return;
                 }

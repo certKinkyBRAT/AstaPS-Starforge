@@ -93,8 +93,8 @@ public class WorldChallenge {
                             player.getUid());
             return;
         }
-        this.progress = true;
         this.startedAt = getScene().getSceneTimeSeconds();
+        this.progress = true;
         // The client needs the active floor and half before it binds the challenge HUD.
         var dungeonManager = scene.getDungeonManager();
         if (dungeonManager != null && dungeonManager.isTowerDungeon() && towerManager != null) {
@@ -283,7 +283,7 @@ public class WorldChallenge {
         if (!this.inProgress()) return;
 
         var triggerGroup = trigger.getCurrentGroup();
-        if (triggerGroup == null || triggerGroup.id != getGroup().id) {
+        if (group == null || triggerGroup == null || triggerGroup.id != group.id) {
             return;
         }
 
