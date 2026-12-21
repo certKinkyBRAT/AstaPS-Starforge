@@ -53,7 +53,9 @@ class ChronicledWeaponWishTest {
             assertEquals(ids, tab.getDisplayUp4ItemListList());
             assertEquals(2, tab.getGachaUpInfoList(1).getItemParentType());
             assertEquals(ids, tab.getGachaUpInfoList(1).getItemIdListList());
-            assertEquals(1, banner.getWeight(5, 49));
+            for (int pull = 1; pull < 50; pull++) {
+                assertEquals(10, banner.getWeight(5, pull));
+            }
             assertEquals(10000, banner.getWeight(5, 50));
             path.setPity5(49);
             var result = system.doPull(banner, path, pools);

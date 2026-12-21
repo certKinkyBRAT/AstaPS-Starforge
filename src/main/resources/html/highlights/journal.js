@@ -36,7 +36,7 @@ const entries = [
  ]],
  ['wish','Chronicled Wish','150 five-star choices · A five-star by wish 50',[
   ['Chart a course','for a character or weapon. Your first five-star has a 30% chance to be the chosen item. A miss gives a standard item of the same type and one Fate Point, guaranteeing your next five-star on that course.'],
-  ['Wish odds','start at 0.01% for a five-star on pulls 1–49. Pull 50 guarantees a five-star if you have not drawn one earlier.'],
+  ['Wish odds','are 0.1% for a five-star on each of pulls 1–49. Pull 50 guarantees a five-star if you have not drawn one earlier.'],
   ['Version 7.3','adds Anastasya, Danica, Silverdawn and Torrents of Spring to the selection.']
  ]],
  ['feather','Artifacts & domains','6–10 five-star artifacts per top-tier roll',[
