@@ -15,11 +15,13 @@ public final class TimeTrial {
     private TimeTrial() {}
 
     public static boolean flowTrial(int id) {
-        return id == 111101014 || id == 111101031 || id == 133316094 || id == 133316095;
+        return id == 111101014 || id == 111101031 || id == 133316094 || id == 133316095
+                || id == 133210208;
     }
 
     public static boolean isTrial(SceneGroup group) {
-        if (group.id == 111101055 || group.id == 111101056 || group.id == 111101087
+        if (group.id == 111101038 || group.id == 133210208 || ringCourse(group.id)
+                || group.id == 111101055 || group.id == 111101056 || group.id == 111101087
                 || group.id == 133212160 || group.id == 133212575) return true;
         return group.triggers != null && group.gadgets != null
                 && group.triggers.values().stream().anyMatch(t -> t.getEvent() == EventType.EVENT_CHALLENGE_SUCCESS)
@@ -161,14 +163,26 @@ public final class TimeTrial {
         return x * x + y * y + z * z <= 1.65 * 1.65;
     }
 
+    static boolean ringCourse(int groupId) {
+        return groupId == 133004275 || groupId == 133004436 || groupId == 133105903;
+    }
+
     public static void move(WorldChallenge trial, Position from, Position to) {
         if (trial == null || !trial.inProgress() || trial.getScene().getSceneType() != SceneType.SCENE_WORLD)
             return;
         int id = trial.getChallengeId();
-        if (!particleTrial(id) && id != 82) return;
+        boolean rings = trial.getGroup() != null && ringCourse(trial.getGroup().id);
+        if (!particleTrial(id) && id != 82 && !rings) return;
         for (var entity : trial.getScene().getEntities().values()) {
             if (!(entity instanceof EntityGadget gadget) || !active(trial, gadget)) continue;
-            if (id == 82 && gadget.getGadgetId() == 70290529) {
+            if (rings) {
+                // Only the loaded checkpoint can reveal the next ring. Lua gates the finish region.
+                if (gadget.getGadgetId() == 70360024 && gadget.getState() == ScriptGadgetState.Default
+                        && touches(from, to, gadget.getPosition())) {
+                    gadget.updateState(ScriptGadgetState.GearStart);
+                    return;
+                }
+            } else if (id == 82 && gadget.getGadgetId() == 70290529) {
                 var manager = trial.getScene().getScriptManager();
                 var vars = manager.getVariables(gadget.getGroupId());
                 if (vars.getOrDefault("isMoving", 0) != 0) continue;

@@ -32,6 +32,11 @@ public abstract class ChallengeFactory {
         val challengeData = GameData.getDungeonChallengeConfigDataMap().get(challengeDataId);
         if (challengeData == null || group == null) return null;
         val challengeType = challengeData.getChallengeType();
+        if (challengeType == emu.grasscutter.game.dungeons.challenge.enums.ChallengeType.CHALLENGE_KILL_COUNT_FROZEN_LESS) {
+            if (param3 != group.id || param4 < 1 || param5 < 0) return null;
+            return new emu.grasscutter.game.dungeons.challenge.FreezeLimitChallenge(
+                    scene, group, challengeDataId, localChallengeId, param4, param5);
+        }
 
         for (var handler : challengeFactoryHandlers) {
             if (!handler.isThisType(challengeType)) {

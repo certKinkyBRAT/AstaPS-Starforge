@@ -170,7 +170,7 @@ public final class SceneGroup {
             if (emu.grasscutter.game.world.TimeTrial.flowTrial(id)
                     && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
                 ScriptLoader.evalSource("TimeTrialSuites", """
-                        FlowSuiteOperatePolicy = { DEFAULT = 0 }
+                        FlowSuiteOperatePolicy = { DEFAULT = 0, COMPLETE = 1 }
                         suites = {}
                         for i, disk in ipairs(suite_disk) do
                             local ids = {}
@@ -220,6 +220,77 @@ public final class SceneGroup {
                             return (evt.param1 == 81048 or evt.param1 == 81049 or evt.param1 == 81050)
                                 and last(context,evt)
                         end
+                        """, bindings);
+            }
+            if (id == 111101038) {
+                // All three course variants use region 38015. defs.region points to another group.
+                ScriptLoader.evalSource("FlightFinishRegion", """
+                        function condition_EVENT_ENTER_REGION_38015(context,evt)
+                            return evt.param1 == 38015
+                        end
+                        """, bindings);
+            }
+            if (id == 133310184 || id == 133315210 || id == 133315312) {
+                // DeathFieldStandard runs in a separate Lua chunk. The group's local
+                // base_info is invisible there, even though the script logs its ID.
+                ScriptLoader.evalSource("WitheringTrialContext",
+                        "base_info = {group_id=" + id + "}", bindings);
+            }
+            if (id == 144002094) {
+                // This island course has a chest, wind path and event functions, but no
+                // starter or suite members. The block position is just before the first ring.
+                ScriptLoader.evalSource("IslandChestRoute", """
+                        if #suites[1].gadgets == 0 and #suites[2].gadgets == 0 then
+                            local pos = {x=186.695, y=209.184, z=265.302}
+                            local rot = {x=0, y=179, z=0}
+                            for _,g in pairs(gadgets) do
+                                if g.config_id == 94001 or g.gadget_id == 70690001 then
+                                    table.insert(suites[2].gadgets,g.config_id)
+                                end
+                            end
+                            table.insert(gadgets, {config_id=94002,gadget_id=70350083,pos=pos,
+                                rot=rot,level=1,persistent=true,area_id=102})
+                            table.insert(gadgets, {config_id=94003,gadget_id=70360001,
+                                pos={x=pos.x,y=pos.y+0.8,z=pos.z},rot=rot,level=1,area_id=102})
+                            suites[1].gadgets = {94002,94003}
+                            suites[3].gadgets = {94002}
+                            for _,t in pairs(triggers) do
+                                table.insert(suites[1].triggers,t.name)
+                                if t.name == "GADGET_CREATE_94009" then
+                                    t.action = "island_chest_option"
+                                end
+                            end
+                            function island_chest_option(context,evt)
+                                return ScriptLib.SetWorktopOptionsByGroupId(context,144002094,94003,{177})
+                            end
+                        end
+                        """, bindings);
+            }
+            if (id == 133108198) {
+                // The event manager stubs leave a gap between spawning the four elites
+                // and the first monster tick. Start in the same action as the spawn.
+                ScriptLoader.evalSource("LanternEliteTrial", """
+                        for i,name in ipairs(suites[2].triggers) do
+                            if name == "ANY_MONSTER_LIVE_198020" then
+                                table.remove(suites[2].triggers,i)
+                                break
+                            end
+                        end
+                        local spawn = action_EVENT_GADGET_STATE_CHANGE_198006
+                        function action_EVENT_GADGET_STATE_CHANGE_198006(context,evt)
+                            if spawn(context,evt) ~= 0 then return -1 end
+                            return action_EVENT_ANY_MONSTER_LIVE_198020(context,evt)
+                        end
+                        local function reset(action)
+                            return function(context,evt)
+                                ScriptLib.KillMonsterTide(context,133108198,1)
+                                local result = action(context,evt)
+                                ScriptLib.SetGadgetStateByConfigId(context,198005,GadgetState.Default)
+                                return result
+                            end
+                        end
+                        action_EVENT_CHALLENGE_FAIL_198026 = reset(action_EVENT_CHALLENGE_FAIL_198026)
+                        action_EVENT_CHALLENGE_SUCCESS_198027 = reset(action_EVENT_CHALLENGE_SUCCESS_198027)
                         """, bindings);
             }
             if (id == 133217283) {

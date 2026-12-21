@@ -111,11 +111,16 @@ public final class SceneGroupInstance {
     }
 
     public void cacheGadgetState(SceneGadget g, int state) {
-        if (g.persistent) // Only cache when is persistent
-        cachedGadgetStates.put(g.config_id, state);
+        if (g.persistent && !isCourseRing(g)) cachedGadgetStates.put(g.config_id, state);
+    }
+
+    // Each attempt starts with inactive rings, including saves with previously crossed checkpoints.
+    private boolean isCourseRing(SceneGadget g) {
+        return g.gadget_id == 70360024 && TimeTrial.ringCourse(groupId);
     }
 
     public int getCachedGadgetState(SceneGadget g) {
+        if (isCourseRing(g)) return g.state;
         Integer state = cachedGadgetStates.getOrDefault(g.config_id, null);
         return (state == null) ? g.state : state;
     }

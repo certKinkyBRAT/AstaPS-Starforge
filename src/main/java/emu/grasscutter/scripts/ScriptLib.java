@@ -456,9 +456,85 @@ public class ScriptLib {
         return 0;
     }
 
-    public int AssignPlayerShowTemplateReminder(int var1, LuaTable var2) {
-        logger.warn("[LUA] Call unimplemented AssignPlayerShowTemplateReminder {} {}", var1, var2);
+    // The three satellite trials inherit the state of the nearby Withering core.
+    public int GetDeathZoneStatus(int zone) {
+        var group = currentGroup.getIfExists();
+        if (group == null || zone != 0) return -1;
+        var manager = getSceneScriptManager();
+        int owner = switch (group.id) {
+            case 133310184 -> 133310150;
+            case 133315210, 133315312 -> 133315044;
+            default -> group.id;
+        };
+        var core = manager.getCachedGroupInstances().get(owner);
+        if (core == null) core = manager.getGroupInstanceById(owner);
+        if (core != null) {
+            if (owner != group.id && core.getActiveSuiteId() == 3) return 0;
+            var state = core.getCachedVariables();
+            if (state != null && state.containsKey("PlayPhase"))
+                return state.get("PlayPhase") == 3 ? 0 : 1;
+        }
+        var vars = manager.getVariables(group.id);
+        if (owner == group.id && !vars.containsKey("PlayPhase") && !vars.containsKey("SGV_DeathZoneState"))
+            return -1;
+        return vars.getOrDefault("SGV_DeathZoneState", 0);
+    }
 
+    public int SetGroupLogicStateValue(String key, int value) {
+        var group = currentGroup.getIfExists();
+        if (group == null || key == null || key.isBlank()) return -1;
+        var vars = getSceneScriptManager().getVariables(group.id);
+        if (!vars.containsKey(key)) return -1;
+        if (vars.get(key) == value) return 0;
+        return SetGroupVariableValue(key, value);
+    }
+
+    private Player regionalPlayer(int uid) {
+        var scene = getSceneScriptManager().getScene();
+        var event = callParams.getIfExists();
+        if (uid == 0 && event != null && event.target_eid != 0
+                && scene.getEntityById(event.target_eid) instanceof EntityAvatar avatar)
+            return avatar.getPlayer();
+        if (uid == 0 || uid == scene.getHost().getUid()) return scene.getHost();
+        return scene.getPlayers().stream().filter(p -> p.getUid() == uid).findFirst().orElse(null);
+    }
+
+    public int AddRegionalPlayVarValue(int uid, int type, int amount) {
+        var manager = getSceneScriptManager();
+        if (manager.getScene().getId() != 7 || type != 2501) return -1;
+        var player = regionalPlayer(uid);
+        if (player == null) return -1;
+        String key = "MichiaeMatsuriCrystalEnergy_" + player.getUid();
+        // The two entry regions refill the same scene-local energy pool.
+        int energy = Math.clamp((long) manager.getGroupTempValue(177007001, key) + amount, 0, 100);
+        if (!manager.setGroupTempValue(177007001, key, energy)) return -1;
+        var packet = new emu.grasscutter.net.packet.BasePacket(
+                emu.grasscutter.net.packet.PacketOpcodes.RegionalPlayInfoNotify);
+        packet.setData(emu.grasscutter.net.proto.RegionalPlayInfoNotifyOuterClass.RegionalPlayInfoNotify
+                .newBuilder().setPlayName("MichiaeMatsuri").setIsEnabled(true).setIsInRegion(true)
+                .addVarList(emu.grasscutter.net.proto.RegionalPlayVarOuterClass.RegionalPlayVar
+                        .newBuilder().setType(type).setValue(energy).setMaxValue(100).setBaseValue(100)));
+        player.sendPacket(packet);
+        return 0;
+    }
+
+    public int AssignPlayerShowTemplateReminder(int id, LuaTable options) {
+        var data = emu.grasscutter.net.proto.ShowTemplateReminderNotifyOuterClass.ShowTemplateReminderNotify
+                .newBuilder().setTemplateReminderId(id);
+        var values = options.get("param_vec");
+        var uids = options.get("param_uid_vec");
+        var targets = options.get("uid_vec");
+        if (values.istable()) for (int i = 1; i <= values.length(); i++) data.addParamList(values.get(i).toint());
+        if (uids.istable()) for (int i = 1; i <= uids.length(); i++) data.addParamUidList(uids.get(i).toint());
+        var packet = new emu.grasscutter.net.packet.BasePacket(
+                emu.grasscutter.net.packet.PacketOpcodes.ShowTemplateReminderNotify);
+        packet.setData(data);
+        if (targets.istable() && targets.length() > 0) {
+            for (int i = 1; i <= targets.length(); i++) {
+                var player = regionalPlayer(targets.get(i).toint());
+                if (player != null) player.sendPacket(packet);
+            }
+        } else getSceneScriptManager().getScene().broadcastPacket(packet);
         return 0;
     }
 
@@ -1366,6 +1442,11 @@ public class ScriptLib {
     }
 
     public int GoToFlowSuite(int groupId, int suite) {
+        if (groupId == 133210208) {
+            if (suite != 2 && suite != 3 && suite != 5) return -1;
+            if (suite == 5) RemoveExtraGroupSuite(groupId, 4);
+            return GoToGroupSuite(groupId, suite);
+        }
         if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) {
             if (suite == 1) return RemoveExtraGroupSuite(groupId, 3);
             if (suite != 3) return -1;
