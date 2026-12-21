@@ -34,6 +34,7 @@ public final class SceneGroup {
     public List<SceneSuite> suites;
     public List<SceneVar> variables;
 
+    public transient boolean timeTrial;
     public transient Set<Integer> campChestGuards = Set.of();
     public transient Set<Integer> campChests = Set.of();
 
@@ -166,6 +167,61 @@ public final class SceneGroup {
                         end
                         """, bindings);
             }
+            if (emu.grasscutter.game.world.TimeTrial.flowTrial(id)
+                    && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
+                ScriptLoader.evalSource("TimeTrialSuites", """
+                        FlowSuiteOperatePolicy = { DEFAULT = 0 }
+                        suites = {}
+                        for i, disk in ipairs(suite_disk) do
+                            local ids = {}
+                            for _, item in ipairs(disk.gadgets) do table.insert(ids, item.config_id) end
+                            suites[i] = { gadgets = ids, triggers = disk.triggers, regions = disk.regions }
+                        end
+                        variables = suite_disk[1].variables
+                        """, bindings);
+            }
+            if (id == 133316095) {
+                // The second quest leg lacks the tagged finish region used by its sibling.
+                ScriptLoader.evalSource("TrialDestination", """
+                        if #suites[3].regions == 0 then
+                            for _, item in pairs(gadgets) do
+                                if item.config_id == 95007 then
+                                    table.insert(regions, {config_id=95020, shape=RegionShape.SPHERE,
+                                        radius=2, pos=item.pos})
+                                    table.insert(triggers, {name="ENTER_REGION_95020", event=EventType.EVENT_ENTER_REGION,
+                                        source="1", condition="", action="", tag="101"})
+                                    table.insert(suites[3].regions, 95020)
+                                    table.insert(suites[3].triggers, "ENTER_REGION_95020")
+                                    break
+                                end
+                            end
+                        end
+                        """, bindings);
+            }
+            // CameraLook is optional in trimmed packs. Missing it must not abort a wave or reward.
+            if ((id == 133309612 || id == 133309662 || id == 133310046)
+                    && !bindings.containsKey("LF_PointLook")) {
+                ScriptLoader.evalSource("TrialLook", "function LF_PointLook(context) end", bindings);
+            }
+            if (id == 133314327) {
+                // The six-kill trial ships two Eremites in an unused suite and an empty
+                // combat suite. Reuse the authored pair for three waves, including retries.
+                ScriptLoader.evalSource("EremiteTimeTrial", """
+                        if #suites[2].monsters == 0 and #suites[3].monsters == 2 then
+                            suites[2].monsters = suites[3].monsters
+                            table.insert(suites[2].triggers, "TrialPair")
+                            table.insert(triggers, {name="TrialPair", event=EventType.EVENT_ANY_MONSTER_DIE,
+                                source="", condition="", action="next_trial_pair", trigger_count=0})
+                            function next_trial_pair(context, evt)
+                                if ScriptLib.IsChallengeStartedByChallengeId(context, 180)
+                                    and ScriptLib.GetGroupMonsterCount(context) == 0 then
+                                    ScriptLib.AddExtraGroupSuite(context, 133314327, 2)
+                                end
+                                return 0
+                            end
+                        end
+                        """, bindings);
+            }
             ImportedBlossomEncounter.complete(sceneId, id, this.bindings);
 
             // Set
@@ -243,6 +299,7 @@ public final class SceneGroup {
 
             // Add monsters and gadgets to suite
             this.suites.forEach(i -> i.init(this));
+            this.timeTrial = emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
         } catch (ScriptException e) {
             Grasscutter.getLogger()

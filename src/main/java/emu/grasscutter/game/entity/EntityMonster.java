@@ -891,7 +891,10 @@ public class EntityMonster extends GameEntity {
                                             this.getConfigId())
                                     .setTargetEntityId(this.getId()));
             try {
-                future.get();
+                // Trial actions can kill another entity in their own FIFO. Waiting for
+                // that nested event here would block both the action and all later retries.
+                if (getMetaMonster() == null || getMetaMonster().group == null
+                        || !getMetaMonster().group.timeTrial) future.get();
             } catch (Exception e) {
                 e.printStackTrace();
             }

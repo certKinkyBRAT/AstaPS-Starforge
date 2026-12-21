@@ -34,6 +34,6 @@ public class KillMonsterInTimeChallengeFactoryHandler implements ChallengeFactor
                 List.of(timeLimit),
                 timeLimit, // Limit
                 0, // Goal
-                List.of(new KillMonsterTrigger(targetCfgId), new InTimeTrigger()));
+                List.of(new KillMonsterTrigger(targetCfgId), new InTimeTrigger(1)));
     }
 }

@@ -992,7 +992,8 @@ public class SceneScriptManager {
                             OpenWorldSpawnHelper.isLocalSpecialtyGadget(m.point_type, m.gadget_id);
                     return shouldSpawnGadget(
                             entity != null && entity.getGroupId() == group.id,
-                            groupInstance.isScriptGadgetDestroyed(m.config_id),
+                            groupInstance.isScriptGadgetDestroyed(m.config_id)
+                                    && !TimeTrial.temporaryOperator(group, m.config_id),
                             m.isOneoff,
                             // Many oculus gather points are oneoff without persistent.
                             m.persistent
@@ -1227,6 +1228,10 @@ public class SceneScriptManager {
             return enqueueGroupEvent(params);
         }
         var activeScene = getScene();
+        var eventGroup = sceneGroups.get(params.getGroupId());
+        if (eventGroup != null && eventGroup.timeTrial
+                && activeScene.getSceneType() == SceneType.SCENE_WORLD)
+            return enqueueGroupEvent(params);
         if (activeScene.getSceneType() == SceneType.SCENE_WORLD
                 && activeScene.getBlossomManager() != null
                 && activeScene.getBlossomManager().isNativeCampGroup(params.getGroupId())) {
@@ -1601,7 +1606,7 @@ public class SceneScriptManager {
 
             var activeChallenge = scene.getChallenge();
             if (activeChallenge != null) {
-                activeChallenge.onGroupTriggerDeath(trigger);
+                activeChallenge.onGroupTriggerDeath(trigger, params);
             }
 
             var event = trigger.getEvent();
@@ -1780,7 +1785,8 @@ public class SceneScriptManager {
             emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();
         // These domain puzzles declare their first options on the gadget, before any Lua event.
-        if ((scene.getId() == 20128 || scene.getId() == 20129)
+        if ((scene.getId() == 20128 || scene.getId() == 20129
+                        || (g.group != null && g.group.timeTrial))
                 && g.worktop_config != null
                 && entity.getContent() instanceof emu.grasscutter.game.entity.gadget.GadgetWorktop worktop) {
             worktop.getWorktopOptions().addAll(g.worktop_config.init_options);
@@ -1866,7 +1872,8 @@ public class SceneScriptManager {
             var instance = getGroupInstanceById(groupId);
             if (instance != null && instance.isDefeatedChestGuard(monster.config_id)) return null;
         }
-        if (OpenWorldSpawnHelper.usesTimedMonsterCooldown(activeScene, groupId, monster.monster_id)
+        if (!(monster.group != null && monster.group.timeTrial)
+                && OpenWorldSpawnHelper.usesTimedMonsterCooldown(activeScene, groupId, monster.monster_id)
                 && OpenWorldSpawnHelper.isEntityRespawnBlocked(
                         activeScene, groupId, monster.config_id)) {
             return null;

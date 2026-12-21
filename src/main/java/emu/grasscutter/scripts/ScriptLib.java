@@ -320,7 +320,7 @@ public class ScriptLib {
                         scene,
                         getCurrentGroup().get());
 
-        if (challenge == null) {
+        if (challenge == null || challenge.getGroup() == null) {
             return 1;
         }
 
@@ -504,6 +504,10 @@ public class ScriptLib {
         scripts.startMonsterTideInGroup(
                 Integer.toString(sourceId), group, ordersConfigId, tideCount, sceneLimit, maximum);
         return 0;
+    }
+
+    public int KillMonsterTide(int groupId, int sourceId) {
+        return EndMonsterTide(groupId, sourceId, 0);
     }
 
     public int EndMonsterTide(int groupId, int sourceId, int endType) {
@@ -1325,12 +1329,50 @@ public class ScriptLib {
         return new Date().getTime();
     }
 
+    public int GetSceneOwnerUid() {
+        return getSceneScriptManager().getScene().getHost().getUid();
+    }
+
+    public boolean IsChallengeStartedByChallengeId(int id) {
+        var challenge = getSceneScriptManager().getScene().getChallenge();
+        return challenge != null && challenge.inProgress() && challenge.getChallengeId() == id
+                && challenge.getGroup() == currentGroup.getIfExists();
+    }
+
+    public int RemoveExtraFlowSuite(int groupId, int suite, int policy) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return RemoveExtraGroupSuite(groupId, suite);
+    }
+
+    public int KillExtraFlowSuite(int groupId, int suite, int policy) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return KillExtraGroupSuite(groupId, suite);
+    }
+
+    public int SetFlowSuite(int groupId, int suite) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return GoToFlowSuite(groupId, suite);
+    }
+
     public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId))
+            return AddExtraGroupSuite(groupId, suite);
         if (suite != 2 || policy != 1) return -1;
         return advanceDreams(groupId, suite);
     }
 
     public int GoToFlowSuite(int groupId, int suite) {
+        if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) {
+            if (suite == 1) return RemoveExtraGroupSuite(groupId, 3);
+            if (suite != 3) return -1;
+            RemoveExtraGroupSuite(groupId, 2);
+            var group = getSceneScriptManager().getGroupById(groupId);
+            for (var gadget : group.getSuiteByIndex(3).sceneGadgets) {
+                if (gadget.gadget_id == 70350083 || gadget.gadget_id == 70350084)
+                    SetGadgetStateByConfigId(gadget.config_id, ScriptGadgetState.GearStop);
+            }
+            return GoToGroupSuite(groupId, suite);
+        }
         if (suite != 3) return -1;
         return advanceDreams(groupId, suite);
     }
@@ -1428,7 +1470,9 @@ public class ScriptLib {
         var group = scriptManager.getGroupById(groupId);
         if (group != null && group.gadgets != null && group.gadgets.containsKey(configId.toint())) {
             var instance = scriptManager.getGroupInstanceById(groupId);
-            if (instance != null && instance.markScriptGadgetDestroyed(configId.toint())) {
+            if (instance != null
+                    && !emu.grasscutter.game.world.TimeTrial.temporaryOperator(group, configId.toint())
+                    && instance.markScriptGadgetDestroyed(configId.toint())) {
                 instance.save();
             }
         }
@@ -2091,6 +2135,11 @@ public class ScriptLib {
             return 2;
         }
 
+        if (group != null && group.timeTrial
+                && (entityGadget.getGadgetId() == 70290529
+                        || (group.id == 177008022 && entityConfigId == 22056)))
+            return emu.grasscutter.game.entity.gadget.platform.TrialRoute.move(entityGadget, pointArrayId, var3);
+
         synchronized (entityGadget) {
             var routeConfig = entityGadget.getRouteConfig();
             if (!(routeConfig instanceof PointArrayRoute)) {
@@ -2238,7 +2287,8 @@ public class ScriptLib {
         if (callParams == null || group == null) {
             return 1;
         }
-        var configId = callParams.param1;
+        var configId = callParams.type == EventType.EVENT_GADGET_STATE_CHANGE
+                ? callParams.param2 : callParams.param1;
         var entity =
                 getSceneScriptManager()
                         .getScene()
