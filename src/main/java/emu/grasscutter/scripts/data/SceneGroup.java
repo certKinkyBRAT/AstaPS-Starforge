@@ -136,7 +136,10 @@ public final class SceneGroup {
 
         // Eval script
         try {
-            if (cs != null) ScriptLoader.eval(cs, this.bindings);
+            if (cs != null) {
+                ScriptLoader.eval(cs, this.bindings);
+                emu.grasscutter.scripts.TrialScripts.install(id, this.bindings);
+            }
             if (sceneId == 20128 && id == 220128004 && !bindings.containsKey("LF_Clear")) {
                 // The four post-combat actions call this before restoring controls and beams.
                 ScriptLoader.evalSource("RuneRoomClear", """

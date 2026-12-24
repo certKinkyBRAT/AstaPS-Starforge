@@ -10,6 +10,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.TrouncePhaseTags;
+import emu.grasscutter.game.dungeons.challenge.CourseChallenge;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
@@ -540,6 +541,9 @@ public class ScriptLib {
 
     public int AttachChildChallenge(
             int var1, int var2, int var3, int[] var4, LuaTable var5, LuaTable var6) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists() && course.getChallengeIndex() == var1)
+            return course.attach(var2, var3, var4);
         if (var1 == TurningPointDefense.INDEX
                 && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense)
             return defense.attach(var2, var3, var4);
@@ -836,7 +840,20 @@ public class ScriptLib {
         return 0;
     }
 
+    public int SetChallengeEventMark(int index, int kind) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists()) return course.mark(index, kind);
+        return 1;
+    }
+
     public int CreateFatherChallenge(int var1, int var2, int var3, LuaTable var4) {
+        var owner = currentGroup.getIfExists();
+        if (owner != null && CourseChallenge.supports(owner.id, var2)) {
+            var world = getSceneScriptManager().getScene();
+            if (var3 <= 0 || emu.grasscutter.game.world.TimeTrial.busy(world)) return 1;
+            world.setChallenge(new CourseChallenge(world, owner, var2, var1, var3));
+            return 0;
+        }
         if (var1 == TurningPointDefense.INDEX && var2 == var1) {
             var scene = getSceneScriptManager().getScene();
             var group = currentGroup.getIfExists();
@@ -1254,6 +1271,16 @@ public class ScriptLib {
         return 0;
     }
 
+    public int ChangeGroupTempValue(String name, int delta, LuaTable options) {
+        var manager = getSceneScriptManager();
+        int groupId = tempValueGroup(options);
+        if (manager == null || groupId <= 0 || name == null || name.isEmpty()) return 1;
+        synchronized (manager) {
+            return manager.setGroupTempValue(groupId, name, manager.getGroupTempValue(groupId, name) + delta)
+                    ? 0 : 1;
+        }
+    }
+
     public int GetGroupTempValue(String name, LuaTable options) {
         var manager = sceneScriptManager.getIfExists();
         int groupId = tempValueGroup(options);
@@ -1389,6 +1416,56 @@ public class ScriptLib {
 
         var entity = getSceneScriptManager().getScene().getEntityById(entityId);
         return posToLua(entity != null ? entity.getRotation() : null);
+    }
+
+    public boolean IsGalleryStart(int id) {
+        var group = currentGroup.getIfExists();
+        return id > 0 && group != null
+                && getSceneScriptManager().getGroupTempValue(group.id, "active_gallery") == id;
+    }
+
+    public LuaTable GetGroupAliveMonsterList(int groupId) {
+        var result = new LuaTable();
+        int i = 1;
+        for (var entity : getSceneScriptManager().getScene().getEntities().values()) {
+            if (entity instanceof EntityMonster monster && monster.getGroupId() == groupId && monster.isAlive())
+                result.set(i++, LuaValue.valueOf(monster.getConfigId()));
+        }
+        return result;
+    }
+
+    public LuaTable GetPlatformPointArray(int configId) {
+        var result = new LuaTable();
+        var group = currentGroup.getIfExists();
+        if (group == null) return result;
+        var entity = getSceneScriptManager().getScene().getEntityByConfigId(configId, group.id);
+        if (entity instanceof EntityGadget g && g.getRouteConfig() instanceof PointArrayRoute route) {
+            result.set(1, LuaValue.valueOf(route.getPointArrayId()));
+            result.set(2, LuaValue.valueOf(route.getCurrentPoint()));
+        }
+        return result;
+    }
+
+    public float GetGadgetHpPercent(int groupId, int configId) {
+        var entity = getSceneScriptManager().getScene().getEntityByConfigId(configId, groupId);
+        if (!(entity instanceof EntityGadget g)) return 0;
+        float max = g.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        if (!(max > 0) || !Float.isFinite(max)) return 100;
+        return Math.clamp(100f * g.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) / max, 0f, 100f);
+    }
+
+    public int SetGadgetHp(int groupId, int configId, float percent) {
+        // The island party repair callback supplies a percentage, not absolute health.
+        var group = currentGroup.getIfExists();
+        if (group == null || group.id != groupId || (groupId != 199001001 && groupId != 199003126)
+                || !(percent > 0) || !Float.isFinite(percent)) return 1;
+        var scene = getSceneScriptManager().getScene();
+        if (!(scene.getEntityByConfigId(configId, groupId) instanceof EntityGadget g)) return 1;
+        float max = g.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        if (!(max > 0) || !Float.isFinite(max)) return 1;
+        g.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, max * (Math.min(percent, 100f) / 100f));
+        scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(g, FightProperty.FIGHT_PROP_CUR_HP));
+        return 0;
     }
 
     public LuaTable GetSceneUidList() {
@@ -2490,6 +2567,11 @@ public class ScriptLib {
     }
 
     public int StartFatherChallenge(int var1) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists() && course.getChallengeIndex() == var1) {
+            course.start();
+            return course.inProgress() ? 0 : 1;
+        }
         if (var1 == TurningPointDefense.INDEX
                 && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense) {
             defense.start();

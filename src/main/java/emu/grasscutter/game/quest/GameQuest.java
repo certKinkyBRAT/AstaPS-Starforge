@@ -297,6 +297,8 @@ public class GameQuest {
         this.finishTime = Utils.getCurrentSeconds();
         AmberFlightExamSupport.stopWithQuest(this);
         RazorWolfQuestSupport.onQuestFinished(this);
+        if (getSubQuestId() == 1911502)
+            emu.grasscutter.game.world.TimeTrial.finishHousekeeping(getOwner());
 
         this.getOwner().sendPacket(new PacketQuestListUpdateNotify(this));
 

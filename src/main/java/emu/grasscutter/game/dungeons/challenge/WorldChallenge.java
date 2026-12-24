@@ -108,8 +108,11 @@ public class WorldChallenge {
         }
     }
 
+    // Survival objectives settle on the first tick at or after their deadline.
+    protected boolean survivedDeadline() { return false; }
+
     public void done() {
-        if (group != null && group.timeTrial && timeLimit > 0
+        if (group != null && group.timeTrial && timeLimit > 0 && !survivedDeadline()
                 && scene.getSceneTimeSeconds() - startedAt > timeLimit) {
             fail();
             return;

@@ -42,7 +42,7 @@ public class ScriptLoader {
     private static Map<Integer, SoftReference<SceneMeta>> sceneMetaCache =
             new ConcurrentHashMap<>();
 
-    private static final AtomicReference<Bindings> currentBindings = new AtomicReference<>(null);
+    private static final ThreadLocal<Bindings> currentBindings = new ThreadLocal<>();
     private static final AtomicReference<ScriptContext> currentContext =
             new AtomicReference<>(null);
 
@@ -165,14 +165,16 @@ public class ScriptLoader {
      * @return The result of the evaluation.
      */
     public static Object eval(CompiledScript script, Bindings bindings) throws ScriptException {
-        // Set the current bindings.
+        // A group can require several modules. A nested evaluation must leave the
+        // caller's environment in place for the next require, including after an error.
+        var previous = currentBindings.get();
         currentBindings.set(bindings);
-        // Evaluate the script.
-        var result = script.eval(bindings);
-        // Clear the current bindings.
-        currentBindings.set(null);
-
-        return result;
+        try {
+            return script.eval(bindings);
+        } finally {
+            if (previous == null) currentBindings.remove();
+            else currentBindings.set(previous);
+        }
     }
 
     /** Evaluate bundled Lua using the same isolated globals as a scene script. */
@@ -320,6 +322,7 @@ public class ScriptLoader {
             // evaluation get its own environment.
             var sources = ScriptLoader.readScript(path, useAbsPath);
             if (sources == null) return null;
+            sources = TrialScripts.prepare(path, sources);
 
             // Check to see if the script references other scripts.
             if (!Configuration.FAST_REQUIRE && sources.contains("require")) {
