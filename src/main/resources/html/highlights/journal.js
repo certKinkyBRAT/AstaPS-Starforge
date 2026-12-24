@@ -16,6 +16,13 @@ const questNotes = [
  ]],
 ];
 const entries = [
+ ['mora','Mora costs & Ley Lines','Standard prices restored · 80% less Mora from Wealth',[
+  ['Upgrades, crafting and forging','now cost the Mora shown in the game. Weapon refinement costs depend on the weapon and its current rank.'],
+  ['Mystic Enhancement Ore','costs 50 Mora per standard craft or 100 Mora for the six-ore Resin recipe. Cancelling an older order refunds the rate you paid.'],
+  ['Shops','no longer charge five times the base price. Mondstadt General Goods uses standard prices for 68 ingredients. The other 10 have no standard shop price and keep their existing prices.'],
+  ['Blossoms of Wealth','give one fifth of the previous Mora at every World Level. At World Level 9, each roll gives 56,250 Mora on Easy, 78,750 on Medium, 112,500 on Hard or 157,500 on Very Hard.'],
+  ['Primogem chances and amounts','stay the same. Choose your region, World Level and payment below to see the total for your claim.']
+ ]],
  ...questNotes,
  ['swirl','Spiral Abyss','18 stars for 4–6 Acquaint Fates',[
   ['Start at Floor 11.','Floors 9 and 10 are credited without loot. Finish every chamber on Floor 11 with at least six stars in total to open Floor 12.'],
@@ -98,7 +105,7 @@ const panels=entries.map(([icon,title,subtitle,items])=>{
  if(title==='Combat & characters')info.append(
   button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'),
   button('Enemy drops  →',()=>{openEnemies();$('rewards').scrollIntoView()},'plain'));
- const shortcut={'Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
+ const shortcut={'Mora costs & Ley Lines':'Ley Lines','Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
  if(shortcut)info.append(button(shortcut+'  →',()=>{
   tab('rewards');showSource(sources.findIndex(source=>source[0]===shortcut));$('source').scrollIntoView();
  },'plain'));
