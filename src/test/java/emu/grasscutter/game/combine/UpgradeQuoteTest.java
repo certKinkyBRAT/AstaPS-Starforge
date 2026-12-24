@@ -8,7 +8,7 @@ import org.junit.jupiter.api.Test;
 
 class UpgradeQuoteTest {
     @Test
-    void upgradesKeepNativeMaterialCountsAndTheAdjustedMoraFee() {
+    void upgradesKeepNativeMaterialCountsAndMoraFee() {
         for (int category : new int[]{120000, 130000, 140000, 150000}) {
             for (int nativeCount : new int[]{3, 5}) {
                 var data = new Gson().fromJson("""
@@ -18,7 +18,7 @@ class UpgradeQuoteTest {
                 data.onLoad();
                 assertEquals(1, data.getMaterialItems().size());
                 assertEquals(nativeCount, data.getMaterialItems().getFirst().getCount());
-                assertEquals(625, data.getScoinCost());
+                assertEquals(125, data.getScoinCost());
             }
         }
     }

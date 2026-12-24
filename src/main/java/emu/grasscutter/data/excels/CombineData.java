@@ -69,7 +69,7 @@ public class CombineData extends GameResource {
     }
 
     public int getScoinCost() {
-        return Math.multiplyExact(scoinCost, 5);
+        return scoinCost;
     }
 
     public List<ItemParamData> getRandomItems() {

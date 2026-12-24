@@ -16,6 +16,13 @@ const questNotes = [
  ]],
 ];
 const entries = [
+ ['mora','Mora costs & Ley Lines','Standard prices restored · 80% less Mora from Wealth',[
+  ['Upgrades, crafting and forging','now cost the Mora shown in the game. Weapon refinement costs depend on the weapon and its current rank.'],
+  ['Mystic Enhancement Ore','costs 50 Mora per standard craft or 100 Mora for the six-ore Resin recipe. Cancelling an older order refunds the rate you paid.'],
+  ['Shops','no longer charge five times the base price. Mondstadt General Goods uses standard prices for 68 ingredients. The other 10 have no standard shop price and keep their existing prices.'],
+  ['Blossoms of Wealth','give one fifth of the previous Mora at every World Level. At World Level 9, each roll gives 56,250 Mora on Easy, 78,750 on Medium, 112,500 on Hard or 157,500 on Very Hard.'],
+  ['Primogem chances and amounts','stay the same. Choose your region, World Level and payment below to see the total for your claim.']
+ ]],
  ...questNotes,
  ['swirl','Spiral Abyss','18 stars for 4–6 Acquaint Fates',[
   ['Start at Floor 11.','Floors 9 and 10 are credited without loot. Finish every chamber on Floor 11 with at least six stars in total to open Floor 12.'],
@@ -98,7 +105,7 @@ const panels=entries.map(([icon,title,subtitle,items])=>{
  if(title==='Combat & characters')info.append(
   button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'),
   button('Enemy drops  →',()=>{openEnemies();$('rewards').scrollIntoView()},'plain'));
- const shortcut={'Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
+ const shortcut={'Mora costs & Ley Lines':'Ley Lines','Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
  if(shortcut)info.append(button(shortcut+'  →',()=>{
   tab('rewards');showSource(sources.findIndex(source=>source[0]===shortcut));$('source').scrollIntoView();
  },'plain'));
@@ -667,7 +674,7 @@ function blossoms(){
  if(wl>=4)bookRows.push(line('Hero’s Wit',wl-2,wl-1));
  const headers=['Reward','Per roll','Per hit','Any hit','Mean'];
  claim('Either blossom · '+n+' roll'+(n===1?'':'s'),{adventure:600*n,friendship:(wl===0?10:wl<5?15:20)*n});
- claim('Wealth · guaranteed',{mora:n*scaled(wl?25000*wl:12000)});
+ claim('Wealth · guaranteed',{mora:n*scaled(wl?5000*wl:2400)});
  rewardTable(headers,[primo]);
  $('payout').append(el('h4','Revelation · independent drops'));
  rewardTable(headers,bookRows);
@@ -1082,8 +1089,8 @@ const sources=[
  ['Rank & crafting','book',()=>{
   claim('Adventure Rank 2–60 · all claims combined',{primo:3300,mora:4710000,fate:19,wit:1215,ore:1713});
   note('Rewards also include 237 Fragile Resin. Unclaimed ranks pay triple the original quantities except Acquaint Fates. Check inventory for the final amounts.');
-  note('Enemy drops, talent books and weapon ascension materials upgrade at 3 to 1. Most Mora costs are 5× base. Each weapon refinement costs 50,000 Mora.');
-  note('Standard Mystic Enhancement Ore orders allow up to 100 crafts. Each craft costs 4 matching inputs, 250 Mora and 5 seconds. The output is 2, 3, 4 or 5 ores at 20%, 40%, 30% and 10% respectively.');
+  note('Enemy drops, talent books and weapon ascension materials upgrade at 3 to 1. Mora fees follow game data. Weapon refinement fees vary by weapon and rank.');
+  note('Standard Mystic Enhancement Ore orders allow up to 100 crafts. Each craft costs 4 matching inputs, 50 Mora and 5 seconds. The output is 2, 3, 4 or 5 ores at 20%, 40%, 30% and 10% respectively.');
  }]
 ];
 for(let i=0;i<=9;i++)$('world').add(new Option(i,i));

@@ -423,7 +423,6 @@ final class WeaponUpgradeRequestTest {
 
     @Test
     void refinementCannotConsumeItsTargetOrChargeWhenTheFeedDisappears() throws Exception {
-        inventory.counts.put(MORA, 60_000);
         var food = item(FOOD, 1, 0, 0);
         system.refineWeapon(player, TARGET, TARGET);
         var result = WeaponAwakenRsp.parseFrom(player.packets.getLast().getData());
@@ -431,13 +430,13 @@ final class WeaponUpgradeRequestTest {
         assertSame(weapon, inventory.items.get(TARGET));
         inventory.refuseRemoval = true;
         system.refineWeapon(player, TARGET, FOOD);
-        assertEquals(60_000, player.getMora());
+        assertEquals(10000, player.getMora());
         assertEquals(0, weapon.getRefinement());
         assertSame(food, inventory.items.get(FOOD));
 
         inventory.refuseRemoval = false;
         system.refineWeapon(player, TARGET, FOOD);
-        assertEquals(10_000, player.getMora());
+        assertEquals(9900, player.getMora());
         assertEquals(1, weapon.getRefinement());
         assertNull(inventory.items.get(FOOD));
     }

@@ -30,8 +30,8 @@ public class ActiveForgeData {
     }
 
     public int refundPerCraft(int currentPrice) {
-        // Existing orders were paid at the pre-rebalance price.
-        return paidMoraPerCraft == null ? currentPrice / 5 : paidMoraPerCraft;
+        // Honor the recorded fee for pending orders. Legacy orders paid the native price.
+        return paidMoraPerCraft == null ? currentPrice : paidMoraPerCraft;
     }
 
     public void carryOver(ActiveForgeData previous, int finished) {
