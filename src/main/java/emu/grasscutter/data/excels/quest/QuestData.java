@@ -6,6 +6,7 @@ import emu.grasscutter.data.*;
 import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.game.quest.InazumaStory;
+import emu.grasscutter.game.quest.FontaineQuestSupport;
 import emu.grasscutter.game.quest.SumeruEncounters;
 import emu.grasscutter.game.quest.SumeruStory;
 import emu.grasscutter.game.quest.NatlanQuests;
@@ -98,6 +99,22 @@ public class QuestData extends GameResource {
             }
         }
 
+        FontaineQuestSupport.repairGate(this);
+        if (finishCond.isEmpty() && FontaineQuestSupport.missingTalk(mainId, subId)) {
+            var talk = new QuestContentCondition();
+            talk.setType(QuestContent.QUEST_CONTENT_COMPLETE_TALK);
+            talk.setParam(new int[] {subId, 0});
+            finishCond = List.of(talk);
+        }
+        // Require every investigation branch and all three dogs. The already completed
+        // introduction (400621) must not count as the final clue.
+        if (((subId == 400626 || subId == 7400004) && finishCond.size() == 3
+                        && finishCond.stream().allMatch(c ->
+                                c.getType() == QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL))
+                || (subId == 400602 && finishCond.size() == 2
+                        && finishCond.getFirst().getType() == QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS)) {
+            finishCondComb = LogicType.LOGIC_AND;
+        }
         if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
         SumeruStory.repairGate(this);
         NatlanQuests.repairGate(this);
@@ -120,6 +137,14 @@ public class QuestData extends GameResource {
             this.finishExec = InazumaStory.finish(subId, finishExec);
             this.beginExec = SumeruEncounters.begin(this);
             this.finishExec = SumeruEncounters.finish(this);
+        }
+        if (mainId == 4005 && subId == 400503 && beginExec.isEmpty()
+                && finishExec.stream().anyMatch(e -> e.getType() == QuestExec.QUEST_EXEC_REMOVE_TRIAL_AVATAR
+                        && Arrays.equals(e.getParam(), new String[] {"68"}))) {
+            var trial = new QuestExecParam();
+            trial.setType(QuestExec.QUEST_EXEC_GRANT_TRIAL_AVATAR);
+            trial.setParam(new String[] {"68"});
+            beginExec = List.of(trial);
         }
         // Both 7.2 exports omit the transition from Wangshu's prop to the live Ruin Hunter.
         // Use the normal quest action so start, rewind and deferred scene loads share one path.
