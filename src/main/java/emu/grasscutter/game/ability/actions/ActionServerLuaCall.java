@@ -28,6 +28,8 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
         var scriptManager = scene.getScriptManager();
 
         var functionName = action.funcName;
+        if (scene.getId() == 3 && ability != null && functionName != null
+                && scene.getFontaine().callback(ability.getOwner(), target, functionName)) return true;
         if (scene.getId() == 3 && ("SquareBeHit".equals(functionName) || "Stone_Behit".equals(functionName))
                 && target instanceof emu.grasscutter.game.entity.EntityGadget gadget
                 && scene.getInazuma().strike(gadget)) return true;

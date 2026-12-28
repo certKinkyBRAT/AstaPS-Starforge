@@ -2465,6 +2465,10 @@ public class ScriptLib {
             return 2;
         }
 
+        if (scene.getId() == 3 && group != null && group.id == 133401005 && entityConfigId == 5001
+                && pointArrayId == 340100001 && var3 != null && var3.length == 1)
+            return TrialRoute.lift(entityGadget, var3[0]);
+
         if (group != null && "Seelie".equals(group.inazuma) && entityGadget.getGadgetId() == 70350292)
             return TrialRoute.move(entityGadget, pointArrayId, var3);
 

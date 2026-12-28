@@ -63,6 +63,39 @@ final class DiveStaminaInitializationTest {
         assertFalse(player.setProperty(PROP_DIVE_CUR_STAMINA, -1, false));
     }
 
+    @Test
+    void divingUsesItsOwnPoolAndNeverBorrowsLandStamina() {
+        var player = new RecordingPlayer();
+        var manager = player.getStaminaManager();
+        boolean usage = GAME_OPTIONS.staminaUsage;
+        var dash = emu.grasscutter.net.proto.MotionStateOuterClass.MotionState.MotionState_MOTION_DIVE_DASH;
+        var idle = emu.grasscutter.net.proto.MotionStateOuterClass.MotionState.MotionState_MOTION_DIVE_IDLE;
+        try {
+            GAME_OPTIONS.staminaUsage = true;
+            manager.onPlayerLogin();
+            int land = player.getProperty(PROP_CUR_PERSIST_STAMINA);
+            manager.diveStep(dash, true);
+            for (int i = 0; i < 5; i++) manager.diveStep(dash, false);
+            assertEquals(11000, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            for (int i = 0; i < 120; i++) manager.diveStep(dash, false);
+            assertEquals(0, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            for (int i = 0; i < 5; i++) manager.diveStep(idle, false);
+            assertEquals(0, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            manager.diveStep(idle, false);
+            assertEquals(400, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            manager.recoverDiveStamina(false, false);
+            assertEquals(7900, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            manager.recoverDiveStamina(true, false);
+            assertEquals(12000, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            GAME_OPTIONS.staminaUsage = false;
+            manager.diveStep(dash, true);
+            assertEquals(12000, player.getProperty(PROP_DIVE_CUR_STAMINA));
+            assertEquals(land, player.getProperty(PROP_CUR_PERSIST_STAMINA));
+        } finally {
+            GAME_OPTIONS.staminaUsage = usage;
+        }
+    }
+
     private static final class RecordingPlayer extends Player {
         @Override
         public String getNickname() {

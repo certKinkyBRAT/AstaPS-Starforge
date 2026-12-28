@@ -142,6 +142,16 @@ public final class SceneGroup {
                 emu.grasscutter.scripts.TrialScripts.install(id, this.bindings);
                 if (sceneId == 3) emu.grasscutter.scripts.InazumaScripts.install(this);
             }
+            if (sceneId == 3 && id == 133401005 && bindings.containsKey("suite_disk")
+                    && !bindings.containsKey("suites")) {
+                // The lift's four worktops are spawned in pairs by GROUP_LOAD and PLATFORM_ARRIVAL.
+                ScriptLoader.evalSource("FontaineLift", """
+                        local disk = suite_disk[1]
+                        local ids = {}
+                        for _, g in ipairs(disk.gadgets) do table.insert(ids, g.config_id) end
+                        suites = {{gadgets=ids, monsters={}, triggers=disk.triggers, regions={}, npcs={}}}
+                        """, bindings);
+            }
             if (sceneId == 20128 && id == 220128004 && !bindings.containsKey("LF_Clear")) {
                 // The four post-combat actions call this before restoring controls and beams.
                 ScriptLoader.evalSource("RuneRoomClear", """
@@ -453,6 +463,7 @@ public final class SceneGroup {
             }
             this.timeTrial = sceneId > 0 && sceneId < 10
                     && emu.grasscutter.game.world.TimeTrial.isTrial(this);
+            emu.grasscutter.game.world.FontaineExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
         } catch (ScriptException e) {
             Grasscutter.getLogger()

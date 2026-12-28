@@ -1779,6 +1779,13 @@ public class SceneScriptManager {
         Position position =
                 emu.grasscutter.game.world.WorldBossSpawnHelper.resolveOceanidGadgetPosition(
                         groupId, g.config_id, g.gadget_id, g.pos);
+        if (scene.getId() == 3 && groupId == 133401005 && g.config_id == 5001) {
+            var instance = getGroupInstanceById(groupId);
+            if (instance != null && instance.getCachedVariables().getOrDefault("isDefault", 0) == 1) {
+                var top = emu.grasscutter.game.entity.gadget.platform.TrialRoute.liftStop(g, 1);
+                if (top != null) position = top;
+            }
+        }
         // The Oasis pickup is a gather point whose child is classified as a Chest.
         // Use one interaction and config ID so the locked point cannot give a second payout.
         boolean oasisPickup = SumeruScripts.oasis(groupId) && g.point_type == 9327;
@@ -1800,6 +1807,8 @@ public class SceneScriptManager {
         entity.setConfigId(g.config_id);
         entity.setGroupId(groupId);
         entity.getRotation().set(g.rot);
+        if (scene.getId() == 3 && FontaineExploration.puzzleGroup(groupId))
+            state = FontaineExploration.spawnState(getGroupInstanceById(groupId), g, state);
         if (g.group != null && g.group.campChests.contains(g.config_id)) {
             var instance = getGroupInstanceById(groupId);
             state = instance != null && instance.isCampChestsUnlocked()
@@ -1818,6 +1827,7 @@ public class SceneScriptManager {
         if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && scene.getId() == 20128)
             emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();
+        if (scene.getId() == 3 && g.group != null) FontaineExploration.worktop(entity);
         if (g.group != null && g.group.inazuma != null) scene.getInazuma().prepare(entity);
         // These domain puzzles declare their first options on the gadget, before any Lua event.
         if ((scene.getId() == 20128 || scene.getId() == 20129

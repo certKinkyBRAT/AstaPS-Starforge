@@ -90,6 +90,9 @@ public final class RegionalCampChests {
             if (chests.contains(gadget.config_id)) continue;
             var data = GameData.getGadgetDataMap().get(gadget.gadget_id);
             String name = data == null ? null : data.getJsonName();
+            // These single-suite Fontaine camps also contain pots, an amplifier or an
+            // underwater search point. Keep the authored roster and wait for every guard.
+            if (FontaineExploration.combatCamp(group.id)) continue;
             if (name == null || !(name.startsWith("SceneObj_Gather_") || name.equals("SearchPoint")
                     || name.startsWith("SceneObj_Environment_WoodenMaterial_")
                     || CAMP_PROPS.contains(name))) return;
@@ -123,7 +126,8 @@ public final class RegionalCampChests {
         }
         if (guards.isEmpty()) return;
         var leader = group.monsters.get(Collections.min(guards));
-        guards.addAll(reinforce(group, suite, leader, leader.monster_id, guards.size()));
+        if (!FontaineExploration.combatCamp(group.id))
+            guards.addAll(reinforce(group, suite, leader, leader.monster_id, guards.size()));
         group.campChestGuards = Set.copyOf(guards);
         group.campChests = Set.copyOf(chests);
     }
