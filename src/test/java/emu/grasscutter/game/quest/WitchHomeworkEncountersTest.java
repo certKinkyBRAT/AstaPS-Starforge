@@ -37,6 +37,56 @@ import org.junit.jupiter.api.extension.ExtendWith;
 @ExtendWith(ServerResourceFixture.class)
 class WitchHomeworkEncountersTest {
     @Test
+    void natlanRequiresTheActiveStepAndEveryEnemyOrARealInteraction() throws Exception {
+        var gadgets = GameData.getGadgetDataMap();
+        var previous = gadgets.put(70360003, JsonUtils.decode("{id:70360003,type:Worktop}", GadgetData.class));
+        try {
+            for (var objective : NatlanEncounters.STEPS) {
+                try (var f = new Fixture(WitchHomeworkEncounters.OBJECTIVES.indexOf(objective))) {
+                    f.quest.setState(QUEST_STATE_UNSTARTED);
+                    f.encounters.tick();
+                    assertTrue(f.scene.getEntities().isEmpty());
+                    f.quest.setState(QUEST_STATE_UNFINISHED);
+                    f.player.getPosition().addX(objective.radius() + 2);
+                    f.encounters.tick();
+                    assertTrue(f.scene.getEntities().isEmpty());
+                    f.player.getPosition().set(objective.position());
+                    f.encounters.tick();
+                    f.encounters.tick();
+                    var entities = new ArrayList<>(f.scene.getEntities().values());
+                    var round = objective.rounds().getFirst();
+                    if (NatlanEncounters.INTERACTIONS.contains(objective.questId())) {
+                        assertEquals(1, entities.size());
+                        var clue = assertInstanceOf(EntityGadget.class, entities.getFirst());
+                        assertTrue(f.completed.isEmpty());
+                        f.scene.selectWorktopOptionWith(SelectWorktopOptionReq.newBuilder()
+                                .setGadgetEntityId(clue.getId()).setOptionId(1000).build());
+                    } else {
+                        assertEquals(round.enemies().stream().sorted().toList(),
+                                entities.stream().map(e -> ((EntityMonster) e).getEntityTypeId()).sorted().toList());
+                        for (var target : entities) {
+                            assertTrue(f.completed.isEmpty());
+                            var monster = assertInstanceOf(EntityMonster.class, target);
+                            assertTrue(monster.isQuestEncounter());
+                            f.scene.getEntities().remove(target.getId());
+                            monster.onDeath(0);
+                            monster.onDeath(0);
+                            awaitQuestEvents();
+                        }
+                    }
+                    awaitQuestEvents();
+                    f.encounters.tick();
+                    assertEquals(List.of(round.signal()), f.completed);
+                    assertEquals(1, f.player.getPlayerProgress().getCurrentProgress(round.signal()));
+                    assertTrue(f.scene.getEntities().isEmpty());
+                }
+            }
+        } finally {
+            Fixture.restore(gadgets, 70360003, previous);
+        }
+    }
+
+    @Test
     void kleeFightsRequireEverySpawnedEnemyAndBothWhisperingWoodsRounds() throws Exception {
         for (int encounter = 0; encounter < 2; encounter++) {
             try (var fixture = new Fixture(encounter)) {

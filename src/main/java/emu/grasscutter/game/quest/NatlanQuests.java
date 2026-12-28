@@ -2,13 +2,13 @@ package emu.grasscutter.game.quest;
 
 import static emu.grasscutter.game.quest.enums.QuestState.*;
 
-import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.excels.quest.QuestData;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.quest.enums.*;
 import emu.grasscutter.game.world.Position;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 /** Missing 7.3 links only. A real prerequisite in a newer resource pack always wins. */
 public final class NatlanQuests {
@@ -92,7 +92,7 @@ public final class NatlanQuests {
             QuestManager.eventExecutor.execute(() -> manager.startMainQuestIfUnlinked(75000));
     }
 
-    // Each mapped pair is consecutive in QuestExcel, BinOutput and the quest share config.
+    // Each mapped pair is consecutive in the exported quest order.
     // Do not infer dependencies for discarded tails or parallel chapter controllers.
     static int predecessor(int id) {
         return switch (id) {
@@ -114,6 +114,20 @@ public final class NatlanQuests {
         };
     }
 
+    // A controller cannot wait for one of its own descendants while holding the only
+    // entrance to that chain. Open the first child when the controller STARTS.
+    static final Map<Integer, Integer> CONTROLLERS = Map.ofEntries(
+            Map.entry(500607, 500620), Map.entry(500614, 500610), Map.entry(501602, 501618),
+            Map.entry(1500003, 1500002), Map.entry(1500415, 1500402),
+            Map.entry(1500603, 1500604), Map.entry(1500615, 1500603),
+            Map.entry(1501018, 1501016), Map.entry(1501024, 1501018),
+            Map.entry(1501914, 1501916), Map.entry(1502412, 1502415),
+            Map.entry(7500001, 7500012), Map.entry(7501005, 7501004),
+            Map.entry(7501412, 7501415), Map.entry(7502506, 7502504),
+            Map.entry(7510420, 7510422), Map.entry(7517802, 7517812),
+            Map.entry(7521221, 7521204), Map.entry(7521223, 7521207),
+            Map.entry(7524706, 7524702));
+
     public static void repairGate(QuestData row) {
         int id = row.getSubId();
         if (row.getMainId() != id / 100 || row.getAcceptCond().size() != 1) return;
@@ -122,9 +136,69 @@ public final class NatlanQuests {
         int before = predecessor(id);
         if (before != 0 && Arrays.equals(gate.getParam(), new int[] {0, 3})) {
             gate.setParam(new int[] {before, 3});
-        } else if (id == 7500001 && Arrays.equals(gate.getParam(), new int[] {7500012, 3})) {
-            // The hidden controller itself waits for plot 7500001 to finish.
-            gate.setParam(new int[] {7500012, QUEST_STATE_UNFINISHED.getValue()});
+        } else if (CONTROLLERS.containsKey(id)
+                && Arrays.equals(gate.getParam(), new int[] {CONTROLLERS.get(id), 3})) {
+            gate.setParam(new int[] {CONTROLLERS.get(id), QUEST_STATE_UNFINISHED.getValue()});
         }
+    }
+
+    // Consecutive steps sharing a single conversation. Restrict replay to this parent
+    // and the exact saved talk, including when the session ended between the steps.
+    private static final Map<Integer, Integer> SHARED_TALKS = Map.ofEntries(
+            Map.entry(500007, 500019), Map.entry(500110, 500112), Map.entry(502324, 502323),
+            Map.entry(503208, 503205), Map.entry(1500011, 1500005), Map.entry(1503310, 1503309),
+            Map.entry(7500138, 7500135), Map.entry(7500142, 7500141),
+            Map.entry(7501010, 7501011), Map.entry(7521002, 7521001));
+
+    static int sharedTalk(GameQuest step) {
+        var previous = SHARED_TALKS.get(step.getSubQuestId());
+        if (previous == null || step.getState() != QUEST_STATE_UNFINISHED) return 0;
+        var parent = step.getMainQuest();
+        var before = parent.getChildQuestById(previous);
+        if (parent.isFinished() || before == null || before.getState() != QUEST_STATE_FINISHED
+                || parent.getTalks() == null) return 0;
+        int talk = onlyTalk(step.getQuestData());
+        return talk > 0 && talk == onlyTalk(before.getQuestData()) && parent.getTalks().containsKey(talk)
+                ? talk : 0;
+    }
+
+    private static int onlyTalk(QuestData data) {
+        if (data == null || data.getFinishCond().size() != 1) return 0;
+        var condition = data.getFinishCond().getFirst();
+        return condition.getType() == QuestContent.QUEST_CONTENT_COMPLETE_TALK
+                && condition.getParam() != null && condition.getParam().length > 0
+                ? condition.getParam()[0] : 0;
+    }
+
+    static void resume(QuestManager manager) {
+        if (!QuestManager.isQuestingActive()) return;
+        for (var parent : manager.getActiveMainQuests()) {
+            for (var step : List.copyOf(parent.getChildQuests().values())) {
+                int id = step.getSubQuestId();
+                int previous = predecessor(id);
+                boolean controller = CONTROLLERS.containsKey(id);
+                if (controller) previous = CONTROLLERS.get(id);
+                if (previous == 0 || step.getState() != QUEST_STATE_UNSTARTED
+                        || step.getQuestData() == null) continue;
+                var gates = step.getQuestData().getAcceptCond();
+                var before = parent.getChildQuestById(previous);
+                var required = controller ? QUEST_STATE_UNFINISHED : QUEST_STATE_FINISHED;
+                if (before != null && before.getState() == required && gates.size() == 1
+                        && gates.getFirst().getType() == QuestCond.QUEST_COND_STATE_EQUAL
+                        && Arrays.equals(gates.getFirst().getParam(), new int[] {previous, required.getValue()}))
+                    manager.addQuest(step.getQuestData());
+            }
+        }
+        offer(manager);
+    }
+
+    static boolean waitingForWorldTrigger(GameMainQuest parent) {
+        int id = parent.getParentQuestId();
+        if (id < 75000 || id >= 76000) return false;
+        var opening = QuestManager.openingStep(id);
+        if (opening == null || !opening.isHidden()) return false;
+        var first = parent.getChildQuestById(opening.getSubId());
+        return first != null && first.getState() == QUEST_STATE_UNFINISHED
+                && parent.getActiveQuests().size() == 1;
     }
 }

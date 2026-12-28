@@ -36,6 +36,7 @@ public final class QuestManager extends BasePlayerManager {
     private long lastGameTimeWindowHour = Long.MIN_VALUE;
     private transient long nextRangeCheckTime;
     private final WitchHomeworkEncounters homeworkEncounters;
+    private final NatlanWar war = new NatlanWar();
     private int lastReadySceneId;
 
     // One thread, not four: quest events mutate shared quest state and racing them corrupted it.
@@ -519,7 +520,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(() -> SumeruStory.resume(this));
             eventExecutor.submit(this::offerReputationGuides);
-            eventExecutor.submit(() -> NatlanQuests.offer(this));
+            eventExecutor.submit(() -> NatlanQuests.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -540,6 +541,7 @@ public final class QuestManager extends BasePlayerManager {
             this.homeworkEncounters.tick();
             if (isQuestingActive()) SumeruStory.checkLocation(this);
             NatlanQuests.checkEntrance(player);
+            war.tick(player);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }
@@ -560,6 +562,7 @@ public final class QuestManager extends BasePlayerManager {
         int previous = lastReadySceneId;
         lastReadySceneId = sceneId;
         if (previous == 0) {
+            SaurianName.sync(player);
             if (sceneId == 3) LiyueTurningPoint.resumeGuideTransfer(player);
             int windriseTalk = WindriseTalkRecovery.completedTalk(getMainQuestById(311));
             if (windriseTalk > 0)
@@ -1063,6 +1066,11 @@ public final class QuestManager extends BasePlayerManager {
             SumeruStory.recheck(quest);
             int talk = InazumaStory.reportedTalk(quest);
             if (talk > 0) queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, talk);
+            int shared = NatlanQuests.sharedTalk(quest);
+            if (shared > 0) eventExecutor.execute(() -> {
+                if (NatlanQuests.sharedTalk(quest) == shared)
+                    quest.getMainQuest().tryFinishSubQuests(QuestContent.QUEST_CONTENT_COMPLETE_TALK, "", shared);
+            });
         }
         // Keep replay checks on the quest event queue, after any queued begin actions.
         if (quest.getSubQuestId() == 102407)
@@ -1105,6 +1113,9 @@ public final class QuestManager extends BasePlayerManager {
                     triggerEvent(type, "", params[0], params[1]);
             }
             case QUEST_CONTENT_PLAYER_LEVEL_UP -> triggerEvent(type, "", player.getLevel());
+            case QUEST_CONTENT_MISC_RENAME_COMPLETE -> {
+                if (player.getSaurianName() != null) triggerEvent(type, "", SaurianName.ID);
+            }
         }
     }
 

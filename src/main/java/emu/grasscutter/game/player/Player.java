@@ -85,6 +85,7 @@ public class Player implements PlayerHook, FieldFetch {
 
     @Getter private String nickname;
     @Getter @Setter private String wandererName;
+    @Getter @Setter private String saurianName;
     @Getter private String signature;
     @Getter private int headImage;
 
