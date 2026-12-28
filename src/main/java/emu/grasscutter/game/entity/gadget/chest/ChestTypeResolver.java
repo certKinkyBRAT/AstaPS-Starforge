@@ -52,8 +52,12 @@ public final class ChestTypeResolver {
 
     public static boolean isNativeInteract(EntityGadget gadget) {
         var data = gadget.getGadgetData();
-        String name = data == null ? null : data.getJsonName();
+        return isNativeInteractName(data == null ? null : data.getJsonName());
+    }
+
+    static boolean isNativeInteractName(String name) {
         return "SearchPoint".equals(name)
+                || "SearchPoint_OnWater".equals(name)
                 || (name != null && name.startsWith("SceneObj_Area_Common_Property_Ani_Prop_BGM_"));
     }
 

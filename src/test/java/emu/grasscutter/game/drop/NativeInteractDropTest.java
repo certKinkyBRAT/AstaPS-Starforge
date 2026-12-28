@@ -68,6 +68,14 @@ class NativeInteractDropTest {
             assertTrue(gathered.fallToGround());
             assertFalse(gathered.items().isEmpty());
             assertTrue(gathered.items().stream().allMatch(i -> i.getCount() > 0));
+            // The three floating pickups in 133213461 use the Inazuma water table.
+            search.drop_tag = "水上搜刮点稻妻";
+            search.level = 26;
+            var floating = drops.rollNativeInteractDrop(search);
+            assertTrue(floating.fallToGround());
+            assertFalse(floating.items().isEmpty());
+            assertTrue(floating.items().stream().allMatch(item ->
+                    item.getItemId() == 202 && item.getCount() > 0 && item.getCount() % 500 == 0));
             assertThrows(
                     IllegalStateException.class,
                     () -> drops.rollNativeInteractDrop(new SceneGadget()));
