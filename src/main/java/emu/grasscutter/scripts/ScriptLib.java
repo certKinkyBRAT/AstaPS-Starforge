@@ -10,6 +10,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.dungeons.TrouncePhaseTags;
+import emu.grasscutter.game.dungeons.challenge.CourseChallenge;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
@@ -92,6 +93,10 @@ public class ScriptLib {
 
     public void setCurrentCallParams(ScriptArgs callArgs) {
         this.callParams.set(callArgs);
+    }
+
+    public boolean isExecuting(SceneGroup group) {
+        return currentGroup.getIfExists() == group;
     }
 
     public Optional<SceneGroup> getCurrentGroup() {
@@ -320,7 +325,7 @@ public class ScriptLib {
                         scene,
                         getCurrentGroup().get());
 
-        if (challenge == null) {
+        if (challenge == null || challenge.getGroup() == null) {
             return 1;
         }
 
@@ -452,14 +457,93 @@ public class ScriptLib {
         return 0;
     }
 
-    public int AssignPlayerShowTemplateReminder(int var1, LuaTable var2) {
-        logger.warn("[LUA] Call unimplemented AssignPlayerShowTemplateReminder {} {}", var1, var2);
+    // The three satellite trials inherit the state of the nearby Withering core.
+    public int GetDeathZoneStatus(int zone) {
+        var group = currentGroup.getIfExists();
+        if (group == null || zone != 0) return -1;
+        var manager = getSceneScriptManager();
+        int owner = switch (group.id) {
+            case 133310184 -> 133310150;
+            case 133315210, 133315312 -> 133315044;
+            default -> group.id;
+        };
+        var core = manager.getCachedGroupInstances().get(owner);
+        if (core == null) core = manager.getGroupInstanceById(owner);
+        if (core != null) {
+            if (owner != group.id && core.getActiveSuiteId() == 3) return 0;
+            var state = core.getCachedVariables();
+            if (state != null && state.containsKey("PlayPhase"))
+                return state.get("PlayPhase") == 3 ? 0 : 1;
+        }
+        var vars = manager.getVariables(group.id);
+        if (owner == group.id && !vars.containsKey("PlayPhase") && !vars.containsKey("SGV_DeathZoneState"))
+            return -1;
+        return vars.getOrDefault("SGV_DeathZoneState", 0);
+    }
 
+    public int SetGroupLogicStateValue(String key, int value) {
+        var group = currentGroup.getIfExists();
+        if (group == null || key == null || key.isBlank()) return -1;
+        var vars = getSceneScriptManager().getVariables(group.id);
+        if (!vars.containsKey(key)) return -1;
+        if (vars.get(key) == value) return 0;
+        return SetGroupVariableValue(key, value);
+    }
+
+    private Player regionalPlayer(int uid) {
+        var scene = getSceneScriptManager().getScene();
+        var event = callParams.getIfExists();
+        if (uid == 0 && event != null && event.target_eid != 0
+                && scene.getEntityById(event.target_eid) instanceof EntityAvatar avatar)
+            return avatar.getPlayer();
+        if (uid == 0 || uid == scene.getHost().getUid()) return scene.getHost();
+        return scene.getPlayers().stream().filter(p -> p.getUid() == uid).findFirst().orElse(null);
+    }
+
+    public int AddRegionalPlayVarValue(int uid, int type, int amount) {
+        var manager = getSceneScriptManager();
+        if (manager.getScene().getId() != 7 || type != 2501) return -1;
+        var player = regionalPlayer(uid);
+        if (player == null) return -1;
+        String key = "MichiaeMatsuriCrystalEnergy_" + player.getUid();
+        // The two entry regions refill the same scene-local energy pool.
+        int energy = Math.clamp((long) manager.getGroupTempValue(177007001, key) + amount, 0, 100);
+        if (!manager.setGroupTempValue(177007001, key, energy)) return -1;
+        var packet = new emu.grasscutter.net.packet.BasePacket(
+                emu.grasscutter.net.packet.PacketOpcodes.RegionalPlayInfoNotify);
+        packet.setData(emu.grasscutter.net.proto.RegionalPlayInfoNotifyOuterClass.RegionalPlayInfoNotify
+                .newBuilder().setPlayName("MichiaeMatsuri").setIsEnabled(true).setIsInRegion(true)
+                .addVarList(emu.grasscutter.net.proto.RegionalPlayVarOuterClass.RegionalPlayVar
+                        .newBuilder().setType(type).setValue(energy).setMaxValue(100).setBaseValue(100)));
+        player.sendPacket(packet);
+        return 0;
+    }
+
+    public int AssignPlayerShowTemplateReminder(int id, LuaTable options) {
+        var data = emu.grasscutter.net.proto.ShowTemplateReminderNotifyOuterClass.ShowTemplateReminderNotify
+                .newBuilder().setTemplateReminderId(id);
+        var values = options.get("param_vec");
+        var uids = options.get("param_uid_vec");
+        var targets = options.get("uid_vec");
+        if (values.istable()) for (int i = 1; i <= values.length(); i++) data.addParamList(values.get(i).toint());
+        if (uids.istable()) for (int i = 1; i <= uids.length(); i++) data.addParamUidList(uids.get(i).toint());
+        var packet = new emu.grasscutter.net.packet.BasePacket(
+                emu.grasscutter.net.packet.PacketOpcodes.ShowTemplateReminderNotify);
+        packet.setData(data);
+        if (targets.istable() && targets.length() > 0) {
+            for (int i = 1; i <= targets.length(); i++) {
+                var player = regionalPlayer(targets.get(i).toint());
+                if (player != null) player.sendPacket(packet);
+            }
+        } else getSceneScriptManager().getScene().broadcastPacket(packet);
         return 0;
     }
 
     public int AttachChildChallenge(
             int var1, int var2, int var3, int[] var4, LuaTable var5, LuaTable var6) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists() && course.getChallengeIndex() == var1)
+            return course.attach(var2, var3, var4);
         if (var1 == TurningPointDefense.INDEX
                 && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense)
             return defense.attach(var2, var3, var4);
@@ -504,6 +588,10 @@ public class ScriptLib {
         scripts.startMonsterTideInGroup(
                 Integer.toString(sourceId), group, ordersConfigId, tideCount, sceneLimit, maximum);
         return 0;
+    }
+
+    public int KillMonsterTide(int groupId, int sourceId) {
+        return EndMonsterTide(groupId, sourceId, 0);
     }
 
     public int EndMonsterTide(int groupId, int sourceId, int endType) {
@@ -752,7 +840,20 @@ public class ScriptLib {
         return 0;
     }
 
+    public int SetChallengeEventMark(int index, int kind) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists()) return course.mark(index, kind);
+        return 1;
+    }
+
     public int CreateFatherChallenge(int var1, int var2, int var3, LuaTable var4) {
+        var owner = currentGroup.getIfExists();
+        if (owner != null && CourseChallenge.supports(owner.id, var2)) {
+            var world = getSceneScriptManager().getScene();
+            if (var3 <= 0 || emu.grasscutter.game.world.TimeTrial.busy(world)) return 1;
+            world.setChallenge(new CourseChallenge(world, owner, var2, var1, var3));
+            return 0;
+        }
         if (var1 == TurningPointDefense.INDEX && var2 == var1) {
             var scene = getSceneScriptManager().getScene();
             var group = currentGroup.getIfExists();
@@ -1170,6 +1271,16 @@ public class ScriptLib {
         return 0;
     }
 
+    public int ChangeGroupTempValue(String name, int delta, LuaTable options) {
+        var manager = getSceneScriptManager();
+        int groupId = tempValueGroup(options);
+        if (manager == null || groupId <= 0 || name == null || name.isEmpty()) return 1;
+        synchronized (manager) {
+            return manager.setGroupTempValue(groupId, name, manager.getGroupTempValue(groupId, name) + delta)
+                    ? 0 : 1;
+        }
+    }
+
     public int GetGroupTempValue(String name, LuaTable options) {
         var manager = sceneScriptManager.getIfExists();
         int groupId = tempValueGroup(options);
@@ -1307,6 +1418,56 @@ public class ScriptLib {
         return posToLua(entity != null ? entity.getRotation() : null);
     }
 
+    public boolean IsGalleryStart(int id) {
+        var group = currentGroup.getIfExists();
+        return id > 0 && group != null
+                && getSceneScriptManager().getGroupTempValue(group.id, "active_gallery") == id;
+    }
+
+    public LuaTable GetGroupAliveMonsterList(int groupId) {
+        var result = new LuaTable();
+        int i = 1;
+        for (var entity : getSceneScriptManager().getScene().getEntities().values()) {
+            if (entity instanceof EntityMonster monster && monster.getGroupId() == groupId && monster.isAlive())
+                result.set(i++, LuaValue.valueOf(monster.getConfigId()));
+        }
+        return result;
+    }
+
+    public LuaTable GetPlatformPointArray(int configId) {
+        var result = new LuaTable();
+        var group = currentGroup.getIfExists();
+        if (group == null) return result;
+        var entity = getSceneScriptManager().getScene().getEntityByConfigId(configId, group.id);
+        if (entity instanceof EntityGadget g && g.getRouteConfig() instanceof PointArrayRoute route) {
+            result.set(1, LuaValue.valueOf(route.getPointArrayId()));
+            result.set(2, LuaValue.valueOf(route.getCurrentPoint()));
+        }
+        return result;
+    }
+
+    public float GetGadgetHpPercent(int groupId, int configId) {
+        var entity = getSceneScriptManager().getScene().getEntityByConfigId(configId, groupId);
+        if (!(entity instanceof EntityGadget g)) return 0;
+        float max = g.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        if (!(max > 0) || !Float.isFinite(max)) return 100;
+        return Math.clamp(100f * g.getFightProperty(FightProperty.FIGHT_PROP_CUR_HP) / max, 0f, 100f);
+    }
+
+    public int SetGadgetHp(int groupId, int configId, float percent) {
+        // The island party repair callback supplies a percentage, not absolute health.
+        var group = currentGroup.getIfExists();
+        if (group == null || group.id != groupId || (groupId != 199001001 && groupId != 199003126)
+                || !(percent > 0) || !Float.isFinite(percent)) return 1;
+        var scene = getSceneScriptManager().getScene();
+        if (!(scene.getEntityByConfigId(configId, groupId) instanceof EntityGadget g)) return 1;
+        float max = g.getFightProperty(FightProperty.FIGHT_PROP_MAX_HP);
+        if (!(max > 0) || !Float.isFinite(max)) return 1;
+        g.setFightProperty(FightProperty.FIGHT_PROP_CUR_HP, max * (Math.min(percent, 100f) / 100f));
+        scene.broadcastPacket(new PacketEntityFightPropUpdateNotify(g, FightProperty.FIGHT_PROP_CUR_HP));
+        return 0;
+    }
+
     public LuaTable GetSceneUidList() {
         logger.debug("[LUA] Call GetSceneUidList");
         var result = new LuaTable();
@@ -1325,12 +1486,55 @@ public class ScriptLib {
         return new Date().getTime();
     }
 
+    public int GetSceneOwnerUid() {
+        return getSceneScriptManager().getScene().getHost().getUid();
+    }
+
+    public boolean IsChallengeStartedByChallengeId(int id) {
+        var challenge = getSceneScriptManager().getScene().getChallenge();
+        return challenge != null && challenge.inProgress() && challenge.getChallengeId() == id
+                && challenge.getGroup() == currentGroup.getIfExists();
+    }
+
+    public int RemoveExtraFlowSuite(int groupId, int suite, int policy) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return RemoveExtraGroupSuite(groupId, suite);
+    }
+
+    public int KillExtraFlowSuite(int groupId, int suite, int policy) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return KillExtraGroupSuite(groupId, suite);
+    }
+
+    public int SetFlowSuite(int groupId, int suite) {
+        if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
+        return GoToFlowSuite(groupId, suite);
+    }
+
     public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId))
+            return AddExtraGroupSuite(groupId, suite);
         if (suite != 2 || policy != 1) return -1;
         return advanceDreams(groupId, suite);
     }
 
     public int GoToFlowSuite(int groupId, int suite) {
+        if (groupId == 133210208) {
+            if (suite != 2 && suite != 3 && suite != 5) return -1;
+            if (suite == 5) RemoveExtraGroupSuite(groupId, 4);
+            return GoToGroupSuite(groupId, suite);
+        }
+        if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) {
+            if (suite == 1) return RemoveExtraGroupSuite(groupId, 3);
+            if (suite != 3) return -1;
+            RemoveExtraGroupSuite(groupId, 2);
+            var group = getSceneScriptManager().getGroupById(groupId);
+            for (var gadget : group.getSuiteByIndex(3).sceneGadgets) {
+                if (gadget.gadget_id == 70350083 || gadget.gadget_id == 70350084)
+                    SetGadgetStateByConfigId(gadget.config_id, ScriptGadgetState.GearStop);
+            }
+            return GoToGroupSuite(groupId, suite);
+        }
         if (suite != 3) return -1;
         return advanceDreams(groupId, suite);
     }
@@ -1428,7 +1632,9 @@ public class ScriptLib {
         var group = scriptManager.getGroupById(groupId);
         if (group != null && group.gadgets != null && group.gadgets.containsKey(configId.toint())) {
             var instance = scriptManager.getGroupInstanceById(groupId);
-            if (instance != null && instance.markScriptGadgetDestroyed(configId.toint())) {
+            if (instance != null
+                    && !emu.grasscutter.game.world.TimeTrial.temporaryOperator(group, configId.toint())
+                    && instance.markScriptGadgetDestroyed(configId.toint())) {
                 instance.save();
             }
         }
@@ -1701,6 +1907,12 @@ public class ScriptLib {
 
         var currentEvent = callParams.getIfExists();
 
+        // The tablets have already reset to Default and removed their targets in the fail
+        // handler. Refreshing the one-off tablet as well removes the only way to retry.
+        if ((groupId == 111101055 || groupId == 111101056 || groupId == 111101087) && suite == 1
+                && currentEvent != null && currentEvent.type == EventType.EVENT_CHALLENGE_FAIL)
+            return 0;
+
         // This Qingyun Peak gadget is part of suite 1. Refreshing that suite from its creation
         // event spawns the same gadget and queues another identical event.
         if (isQingyunCreationRefresh(manager.getScene().getId(), groupId, suite, currentEvent)) {
@@ -1731,6 +1943,10 @@ public class ScriptLib {
         }
 
         manager.refreshGroup(groupInstance, suite, excludePrev);
+        // Only re-enable a previously unlocked pedestal on failure. Initial load stays locked.
+        if (groupId == 177007002 && suite == 1 && currentEvent != null
+                && currentEvent.type == EventType.EVENT_CHALLENGE_FAIL)
+            SetGadgetStateByConfigId(2006, ScriptGadgetState.Default);
         return 0;
     }
 
@@ -2091,6 +2307,11 @@ public class ScriptLib {
             return 2;
         }
 
+        if (group != null && group.timeTrial
+                && (entityGadget.getGadgetId() == 70290529
+                        || (group.id == 177008022 && entityConfigId == 22056)))
+            return emu.grasscutter.game.entity.gadget.platform.TrialRoute.move(entityGadget, pointArrayId, var3);
+
         synchronized (entityGadget) {
             var routeConfig = entityGadget.getRouteConfig();
             if (!(routeConfig instanceof PointArrayRoute)) {
@@ -2238,7 +2459,8 @@ public class ScriptLib {
         if (callParams == null || group == null) {
             return 1;
         }
-        var configId = callParams.param1;
+        var configId = callParams.type == EventType.EVENT_GADGET_STATE_CHANGE
+                ? callParams.param2 : callParams.param1;
         var entity =
                 getSceneScriptManager()
                         .getScene()
@@ -2345,6 +2567,11 @@ public class ScriptLib {
     }
 
     public int StartFatherChallenge(int var1) {
+        if (getSceneScriptManager().getScene().getChallenge() instanceof CourseChallenge course
+                && course.getGroup() == currentGroup.getIfExists() && course.getChallengeIndex() == var1) {
+            course.start();
+            return course.inProgress() ? 0 : 1;
+        }
         if (var1 == TurningPointDefense.INDEX
                 && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense) {
             defense.start();

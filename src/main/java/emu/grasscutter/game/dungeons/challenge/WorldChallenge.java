@@ -28,6 +28,7 @@ public class WorldChallenge {
     private final List<ChallengeTrigger> challengeTriggers;
     private final int goal;
     private final AtomicInteger score;
+    private final java.util.Set<Integer> countedTargets = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private volatile boolean progress;
     private boolean success;
     private int startedAt;
@@ -92,8 +93,8 @@ public class WorldChallenge {
                             player.getUid());
             return;
         }
-        this.progress = true;
         this.startedAt = getScene().getSceneTimeSeconds();
+        this.progress = true;
         // The client needs the active floor and half before it binds the challenge HUD.
         var dungeonManager = scene.getDungeonManager();
         if (dungeonManager != null && dungeonManager.isTowerDungeon() && towerManager != null) {
@@ -107,7 +108,15 @@ public class WorldChallenge {
         }
     }
 
+    // Survival objectives settle on the first tick at or after their deadline.
+    protected boolean survivedDeadline() { return false; }
+
     public void done() {
+        if (group != null && group.timeTrial && timeLimit > 0 && !survivedDeadline()
+                && scene.getSceneTimeSeconds() - startedAt > timeLimit) {
+            fail();
+            return;
+        }
         if (!this.finish(true)) return;
 
         var scene = this.getScene();
@@ -270,13 +279,28 @@ public class WorldChallenge {
     }
 
     public void onGroupTriggerDeath(SceneTrigger trigger) {
+        onGroupTriggerDeath(trigger, null);
+    }
+
+    public void onGroupTriggerDeath(SceneTrigger trigger, ScriptArgs event) {
         if (!this.inProgress()) return;
 
         var triggerGroup = trigger.getCurrentGroup();
-        if (triggerGroup == null || triggerGroup.id != getGroup().id) {
+        if (group == null || triggerGroup == null || triggerGroup.id != group.id) {
             return;
         }
 
+        if (event != null && trigger.getTag() != null && !trigger.getTag().isBlank()
+                && scene.getSceneType() == emu.grasscutter.game.props.SceneType.SCENE_WORLD) {
+            if (event.type == EventType.EVENT_ANY_GADGET_DIE
+                    && !emu.grasscutter.game.world.TimeTrial.acceptsDeath(this, event.param1)) return;
+            if (group.timeTrial && (event.type == EventType.EVENT_ANY_GADGET_DIE
+                    || event.type == EventType.EVENT_ENTER_REGION)
+                    && challengeTriggers.stream().anyMatch(t ->
+                            t instanceof emu.grasscutter.game.dungeons.challenge.trigger.TriggerGroupTriggerTrigger tagged
+                                    && tagged.matches(trigger))
+                    && !countedTargets.add(event.param1)) return;
+        }
         this.challengeTriggers.forEach(t -> t.onGroupTrigger(this, trigger));
     }
 

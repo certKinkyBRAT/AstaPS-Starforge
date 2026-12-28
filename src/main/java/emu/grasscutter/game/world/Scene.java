@@ -97,7 +97,8 @@ public class Scene {
     @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
-    @Getter @Setter private WorldChallenge challenge;
+    private final TimeTrial.Sandworm sandworm = new TimeTrial.Sandworm();
+    @Getter @Setter private volatile WorldChallenge challenge;
     @Getter private List<DungeonSettleListener> dungeonSettleListeners;
     @Getter @Setter private int prevScene;
     @Getter @Setter private int prevScenePoint;
@@ -604,6 +605,7 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
+            if (TimeTrial.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == SeaGazerAbode.SCENE
                     && SeaGazerAbode.hit(chestGadget, result.getAttackerId(), result.getDamage())) return;
             if (SwordCemetery.hit(chestGadget, attackType)
@@ -978,6 +980,9 @@ public class Scene {
         if (getSceneType() == SceneType.SCENE_WORLD)
             WorldBossSpawnHelper.spawnMissingWorldBosses(this);
         if (getSceneType() == SceneType.SCENE_WORLD) localLegends.tick(this);
+        TimeTrial.tick(this);
+        if (getSceneType() == SceneType.SCENE_WORLD && getHost() != null)
+            sandworm.tick(this, getHost().getPosition());
         this.scriptManager.checkRegions();
         this.scriptManager.getSealBattleManager().onTick();
 
@@ -1476,6 +1481,11 @@ public class Scene {
                         .map(this::getPlayerActiveGroups)
                         .flatMap(Collection::stream)
                         .collect(Collectors.toSet());
+
+        // A route can cross several grid cells before the final particle or chest.
+        var running = challenge;
+        if (running != null && running.inProgress() && running.getGroup() != null
+                && running.getGroup().timeTrial) visible.add(running.getGroup().id);
 
         for (var group : this.loadedGroups) {
             if (!visible.contains(group.id) && !group.dynamic_load && !group.dontUnload)

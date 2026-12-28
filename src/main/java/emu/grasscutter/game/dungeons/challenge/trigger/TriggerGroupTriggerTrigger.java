@@ -17,9 +17,13 @@ public class TriggerGroupTriggerTrigger extends ChallengeTrigger {
                         new PacketChallengeDataNotify(challenge, 2, challenge.getScore().get()));
     }
 
+    public boolean matches(SceneTrigger trigger) {
+        return triggerTag.equals(trigger.getTag());
+    }
+
     @Override
     public void onGroupTrigger(WorldChallenge challenge, SceneTrigger trigger) {
-        if (!triggerTag.equals(trigger.getTag())) {
+        if (!matches(trigger)) {
             return;
         }
 

@@ -604,7 +604,12 @@ public class EntityAvatar extends GameEntity {
                         newPosition);
         event.call();
 
+        var trial = getScene().getChallenge();
+        boolean checkTrial = trial != null && trial.inProgress() && isAlive()
+                && getPlayer().getTeamManager().getCurrentAvatarEntity() == this;
+        var before = checkTrial ? getPosition().clone() : null;
         super.move(event.getDestination(), rotation);
+        if (checkTrial) emu.grasscutter.game.world.TimeTrial.move(trial, before, getPosition());
         this.getPlayer().refreshPhlogistonRegion();
         emu.grasscutter.game.player.SnezhnayaFrigid.refresh(this.getPlayer());
     }

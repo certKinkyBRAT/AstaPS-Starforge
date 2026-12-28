@@ -45,6 +45,8 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 return;
             }
 
+            if (emu.grasscutter.game.world.TimeTrial.isTrialStarter(gadget)
+                    && emu.grasscutter.game.world.TimeTrial.busy(scene)) return;
             if (scene.getDesertPuzzles().useSwitch(player, gadget, req.getOptionId())) {
                 retcode = Retcode.RET_SUCC;
                 return;

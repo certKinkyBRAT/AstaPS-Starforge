@@ -1235,6 +1235,12 @@ public final class AbilityManager extends BasePlayerManager {
         if (scene == null) {
             return;
         }
+        // Element abilities can be supplied by name without an instanced ability index.
+        if (scene.getChallenge() instanceof emu.grasscutter.game.dungeons.challenge.FreezeLimitChallenge trial
+                && trial.inProgress()) {
+            trial.modifier(player, invoke.getEntityId(), head.getInstancedModifierId(),
+                    head.getInstancedAbilityId(), modChange);
+        }
         var parentNameForGuard = modChange.getParentAbilityName();
         int sceneId = scene.getId();
         if ((sceneId == 20106 || sceneId == 20108 || sceneId == 20109 || sceneId == 20110)

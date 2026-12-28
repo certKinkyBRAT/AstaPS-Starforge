@@ -17,7 +17,8 @@ public class TriggerInTimeChallengeFactoryHandler implements ChallengeFactoryHan
         // ActiveChallenge with 56,201,20,2,201,4
         // open chest in time
         // ActiveChallenge with 666,202,30,7,202,1
-        return challengeType == CHALLENGE_TRIGGER_IN_TIME;
+        return challengeType == CHALLENGE_TRIGGER_IN_TIME
+                || challengeType == ChallengeType.CHALLENGE_TRIGGER_IN_TIME_FLY;
     }
 
     @Override
@@ -37,6 +38,9 @@ public class TriggerInTimeChallengeFactoryHandler implements ChallengeFactoryHan
         if (LiyueCloudDungeonSupport.isFireChallenge(scene, group, challengeIndex, challengeId))
             return LiyueCloudDungeonSupport.createFireChallenge(
                     scene, group, challengeIndex, challengeId, timeLimit, triggerTag, triggerCount);
+        // Flight routes have one tagged finish region regardless of the last UI parameter.
+        var data = emu.grasscutter.data.GameData.getDungeonChallengeConfigDataMap().get(challengeId);
+        boolean flight = data != null && data.getChallengeType() == ChallengeType.CHALLENGE_TRIGGER_IN_TIME_FLY;
         return new WorldChallenge(
                 scene,
                 group,
@@ -44,9 +48,9 @@ public class TriggerInTimeChallengeFactoryHandler implements ChallengeFactoryHan
                 challengeIndex, // Index
                 List.of(timeLimit, triggerCount),
                 timeLimit, // Limit
-                triggerCount, // Goal
+                flight ? 1 : triggerCount,
                 List.of(
-                        new InTimeTrigger(),
+                        new InTimeTrigger(1),
                         new TriggerGroupTriggerTrigger(Integer.toString(triggerTag))));
     }
 }
