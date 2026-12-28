@@ -1011,6 +1011,12 @@ public final class QuestManager extends BasePlayerManager {
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
             if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL)
                 SumeruStory.offer(this);
+            if (condType == QuestContent.QUEST_CONTENT_TIME_VAR_PASS_DAY && params.length > 0 && params[0] == 3013)
+                SumeruStory.offerDailyUnlock(this);
+            if (condType == QuestContent.QUEST_CONTENT_GAME_TIME_TICK
+                    || condType == QuestContent.QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL
+                            && params.length > 0 && params[0] == 302110)
+                SumeruStory.offerBloomingSands(this);
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 

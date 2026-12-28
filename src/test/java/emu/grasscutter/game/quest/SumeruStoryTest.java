@@ -126,6 +126,20 @@ class SumeruStoryTest {
     }
 
     @Test
+    void riddleChestsWaitForThePreviousCallback() {
+        var third = row(7350209, 7350208, "");
+        SumeruStory.repairGate(third);
+        assertArrayEquals(new int[] {7350204, 3}, third.getAcceptCond().getFirst().getParam());
+        assertArrayEquals(new String[] {"1073", "201073002,2"},
+                SumeruEncounters.begin(third).getFirst().getParam());
+        var fourth = row(7350210, 7350209, "");
+        SumeruStory.repairGate(fourth);
+        assertArrayEquals(new int[] {7350205, 3}, fourth.getAcceptCond().getFirst().getParam());
+        assertArrayEquals(new String[] {"3", "133302266,2"},
+                SumeruEncounters.begin(fourth).getFirst().getParam());
+    }
+
+    @Test
     void staticViewsRequiresTheSeedAndKeepsTheFinalConversation() {
         var seed = row(7309901, 0, "");
         seed.getFinishCond().clear();

@@ -191,7 +191,9 @@ public final class SceneGroup {
                         variables = suite_disk[2].variables
                         """, bindings);
             }
-            if (emu.grasscutter.game.world.TimeTrial.flowTrial(id)
+            // Drusus's third and fourth riddle chests also use gadget-only flow suites.
+            if ((emu.grasscutter.game.world.TimeTrial.flowTrial(id)
+                            || (sceneId == 1073 && id == 201073002) || (sceneId == 3 && id == 133302266))
                     && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
                 ScriptLoader.evalSource("TimeTrialSuites", """
                         FlowSuiteOperatePolicy = { DEFAULT = 0, COMPLETE = 1 }

@@ -46,6 +46,7 @@ public final class SumeruStory {
             new Entry(73109, 0, 3013), new Entry(73185, 0, 3013),
             new Entry(73238, 0, 309), new Entry(73267, 0, 3021),
             new Entry(73287, 0, 73055), new Entry(73348, 0, 71053, 72151),
+            new Entry(73502, 0, 3013), new Entry(73503, 0, 73502),
             new Entry(73801, 0, 3013), new Entry(73001, 0, 73024),
             new Entry(73014, 0, 73025), new Entry(73035, 0, 73032),
             new Entry(73018, 0, 73015, 73016, 73017), new Entry(73031, 0, 73033),
@@ -66,9 +67,26 @@ public final class SumeruStory {
     }
 
     static void offer(QuestManager manager) {
+        offerDailyUnlock(manager);
+        offerBloomingSands(manager);
         for (var entry : ENTRIES) {
             if (entry.eligible(manager)) manager.startMainQuestIfUnlinked(entry.parent);
         }
+    }
+
+    static void offerDailyUnlock(QuestManager manager) {
+        var act = manager.getMainQuestById(3013);
+        if (act != null && manager.finishedStory(3013) && act.getDaysSinceTimeVar(0) >= 1)
+            manager.startMainQuestIfUnlinked(73802);
+    }
+
+    // Talk 7323301 requires the commission unlock, the village handoff and daytime.
+    static void offerBloomingSands(QuestManager manager) {
+        var world = manager.getPlayer().getWorld();
+        if (world == null || !manager.finishedStory(73802)
+                || manager.getQuestGlobalVarValue(302110) != 1) return;
+        int hour = world.getGameTimeHours();
+        if (hour >= 6 && hour <= 18) manager.startMainQuestIfUnlinked(73233);
     }
 
     // Hidden state watchers run alongside their subjects. Requiring the watcher
@@ -184,7 +202,16 @@ public final class SumeruStory {
                 new Link(7331407, 7331406), new Link(7331707, 7331706),
                 new Link(7333006, 7333004), new Link(7333009, 7333002),
                 new Link(7333011, 7333010, 7333009, QUEST_STATE_FINISHED.getValue()),
-                new Link(7333207, 7333206), new Link(7369903, 7369902),
+                new Link(7333207, 7333206),
+                // The second and third riddle chests unlock the next one. Waiting
+                // for all four items before processing either callback is circular.
+                new Link(7350204, 7350210, 7350208, QUEST_STATE_FINISHED.getValue()),
+                new Link(7350209, 7350208, 7350204, QUEST_STATE_FINISHED.getValue()),
+                new Link(7350205, 7350204, 7350209, QUEST_STATE_FINISHED.getValue()),
+                new Link(7350210, 7350209, 7350205, QUEST_STATE_FINISHED.getValue()),
+                new Link(7350202, 7350205, 7350210, QUEST_STATE_FINISHED.getValue()),
+                new Link(7350301, 7350307, 7350303, QUEST_STATE_FINISHED.getValue()),
+                new Link(7369903, 7369902),
                 new Link(7370103, 7370102), new Link(7370203, 7370202))) LINKS.put(link.step, link);
     }
 
@@ -318,6 +345,8 @@ public final class SumeruStory {
             case 7328107 -> 7328109;
             case 7328116 -> 7328115;
             case 7328114 -> 7328116;
+            case 7350204 -> 7350208;
+            case 7350205 -> 7350209;
             case 7380107 -> 7380106;
             case 303202 -> 303201;
             default -> 0;

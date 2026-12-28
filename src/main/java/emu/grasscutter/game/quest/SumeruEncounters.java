@@ -144,6 +144,11 @@ public final class SumeruEncounters {
             case 7309102, 7309202, 7309302, 7309402, 7309502, 7309602, 7309702 ->
                     List.of(suite(3, 133301165 + (data.getMainId() - 73090), 1));
             case 7309903 -> List.of(suite(3, 133301277, 5));
+            case 7323304 -> List.of(suite(3, 133308063, 2));
+            case 7350207 -> List.of(suite(3, 133302264, 2));
+            case 7350208 -> List.of(suite(3, 133302265, 2));
+            case 7350209 -> List.of(suite(1073, 201073002, 2));
+            case 7350210 -> List.of(suite(3, 133302266, 2));
             case 7310402 -> List.of(suite(3, 133302073, 1));
             case 7310405 -> List.of(suite(3, 133304148, 1));
             case 302209 -> List.of(suite(20162, 220162002, 2));
