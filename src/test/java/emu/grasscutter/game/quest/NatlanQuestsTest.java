@@ -225,15 +225,17 @@ class NatlanQuestsTest {
             player.getQuestManager().getMainQuests().put(75000, parent);
             var step = new GameQuest(parent, row);
             parent.getChildQuests().put(7500007, step);
-            assertFalse(SaurianName.choose(player, 2, "Pebble"));
+            assertFalse(SaurianName.choose(player, 2, "Pebble", false));
             step.setState(QUEST_STATE_UNFINISHED);
             var handler = new ContentMiscRenameComplete();
             assertFalse(handler.execute(step, condition, "", 2));
             for (String invalid : List.of(" ", "<b>", "a\nb", "x".repeat(80)))
-                assertFalse(SaurianName.choose(player, 2, invalid));
-            assertFalse(SaurianName.choose(player, 1, "Pebble"));
-            assertTrue(SaurianName.choose(player, 2, "Pebble"));
-            assertFalse(SaurianName.choose(player, 2, "Replacement"));
+                assertFalse(SaurianName.choose(player, 2, invalid, false));
+            assertFalse(SaurianName.choose(player, 1, "Pebble", false));
+            assertTrue(SaurianName.choose(player, 2, "Pebble", true));
+            assertNull(player.getSaurianName());
+            assertTrue(SaurianName.choose(player, 2, "Pebble", false));
+            assertFalse(SaurianName.choose(player, 2, "Replacement", false));
             assertEquals("Pebble", player.getSaurianName());
             assertFalse(handler.execute(step, condition, "", 1));
             assertTrue(handler.execute(step, condition, "", 2));

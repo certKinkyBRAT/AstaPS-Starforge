@@ -14,7 +14,7 @@ public final class SaurianName {
 
     private SaurianName() {}
 
-    public static boolean choose(Player player, int id, String name) {
+    public static boolean choose(Player player, int id, String name, boolean checkOnly) {
         if (id != ID || !QuestManager.isQuestingActive() || name == null || name.isBlank()
                 || name.codePointCount(0, name.length()) > 14
                 || name.codePoints().anyMatch(c -> Character.isISOControl(c) || c == '<' || c == '>'))
@@ -23,8 +23,10 @@ public final class SaurianName {
             var step = player.getQuestManager().getQuestById(STEP);
             if (step == null || step.getState() != QuestState.QUEST_STATE_UNFINISHED
                     || step.getMainQuest().isFinished() || player.getSaurianName() != null) return false;
-            player.setSaurianName(name);
-            player.save();
+            if (!checkOnly) {
+                player.setSaurianName(name);
+                player.save();
+            }
         }
         return true;
     }

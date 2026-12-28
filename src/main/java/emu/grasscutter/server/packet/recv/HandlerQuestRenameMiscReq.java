@@ -14,13 +14,15 @@ public final class HandlerQuestRenameMiscReq extends PacketHandler {
         var request = _QuestRenameMiscReq.parseFrom(payload);
         var info = request.getMiscRenameInfo();
         var player = session.getPlayer();
-        boolean accepted = SaurianName.choose(player, info.getRenameId(), info.getName());
+        // This echoed flag corresponds to isCheck on the parallel avatar naming request.
+        boolean checkOnly = request.getCIJMBJBJAPO();
+        boolean accepted = SaurianName.choose(player, info.getRenameId(), info.getName(), checkOnly);
         var response = new BasePacket(PacketOpcodes._QuestRenameMiscRsp);
         response.setData(_QuestRenameMiscRsp.newBuilder()
                 .setRenameId(info.getRenameId()).setCIJMBJBJAPO(request.getCIJMBJBJAPO())
                 .setRetcode(accepted ? 0 : -1).setName(accepted ? info.getName() : ""));
         session.send(response);
-        if (accepted) {
+        if (accepted && !checkOnly) {
             SaurianName.sync(player);
             player.getQuestManager().queueEvent(QuestContent.QUEST_CONTENT_MISC_RENAME_COMPLETE, SaurianName.ID);
         }

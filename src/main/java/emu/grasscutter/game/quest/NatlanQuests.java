@@ -122,11 +122,43 @@ public final class NatlanQuests {
             Map.entry(1500603, 1500604), Map.entry(1500615, 1500603),
             Map.entry(1501018, 1501016), Map.entry(1501024, 1501018),
             Map.entry(1501914, 1501916), Map.entry(1502412, 1502415),
+            Map.entry(1504421, 1504420), Map.entry(1504430, 1504421),
+            Map.entry(7517908, 7517914), Map.entry(7517904, 7517911),
             Map.entry(7500001, 7500012), Map.entry(7501005, 7501004),
             Map.entry(7501412, 7501415), Map.entry(7502506, 7502504),
             Map.entry(7510420, 7510422), Map.entry(7517802, 7517812),
             Map.entry(7521221, 7521204), Map.entry(7521223, 7521207),
             Map.entry(7524706, 7524702));
+
+    // These rows have no predicate in either export. Preserve them in saved games.
+    // The three transitions have no action of their own. Both path checkpoints need
+    // an actual visit, including the one that activates the monster encounter.
+    public static List<QuestData.QuestContentCondition> restoreEmptyStep(QuestData row) {
+        int id = row.getSubId();
+        int previous = switch (id) {
+            case 503324 -> 503303; // "Temporarily discarded" before the ball launcher.
+            case 7501731 -> 7501702;
+            case 7503202 -> 7503207;
+            case 7517901 -> 7517903;
+            case 7517904 -> 7517911;
+            default -> 0;
+        };
+        if (previous == 0 || row.getMainId() != id / 100 || row.getAcceptCond().size() != 1
+                || row.getAcceptCond().getFirst().getType() != QuestCond.QUEST_COND_STATE_EQUAL
+                || !Arrays.equals(row.getAcceptCond().getFirst().getParam(), new int[] {previous, 3}))
+            return row.getFinishCond();
+        var condition = new QuestData.QuestContentCondition();
+        if (id == 7517901 || id == 7517904) {
+            condition.setType(QuestContent.QUEST_CONTENT_LUA_NOTIFY);
+            condition.setParam(new int[] {0, 0});
+            condition.setParamStr("natlan_path_" + id);
+            condition.setCount(1);
+        } else {
+            condition.setType(QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL);
+            condition.setParam(new int[] {previous, 3});
+        }
+        return List.of(condition);
+    }
 
     public static void repairGate(QuestData row) {
         int id = row.getSubId();

@@ -89,8 +89,9 @@ for (const [, id, scene, x, y, z, key, group, enemies] of definitions) {
     const c = q?.finishCond[0];
     // Stadium return 500109 has no guide. Its failure condition specifies the scene.
     const location = q?.guide?.guideScene || q?.failCond.find(f => f.type === "QUEST_CONTENT_LEAVE_SCENE")?.param[0];
-    if (location !== +scene || q.finishCond.length !== 1 ||
-        c?.type !== "QUEST_CONTENT_LUA_NOTIFY" || c.param_str !== key || Math.max(1, c.count) !== 1)
+    const checkpoint = [7517901, 7517904].includes(+id) && key === "natlan_path_" + id && !q.finishCond.length;
+    if (location !== +scene || (!checkpoint && (q.finishCond.length !== 1 ||
+        c?.type !== "QUEST_CONTENT_LUA_NOTIFY" || c.param_str !== key || Math.max(1, c.count) !== 1)))
         errors.push([id, "quest event mismatch"]);
     const pos = q?.guide?.param?.[0]?.match(/:([\d.-]+),([\d.-]+),([\d.-]+)/);
     if (pos && [x, y, z].some((v, i) => +v !== +pos[i + 1])) errors.push([id, "guide position mismatch"]);

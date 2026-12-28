@@ -244,11 +244,13 @@ public final class WitchHomeworkEncounters {
             if (Files.isRegularFile(FileUtils.getResourcePath(
                     "Scripts/Scene/%d/scene%d_block%d.lua".formatted(sceneId, sceneId, sceneId)))) return true;
         }
-        // The supplied hot spring group is just a scenery gadget with no triggers.
-        if (objective.questId() == 500203) {
-            var file = FileUtils.getResourcePath("Scripts/Scene/3/scene3_group133502406.lua");
+        // Both supplied groups contain only a scenery gadget with no triggers.
+        if (objective.questId() == 500203 || objective.questId() == 7517905) {
+            var file = FileUtils.getResourcePath("Scripts/Scene/3/scene3_group%d.lua"
+                    .formatted(objective.nativeGroups().getFirst()));
             try {
-                return Files.isRegularFile(file) && Files.readString(file).contains("Q500203");
+                return Files.isRegularFile(file)
+                        && Files.readString(file).contains(objective.rounds().getFirst().signal());
             } catch (java.io.IOException unreadable) {
                 return true;
             }

@@ -61,6 +61,7 @@ public class QuestData extends GameResource {
     public void onLoad() {
         this.acceptCond = acceptCond.stream().filter(p -> p.getType() != null).toList();
         this.finishCond = finishCond.stream().filter(p -> p.getType() != null).toList();
+        if (finishCond.isEmpty()) finishCond = NatlanQuests.restoreEmptyStep(this);
         // Perilous Trail's travel step has no exported finish event. Its successor
         // 101901 starts the actual plot at guide_Q101901 in the underground Chasm.
         if (mainId == 1019 && subId == 101907 && finishCond.isEmpty()) {

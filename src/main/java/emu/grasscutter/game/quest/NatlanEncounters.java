@@ -14,7 +14,7 @@ final class NatlanEncounters {
     private NatlanEncounters() {}
 
     // Interact at each missing mechanism. Do not award progress just for approaching it.
-    static final Set<Integer> INTERACTIONS = Set.of(500013, 7500003,
+    static final Set<Integer> INTERACTIONS = Set.of(500013, 7500003, 7517901, 7517904,
             500106, 500107, 500108, 500109, 500203,
             501102, 501107, 501111, 501226, 501227, 501309, 501312);
 
@@ -97,7 +97,10 @@ final class NatlanEncounters {
                     26220201),
             step(7501802, 3, -1250.181f, 284.091f, 9299.083f, 30, "Q7501802", 133509249, 26230201),
             step(7501808, 3, -1262.381f, 334.617f, 9492.516f, 20, "Q7501809", 133509112, 26230201),
-            step(7501906, 3, -1309.579f, 240.955f, 7733.043f, 40, "Q7501906", 133504133, 25550701));
+            step(7501906, 3, -1309.579f, 240.955f, 7733.043f, 40, "Q7501906", 133504133, 25550701),
+            step(7517901, 3, -2892.566f, 257.855f, 9924.833f, 30, "natlan_path_7517901", 0),
+            step(7517904, 3, -2985.772f, 285.218f, 9971.578f, 30, "natlan_path_7517904", 0),
+            step(7517905, 3, -2985.758f, 286.177f, 9971.344f, 40, "7517905finish", 133516006, 22120701));
 
     private static Objective step(int id, int scene, float x, float y, float z, int range,
             String signal, int group, Integer... enemies) {
