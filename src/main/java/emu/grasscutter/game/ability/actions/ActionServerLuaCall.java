@@ -42,6 +42,15 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
         return switch (callType) {
             default -> false;
             case CurChallengeGroup -> {
+                var active = scene.getChallenge();
+                if (active != null && active.inProgress() && active.getChallengeIndex() == 84
+                        && active.getGroup() != null
+                        && emu.grasscutter.scripts.SumeruScripts.trampoline(active.getGroup().id)
+                        && ("SLC_Jump_Succeed_Once".equals(functionName)
+                                || "SLC_Fall_Onto_Ground".equals(functionName))) {
+                    scriptLib.setCurrentGroup(active.getGroup());
+                    yield callFunction(active.getGroup().getBindings(), functionName, ability, action);
+                }
                 if (!(scene.getChallenge() instanceof ShogunTraining training)
                         || !training.inProgress() || !"ShogunChallengeBeHit".equals(functionName))
                     yield false;

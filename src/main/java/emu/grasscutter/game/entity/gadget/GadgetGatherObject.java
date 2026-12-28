@@ -66,6 +66,12 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
     public synchronized boolean onInteract(
             Player player, GadgetInteractReqOuterClass.GadgetInteractReq req) {
         if (minedRewardGiven) return false;
+        if (emu.grasscutter.scripts.SumeruScripts.oasis(getGadget().getGroupId())
+                && getGadget().getPointType() == 9327) {
+            var state = getGadget().getScene().getScriptManager().getVariables(getGadget().getGroupId());
+            if (state.getOrDefault("is_success", 0) != 1 || state.getOrDefault("is_finished", 0) == 1)
+                return false;
+        }
         if (this.isForbidGuest() && this.getGadget().getScene().getHost() != player) {
             player.sendPacket(new PacketGadgetInteractRsp());
             return false;

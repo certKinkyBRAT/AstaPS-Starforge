@@ -121,6 +121,9 @@ public class EventType {
     public static final int EVENT_OBSERVATION_POINT_NOTIFY = 114;
     public static final int EVENT_GADGET_GIVING_TAKEBACK = 115;
     public static final int EVENT_ECHO_SHELL_INTERACT = 116;
+    // Internal events emitted by the scene scripts, outside the client event range.
+    public static final int EVENT_DEATH_ZONE_STATUS_CHANGE = 2802;
+    public static final int EVENT_GADGET_CHAIN_LEVEL_CHANGE = 2803;
     public static final int EVENT_PLATFORM_ARRIVAL = 2701;
     public static final int EVENT_PLAYER_BACK_GALLERY_REVIVE_POINT = 2800;
     public static final int EVENT_GALLERY_CANNOT_START_AFTER_COUNTDOWN = 2801;

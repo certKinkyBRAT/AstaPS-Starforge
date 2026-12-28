@@ -40,7 +40,8 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 return;
             }
             if (!(gadget.getContent() instanceof GadgetWorktop worktop)
-                    || !worktop.getWorktopOptions().contains(req.getOptionId())) {
+                    || !worktop.getWorktopOptions().contains(req.getOptionId())
+                    || !emu.grasscutter.game.world.DeshretClearance.allowed(gadget, req.getOptionId())) {
                 retcode = Retcode.RET_WORKTOP_OPTION_NOT_EXIST;
                 return;
             }
