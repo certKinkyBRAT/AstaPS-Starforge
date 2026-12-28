@@ -65,6 +65,16 @@ public final class DiveSkills {
         return true;
     }
 
+    public static boolean hasRay(EntityAvatar avatar) {
+        var player = avatar.getPlayer();
+        var team = player.getTeamManager();
+        if (!DiveAbilityHelper.isAttached(player) || team.getCurrentAvatarEntity() != avatar) return false;
+        var choice = avatar.getGlobalAbilityValues().get(AVATAR);
+        if (choice == null && team.getEntity() != null)
+            choice = team.getEntity().getGlobalAbilityValues().get(TEAM);
+        return choice != null && choice == 2f;
+    }
+
     static void clearSelection(Player player) {
         var team = player.getTeamManager();
         if (team.getEntity() != null) team.getEntity().getGlobalAbilityValues().remove(TEAM);

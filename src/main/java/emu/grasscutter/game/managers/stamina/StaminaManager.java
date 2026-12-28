@@ -217,7 +217,7 @@ public class StaminaManager extends BasePlayerManager {
             new HashMap<>();
     private Position currentCoordinates = new Position(0, 0, 0);
     private Position previousCoordinates = new Position(0, 0, 0);
-    private MotionState currentState = MotionState.MotionState_MOTION_STANDBY;
+    private volatile MotionState currentState = MotionState.MotionState_MOTION_STANDBY;
     private MotionState previousState = MotionState.MotionState_MOTION_STANDBY;
     private Timer sustainedStaminaHandlerTimer;
     private GameSession cachedSession = null;
@@ -594,6 +594,7 @@ public class StaminaManager extends BasePlayerManager {
             currentCoordinates = newPos;
         }
 
+        if (diveDash(motionState) && !diveDash(previousState)) diveStep(motionState, true);
         startSustainedStaminaHandler();
         handleImmediateStamina(session, motionState);
     }
@@ -647,8 +648,47 @@ public class StaminaManager extends BasePlayerManager {
         updateStaminaRelative(session, consumption, true);
     }
 
+    // 7.3 ConstValueExcelConfigData. Dive stamina uses hundredths and a separate pool.
+    private int diveRecoveryDelay;
+
+    private synchronized void adjustDiveStamina(int delta) {
+        int max = player.getProperty(PlayerProperty.PROP_DIVE_MAX_STAMINA);
+        if (max <= 0) return;
+        int current = player.getProperty(PlayerProperty.PROP_DIVE_CUR_STAMINA);
+        int next = !GAME_OPTIONS.staminaUsage || player.isUnlimitedStamina()
+                ? max : Math.clamp(current + delta, 0, max);
+        if (current != next) player.setProperty(PlayerProperty.PROP_DIVE_CUR_STAMINA, next);
+    }
+
+    public void recoverDiveStamina(boolean orb, boolean lynette) {
+        adjustDiveStamina(orb ? 5000 : lynette ? 9400 : 7500);
+    }
+
+    private static boolean diveDash(MotionState state) {
+        return state == MotionState.MotionState_MOTION_DIVE_DASH
+                || state == MotionState.MotionState_MOTION_DIVE_SWIM_DASH;
+    }
+
+    synchronized void diveStep(MotionState state, boolean starting) {
+        if (diveDash(state)) {
+            diveRecoveryDelay = 5;
+            adjustDiveStamina(starting ? -500 : -100);
+        } else if (diveRecoveryDelay > 0) {
+            diveRecoveryDelay--;
+        } else {
+            adjustDiveStamina(400);
+        }
+    }
+
     private class SustainedStaminaHandler extends TimerTask {
         public void run() {
+            if (emu.grasscutter.game.player.DiveAbilityHelper.isDiveMotion(currentState)) {
+                diveStep(currentState, false);
+                return;
+            }
+            if (player.getProperty(PlayerProperty.PROP_DIVE_CUR_STAMINA)
+                    < player.getProperty(PlayerProperty.PROP_DIVE_MAX_STAMINA))
+                diveStep(MotionState.MotionState_MOTION_STANDBY, false);
             boolean moving = isPlayerMoving();
             int currentCharacterStamina = getCurrentCharacterStamina();
             int maxCharacterStamina = getMaxCharacterStamina();

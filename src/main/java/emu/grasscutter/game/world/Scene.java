@@ -96,6 +96,7 @@ public class Scene {
     private final OrobashiWeather orobashiWeather = new OrobashiWeather();
     @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
+    @Getter private final FontaineExploration fontaine = new FontaineExploration();
     @Getter private final InazumaExploration inazuma = new InazumaExploration();
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     private final TimeTrial.Sandworm sandworm = new TimeTrial.Sandworm();
@@ -606,6 +607,7 @@ public class Scene {
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
+            if (getId() == 3 && fontaine.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
             if (TimeTrial.hit(chestGadget, result.getAttackerId(), attackType)) return;
@@ -988,7 +990,10 @@ public class Scene {
             PuzzleDomains.checkLoaded(this);
             if (getId() == SeaGazerAbode.SCENE) SeaGazerAbode.tick(this);
             desertPuzzles.tick(this);
-            if (getId() == 3) inazuma.tick(this);
+            if (getId() == 3) {
+                inazuma.tick(this);
+                fontaine.tick(this);
+            }
         } else {
 
             this.checkSpawns();

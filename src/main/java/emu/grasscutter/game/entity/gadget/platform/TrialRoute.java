@@ -74,6 +74,30 @@ public final class TrialRoute extends PointArrayRoute {
             }
             leg.add(p);
         }
+        return travel(gadget, array, leg);
+    }
+
+    // Array 340100001 is missing. Its two ride controls are mounted at equal deck height.
+    public static Position liftStop(emu.grasscutter.scripts.data.SceneGadget lift, int point) {
+        if (lift.group == null || lift.group.id != 133401005 || lift.config_id != 5001
+                || (point != 1 && point != 2)) return null;
+        var top = lift.group.gadgets.get(5004);
+        var bottom = lift.group.gadgets.get(5005);
+        if (top == null || bottom == null || top.pos == null || bottom.pos == null) return null;
+        var position = lift.pos.clone();
+        if (point == 1) position.setY(position.getY() + top.pos.getY() - bottom.pos.getY());
+        return position;
+    }
+
+    public static int lift(EntityGadget gadget, int point) {
+        var stop = liftStop(gadget.getMetaGadget(), point);
+        if (stop == null) return 1;
+        return travel(gadget, 340100001,
+                List.of(new Point(point, stop, gadget.getRotation().clone(), 6f, true, 0.2f)));
+    }
+
+    private static int travel(EntityGadget gadget, int array, List<Point> leg) {
+        var scene = gadget.getScene();
         synchronized (gadget) {
             var route = new TrialRoute(gadget, array, leg);
             gadget.setRouteConfig(route);
@@ -115,8 +139,9 @@ public final class TrialRoute extends PointArrayRoute {
             // Several Inazuma arrays omit the reach flag on a scripted stopping point.
             // Only the last point of each requested leg can advance the Seelie.
             boolean seelie = gadget.getGadgetId() == 70350292;
+            boolean arrival = gadget.getGroupId() == 133314136 || gadget.getGroupId() == 133401005;
             if (seelie ? last : point.isReachEvent) scene.getScriptManager().callEvent(
-                    new ScriptArgs(gadget.getGroupId(), gadget.getGroupId() == 133314136
+                    new ScriptArgs(gadget.getGroupId(), arrival
                             ? EventType.EVENT_PLATFORM_ARRIVAL : EventType.EVENT_PLATFORM_REACH_POINT,
                             gadget.getConfigId(), getPointArrayId())
                             .setParam3(point.pointId).setSourceEntityId(gadget.getId()));
