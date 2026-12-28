@@ -21,6 +21,7 @@ import java.util.regex.Pattern;
             QUEST_CONTENT_ITEM_NUM_EQUAL,
             QUEST_CONTENT_ITEM_NUM_GREATER,
             QUEST_CONTENT_ITEM_NUM_LESS,
+            QUEST_CONTENT_SCENE_LEVEL_TAG_EQ,
             QUEST_CONTENT_CITY_LEVEL_UP,
             QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE,
             QUEST_CONTENT_LEAVE_SCENE_RANGE,
@@ -44,6 +45,11 @@ public final class ContentCurrentState extends BaseContent {
             int... params) {
         var expected = condition.getParam();
         var type = condition.getType();
+        if (type == QUEST_CONTENT_SCENE_LEVEL_TAG_EQ) {
+            if (expected == null || expected.length == 0) return false;
+            var dream = SumeruDream.forTag(expected[0]);
+            return dream != null && dream.matches(quest.getOwner(), expected[0]);
+        }
         if (type == QUEST_CONTENT_LEAVE_SCENE_RANGE_AND_ROOM) {
             var player = quest.getOwner();
             var scene = player.getScene();
@@ -170,6 +176,7 @@ public final class ContentCurrentState extends BaseContent {
                     QUEST_CONTENT_ITEM_NUM_EQUAL,
                     QUEST_CONTENT_ITEM_NUM_GREATER,
                     QUEST_CONTENT_ITEM_NUM_LESS,
+                    QUEST_CONTENT_SCENE_LEVEL_TAG_EQ,
                     QUEST_CONTENT_CITY_LEVEL_UP,
                     QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE,
                     QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL,

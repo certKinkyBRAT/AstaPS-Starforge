@@ -6,6 +6,8 @@ import emu.grasscutter.data.*;
 import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.game.quest.InazumaStory;
+import emu.grasscutter.game.quest.SumeruEncounters;
+import emu.grasscutter.game.quest.SumeruStory;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -94,6 +96,8 @@ public class QuestData extends GameResource {
             }
         }
 
+        if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
+        SumeruStory.repairGate(this);
         this.addToCache();
     }
 
@@ -111,6 +115,8 @@ public class QuestData extends GameResource {
         if (mainId == subId / 100) {
             this.beginExec = InazumaStory.begin(subId, beginExec);
             this.finishExec = InazumaStory.finish(subId, finishExec);
+            this.beginExec = SumeruEncounters.begin(this);
+            this.finishExec = SumeruEncounters.finish(this);
         }
         // Both 7.2 exports omit the transition from Wangshu's prop to the live Ruin Hunter.
         // Use the normal quest action so start, rewind and deferred scene loads share one path.
