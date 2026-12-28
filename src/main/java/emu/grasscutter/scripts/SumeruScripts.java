@@ -102,6 +102,13 @@ public final class SumeruScripts {
         return meta != null && withering(meta.group);
     }
 
+    public static boolean sequenced(SceneGroup group) {
+        return group != null && group.triggers != null && group.id / 100000 == 1333
+                && (withering(group) || group.triggers.containsKey("Chain_Level_Change")
+                        || group.id == 133317049 || group.id == 133301508 || trampoline(group.id)
+                        || group.triggers.containsKey("challenge_Success") || oasis(group.id));
+    }
+
     public static boolean withering(SceneGroup group) {
         return group != null && group.triggers != null && group.triggers.containsKey("tri_DeathField_PointDie");
     }

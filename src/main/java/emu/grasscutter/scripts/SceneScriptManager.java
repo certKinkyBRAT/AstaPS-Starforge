@@ -1245,12 +1245,7 @@ public class SceneScriptManager {
         }
         var activeScene = getScene();
         var eventGroup = sceneGroups == null ? null : sceneGroups.get(params.getGroupId());
-        if (eventGroup != null && eventGroup.triggers != null
-                && (SumeruScripts.withering(eventGroup) || eventGroup.triggers.containsKey("Chain_Level_Change")
-                        || eventGroup.id == 133317049 || eventGroup.id == 133301508
-                        || SumeruScripts.trampoline(eventGroup.id)
-                        || (eventGroup.id / 100000 == 1333 && eventGroup.triggers.containsKey("challenge_Success"))
-                        || SumeruScripts.oasis(eventGroup.id))) return enqueueGroupEvent(params);
+        if (SumeruScripts.sequenced(eventGroup)) return enqueueGroupEvent(params);
         if (eventGroup != null && eventGroup.timeTrial
                 && activeScene.getSceneType() == SceneType.SCENE_WORLD)
             return enqueueGroupEvent(params);
