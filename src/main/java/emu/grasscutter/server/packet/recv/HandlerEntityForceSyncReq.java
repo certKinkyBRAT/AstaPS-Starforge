@@ -56,6 +56,13 @@ public class HandlerEntityForceSyncReq extends PacketHandler {
             return;
         }
 
+        if (scene.getSceneData() != null && scene.getId() == 3
+                && scene.getFontaineTravel().controls(entity)) {
+            session.send(new PacketEntityForceSyncRsp(Retcode.RET_POS_ROT_INVALID.getNumber(),
+                    entity.getId(), req.getSceneTime(), entity));
+            return;
+        }
+
         if (req.hasMotionInfo()) {
             var motion = req.getMotionInfo();
             entity.move(new Position(motion.getPos()), new Position(motion.getRot()));

@@ -94,11 +94,11 @@ class FontaineTransportTest {
         assertTrue(FontaineTravel.entrance(70330487));
         assertTrue(FontaineTravel.entrance(70330671));
         assertFalse(FontaineTravel.entrance(70330488));
-        assertEquals(3231.220f, FontaineTravel.destination(0).getX());
-        assertEquals(1713.533f, FontaineTravel.destination(1).getX());
-        assertEquals(3793.502f, FontaineTravel.destination(2).getX());
-        assertEquals(3545.622f, FontaineTravel.destination(3).getX());
-        FontaineTravel.destination(0).setX(0);
-        assertEquals(3231.220f, FontaineTravel.destination(0).getX());
+        assertEquals(3452.164f, Aquabus.stop(Aquabus.destination(0)).getX());
+        assertEquals(1713.533f, Aquabus.stop(Aquabus.destination(1)).getX());
+        assertEquals(3792.550f, Aquabus.stop(Aquabus.destination(2)).getX());
+        assertEquals(3545.622f, Aquabus.stop(Aquabus.destination(3)).getX());
+        Aquabus.stop(Aquabus.destination(0)).setX(0);
+        assertEquals(3452.164f, Aquabus.stop(Aquabus.destination(0)).getX());
     }
 }

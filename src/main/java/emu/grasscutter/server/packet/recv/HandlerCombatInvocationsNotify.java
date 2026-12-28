@@ -4,6 +4,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.game.dps.DPSAttackContext;
 import emu.grasscutter.game.entity.EntityAvatar;
 import emu.grasscutter.game.entity.EntityClientGadget;
+import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.EntityItem;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
@@ -217,8 +218,8 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                 }
                 case CombatTypeArgument_ENTITY_MOVE -> {
                     EntityMoveInfo moveInfo = EntityMoveInfo.parseFrom(entry.getCombatData());
-                    GameEntity entity =
-                            session.getPlayer().getScene().getEntityById(moveInfo.getEntityId());
+                    var movementScene = session.getPlayer().getScene();
+                    GameEntity entity = movementScene.getEntityById(moveInfo.getEntityId());
                     if (entity instanceof EntityItem item && item.isFloating()) {
                         if (session.getPlayer().getSceneLoadState() != Player.SceneLoadState.LOADING) {
                             item.correctDrift(session.getPlayer(), moveInfo);
@@ -231,6 +232,10 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
 
                         MotionInfo motionInfo = moveInfo.getMotionInfo();
                         MotionState motionState = motionInfo.getState();
+                        if ((entity instanceof EntityAvatar || entity instanceof EntityGadget)
+                                && movementScene.getSceneData() != null && movementScene.getId() == 3
+                                && movementScene.getFontaineTravel().controls(
+                                        entity, session.getPlayer(), motionState)) continue;
                         if (entity instanceof EntityAvatar avatar
                                 && avatar == session.getPlayer().getTeamManager().getCurrentAvatarEntity()
                                 && moveInfo.getSceneTime() > avatar.getLastMoveSceneTimeMs()) {

@@ -1807,6 +1807,8 @@ public class SceneScriptManager {
         entity.setConfigId(g.config_id);
         entity.setGroupId(groupId);
         entity.getRotation().set(g.rot);
+        if (scene.getId() == 3 && emu.grasscutter.game.world.FontaineTravel.atDock(g))
+            state = groupId == 133403617 ? ScriptGadgetState.Default : g.state;
         if (scene.getId() == 3 && FontaineExploration.puzzleGroup(groupId))
             state = FontaineExploration.spawnState(getGroupInstanceById(groupId), g, state);
         if (g.group != null && g.group.campChests.contains(g.config_id)) {

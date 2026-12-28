@@ -31,6 +31,7 @@ public final class FontaineExploration {
     public static void prepare(int scene, SceneGroup group) {
         if (scene != 3 || !region(group.id) || group.timeTrial
                 || group.suites.size() != 1 || !group.triggers.isEmpty()) return;
+        FontaineTravel.prepareAircraft(group);
         for (var g : group.gadgets.values()) {
             if (g.chest_drop_id > 0 || g.drop_id > 0 || g.boss_chest != null
                     || g.chestType != null || (g.drop_tag != null && !g.drop_tag.isBlank())) continue;

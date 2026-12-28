@@ -1513,6 +1513,8 @@ public class Scene {
                         .flatMap(Collection::stream)
                         .collect(Collectors.toSet());
 
+        if (getId() == 3) fontaineTravel.includeAircraft(this, visible);
+
         // A route can cross several grid cells before the final particle or chest.
         var running = challenge;
         if (running != null && running.inProgress() && running.getGroup() != null
