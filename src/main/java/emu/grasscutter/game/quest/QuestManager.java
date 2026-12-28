@@ -36,6 +36,8 @@ public final class QuestManager extends BasePlayerManager {
     private long lastGameTimeWindowHour = Long.MIN_VALUE;
     private transient long nextRangeCheckTime;
     private final WitchHomeworkEncounters homeworkEncounters;
+    private final FontaineEncounters fontaineEncounters;
+    private final FontaineFieldQuests fontaineFieldQuests;
     private int lastReadySceneId;
 
     // One thread, not four: quest events mutate shared quest state and racing them corrupted it.
@@ -60,6 +62,8 @@ public final class QuestManager extends BasePlayerManager {
 
         this.player = player;
         this.homeworkEncounters = new WitchHomeworkEncounters(player);
+        this.fontaineEncounters = new FontaineEncounters(player);
+        this.fontaineFieldQuests = new FontaineFieldQuests(player);
         this.mainQuests = new Int2ObjectOpenHashMap<>();
         this.loggedQuests = new ArrayList<>();
         this.acceptProgressLists = new Int2ObjectOpenHashMap<>();
@@ -516,6 +520,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(() -> SumeruStory.resume(this));
             eventExecutor.submit(this::offerReputationGuides);
+            eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -534,6 +539,8 @@ public final class QuestManager extends BasePlayerManager {
         if (scene != null && now >= nextRangeCheckTime) {
             nextRangeCheckTime = now + 1000;
             this.homeworkEncounters.tick();
+            this.fontaineEncounters.tick();
+            this.fontaineFieldQuests.tick();
             if (isQuestingActive()) SumeruStory.checkLocation(this);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
@@ -920,6 +927,7 @@ public final class QuestManager extends BasePlayerManager {
         if (condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER) {
             AdventureRankAscension.offerQuest(this);
             offerReputationGuides();
+            FontaineQuestSupport.offer(this);
             if (isQuestingActive()) SumeruStory.offer(this);
         }
         var potentialQuests =
@@ -1009,6 +1017,12 @@ public final class QuestManager extends BasePlayerManager {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
+                    || condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT)
+                FontaineQuestSupport.offer(this);
+            if (condType == QuestContent.QUEST_CONTENT_COMPLETE_TALK && params.length > 0
+                    && (params[0] / 100 == 4006 || params[0] / 100 == 4002))
+                queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
             if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL)
                 SumeruStory.offer(this);
             if (condType == QuestContent.QUEST_CONTENT_TIME_VAR_PASS_DAY && params.length > 0 && params[0] == 3013)
@@ -1064,7 +1078,8 @@ public final class QuestManager extends BasePlayerManager {
 
     private static boolean recheckWithoutEventParams(QuestContent type) {
         return switch (type) {
-            case QUEST_CONTENT_QUEST_STATE_EQUAL,
+            case QUEST_CONTENT_EVENTS_ITEM_STATUS,
+                    QUEST_CONTENT_QUEST_STATE_EQUAL,
                     QUEST_CONTENT_QUEST_STATE_NOT_EQUAL,
                     QUEST_CONTENT_GAME_TIME_TICK,
                     QUEST_CONTENT_UNLOCK_ANY_TRANS_POINT,

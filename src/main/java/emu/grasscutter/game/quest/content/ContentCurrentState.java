@@ -204,7 +204,7 @@ public final class ContentCurrentState extends BaseContent {
         }
     }
 
-    static Position parsePoint(String spec, int sceneId) {
+    public static Position parsePoint(String spec, int sceneId) {
         if (spec == null || spec.isBlank()) return null;
         var point = spec.trim();
         if (!point.startsWith("[")) return SCENE_DUMMY_POINTS.resolve(sceneId, point);
