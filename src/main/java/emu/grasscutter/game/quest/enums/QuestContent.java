@@ -105,6 +105,7 @@ public enum QuestContent implements QuestTrigger {
     QUEST_CONTENT_ABYSS_WAR_LEVEL_STATE_EQUAL(-10),
     // REIGON is the spelling used by the 7.3 resource table.
     QUEST_CONTENT_ABYSS_WAR_LIMIT_REIGON_STATE_EQUAL(-8),
+    QUEST_CONTENT_AVATAR_CAPTURE_ANIMAL(-11),
     QUEST_CONTENT_UNKNOWN(9999);
 
     private final int value;

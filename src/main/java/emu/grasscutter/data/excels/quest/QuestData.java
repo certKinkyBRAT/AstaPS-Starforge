@@ -64,12 +64,13 @@ public class QuestData extends GameResource {
         this.acceptCond = acceptCond.stream().filter(p -> p.getType() != null).toList();
         this.finishCond = finishCond.stream().filter(p -> p.getType() != null).toList();
         if (finishCond.isEmpty()) finishCond = NatlanQuests.restoreEmptyStep(this);
-        // Both hidden world-quest openers have no exported finish event. Their
-        // first dialogue requires the following step already active in Teyvat.
-        if ((subId == 7609001 || subId == 7611001) && mainId == subId / 100 && finishCond.isEmpty()) {
+        // These openers have no exported finish event. Their first dialogue
+        // requires the next step already active in the indicated scene.
+        if ((subId == 7609001 || subId == 7611001 || subId == 7612801)
+                && mainId == subId / 100 && finishCond.isEmpty()) {
             var arrival = new QuestContentCondition();
             arrival.setType(QuestContent.QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE);
-            arrival.setParam(new int[] {3, 0});
+            arrival.setParam(new int[] {subId == 7612801 ? 102 : 3, 0});
             finishCond = List.of(arrival);
         }
         // Perilous Trail's travel step has no exported finish event. Its successor
@@ -107,6 +108,9 @@ public class QuestData extends GameResource {
                 if (predecessor == 0 && mainId == subId / 100)
                     predecessor = NodKraiQuests.predecessor(subId, previous);
                 if (predecessor > 0) gate.setParam(new int[] {predecessor, finished});
+                // The waypoint controller itself waits for all eight children.
+                if (mainId == 76070 && subId == 7607004 && previous == 7607002)
+                    gate.setParam(new int[] {7607002, QuestState.QUEST_STATE_UNFINISHED.getValue()});
             }
         }
 
@@ -129,9 +133,8 @@ public class QuestData extends GameResource {
         if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
         SumeruStory.repairGate(this);
         NatlanQuests.repairGate(this);
-        // The actor talks require their controller active. Wait for all of the
-        // conversations before releasing it when the export omitted AND.
-        if ((subId == 601803 || subId == 602024 || subId == 7600320)
+        // Wait for every conversation or waypoint before releasing its controller.
+        if ((subId == 601803 || subId == 602024 || subId == 7600320 || subId == 7607002)
                 && finishCondComb == LogicType.LOGIC_NONE && finishCond.size() > 1
                 && finishCond.stream().allMatch(c -> c.getType() == QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL)) {
             finishCondComb = LogicType.LOGIC_AND;

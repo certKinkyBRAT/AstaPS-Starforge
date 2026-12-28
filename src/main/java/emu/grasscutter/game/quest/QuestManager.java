@@ -1031,8 +1031,11 @@ public final class QuestManager extends BasePlayerManager {
             if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
                     || (condType == QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL
                             && params.length > 0 && (params[0] == 7609306 || params[0] == 600021
-                                    || params[0] == 601708)))
+                                    || params[0] == 601708 || params[0] == 7600008)))
                 NodKraiQuests.offerChapters(this);
+            if (condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT
+                    && params.length >= 2 && params[0] == 102 && params[1] == 6)
+                NodKraiQuests.offerWaypoints(this);
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
             if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
                     || condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT)
