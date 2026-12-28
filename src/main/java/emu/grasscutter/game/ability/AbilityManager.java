@@ -1616,6 +1616,8 @@ public final class AbilityManager extends BasePlayerManager {
                     this.player, entity, instancedAbilityData.abilityName, resolvedModName);
             KnuckleDuckleCombat.onModifierAdded(entity, resolvedModName);
             PolestarField.onModifier(entity, resolvedModName);
+            if (sceneId == 3) scene.getFontaineCombat().modifier(entity, instancedAbilityData.abilityName,
+                    resolvedModName, true);
             if (entity instanceof emu.grasscutter.game.entity.EntityGadget g && sceneId == 3)
                 scene.getFontaine().modifier(g, resolvedModName, true);
             KnuckleDuckleCombat.onBossImpactModifier(
@@ -1707,6 +1709,8 @@ public final class AbilityManager extends BasePlayerManager {
                     }
                     emu.grasscutter.game.world.BossTraceHelper.modifier(
                             entity, false, removed.getAbilityData().abilityName, tracedName);
+                    if (sceneId == 3) scene.getFontaineCombat().modifier(entity,
+                            removed.getAbilityData().abilityName, tracedName, false);
                     if (entity instanceof emu.grasscutter.game.entity.EntityGadget g && sceneId == 3)
                         scene.getFontaine().modifier(g, tracedName, false);
                     if (KnuckleDuckleCombat.isSummonModifier(entity, tracedName)

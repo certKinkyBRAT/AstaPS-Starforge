@@ -96,6 +96,8 @@ public class Scene {
     private final OrobashiWeather orobashiWeather = new OrobashiWeather();
     @Getter private final PolestarField polestar = new PolestarField();
     @Getter private final SceneScriptManager scriptManager;
+    @Getter private final FontaineTravel fontaineTravel = new FontaineTravel();
+    @Getter private final FontaineCombat fontaineCombat = new FontaineCombat();
     @Getter private final FontaineExploration fontaine = new FontaineExploration();
     @Getter private final InazumaExploration inazuma = new InazumaExploration();
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
@@ -603,6 +605,11 @@ public class Scene {
             }
         }
 
+        if (sceneData != null && getId() == 3
+                && (target instanceof EntityAvatar || target instanceof EntityMonster
+                        || target instanceof EntityGadget)
+                && fontaineCombat.hit(this, target, result)) return;
+
         // World chests are interact-only; AoE / auto-attacks must not break them
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
@@ -992,6 +999,8 @@ public class Scene {
             desertPuzzles.tick(this);
             if (getId() == 3) {
                 inazuma.tick(this);
+                fontaineTravel.tick(this);
+                fontaineCombat.tick(this);
                 fontaine.tick(this);
             }
         } else {

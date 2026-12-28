@@ -41,7 +41,8 @@ public final class DiveAbilityHelper {
             return false;
         }
         return switch (state) {
-            case MotionState_MOTION_DIVE_IDLE,
+            case MotionState_MOTION_OCEAN_CURRENT,
+                    MotionState_MOTION_DIVE_IDLE,
                     MotionState_MOTION_DIVE_MOVE,
                     MotionState_MOTION_DIVE_DASH,
                     MotionState_MOTION_DIVE_DOLPHINE,

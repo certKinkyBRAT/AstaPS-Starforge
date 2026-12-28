@@ -228,10 +228,15 @@ public final class FontaineExploration {
         }
     }
 
-    public synchronized void tick(Scene scene) {
+    public void tick(Scene scene) {
         int now = scene.getSceneTime();
         if (now - nextCheck < 0) return;
         nextCheck = now + 200;
+        tickTimers(now);
+        collect(scene, now);
+    }
+
+    private synchronized void tickTimers(int now) {
         expire(now);
         for (var receiver : new ArrayList<>(beams.keySet())) {
             if (receiver != null && now - beams.getOrDefault(receiver, now) >= 3000) {
@@ -239,31 +244,48 @@ public final class FontaineExploration {
                 signal(receiver, Puzzle.LASER, true);
             }
         }
+    }
+
+    private void collect(Scene scene, int now) {
         for (var entity : scene.getEntities().values()) {
             if (!(entity instanceof EntityGadget g)) continue;
             int id = g.getGadgetId();
             boolean fish = id == 70330488 || id == 70330477;
             boolean seed = id == 70330519;
+            if (FontaineTravel.entrance(id) || FontaineCombat.seed(id)) {
+                if (!active(g)) continue;
+                for (var player : scene.getPlayers()) {
+                    if (FontaineTravel.entrance(id)) scene.getFontaineTravel().enter(g, player);
+                    else scene.getFontaineCombat().pickup(g, player);
+                }
+                continue;
+            }
             if (!fish && !seed && !Puzzle.HYDRO.input(id)) continue;
             if (!active(g) || (!fish && puzzle(g.getGroupId()) != Puzzle.HYDRO)) continue;
-            for (var player : scene.getPlayers()) {
-                var avatar = player.getTeamManager().getCurrentAvatarEntity();
-                if (avatar == null || !avatar.isAlive()) continue;
-                double d = avatar.getPosition().computeDistance(g.getPosition());
-                if (fish && d <= 3 && g.getState() == Default && DiveAbilityHelper.isAttached(player)) {
-                    var team = player.getTeamManager().getEntity();
-                    boolean lynette = team != null && team.getGlobalAbilityValues()
-                            .getOrDefault("_ABILITY_Linette_Diving_Fish_Buff", 0f) == 1f;
-                    player.getStaminaManager().recoverDiveStamina(id == 70330477, lynette);
-                    g.updateState(GearStart);
-                    expires.put(g, now + 60000);
-                } else if (seed && d <= 1.5 && g.getState() == Default) {
-                    hydro.computeIfAbsent(player, k -> new Seeds()).collect(now);
-                    g.updateState(GearStop);
-                    expires.put(g, now + 21000);
-                } else if (Puzzle.HYDRO.input(id) && d <= 3 && hydro.containsKey(player)
-                        && hydro.get(player).core(now)) signal(g, Puzzle.HYDRO, true);
+            synchronized (this) {
+                collectNearby(scene, now, g, id, fish, seed);
             }
+        }
+    }
+
+    private void collectNearby(Scene scene, int now, EntityGadget g, int id, boolean fish, boolean seed) {
+        for (var player : scene.getPlayers()) {
+            var avatar = player.getTeamManager().getCurrentAvatarEntity();
+            if (avatar == null || !avatar.isAlive()) continue;
+            double d = avatar.getPosition().computeDistance(g.getPosition());
+            if (fish && d <= 3 && g.getState() == Default && DiveAbilityHelper.isAttached(player)) {
+                var team = player.getTeamManager().getEntity();
+                boolean lynette = team != null && team.getGlobalAbilityValues()
+                        .getOrDefault("_ABILITY_Linette_Diving_Fish_Buff", 0f) == 1f;
+                player.getStaminaManager().recoverDiveStamina(id == 70330477, lynette);
+                g.updateState(GearStart);
+                expires.put(g, now + 60000);
+            } else if (seed && d <= 1.5 && g.getState() == Default) {
+                hydro.computeIfAbsent(player, k -> new Seeds()).collect(now);
+                g.updateState(GearStop);
+                expires.put(g, now + 21000);
+            } else if (Puzzle.HYDRO.input(id) && d <= 3 && hydro.containsKey(player)
+                    && hydro.get(player).core(now)) signal(g, Puzzle.HYDRO, true);
         }
     }
 
@@ -317,6 +339,9 @@ public final class FontaineExploration {
 
     public static void worktop(EntityGadget g) {
         if (!region(g.getGroupId()) || !(g.getContent() instanceof GadgetWorktop top)) return;
+        FontaineTravel.installCallSwitch(g);
+        if (g.getGadgetId() == 70900518 || g.getGadgetId() == 70291462)
+            top.getWorktopOptions().add(7);
         int group = g.getGroupId();
         if (puzzle(group) == Puzzle.TRANSFER && g.getGadgetId() == 70320089) {
             top.getWorktopOptions().add(7);
@@ -344,7 +369,7 @@ public final class FontaineExploration {
         });
     }
 
-    private synchronized void reveal(EntityGadget horn) {
+    synchronized void reveal(EntityGadget horn) {
         if (!active(horn) || expires.containsKey(horn)) return;
         var scene = horn.getScene();
         int now = scene.getSceneTime();
@@ -363,7 +388,7 @@ public final class FontaineExploration {
     // until the second click so abandoning the camera cannot lose or duplicate energy.
     private final Map<EntityGadget, Integer> selected = new WeakHashMap<>();
 
-    private static void global(EntityGadget g, String key, float value) {
+    static void global(GameEntity g, String key, float value) {
         g.getGlobalAbilityValues().put(key, value);
         g.getScene().broadcastPacket(new PacketServerGlobalValueChangeNotify(g, key, value));
     }
@@ -427,7 +452,6 @@ public final class FontaineExploration {
             attacker = client.getOwner().getTeamManager().getCurrentAvatarEntity();
         if (attacker instanceof EntityAvatar avatar && avatar.isAlive()) {
             if (kind == Puzzle.HYDRO && element == ElementType.Water) signal(g, kind, true);
-            if (kind == Puzzle.GRASS && DiveSkills.hasRay(avatar)) signal(g, kind, true);
         }
         return true;
     }

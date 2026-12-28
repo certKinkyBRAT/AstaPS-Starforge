@@ -590,6 +590,8 @@ public class EntityAvatar extends GameEntity {
 
         getPlayer().getBuffManager().getJinrenFlight().appendEmbryos(this, abilityControlBlock);
         WanderingTide.appendAbilities(getPlayer().getScene(), abilityControlBlock, false);
+        if (getScene() != null && getScene().getId() == 3)
+            getScene().getFontaineCombat().appendLandSkill(this, abilityControlBlock);
         return abilityControlBlock.build();
     }
 
