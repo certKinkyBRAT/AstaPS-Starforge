@@ -48,6 +48,10 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
 
             if (emu.grasscutter.game.world.TimeTrial.isTrialStarter(gadget)
                     && emu.grasscutter.game.world.TimeTrial.busy(scene)) return;
+            if (scene.getInazuma().use(player, gadget, req.getOptionId())) {
+                retcode = Retcode.RET_SUCC;
+                return;
+            }
             if (scene.getDesertPuzzles().useSwitch(player, gadget, req.getOptionId())) {
                 retcode = Retcode.RET_SUCC;
                 return;

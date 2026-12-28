@@ -6,6 +6,14 @@ import org.junit.jupiter.api.Test;
 
 class ChestTypeResolverTest {
     @Test
+    void floatingSearchPointsUseNativeLootWithoutAnOrdinaryChestGrade() {
+        assertTrue(ChestTypeResolver.isNativeInteractName("SearchPoint_OnWater"));
+        assertNull(ChestTypeResolver.fromNativeJsonName("SearchPoint_OnWater"));
+        assertFalse(ChestTypeResolver.isNativeInteractName("SearchPoint_Unknown"));
+        assertFalse(ChestTypeResolver.isNativeInteractName(null));
+    }
+
+    @Test
     void importedKindsPreserveIdentityEvenWithSharedGadgetIds() {
         assertEquals("normal", ChestTypeResolver.fromExploreKind("chest_common"));
         assertEquals("normal", ChestTypeResolver.fromExploreKind("chest_exquisite"));

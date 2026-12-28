@@ -7,9 +7,7 @@ import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass.SceneGadgetInfo;
-import emu.grasscutter.scripts.constants.EventType;
 import emu.grasscutter.scripts.constants.ScriptGadgetState;
-import emu.grasscutter.scripts.data.ScriptArgs;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
 
 /** Thunder Sakura Boughs in the six overworld areas of Inazuma. Lua owns their puzzle states. */
@@ -51,44 +49,6 @@ public final class Electrogranum extends GadgetContent implements CreditsOwnInte
 
     public static boolean isCarrying(Player player) {
         return player.getBuffManager().hasBuff(53);
-    }
-
-    /**
-     * The five Tsurumi bough groups use the otherwise empty TsurumiBirdFather script.
-     * Mirror the Pinion's host-only CircleR15H10 check and reveal just their authored suite.
-     * The widget handler has already verified ownership.
-     */
-    public static void onPinionUse(Player player) {
-        var scene = player.getScene();
-        if (scene == null || scene.getId() != 3 || scene.getHost() != player) return;
-        var manager = scene.getScriptManager();
-        var pos = player.getPosition();
-        for (var entity : scene.getEntities().values()) {
-            if (!(entity instanceof EntityGadget statue) || statue.getGadgetId() != 70290160
-                    || !statue.isAlive() || statue.getState() != ScriptGadgetState.GearStart) continue;
-            int groupId = statue.getGroupId();
-            if (groupId != 133223409 && groupId != 133223417 && groupId != 133225063
-                    && groupId != 133225113 && groupId != 133225138) continue;
-            var point = statue.getPosition();
-            if (Math.abs(pos.getY() - point.getY()) > 10
-                    || Math.hypot(pos.getX() - point.getX(), pos.getZ() - point.getZ()) > 15) continue;
-            var instance = manager.getGroupInstanceById(groupId);
-            if (instance == null || instance.getLuaGroup() == null) continue;
-            var suite = instance.getLuaGroup().getSuiteByIndex(2);
-            if (suite == null || suite.sceneGadgets == null) continue;
-            var bough = suite.sceneGadgets.stream().filter(g -> g.gadget_id == 70330137
-                    && g.interact_id == INTERACTION && g.area_id == 18).findFirst().orElse(null);
-            if (bough == null || scene.getEntityByConfigId(bough.config_id, groupId) != null) continue;
-            manager.addGroupSuite(instance, suite);
-            // Only this group declares notifyQuest. Let its own triggers run the encounter.
-            var variables = manager.getVariables(groupId);
-            if (groupId == 133225138 && scene.getEntityByConfigId(bough.config_id, groupId) != null
-                    && variables.getOrDefault("Notified", 0) == 0) {
-                variables.put("Notified", 1);
-                manager.callEvent(new ScriptArgs(groupId, EventType.EVENT_VARIABLE_CHANGE, 1, 0)
-                        .setEventSource("Notified"));
-            }
-        }
     }
 
     @Override

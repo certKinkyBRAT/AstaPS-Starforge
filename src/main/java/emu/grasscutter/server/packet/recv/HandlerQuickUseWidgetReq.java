@@ -58,8 +58,14 @@ public class HandlerQuickUseWidgetReq extends PacketHandler {
                 session.send(rsp);
                 return;
             }
-            if (materialId == 220039 || materialId == 220040) {
-                emu.grasscutter.game.entity.gadget.Electrogranum.onPinionUse(pl);
+            if (materialId == 220036 || materialId == 220039 || materialId == 220040) {
+                var request = emu.grasscutter.net.proto.QuickUseWidgetReqOuterClass.QuickUseWidgetReq.parseFrom(payload);
+                boolean used = emu.grasscutter.game.world.InazumaWidgets.use(pl, materialId, request);
+                var rsp = new BasePacket(PacketOpcodes.QuickUseWidgetRsp);
+                rsp.setData(proto.setMaterialId(materialId).setClientSequence(request.getClientSequence())
+                        .setRetcode(used ? 0 : 1));
+                session.send(rsp);
+                return;
             }
             // Widgets that do not stack (Grey Eyes 220133, the gadgets and devices) are reusable;
             // only

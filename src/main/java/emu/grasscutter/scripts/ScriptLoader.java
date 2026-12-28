@@ -323,6 +323,7 @@ public class ScriptLoader {
             var sources = ScriptLoader.readScript(path, useAbsPath);
             if (sources == null) return null;
             sources = TrialScripts.prepare(path, sources);
+            sources = InazumaScripts.prepare(path, sources);
 
             // Check to see if the script references other scripts.
             // Boss_Shougun closes over the arena's *local* defs. A separately compiled

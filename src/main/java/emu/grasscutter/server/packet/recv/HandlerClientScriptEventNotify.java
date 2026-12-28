@@ -16,6 +16,8 @@ public class HandlerClientScriptEventNotify extends PacketHandler {
     @Override
     public void handle(GameSession session, byte[] header, byte[] payload) throws Exception {
         val data = ClientScriptEventNotify.parseFrom(payload);
+        // The Lens must come through the owned widget, with a scoped statue source.
+        if (data.getEventType() == EventType.EVENT_USE_WIDGET_TOY_FOX_CAMERA) return;
         val scriptManager = session.getPlayer().getScene().getScriptManager();
         val args =
                 new ScriptArgs(0, data.getEventType())
@@ -31,6 +33,16 @@ public class HandlerClientScriptEventNotify extends PacketHandler {
         }
 
         if (data.getEventType() == EventType.EVENT_AVATAR_NEAR_PLATFORM) {
+            var player = session.getPlayer();
+            var platform = player.getScene().getEntityById(data.getSourceEntityId());
+            if (platform instanceof emu.grasscutter.game.entity.EntityGadget g
+                    && g.getGadgetId() == 70350292 && g.getMetaGadget() != null
+                    && g.getMetaGadget().group != null && "Seelie".equals(g.getMetaGadget().group.inazuma)) {
+                if (player != player.getScene().getHost()
+                        || player.getPosition().computeDistance(g.getPosition()) > 5) return;
+                args.group_id = g.getGroupId();
+                args.setParam1(g.getConfigId());
+            }
             // An empty list carries no config id either; recover it from the source entity.
             if (data.getParamListCount() == 0 || data.getParamList(0) == 0) {
                 Grasscutter.getLogger()
