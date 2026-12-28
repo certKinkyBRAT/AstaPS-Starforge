@@ -203,7 +203,9 @@ final class ParentQuestRewardTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"11123,10", "15032,10", "3036,10", "6038,50"})
+    @CsvSource({"11123,10", "3036,10", "6038,50", "5002,10", "5007,10", "5017,10",
+            "5014,10", "5026,10", "5029,50", "8018,10", "5034,10", "15004,10",
+            "15010,10", "15016,10", "15023,10", "15029,10", "15032,10"})
     void finaleRetriesTheWholeRewardOnceAndKeepsNormalExp(int id, int fates) throws Exception {
         var mains = GameData.getMainQuestDataMap();
         var previous = mains.put(id, gson.fromJson(

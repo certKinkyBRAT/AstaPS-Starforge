@@ -9,6 +9,7 @@ import emu.grasscutter.game.quest.InazumaStory;
 import emu.grasscutter.game.quest.FontaineQuestSupport;
 import emu.grasscutter.game.quest.SumeruEncounters;
 import emu.grasscutter.game.quest.SumeruStory;
+import emu.grasscutter.game.quest.NatlanQuests;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -61,6 +62,7 @@ public class QuestData extends GameResource {
     public void onLoad() {
         this.acceptCond = acceptCond.stream().filter(p -> p.getType() != null).toList();
         this.finishCond = finishCond.stream().filter(p -> p.getType() != null).toList();
+        if (finishCond.isEmpty()) finishCond = NatlanQuests.restoreEmptyStep(this);
         // Perilous Trail's travel step has no exported finish event. Its successor
         // 101901 starts the actual plot at guide_Q101901 in the underground Chasm.
         if (mainId == 1019 && subId == 101907 && finishCond.isEmpty()) {
@@ -115,6 +117,7 @@ public class QuestData extends GameResource {
         }
         if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
         SumeruStory.repairGate(this);
+        NatlanQuests.repairGate(this);
         this.addToCache();
     }
 

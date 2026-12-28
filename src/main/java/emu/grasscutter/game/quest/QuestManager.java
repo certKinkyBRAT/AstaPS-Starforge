@@ -36,6 +36,7 @@ public final class QuestManager extends BasePlayerManager {
     private long lastGameTimeWindowHour = Long.MIN_VALUE;
     private transient long nextRangeCheckTime;
     private final WitchHomeworkEncounters homeworkEncounters;
+    private final NatlanWar war = new NatlanWar();
     private final FontaineEncounters fontaineEncounters;
     private final FontaineFieldQuests fontaineFieldQuests;
     private int lastReadySceneId;
@@ -326,14 +327,7 @@ public final class QuestManager extends BasePlayerManager {
      * that suggests it next.
      */
     static boolean opensUnlinked(int mainQuestId) {
-        var mainQuestData = GameData.getMainQuestDataMap().get(mainQuestId);
-        if (mainQuestData == null || mainQuestData.getSubQuests() == null) return false;
-
-        var first =
-                Arrays.stream(mainQuestData.getSubQuests())
-                        .min(Comparator.comparingInt(MainQuestData.SubQuestData::getOrder))
-                        .map(sub -> GameData.getQuestDataMap().get(sub.getSubId()))
-                        .orElse(null);
+        var first = openingStep(mainQuestId);
         if (first == null || first.getAcceptCond() == null || first.getAcceptCond().size() != 1) {
             return false;
         }
@@ -344,6 +338,16 @@ public final class QuestManager extends BasePlayerManager {
                 && cond.getParam().length >= 2
                 && cond.getParam()[0] == 0
                 && cond.getParam()[1] == QuestState.QUEST_STATE_FINISHED.getValue();
+    }
+
+    static QuestData openingStep(int mainQuestId) {
+        var mainQuestData = GameData.getMainQuestDataMap().get(mainQuestId);
+        if (mainQuestData == null || mainQuestData.getSubQuests() == null) return null;
+
+        return Arrays.stream(mainQuestData.getSubQuests())
+                .min(Comparator.comparingInt(MainQuestData.SubQuestData::getOrder))
+                .map(sub -> GameData.getQuestDataMap().get(sub.getSubId()))
+                .orElse(null);
     }
 
     static boolean canResumeUnlinkedParent(GameMainQuest existing) {
@@ -520,6 +524,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(() -> SumeruStory.resume(this));
             eventExecutor.submit(this::offerReputationGuides);
+            eventExecutor.submit(() -> NatlanQuests.resume(this));
             eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
@@ -542,6 +547,8 @@ public final class QuestManager extends BasePlayerManager {
             this.fontaineEncounters.tick();
             this.fontaineFieldQuests.tick();
             if (isQuestingActive()) SumeruStory.checkLocation(this);
+            NatlanQuests.checkEntrance(player);
+            war.tick(player);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }
@@ -562,6 +569,7 @@ public final class QuestManager extends BasePlayerManager {
         int previous = lastReadySceneId;
         lastReadySceneId = sceneId;
         if (previous == 0) {
+            SaurianName.sync(player);
             if (sceneId == 3) LiyueTurningPoint.resumeGuideTransfer(player);
             int windriseTalk = WindriseTalkRecovery.completedTalk(getMainQuestById(311));
             if (windriseTalk > 0)
@@ -929,6 +937,7 @@ public final class QuestManager extends BasePlayerManager {
             offerReputationGuides();
             FontaineQuestSupport.offer(this);
             if (isQuestingActive()) SumeruStory.offer(this);
+            NatlanQuests.offer(this);
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -1023,8 +1032,10 @@ public final class QuestManager extends BasePlayerManager {
             if (condType == QuestContent.QUEST_CONTENT_COMPLETE_TALK && params.length > 0
                     && (params[0] / 100 == 4006 || params[0] / 100 == 4002))
                 queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
-            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL)
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL) {
                 SumeruStory.offer(this);
+                NatlanQuests.offer(this);
+            }
             if (condType == QuestContent.QUEST_CONTENT_TIME_VAR_PASS_DAY && params.length > 0 && params[0] == 3013)
                 SumeruStory.offerDailyUnlock(this);
             if (condType == QuestContent.QUEST_CONTENT_GAME_TIME_TICK
@@ -1069,6 +1080,11 @@ public final class QuestManager extends BasePlayerManager {
             SumeruStory.recheck(quest);
             int talk = InazumaStory.reportedTalk(quest);
             if (talk > 0) queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, talk);
+            int shared = NatlanQuests.sharedTalk(quest);
+            if (shared > 0) eventExecutor.execute(() -> {
+                if (NatlanQuests.sharedTalk(quest) == shared)
+                    quest.getMainQuest().tryFinishSubQuests(QuestContent.QUEST_CONTENT_COMPLETE_TALK, "", shared);
+            });
         }
         // Keep replay checks on the quest event queue, after any queued begin actions.
         if (quest.getSubQuestId() == 102407)
@@ -1112,6 +1128,9 @@ public final class QuestManager extends BasePlayerManager {
                     triggerEvent(type, "", params[0], params[1]);
             }
             case QUEST_CONTENT_PLAYER_LEVEL_UP -> triggerEvent(type, "", player.getLevel());
+            case QUEST_CONTENT_MISC_RENAME_COMPLETE -> {
+                if (player.getSaurianName() != null) triggerEvent(type, "", SaurianName.ID);
+            }
         }
     }
 

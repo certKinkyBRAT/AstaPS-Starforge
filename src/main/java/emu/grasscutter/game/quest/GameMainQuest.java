@@ -507,6 +507,7 @@ public class GameMainQuest {
                 && childQuests.values().stream()
                         .allMatch(q -> q.getState() == QuestState.QUEST_STATE_UNSTARTED)) return null;
         if (WitchHomework.isHomeworkParent(getParentQuestId())) return null;
+        if (NatlanQuests.waitingForWorldTrigger(this)) return null;
         // The second conversation is hidden. Rewinding to the first would replay the unlock.
         if (QuestManager.isReputationGuide(getParentQuestId()) && !getActiveQuests().isEmpty())
             return null;

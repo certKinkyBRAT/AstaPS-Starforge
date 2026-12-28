@@ -101,6 +101,10 @@ public enum QuestContent implements QuestTrigger {
     QUEST_CONTENT_FINISH_ANY_FOOD_COOK(-4),
     QUEST_CONTENT_EVENTS_ITEM_STATUS(-7),
     QUEST_CONTENT_AVATAR_RENAME_COMPLETE(-6),
+    QUEST_CONTENT_MISC_RENAME_COMPLETE(-9),
+    QUEST_CONTENT_ABYSS_WAR_LEVEL_STATE_EQUAL(-10),
+    // REIGON is the spelling used by the 7.3 resource table.
+    QUEST_CONTENT_ABYSS_WAR_LIMIT_REIGON_STATE_EQUAL(-8),
     QUEST_CONTENT_UNKNOWN(9999);
 
     private final int value;

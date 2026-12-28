@@ -83,7 +83,7 @@ public final class WitchHomeworkEncounters {
                     List.of(133002178),
                     List.of(new Round("Q1000905", List.of())));
 
-    static final List<Objective> OBJECTIVES = List.of(
+    private static final List<Objective> HOMEWORK = List.of(
             new Objective(1001004, 3, new Position(2384.473f, 204.613f, -1142.478f), 25,
                     List.of(133003186, 133003155),
                     List.of(new Round("Q100100401", List.of(ANEMO_SLIME, ANEMO_SLIME)),
@@ -134,6 +134,9 @@ public final class WitchHomeworkEncounters {
                             ELECTRO_RIFTHOUND_WHELP, ELECTRO_RIFTHOUND_WHELP, GEO_RIFTHOUND_WHELP)))),
             new Objective(LohenHomework.RUIN_GUARD_STEP, 3, LohenHomework.CANYON, 45,
                     List.of(LohenHomework.RUIN_GUARD_GROUP), List.of(new Round("Q7009604", List.of(RUIN_GUARD)))));
+
+    static final List<Objective> OBJECTIVES =
+            java.util.stream.Stream.concat(HOMEWORK.stream(), NatlanEncounters.STEPS.stream()).toList();
 
     private final Player player;
     private final VentiHomework venti;
@@ -235,10 +238,22 @@ public final class WitchHomeworkEncounters {
     private static boolean hasNativeEncounter(Objective objective) {
         if (objective.sceneId() == DurinHomework.SCENE_ID) return DurinHomework.hasNativeBlock();
         if (objective.sceneId() == RazorHomework.SCENE_ID) return RazorHomework.hasNativeBlock();
-        if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT) {
+        if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT
+                || (NatlanEncounters.STEPS.contains(objective) && objective.sceneId() != 3)) {
             int sceneId = objective.sceneId();
-            return Files.isRegularFile(FileUtils.getResourcePath(
-                    "Scripts/Scene/%d/scene%d_block%d.lua".formatted(sceneId, sceneId, sceneId)));
+            if (Files.isRegularFile(FileUtils.getResourcePath(
+                    "Scripts/Scene/%d/scene%d_block%d.lua".formatted(sceneId, sceneId, sceneId)))) return true;
+        }
+        // Both supplied groups contain only a scenery gadget with no triggers.
+        if (objective.questId() == 500203 || objective.questId() == 7517905) {
+            var file = FileUtils.getResourcePath("Scripts/Scene/3/scene3_group%d.lua"
+                    .formatted(objective.nativeGroups().getFirst()));
+            try {
+                return Files.isRegularFile(file)
+                        && Files.readString(file).contains(objective.rounds().getFirst().signal());
+            } catch (java.io.IOException unreadable) {
+                return true;
+            }
         }
         return objective.nativeGroups().stream().anyMatch(group -> Files.isRegularFile(
                 FileUtils.getResourcePath("Scripts/Scene/%d/scene%d_group%d.lua"
@@ -251,7 +266,8 @@ public final class WitchHomeworkEncounters {
                 && objective.rounds().stream().allMatch(round -> data.getFinishCond().stream()
                         .anyMatch(cond -> cond.getType() == QUEST_CONTENT_LUA_NOTIFY
                                 && round.signal().equals(cond.getParamStr())
-                                && cond.getCount() == 1));
+                                && (cond.getCount() == 1
+                                        || (objective.questId() == 500203 && cond.getCount() == 0))));
     }
 
     private void advance(Objective objective) {
@@ -267,7 +283,8 @@ public final class WitchHomeworkEncounters {
                 return;
             }
             EntityGadget clue = null;
-            if (FISCHL_CLUES.contains(objective.questId())) {
+            if (FISCHL_CLUES.contains(objective.questId())
+                    || NatlanEncounters.INTERACTIONS.contains(objective.questId())) {
                 if (!GameData.getGadgetDataMap().containsKey(CLUE_GADGET_ID)) return;
                 clue = createClue(objective);
                 spawned.add(clue);
@@ -281,7 +298,14 @@ public final class WitchHomeworkEncounters {
                 for (int i = 0; i < next.enemies().size(); i++) {
                     var data = GameData.getMonsterDataMap().get(next.enemies().get(i));
                     var position = new Position(objective.position());
-                    position.add(new Position((i - 1) * 2.5f, 0, 2f));
+                    if (NatlanEncounters.STEPS.contains(objective)) {
+                        double angle = 2 * Math.PI * i / next.enemies().size();
+                        float radius = next.enemies().size() == 1 ? 0 : 3.5f;
+                        position.add(new Position(radius * (float) Math.cos(angle), 0,
+                                radius * (float) Math.sin(angle)));
+                    } else {
+                        position.add(new Position((i - 1) * 2.5f, 0, 2f));
+                    }
                     spawned.add(new QuestMonster(scene, data, position));
                 }
             }
