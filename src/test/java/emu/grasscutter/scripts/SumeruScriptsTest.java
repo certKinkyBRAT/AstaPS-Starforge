@@ -121,6 +121,26 @@ class SumeruScriptsTest {
     }
 
     @Test
+    void oasisGathersResolveTheThreeQuestMemoriesWithoutChangingOtherPoints() {
+        var map = GameData.getGatherDataMap();
+        var old = map.put(9327, JsonUtils.decode("{pointType:9327,gadgetId:70290629,itemId:101001,isForbidGuest:true}",
+                emu.grasscutter.data.excels.GatherData.class));
+        try {
+            Map.of(133313024, 120100, 133313127, 120101, 133313128, 120102, 133313129, 101001)
+                    .forEach((group, item) -> {
+                        var rune = gadget(group, 70290629);
+                        rune.setPointType(9327);
+                        var gather = new emu.grasscutter.game.entity.gadget.GadgetGatherObject(rune);
+                        assertEquals(item.intValue(), gather.getItemId());
+                        assertTrue(gather.isForbidGuest());
+                    });
+        } finally {
+            if (old == null) map.remove(9327);
+            else map.put(9327, old);
+        }
+    }
+
+    @Test
     void oasisRuneUsesTheGroupRouteAndPublishesItsConfiguredLimits() {
         var rune = gadget(133313024, 70290606);
         assertFalse(SumeruScripts.allowClientState(rune, 202));

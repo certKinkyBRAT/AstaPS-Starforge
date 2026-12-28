@@ -1619,7 +1619,11 @@ public class ScriptLib {
     }
 
     public int RemoveExtraFlowSuite(int groupId, int suite, int policy) {
-        if (groupId == 133301508 && suite == 2) return RemoveExtraGroupSuite(groupId, suite);
+        if (groupId == 133301508 && suite == 2) {
+            RemoveExtraGroupSuite(groupId, suite);
+            // An incorrect sequence returns to the initial, unlit activator.
+            return SetGadgetStateByConfigId(508001, ScriptGadgetState.Default);
+        }
         if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
         return RemoveExtraGroupSuite(groupId, suite);
     }
@@ -1635,7 +1639,7 @@ public class ScriptLib {
     }
 
     public int AddExtraFlowSuite(int groupId, int suite, int policy) {
-        if (groupId == 133301508 && (suite == 1 || suite == 2)) return AddExtraGroupSuite(groupId, suite);
+        if (groupId == 133301508 && (suite == 1 || suite == 2)) return GoToGroupSuite(groupId, suite);
         if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId))
             return AddExtraGroupSuite(groupId, suite);
         if (suite != 2 || policy != 1) return -1;
