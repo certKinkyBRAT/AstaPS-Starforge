@@ -526,6 +526,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(this::offerReputationGuides);
             eventExecutor.submit(() -> NatlanQuests.resume(this));
             eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
+            eventExecutor.submit(() -> SnezhnayaQuests.offerFollowups(this));
             eventExecutor.submit(() -> NodKraiQuests.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
@@ -940,6 +941,7 @@ public final class QuestManager extends BasePlayerManager {
             FontaineQuestSupport.offer(this);
             if (isQuestingActive()) SumeruStory.offer(this);
             NatlanQuests.offer(this);
+            SnezhnayaQuests.offerStory(this);
             NodKraiQuests.offerChapters(this);
         }
         var potentialQuests =
@@ -1053,6 +1055,16 @@ public final class QuestManager extends BasePlayerManager {
                     || condType == QuestContent.QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL
                             && params.length > 0 && params[0] == 302110)
                 SumeruStory.offerBloomingSands(this);
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
+                    || (condType == QuestContent.QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL
+                            && params.length > 0 && params[0] == 701204))
+                SnezhnayaQuests.offerFollowups(this);
+            if (condType == QuestContent.QUEST_CONTENT_LUA_NOTIFY)
+                SnezhnayaQuests.onSignal(this, paramStr);
+            if ((condType == QuestContent.QUEST_CONTENT_COMPLETE_TALK
+                            || condType == QuestContent.QUEST_CONTENT_FINISH_PLOT)
+                    && params.length > 0)
+                SnezhnayaQuests.onInteraction(this, condType, params[0]);
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 
@@ -1087,6 +1099,8 @@ public final class QuestManager extends BasePlayerManager {
                 .distinct()
                 .forEach(type -> queueEvent(type));
         if (isQuestingActive()) {
+            if (quest.getSubQuestId() == 701129)
+                eventExecutor.submit(() -> SnezhnayaQuests.offerWidgetQuest(this));
             LiyueRescuePlotRecovery.replayReportedCompletion(quest);
             SumeruStory.recheck(quest);
             int talk = InazumaStory.reportedTalk(quest);
@@ -1107,6 +1121,7 @@ public final class QuestManager extends BasePlayerManager {
     private static boolean recheckWithoutEventParams(QuestContent type) {
         return switch (type) {
             case QUEST_CONTENT_EVENTS_ITEM_STATUS,
+                    QUEST_CONTENT_TIME_VAR_PASS_REFRESH_POLICY,
                     QUEST_CONTENT_QUEST_STATE_EQUAL,
                     QUEST_CONTENT_QUEST_STATE_NOT_EQUAL,
                     QUEST_CONTENT_GAME_TIME_TICK,

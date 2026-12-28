@@ -12,6 +12,7 @@ public class ExecDelPackItem extends QuestExecHandler {
             GameQuest quest, QuestData.QuestExecParam condition, String... paramStr) {
         int itemId = Integer.parseInt(paramStr[0]);
         int amount = Integer.parseInt(paramStr[1]);
+        if (amount == 1 && SnezhnayaQuests.keepTrainWidget(quest.getSubQuestId(), itemId)) return true;
         return quest.getOwner().getInventory().removeItemById(itemId, amount);
     }
 }

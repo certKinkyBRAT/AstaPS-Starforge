@@ -784,6 +784,56 @@ class WitchHomeworkEncountersTest {
         }
     }
 
+    @Test
+    void snezhnayaRequiresAnActiveStepAndAllKillsOrAnInvestigation() throws Exception {
+        var gadgets = GameData.getGadgetDataMap();
+        var previous = gadgets.put(70360003, JsonUtils.decode("{id:70360003,type:Worktop}", GadgetData.class));
+        try {
+            for (var objective : SnezhnayaEncounters.OBJECTIVES) {
+                try (var fixture = new Fixture(objective)) {
+                    var wave = objective.rounds().getFirst();
+                    fixture.quest.setState(QUEST_STATE_UNSTARTED);
+                    fixture.encounters.tick();
+                    assertTrue(fixture.scene.getEntities().isEmpty());
+                    fixture.quest.setState(QUEST_STATE_UNFINISHED);
+                    fixture.player.getPosition().addX(100);
+                    fixture.encounters.tick();
+                    assertTrue(fixture.scene.getEntities().isEmpty());
+                    fixture.player.getPosition().set(objective.position());
+                    fixture.encounters.tick();
+                    fixture.encounters.tick();
+                    var entities = new ArrayList<>(fixture.scene.getEntities().values());
+                    if (SnezhnayaEncounters.isInteraction(objective.questId())) {
+                        assertEquals(1, entities.size());
+                        var clue = assertInstanceOf(EntityGadget.class, entities.getFirst());
+                        var selection = SelectWorktopOptionReq.newBuilder()
+                                .setGadgetEntityId(clue.getId()).setOptionId(1000).build();
+                        assertTrue(fixture.completed.isEmpty());
+                        fixture.scene.selectWorktopOptionWith(selection);
+                    } else {
+                        assertFalse(wave.enemies().isEmpty());
+                        assertEquals(wave.enemies().stream().sorted().toList(),
+                                entities.stream().map(GameEntity::getEntityTypeId).sorted().toList());
+                        for (var entity : entities) {
+                            assertTrue(fixture.completed.isEmpty());
+                            var enemy = assertInstanceOf(EntityMonster.class, entity);
+                            assertTrue(enemy.isQuestEncounter());
+                            fixture.scene.getEntities().remove(enemy.getId());
+                            enemy.onDeath(0);
+                            enemy.onDeath(0);
+                            awaitQuestEvents();
+                        }
+                    }
+                    awaitQuestEvents();
+                    assertEquals(List.of(wave.signal()), fixture.completed);
+                    assertEquals(1, fixture.player.getPlayerProgress().getCurrentProgress(wave.signal()));
+                }
+            }
+        } finally {
+            Fixture.restore(gadgets, 70360003, previous);
+        }
+    }
+
     private static void awaitQuestEvents() throws Exception {
         QuestManager.eventExecutor.submit(() -> {}).get(5, TimeUnit.SECONDS);
     }
@@ -809,9 +859,13 @@ class WitchHomeworkEncountersTest {
                 new it.unimi.dsi.fastutil.ints.Int2ObjectOpenHashMap<>();
 
         Fixture(int index) {
+            this(WitchHomeworkEncounters.OBJECTIVES.get(index));
+        }
+
+        Fixture(WitchHomeworkEncounters.Objective selected) {
             SERVER.game.enableScriptInBigWorld = true;
             GAME_OPTIONS.questing.enabled = true;
-            objective = WitchHomeworkEncounters.OBJECTIVES.get(index);
+            objective = selected;
             world = TestWorld.create(player);
             scene = new Scene(world, TestWorld.sceneData(objective.sceneId(), SceneType.SCENE_WORLD)) {
                 @Override

@@ -229,6 +229,35 @@ final class ParentQuestRewardTest {
         }
     }
 
+    @ParameterizedTest
+    @CsvSource({"7014,AQ,5733,10", "7037,AQ,5733,50", "77100,WQ,13125,0"})
+    void recoveredSnezhnayaRewardsUseExistingRatesAndOneReceipt(int id, String type,
+            int experience, int fates) throws Exception {
+        var mains = GameData.getMainQuestDataMap();
+        var data = gson.fromJson("{id:" + id + ",type:" + type + "}", MainQuestData.class);
+        var previous = mains.put(id, data);
+        int reward = 100000 + id;
+        oldRewards.put(reward, GameData.getRewardDataMap().get(reward));
+        try {
+            reward(reward, 102, 875);
+            data.onLoad();
+            assertArrayEquals(new int[] {reward}, data.getRewardIdList());
+            field("parentQuestId").setInt(parent, id);
+            player.inventory.refuse = true;
+            parent.finish();
+            assertTrue(player.inventory.grants.isEmpty());
+            player.inventory.refuse = false;
+            assertTrue(parent.tryGrantCompletionReward());
+            parent.finish();
+            assertEquals(experience, player.inventory.grants.get(102));
+            assertEquals(fates, player.inventory.grants.getOrDefault(223, 0));
+            assertEquals(2, player.inventory.admissions);
+        } finally {
+            if (previous == null) mains.remove(id);
+            else mains.put(id, previous);
+        }
+    }
+
     @Test
     void archonActWithoutBaseRewardStillPaysOnce() throws Exception {
         field("parentQuestId").setInt(parent, 311);

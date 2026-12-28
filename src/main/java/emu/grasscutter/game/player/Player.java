@@ -1738,6 +1738,8 @@ public class Player implements PlayerHook, FieldFetch {
             return;
         }
 
+        if (getQuestManager() != null && QuestManager.isQuestingActive())
+            getQuestManager().queueEvent(QuestContent.QUEST_CONTENT_TIME_VAR_PASS_REFRESH_POLICY);
         this.setForgePoints(300_000);
 
         this.getBattlePassManager().resetDailyMissions();

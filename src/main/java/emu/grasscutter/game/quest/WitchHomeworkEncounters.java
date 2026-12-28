@@ -16,6 +16,8 @@ import emu.grasscutter.game.entity.gadget.GadgetContent;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.FightProperty;
+import emu.grasscutter.game.quest.enums.LogicType;
+import emu.grasscutter.game.quest.enums.QuestContent;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
@@ -137,6 +139,8 @@ public final class WitchHomeworkEncounters {
 
     static final List<Objective> OBJECTIVES =
             java.util.stream.Stream.concat(HOMEWORK.stream(), NatlanEncounters.STEPS.stream()).toList();
+    private static final List<Objective> ALL_OBJECTIVES = java.util.stream.Stream
+            .concat(OBJECTIVES.stream(), SnezhnayaEncounters.OBJECTIVES.stream()).toList();
 
     private final Player player;
     private final VentiHomework venti;
@@ -201,7 +205,7 @@ public final class WitchHomeworkEncounters {
 
         researchAnimal = NodKraiObjectives.researchTarget(player, currentScene, researchAnimal);
         var regional = NodKraiObjectives.nearby(player, currentScene);
-        var candidates = regional == null ? OBJECTIVES : List.of(regional);
+        var candidates = regional == null ? ALL_OBJECTIVES : List.of(regional);
         for (var objective : candidates) {
             if (currentScene.getId() != objective.sceneId()
                     || player.getPosition().computeDistance(objective.position()) > objective.radius()) {
@@ -241,6 +245,8 @@ public final class WitchHomeworkEncounters {
     }
 
     private static boolean hasNativeEncounter(Objective objective) {
+        if (SnezhnayaEncounters.OBJECTIVES.contains(objective))
+            return SnezhnayaEncounters.hasScript(objective);
         if (objective.sceneId() == DurinHomework.SCENE_ID) return DurinHomework.hasNativeBlock();
         if (objective.sceneId() == RazorHomework.SCENE_ID) return RazorHomework.hasNativeBlock();
         if (objective.questId() == FISCHL_NOD_KRAI_FIGHT || objective.questId() == MONA_ABYSSAL_FIGHT
@@ -267,7 +273,12 @@ public final class WitchHomeworkEncounters {
 
     static boolean matchesObjectives(QuestData data, Objective objective) {
         return data.getSubId() == objective.questId()
-                && data.getFinishCond().size() == objective.rounds().size()
+                && (data.getFinishCond().size() == objective.rounds().size()
+                        || (objective.sceneId() == 51327 && data.getFinishCond().size() == 2
+                                && (data.getFinishCond().get(1).getType() == QuestContent.QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL
+                                        || (data.getSubId() == 701255 && data.getFinishCond().get(1).getType()
+                                                == QuestContent.QUEST_CONTENT_FINISH_PLOT))
+                                && data.getFinishCondComb() == LogicType.LOGIC_NONE))
                 && objective.rounds().stream().allMatch(round -> data.getFinishCond().stream()
                         .anyMatch(cond -> cond.getType() == QUEST_CONTENT_LUA_NOTIFY
                                 && round.signal().equals(cond.getParamStr())
@@ -291,6 +302,7 @@ public final class WitchHomeworkEncounters {
             EntityGadget clue = null;
             if (FISCHL_CLUES.contains(objective.questId())
                     || NatlanEncounters.INTERACTIONS.contains(objective.questId())
+                    || SnezhnayaEncounters.isInteraction(objective.questId())
                     || NodKraiObjectives.is(objective.questId(), NodKraiObjectives.Kind.INVESTIGATE)) {
                 if (!GameData.getGadgetDataMap().containsKey(CLUE_GADGET_ID)) return;
                 clue = createClue(objective);
