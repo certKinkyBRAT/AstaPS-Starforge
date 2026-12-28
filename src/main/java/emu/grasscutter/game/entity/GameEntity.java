@@ -7,6 +7,7 @@ import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.binout.*;
 import emu.grasscutter.game.ability.*;
 import emu.grasscutter.game.drop.MonsterLoot;
+import emu.grasscutter.game.dps.DPSAttackContext;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.*;
 import emu.grasscutter.game.world.*;
@@ -726,9 +727,7 @@ public abstract class GameEntity {
         EntityDamageEvent event =
                 new EntityDamageEvent(
                         this, amount, attackType, this.getScene().getEntityById(killerId));
-        if (this.getScene() != null) {
-            MavuikaSpiritHelper.onAttackHit(this.getScene().getEntityById(killerId));
-        }
+        MavuikaSpiritHelper.onAttackHit(event.getDamager());
         event.call();
         if (event.isCanceled()) {
             return;
@@ -787,6 +786,9 @@ public abstract class GameEntity {
         if (effectiveDamage > 0 && weeklyAzhdaha && this instanceof EntityMonster boss) {
             effectiveDamage = boss.limitInfusionDamage(curHp,
                     getFightProperty(FightProperty.FIGHT_PROP_MAX_HP), effectiveDamage);
+        }
+        if (effectiveDamage > 0 && this instanceof EntityMonster monster) {
+            MavuikaSpiritHelper.onMonsterHit(event.getDamager(), monster, DPSAttackContext.get());
         }
         this.addFightProperty(FightProperty.FIGHT_PROP_CUR_HP, -effectiveDamage);
         if (weeklyAzhdaha && this instanceof EntityMonster boss) {

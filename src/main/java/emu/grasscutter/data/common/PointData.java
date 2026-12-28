@@ -8,7 +8,7 @@ import it.unimi.dsi.fastutil.ints.*;
 import java.time.Instant;
 import lombok.*;
 
-/** Aligned with remote LunaGC PointData (expose all weekday dungeon rotations). */
+/** Aligned with AstaPS PointData (expose all weekday dungeon rotations). */
 public final class PointData {
     private static final int[] ALL_DAYS = {1, 2, 3, 4, 5, 6, 7};
 

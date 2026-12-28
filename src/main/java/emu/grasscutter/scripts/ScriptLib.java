@@ -712,8 +712,14 @@ public class ScriptLib {
         var group = currentGroup.getIfExists();
         if (group != null && group.id == 220127002 && getSceneScriptManager().getScene().getId() == 20127)
             return changeChasmPlatform(var1);
-        logger.warn("[LUA] Call unimplemented ChangeToTargetLevelTag with {}", var1);
-        return 0;
+        logger.debug("[LUA] Call ChangeToTargetLevelTag with {}", var1);
+        var scene = getSceneScriptManager().getScene();
+        var world = scene == null ? null : scene.getWorld();
+        var host = world == null ? null : world.getHost();
+        if (host == null || host.getProgressManager() == null) {
+            return -1;
+        }
+        return host.getProgressManager().changeSceneLevelTag(var1) ? 0 : -1;
     }
 
     private int changeChasmPlatform(int tag) {
