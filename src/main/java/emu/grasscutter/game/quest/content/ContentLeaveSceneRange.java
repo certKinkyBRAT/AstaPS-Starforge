@@ -46,7 +46,7 @@ public class ContentLeaveSceneRange extends BaseContent {
     }
 
     /** Parses {@code "[3_15689:8836.877,75.241,8461.724]"} into a position. */
-    static Position parseGuidePoint(QuestData.Guide guide) {
+    public static Position parseGuidePoint(QuestData.Guide guide) {
         if (guide == null) return null;
         var params = guide.getParam();
         if (params == null || params.isEmpty()) return null;
