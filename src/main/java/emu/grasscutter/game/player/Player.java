@@ -84,6 +84,7 @@ public class Player implements PlayerHook, FieldFetch {
     @Transient private String sessionKey;
 
     @Getter private String nickname;
+    @Getter @Setter private String wandererName;
     @Getter private String signature;
     @Getter private int headImage;
 
@@ -2057,6 +2058,7 @@ public class Player implements PlayerHook, FieldFetch {
         reliquarySystem.sendFilter();
         reliquarySystem.sendReforgeState();
         session.send(new PacketAvatarDataNotify(this));
+        emu.grasscutter.game.quest.WandererRename.notifyName(this);
         session.send(new PacketCraftingAvatarDataNotify());
         session.send(new PacketAvatarWeaponSkinDataNotify(this));
         session.send(new PacketBeyondAvatarCostumeDataNotify(this));

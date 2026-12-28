@@ -7,6 +7,8 @@ import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.game.quest.InazumaStory;
 import emu.grasscutter.game.quest.FontaineQuestSupport;
+import emu.grasscutter.game.quest.SumeruEncounters;
+import emu.grasscutter.game.quest.SumeruStory;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -105,6 +107,8 @@ public class QuestData extends GameResource {
                         && finishCond.getFirst().getType() == QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS)) {
             finishCondComb = LogicType.LOGIC_AND;
         }
+        if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
+        SumeruStory.repairGate(this);
         this.addToCache();
     }
 
@@ -122,6 +126,8 @@ public class QuestData extends GameResource {
         if (mainId == subId / 100) {
             this.beginExec = InazumaStory.begin(subId, beginExec);
             this.finishExec = InazumaStory.finish(subId, finishExec);
+            this.beginExec = SumeruEncounters.begin(this);
+            this.finishExec = SumeruEncounters.finish(this);
         }
         if (mainId == 4005 && subId == 400503 && beginExec.isEmpty()
                 && finishExec.stream().anyMatch(e -> e.getType() == QuestExec.QUEST_EXEC_REMOVE_TRIAL_AVATAR

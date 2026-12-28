@@ -364,7 +364,8 @@ public final class QuestManager extends BasePlayerManager {
 
     /** Starts a main quest whose opening can never be met on its own, unless it already began. */
     public void startMainQuestIfUnlinked(int mainQuestId) {
-        if (!canStartMainQuestIfUnlinked(mainQuestId)) return;
+        if (!canStartMainQuestIfUnlinked(mainQuestId)
+                || !SumeruStory.allowsSuggestedStart(this, mainQuestId)) return;
 
         Grasscutter.getLogger()
                 .debug("Starting main quest {} for uid {}", mainQuestId, player.getUid());
@@ -517,6 +518,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
             eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
+            eventExecutor.submit(() -> SumeruStory.resume(this));
             eventExecutor.submit(this::offerReputationGuides);
             eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
@@ -539,6 +541,7 @@ public final class QuestManager extends BasePlayerManager {
             this.homeworkEncounters.tick();
             this.fontaineEncounters.tick();
             this.fontaineFieldQuests.tick();
+            if (isQuestingActive()) SumeruStory.checkLocation(this);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }
@@ -925,6 +928,7 @@ public final class QuestManager extends BasePlayerManager {
             AdventureRankAscension.offerQuest(this);
             offerReputationGuides();
             FontaineQuestSupport.offer(this);
+            if (isQuestingActive()) SumeruStory.offer(this);
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -1019,6 +1023,14 @@ public final class QuestManager extends BasePlayerManager {
             if (condType == QuestContent.QUEST_CONTENT_COMPLETE_TALK && params.length > 0
                     && (params[0] / 100 == 4006 || params[0] / 100 == 4002))
                 queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL)
+                SumeruStory.offer(this);
+            if (condType == QuestContent.QUEST_CONTENT_TIME_VAR_PASS_DAY && params.length > 0 && params[0] == 3013)
+                SumeruStory.offerDailyUnlock(this);
+            if (condType == QuestContent.QUEST_CONTENT_GAME_TIME_TICK
+                    || condType == QuestContent.QUEST_CONTENT_QUEST_GLOBAL_VAR_EQUAL
+                            && params.length > 0 && params[0] == 302110)
+                SumeruStory.offerBloomingSands(this);
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 
@@ -1054,6 +1066,7 @@ public final class QuestManager extends BasePlayerManager {
                 .forEach(type -> queueEvent(type));
         if (isQuestingActive()) {
             LiyueRescuePlotRecovery.replayReportedCompletion(quest);
+            SumeruStory.recheck(quest);
             int talk = InazumaStory.reportedTalk(quest);
             if (talk > 0) queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, talk);
         }
