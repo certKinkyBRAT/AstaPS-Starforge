@@ -44,6 +44,10 @@ final class SceneTimeAxis {
     /** Advances one tick and tells the manager when a one-shot axis has finished. */
     boolean tick() {
         elapsedTicks++;
+        // The story Signora script starts MovieEventSolo alongside the transformation.
+        // Keep its two-second minimum, but never spawn phase two over a running movie.
+        if (groupId == 220114001 && "MovieEventSolo".equals(identifier)
+                && handle.hasPendingCutscene(201901)) return false;
         while (nextMarker < markerTicks.length && markerTicks[nextMarker] <= elapsedTicks) {
             handle.callEvent(
                     new ScriptArgs(groupId, EventType.EVENT_TIME_AXIS_PASS, ++nextMarker)

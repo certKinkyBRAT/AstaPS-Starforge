@@ -325,7 +325,11 @@ public class ScriptLoader {
             sources = TrialScripts.prepare(path, sources);
 
             // Check to see if the script references other scripts.
-            if (!Configuration.FAST_REQUIRE && sources.contains("require")) {
+            // Boss_Shougun closes over the arena's *local* defs. A separately compiled
+            // require cannot see those locals, even with shared group bindings.
+            boolean shogunArena = path.endsWith("scene20117_group220117001.lua")
+                    && sources.contains("V2_1/Boss_Shougun");
+            if ((!Configuration.FAST_REQUIRE || shogunArena) && sources.contains("require")) {
                 var lines = sources.split("\n");
                 var output = new StringBuilder();
                 for (var line : lines) {
@@ -337,7 +341,7 @@ public class ScriptLoader {
 
                     // Resolve the script path.
                     var scriptPath = "Common/" + scriptName + ".lua";
-                    var scriptSource = ScriptLoader.readScript(scriptPath, useAbsPath);
+                    var scriptSource = ScriptLoader.readScript(scriptPath, useAbsPath && !shogunArena);
                     if (scriptSource == null) continue;
 
                     // Append the script source.

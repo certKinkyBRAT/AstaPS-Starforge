@@ -186,7 +186,8 @@ public final class OpenWorldSpawnHelper {
         // MQ1002 reuses six Millelith slots for 14 immediate Lua replacements.
         // The camp timer would block both CreateMonster and a retry of the fight.
         if (groupId == 133103903 && (monsterId == 25050101 || monsterId == 25050201)) return false;
-        if (emu.grasscutter.game.quest.LiyueSceneGroupRecovery.isActiveBattle(scene, groupId))
+        if (emu.grasscutter.game.quest.LiyueSceneGroupRecovery.isActiveBattle(scene, groupId)
+                || emu.grasscutter.game.quest.InazumaStory.activeBattle(scene, groupId))
             return false;
         if (monsterId <= 0
                 || scene == null

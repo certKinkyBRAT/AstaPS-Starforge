@@ -6,6 +6,7 @@ import emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction;
 import emu.grasscutter.data.binout.AbilityModifier.AbilityModifierAction.LuaCallType;
 import emu.grasscutter.game.ability.Ability;
 import emu.grasscutter.game.entity.GameEntity;
+import emu.grasscutter.game.dungeons.challenge.ShogunTraining;
 import emu.grasscutter.scripts.ScriptLoader;
 import java.util.concurrent.TimeUnit;
 import javax.script.Bindings;
@@ -40,6 +41,13 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
         // Attempt to call the function.
         return switch (callType) {
             default -> false;
+            case CurChallengeGroup -> {
+                if (!(scene.getChallenge() instanceof ShogunTraining training)
+                        || !training.inProgress() || !"ShogunChallengeBeHit".equals(functionName))
+                    yield false;
+                scriptLib.setCurrentGroup(training.getGroup());
+                yield callFunction(training.getGroup().getBindings(), functionName, ability, action);
+            }
             case FromGroup -> {
                 var groupId = target.getGroupId();
                 var group = scriptManager.getGroupById(groupId);
