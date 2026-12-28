@@ -30,7 +30,8 @@ import java.util.regex.Pattern;
             QUEST_CONTENT_OBTAIN_VARIOUS_ITEM,
             QUEST_CONTENT_UNLOCKED_RECIPE,
             QUEST_CONTENT_NOT_UNLOCKED_RECIPE,
-            QUEST_CONTENT_SPECIFIC_WIDGET_ATTACHED
+            QUEST_CONTENT_SPECIFIC_WIDGET_ATTACHED,
+            QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE
         })
 public final class ContentCurrentState extends BaseContent {
     private static final SceneDummyPoints SCENE_DUMMY_POINTS = new SceneDummyPoints();
@@ -49,6 +50,14 @@ public final class ContentCurrentState extends BaseContent {
             if (expected == null || expected.length == 0) return false;
             var dream = SumeruDream.forTag(expected[0]);
             return dream != null && dream.matches(quest.getOwner(), expected[0]);
+        }
+        if (type == QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE) {
+            if (params.length != 4 || expected == null || expected.length < 2
+                    || expected[0] != params[0] || expected[1] <= 0) return false;
+            var target = parsePoint(condition.getParamStr(), params[0]);
+            var calledAt = new Position(Float.intBitsToFloat(params[1]),
+                    Float.intBitsToFloat(params[2]), Float.intBitsToFloat(params[3]));
+            return target != null && calledAt.computeDistance(target) <= expected[1];
         }
         if (type == QUEST_CONTENT_LEAVE_SCENE_RANGE_AND_ROOM) {
             var player = quest.getOwner();

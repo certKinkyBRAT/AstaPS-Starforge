@@ -165,6 +165,14 @@ public final class SnezhnayaTrainSystem {
                         && player.getScene().getEntityById(train.entityId)
                                 instanceof EntityGadget gadget) {
                     gadget.setCurveMoveInfo(info);
+                    if (gadget.getGadgetId() == PLAYER_TRAIN_GADGET && info.getCurveId() > 0
+                            && player.getScene().getId() == SCENE) {
+                        var pos = player.getPosition();
+                        player.getQuestManager().queueEvent(
+                                emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE,
+                                SCENE, Float.floatToIntBits(pos.getX()), Float.floatToIntBits(pos.getY()),
+                                Float.floatToIntBits(pos.getZ()));
+                    }
                 }
                 startBroadcast(player, train);
             }

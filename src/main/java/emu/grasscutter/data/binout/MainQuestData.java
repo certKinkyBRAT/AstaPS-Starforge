@@ -4,6 +4,7 @@ import dev.morphia.annotations.Entity;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.data.excels.quest.QuestData;
+import emu.grasscutter.game.quest.SnezhnayaQuests;
 import emu.grasscutter.game.quest.enums.LogicType;
 import emu.grasscutter.game.quest.enums.QuestType;
 import java.util.*;
@@ -67,6 +68,14 @@ public class MainQuestData {
         if (this.subQuests == null) this.subQuests = new SubQuestData[0];
 
         this.talks = this.talks.stream().filter(Objects::nonNull).toList();
+        if (SnezhnayaQuests.includes(id)) {
+            if ((rewardIdList == null || rewardIdList.length == 0)
+                    && SnezhnayaQuests.missingReward(id)
+                    && GameData.getRewardDataMap().containsKey(100000 + id)) {
+                rewardIdList = new int[] {100000 + id};
+            }
+            SnezhnayaQuests.linkSteps(this);
+        }
         // Apply talk data to the quest talk map.
         this.talks.forEach(
                 talkData -> GameData.getQuestTalkMap().put(talkData.getId(), this.getId()));
@@ -90,6 +99,8 @@ public class MainQuestData {
         private List<QuestData.QuestAcceptCondition> acceptCond;
         private LogicType acceptCondComb;
         // The flattened QuestExcel row may lose this multi-objective rule.
+        private List<QuestData.QuestContentCondition> finishCond;
+        private List<QuestData.QuestContentCondition> failCond;
         private LogicType finishCondComb;
         private LogicType failCondComb;
 

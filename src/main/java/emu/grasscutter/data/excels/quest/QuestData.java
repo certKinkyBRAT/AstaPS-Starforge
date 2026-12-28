@@ -10,6 +10,7 @@ import emu.grasscutter.game.quest.FontaineQuestSupport;
 import emu.grasscutter.game.quest.SumeruEncounters;
 import emu.grasscutter.game.quest.SumeruStory;
 import emu.grasscutter.game.quest.NatlanQuests;
+import emu.grasscutter.game.quest.SnezhnayaQuests;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -176,6 +177,10 @@ public class QuestData extends GameResource {
         }
         this.failExec = effectiveExecList(this.failExec, additionalData.getFailExec());
         this.gainItems = effectiveGainItems(this.gainItems, additionalData.getGainItems());
+        if (SnezhnayaQuests.includes(mainId)) {
+            if (finishCond.isEmpty()) finishCond = recoveredConditions(additionalData.getFinishCond());
+            if (failCond.isEmpty()) failCond = recoveredConditions(additionalData.getFailCond());
+        }
         this.finishCondComb =
                 effectiveConditionCombinator(
                         this.finishCondComb, additionalData.getFinishCondComb(), this.finishCond);
@@ -217,6 +222,35 @@ public class QuestData extends GameResource {
             return excel;
         }
         return bin;
+    }
+
+    private static List<QuestContentCondition> recoveredConditions(List<QuestContentCondition> source) {
+        // Never drop just one predicate of a multi-part objective.
+        if (source == null || source.stream().anyMatch(c -> c == null || c.getType() == null
+                || c.getParam() == null || c.getParam().length == 0)) return List.of();
+        return List.copyOf(source);
+    }
+
+    public void detachRecoveryStep() {
+        if (!SnezhnayaQuests.includes(mainId) || acceptCond == null || acceptCond.size() != 1) return;
+        var gate = acceptCond.getFirst();
+        var params = gate.getParam();
+        if (gate.getType() == QuestCond.QUEST_COND_STATE_EQUAL && params != null && params.length >= 2
+                && params[1] == QuestState.QUEST_STATE_FINISHED.getValue()
+                && params[0] / 100 == mainId) removeFromAcceptCache();
+    }
+
+    public void replaceFinishedGate(int expected, int predecessor) {
+        if (acceptCond == null || acceptCond.size() != 1 || predecessor <= 0
+                || predecessor == subId || expected == predecessor) return;
+        var gate = acceptCond.getFirst();
+        var params = gate.getParam();
+        if (gate.getType() != QuestCond.QUEST_COND_STATE_EQUAL || params == null
+                || params.length < 2 || params[0] != expected
+                || params[1] != QuestState.QUEST_STATE_FINISHED.getValue()) return;
+        removeFromAcceptCache();
+        params[0] = predecessor;
+        addToCache();
     }
 
     static List<QuestExecParam> effectiveExecList(
