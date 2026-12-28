@@ -459,6 +459,97 @@ public class ScriptLib {
         return 0;
     }
 
+    public int StartSumeruTrampoline(int jumps) {
+        var group = currentGroup.getIfExists();
+        var scene = getSceneScriptManager().getScene();
+        if (group == null || scene.getId() != 3 || !SumeruScripts.trampoline(group.id) || jumps != 5
+                || GetGroupVariableValue("succeed") != 0) return -1;
+        synchronized (scene) {
+            if (scene.getChallenge() != null && scene.getChallenge().inProgress()) return -1;
+            var challenge = new emu.grasscutter.game.dungeons.challenge.WorldChallenge(
+                    scene, group, 84, 84, List.of(3, 99, jumps), 0, jumps, List.of());
+            scene.setChallenge(challenge);
+            challenge.start();
+            return challenge.inProgress() ? 0 : -1;
+        }
+    }
+
+    public int RecordTrampolineJump(int jumps) {
+        var scene = getSceneScriptManager().getScene();
+        var challenge = scene.getChallenge();
+        if (challenge == null || challenge.getChallengeIndex() != 84
+                || challenge.getGroup() != currentGroup.getIfExists() || !challenge.inProgress()
+                || jumps != challenge.getScore().get() + 1) return -1;
+        challenge.increaseScore();
+        scene.broadcastPacket(new PacketChallengeDataNotify(challenge, 2, jumps));
+        if (jumps == challenge.getGoal()) challenge.done();
+        return 0;
+    }
+
+    public int StopSumeruTrampoline() {
+        var challenge = getSceneScriptManager().getScene().getChallenge();
+        if (challenge == null || challenge.getChallengeIndex() != 84
+                || challenge.getGroup() != currentGroup.getIfExists() || !challenge.inProgress()) return -1;
+        challenge.abortQuiet();
+        SetGroupVariableValue("jumpTimes", 0);
+        return 0;
+    }
+
+    public int TurnDesertHourglass(int[] ids, int duration) {
+        var gadget = getCurrentEntityGadget();
+        var group = currentGroup.getIfExists();
+        if (gadget == null || group == null || group.id != gadget.getGroupId()) return -1;
+        return getSceneScriptManager().hourglasses.turn(this, gadget, ids, duration);
+    }
+
+    public int GetChainLevel(int uid, int chain) {
+        var host = getSceneScriptManager().getScene().getHost();
+        return uid == host.getUid() ? DeshretClearance.levels(host).getOrDefault(chain, 0) : 0;
+    }
+
+    public int SetChainLevel(int chain, int level, boolean notify) {
+        var group = currentGroup.getIfExists();
+        if (group == null || level < 1) return -1;
+        // The requesting altar determines the single increment. Never grant an arbitrary level.
+        return DeshretClearance.upgrade(getSceneScriptManager().getScene(), group.id, chain, callParams.getIfExists());
+    }
+
+    public int ShowReminderByUid(int[] uids, int reminder) {
+        for (int uid : uids) {
+            var player = regionalPlayer(uid);
+            if (player != null) player.sendPacket(new PacketDungeonShowReminderNotify(reminder));
+        }
+        return 0;
+    }
+
+    public int ChangeDeathZone(int zone, LuaTable options) {
+        var group = currentGroup.getIfExists();
+        var manager = getSceneScriptManager();
+        if (zone != 0 || group == null || manager.getScene().getId() != 3
+                || !options.get("is_open").isboolean() || !SumeruScripts.withering(group)) return -1;
+        var variables = manager.getVariables(group.id);
+        int phase = variables.getOrDefault("PlayPhase", 0);
+        if (options.get("is_open").toboolean()) {
+            // Quest suites can explicitly request an active zone on entry. A replayed
+            // load event must never undo a permanent clear.
+            if (phase != 3) SetGroupLogicStateValue("SGV_DeathZoneState", 1);
+            return 0;
+        }
+        if (phase < 2) return -1;
+        // Publish the cleared phase before a nearby trial can read its owner.
+        if (phase == 2) SetGroupVariableValue("PlayPhase", 3);
+        manager.callEvent(group.id, EventType.EVENT_DEATH_ZONE_STATUS_CHANGE);
+        for (int satellite : switch (group.id) {
+            case 133310150 -> new int[] {133310184};
+            case 133315044 -> new int[] {133315210, 133315312};
+            default -> new int[0];
+        }) {
+            if (manager.getGroupInstanceById(satellite) != null)
+                manager.callEvent(satellite, EventType.EVENT_DEATH_ZONE_STATUS_CHANGE);
+        }
+        return 0;
+    }
+
     // The three satellite trials inherit the state of the nearby Withering core.
     public int GetDeathZoneStatus(int zone) {
         var group = currentGroup.getIfExists();
@@ -1294,6 +1385,8 @@ public class ScriptLib {
     }
 
     public int GetGroupSuite(int groupId) {
+        if (groupId == 0 && SumeruScripts.withering(currentGroup.getIfExists()))
+            groupId = resolveGroupId(groupId);
         logger.debug("[LUA] Call GetGroupSuite with {}", groupId);
         var instance = getSceneScriptManager().getGroupInstanceById(groupId);
         if (instance != null) return instance.getActiveSuiteId();
@@ -1526,6 +1619,11 @@ public class ScriptLib {
     }
 
     public int RemoveExtraFlowSuite(int groupId, int suite, int policy) {
+        if (groupId == 133301508 && suite == 2) {
+            RemoveExtraGroupSuite(groupId, suite);
+            // An incorrect sequence returns to the initial, unlit activator.
+            return SetGadgetStateByConfigId(508001, ScriptGadgetState.Default);
+        }
         if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
         return RemoveExtraGroupSuite(groupId, suite);
     }
@@ -1541,6 +1639,7 @@ public class ScriptLib {
     }
 
     public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        if (groupId == 133301508 && (suite == 1 || suite == 2)) return GoToGroupSuite(groupId, suite);
         if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId))
             return AddExtraGroupSuite(groupId, suite);
         if (suite != 2 || policy != 1) return -1;
@@ -1548,6 +1647,10 @@ public class ScriptLib {
     }
 
     public int GoToFlowSuite(int groupId, int suite) {
+        if (groupId == 133301508 && suite == 3) {
+            RemoveExtraGroupSuite(groupId, 2);
+            return GoToGroupSuite(groupId, suite);
+        }
         if (groupId == 133210208) {
             if (suite != 2 && suite != 3 && suite != 5) return -1;
             if (suite == 5) RemoveExtraGroupSuite(groupId, 4);
@@ -1662,6 +1765,7 @@ public class ScriptLib {
         if (group != null && group.gadgets != null && group.gadgets.containsKey(configId.toint())) {
             var instance = scriptManager.getGroupInstanceById(groupId);
             if (instance != null
+                    && !SumeruScripts.trampoline(groupId)
                     && !emu.grasscutter.game.world.TimeTrial.temporaryOperator(group, configId.toint())
                     && instance.markScriptGadgetDestroyed(configId.toint())) {
                 instance.save();
@@ -2263,6 +2367,8 @@ public class ScriptLib {
         }
         val variables = getSceneScriptManager().getVariables(groupId);
         val old = variables.getOrDefault(var, value);
+        if ("PlayPhase".equals(var) && old == value && SumeruScripts.withering(currentGroup.get()))
+            return 0;
         variables.put(var, value);
         getSceneScriptManager()
                 .callEvent(
@@ -2338,6 +2444,8 @@ public class ScriptLib {
             return 2;
         }
 
+        if (group != null && SumeruScripts.oasis(group.id) && entityGadget.getGadgetId() == 70290606)
+            return TrialRoute.move(entityGadget, pointArrayId, var3);
         if (group != null && group.timeTrial
                 && (entityGadget.getGadgetId() == 70290529
                         || (group.id == 177008022 && entityConfigId == 22056)))
@@ -2435,6 +2543,10 @@ public class ScriptLib {
     }
 
     public int SetTeamEntityGlobalFloatValue(int[] sceneUidList, String var2, int var3) {
+        if ("_ABILITY_Activity_Trampoline_JumpTimes".equals(var2)) {
+            for (int uid : sceneUidList) SetTeamServerGlobalValue(uid, var2, var3);
+            return 0;
+        }
         logger.warn(
                 "[LUA] Call unimplemented SetTeamEntityGlobalFloatValue with {} {} {}",
                 sceneUidList,
@@ -2445,6 +2557,15 @@ public class ScriptLib {
     }
 
     public int SetTeamServerGlobalValue(int sceneUid, String var2, int var3) {
+        if ("SGV_Drum_Play_Start".equals(var2) || "SGV_ENERGY_LEVEL".equals(var2)
+                || "_ABILITY_Activity_Trampoline_JumpTimes".equals(var2)) {
+            var player = regionalPlayer(sceneUid);
+            if (player == null || player.getTeamManager() == null
+                    || player.getTeamManager().getEntity() == null) return -1;
+            player.sendPacket(new PacketServerGlobalValueChangeNotify(
+                    player.getTeamManager().getEntity(), var2, var3));
+            return 0;
+        }
         logger.warn(
                 "[LUA] Call unimplemented SetTeamServerGlobalValue with {} {} {}",
                 sceneUid,
@@ -2548,6 +2669,9 @@ public class ScriptLib {
             return 2;
         }
 
+        if (gadget.getGadgetId() == 70330283 || gadget.getGadgetId() == 70900431
+                || (groupId == 133317049 && configId == 49004))
+            worktop.getWorktopOptions().clear();
         worktop.addWorktopOptions(options);
         this.getSceneScriptManager()
                 .getScene()
@@ -2941,6 +3065,7 @@ public class ScriptLib {
         EntityGadget gadget = getCurrentEntityGadget();
         if (gadget == null) return -1;
 
+        if (!SumeruScripts.allowClientState(gadget, gadgetState)) return -1;
         gadget.updateState(gadgetState);
         return 0;
     }

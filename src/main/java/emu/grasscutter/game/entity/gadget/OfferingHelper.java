@@ -770,7 +770,9 @@ public final class OfferingHelper {
     public static Map<Integer, Integer> getGadgetChainLevels(Player player) {
         ensureLevelConfigs();
         Map<Integer, Integer> levels = new LinkedHashMap<>();
-        if (player == null || !levelsLoaded) return levels;
+        if (player == null) return levels;
+        levels.putAll(emu.grasscutter.game.world.DeshretClearance.levels(player));
+        if (!levelsLoaded) return levels;
         LEVEL_ROWS.entrySet().stream()
                 .sorted(Map.Entry.comparingByKey())
                 .forEach(entry -> {

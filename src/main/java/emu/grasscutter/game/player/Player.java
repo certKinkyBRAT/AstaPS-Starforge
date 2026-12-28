@@ -156,6 +156,8 @@ public class Player implements PlayerHook, FieldFetch {
     @Getter private List<ActiveForgeData> activeForges;
     @Getter private Map<Integer, ActiveCookCompoundData> activeCookCompounds;
     @Getter private Map<Integer, Integer> questGlobalVariables;
+    // Individual sources make repeated upgrade events and legacy quest recovery idempotent.
+    @Getter private Set<Integer> deshretClearanceSources = new HashSet<>();
     private Map<String, Integer> reputationProgress =
             new java.util.concurrent.ConcurrentHashMap<>();
     private transient volatile emu.grasscutter.game.reputation.Reputation reputation;

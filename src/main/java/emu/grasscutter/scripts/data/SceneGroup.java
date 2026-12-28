@@ -193,7 +193,7 @@ public final class SceneGroup {
             }
             // Drusus's third and fourth riddle chests also use gadget-only flow suites.
             if ((emu.grasscutter.game.world.TimeTrial.flowTrial(id)
-                            || (sceneId == 1073 && id == 201073002) || (sceneId == 3 && id == 133302266))
+                            || (sceneId == 1073 && id == 201073002) || (sceneId == 3 && (id == 133302266 || id == 133301508)))
                     && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
                 ScriptLoader.evalSource("TimeTrialSuites", """
                         FlowSuiteOperatePolicy = { DEFAULT = 0, COMPLETE = 1 }
@@ -255,12 +255,6 @@ public final class SceneGroup {
                             return evt.param1 == 38015
                         end
                         """, bindings);
-            }
-            if (id == 133310184 || id == 133315210 || id == 133315312) {
-                // DeathFieldStandard runs in a separate Lua chunk. The group's local
-                // base_info is invisible there, even though the script logs its ID.
-                ScriptLoader.evalSource("WitheringTrialContext",
-                        "base_info = {group_id=" + id + "}", bindings);
             }
             if (id == 144002094) {
                 // This island course has a chest, wind path and event functions, but no
@@ -404,6 +398,7 @@ public final class SceneGroup {
                             .stream()
                             .collect(Collectors.toMap(x -> x.config_id, y -> y, (a, b) -> a));
             this.gadgets.values().forEach(m -> m.group = this);
+            if (sceneId == 3) emu.grasscutter.scripts.SumeruScripts.readGadgetValues(this);
             repairWeeklyBossBlossom(sceneId);
 
             this.triggers =
