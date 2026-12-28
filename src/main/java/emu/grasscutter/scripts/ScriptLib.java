@@ -13,6 +13,7 @@ import emu.grasscutter.game.dungeons.TrouncePhaseTags;
 import emu.grasscutter.game.dungeons.challenge.CourseChallenge;
 import emu.grasscutter.game.dungeons.challenge.DungeonChallenge;
 import emu.grasscutter.game.dungeons.challenge.TurningPointDefense;
+import emu.grasscutter.game.dungeons.challenge.ShogunTraining;
 import emu.grasscutter.game.dungeons.challenge.enums.FatherChallengeProperty;
 import emu.grasscutter.game.dungeons.challenge.factory.ChallengeFactory;
 import emu.grasscutter.game.entity.*;
@@ -547,6 +548,9 @@ public class ScriptLib {
         if (var1 == TurningPointDefense.INDEX
                 && getSceneScriptManager().getScene().getChallenge() instanceof TurningPointDefense defense)
             return defense.attach(var2, var3, var4);
+        if (var1 == ShogunTraining.PARENT
+                && getSceneScriptManager().getScene().getChallenge() instanceof ShogunTraining training)
+            return isExecuting(training.getGroup()) ? training.attach(var1, var2, var3, var4) : 1;
         logger.warn(
                 "[LUA] Call unimplemented AttachChildChallenge with {} {} {} {} {} {}",
                 var1,
@@ -688,6 +692,9 @@ public class ScriptLib {
 
         val old = variables.getOrDefault(var, 0);
         variables.put(var, old + value);
+        if (groupId == ShogunTraining.GROUP && "beHitTimes".equals(var) && value == 1
+                && getSceneScriptManager().getScene().getChallenge() instanceof ShogunTraining training)
+            training.hit();
         getSceneScriptManager()
                 .callEvent(
                         new ScriptArgs(groupId, EventType.EVENT_VARIABLE_CHANGE, old + value, old)
@@ -863,6 +870,8 @@ public class ScriptLib {
                 return 0;
             }
         }
+        if (var1 == ShogunTraining.PARENT && owner != null && owner.id == ShogunTraining.GROUP)
+            return ShogunTraining.create(getSceneScriptManager().getScene(), owner, var1, var2, var3);
         logger.warn(
                 "[LUA] Call unimplemented CreateFatherChallenge with {} {} {} {}",
                 var1,
@@ -2289,6 +2298,8 @@ public class ScriptLib {
         if (scene.getId() == 20129 && group != null && group.id >= 220129016 && group.id <= 220129019) {
             return CompassRoute.move(scene, group.id, entityConfigId, pointArrayId, var3);
         }
+        if (scene.getId() == 20111 && group != null)
+            return PoliceStationWall.move(scene, group.id, entityConfigId, pointArrayId, var3);
         logger.debug(
                 "[LUA] Call unchecked SetPlatformPointArray with {} {} {} {}",
                 entityConfigId,
@@ -2548,7 +2559,10 @@ public class ScriptLib {
 
     public int ShowReminderRadius(int var1, LuaTable var2, int var3) {
         var manager = sceneScriptManager.getIfExists();
-        if (manager != null && manager.getScene().getId() == 20121) {
+        var group = currentGroup.getIfExists();
+        boolean inazuma = group != null && (group.id == 133220074 || group.id == 133220078
+                || group.id == 133220142 || group.id == 133209024);
+        if (manager != null && (manager.getScene().getId() == 20121 || inazuma)) {
             var center = luaTablePosition(var2);
             if (center == null || var3 <= 0) return 1;
             for (var player : manager.getScene().getPlayers()) {
@@ -2577,6 +2591,9 @@ public class ScriptLib {
             defense.start();
             return defense.inProgress() ? 0 : 1;
         }
+        if (var1 == ShogunTraining.PARENT
+                && getSceneScriptManager().getScene().getChallenge() instanceof ShogunTraining training)
+            return isExecuting(training.getGroup()) ? training.begin(var1) : 1;
         logger.warn("[LUA] Call unimplemented StartFatherChallenge with {}", var1);
 
         return 0;
@@ -2625,6 +2642,11 @@ public class ScriptLib {
 
     public int StopChallenge(int challengeIndex, int result) {
         var scene = getSceneScriptManager().getScene();
+        if (scene.getChallenge() instanceof ShogunTraining training) {
+            if (!isExecuting(training.getGroup())) return 1;
+            if (challengeIndex != ShogunTraining.PARENT)
+                return training.stopChild(challengeIndex, result);
+        }
         if (LiyueCloudDungeonSupport.isTargetScene(scene)
                 && challengeIndex >= 100
                 && challengeIndex <= 102)

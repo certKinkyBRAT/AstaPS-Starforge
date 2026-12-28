@@ -512,6 +512,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> LiyueDainsleifEntrySupport.resumeOnLogin(this));
             eventExecutor.submit(() -> MondstadtStoryQuestSupport.resumeOnLogin(this));
             eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
+            eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(this::offerReputationGuides);
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
@@ -1037,7 +1038,11 @@ public final class QuestManager extends BasePlayerManager {
                 .filter(QuestManager::recheckWithoutEventParams)
                 .distinct()
                 .forEach(type -> queueEvent(type));
-        if (isQuestingActive()) LiyueRescuePlotRecovery.replayReportedCompletion(quest);
+        if (isQuestingActive()) {
+            LiyueRescuePlotRecovery.replayReportedCompletion(quest);
+            int talk = InazumaStory.reportedTalk(quest);
+            if (talk > 0) queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, talk);
+        }
         // Keep replay checks on the quest event queue, after any queued begin actions.
         if (quest.getSubQuestId() == 102407)
             eventExecutor.submit(() -> LiyueTurningPoint.recheckReturn(quest));

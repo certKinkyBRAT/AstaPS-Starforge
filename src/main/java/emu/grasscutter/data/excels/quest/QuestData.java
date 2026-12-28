@@ -5,6 +5,7 @@ import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.*;
 import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
+import emu.grasscutter.game.quest.InazumaStory;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -79,13 +80,17 @@ public class QuestData extends GameResource {
 
         if (this.gainItems == null) this.gainItems = Collections.emptyList();
 
-        var predecessor = WitchHomework.predecessor(this.subId);
-        if (predecessor > 0 && this.acceptCond.size() == 1) {
+        if (this.acceptCond.size() == 1) {
             var gate = this.acceptCond.getFirst();
             int finished = QuestState.QUEST_STATE_FINISHED.getValue();
             if (gate.getType() == QuestCond.QUEST_COND_STATE_EQUAL
-                    && Arrays.equals(gate.getParam(), new int[] {0, finished})) {
-                gate.setParam(new int[] {predecessor, finished});
+                    && gate.getParam() != null && gate.getParam().length == 2
+                    && gate.getParam()[1] == finished) {
+                int previous = gate.getParam()[0];
+                int predecessor = previous == 0 ? WitchHomework.predecessor(subId) : 0;
+                if (predecessor == 0 && mainId == subId / 100)
+                    predecessor = InazumaStory.predecessor(subId, previous);
+                if (predecessor > 0) gate.setParam(new int[] {predecessor, finished});
             }
         }
 
@@ -103,6 +108,10 @@ public class QuestData extends GameResource {
         this.finishParent = additionalData.isFinishParent();
         this.beginExec = effectiveExecList(this.beginExec, additionalData.getBeginExec());
         this.finishExec = effectiveExecList(this.finishExec, additionalData.getFinishExec());
+        if (mainId == subId / 100) {
+            this.beginExec = InazumaStory.begin(subId, beginExec);
+            this.finishExec = InazumaStory.finish(subId, finishExec);
+        }
         // Both 7.2 exports omit the transition from Wangshu's prop to the live Ruin Hunter.
         // Use the normal quest action so start, rewind and deferred scene loads share one path.
         if (mainId == 1003 && subId == 100314 && beginExec.isEmpty()

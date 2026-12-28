@@ -68,7 +68,7 @@ public class TestWorld extends World {
 
     @Override
     public int getNextEntityId(EntityIdType idType) {
-        return (idType.getId() << 24) + ++nextEntityId;
+        return (idType.getId() << emu.grasscutter.GameConstants.ENTITY_ID_BIT_SHIFT) + ++nextEntityId;
     }
 
     @Override
