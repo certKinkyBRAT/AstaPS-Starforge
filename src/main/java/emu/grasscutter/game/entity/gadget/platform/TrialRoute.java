@@ -103,7 +103,10 @@ public final class TrialRoute extends PointArrayRoute {
                 stopRoute(scene);
                 scene.broadcastPacket(new PacketPlatformChangeRouteNotify(gadget));
             }
-            if (point.isReachEvent) scene.getScriptManager().callEvent(
+            // Several Inazuma arrays omit the reach flag on a scripted stopping point.
+            // Only the last point of each requested leg can advance the Seelie.
+            boolean seelie = gadget.getGadgetId() == 70350292;
+            if (seelie ? last : point.isReachEvent) scene.getScriptManager().callEvent(
                     new ScriptArgs(gadget.getGroupId(), gadget.getGroupId() == 133314136
                             ? EventType.EVENT_PLATFORM_ARRIVAL : EventType.EVENT_PLATFORM_REACH_POINT,
                             gadget.getConfigId(), getPointArrayId())

@@ -35,6 +35,7 @@ public final class SceneGroup {
     public List<SceneVar> variables;
 
     public transient boolean timeTrial;
+    public transient String inazuma;
     public transient Set<Integer> campChestGuards = Set.of();
     public transient Set<Integer> campChests = Set.of();
 
@@ -139,6 +140,7 @@ public final class SceneGroup {
             if (cs != null) {
                 ScriptLoader.eval(cs, this.bindings);
                 emu.grasscutter.scripts.TrialScripts.install(id, this.bindings);
+                if (sceneId == 3) emu.grasscutter.scripts.InazumaScripts.install(this);
             }
             if (sceneId == 20128 && id == 220128004 && !bindings.containsKey("LF_Clear")) {
                 // The four post-combat actions call this before restoring controls and beams.

@@ -917,6 +917,13 @@ public class ScriptLib {
         }
         var definition = group.gadgets.get(configId);
         var scene = getSceneScriptManager().getScene();
+        // A repeated Lens event must respect the same one-off reward checks as suite loading.
+        if (scene.getId() == 3 && InazumaScripts.region(group.id)
+                && definition.isOneoff && definition.persistent && definition.drop_tag != null) {
+            var instance = getSceneScriptManager().getGroupInstanceById(group.id);
+            if (instance != null && (instance.getDeadEntities().contains(configId)
+                    || instance.isScriptGadgetDestroyed(configId))) return 0;
+        }
         // The native boss-death timer can fire after the first flower has already been claimed.
         if (group.id == WorldBossSpawnHelper.OCEANID_GROUP
                 && configId == OceanidCombat.FLOWER_CONFIG_ID) {
@@ -1536,11 +1543,15 @@ public class ScriptLib {
     }
 
     public int SetFlowSuite(int groupId, int suite) {
+        var instance = getSceneScriptManager().getGroupInstanceById(groupId);
+        if (InazumaScripts.flow(instance)) return InazumaScripts.checkpoint(instance, suite);
         if (!emu.grasscutter.game.world.TimeTrial.flowTrial(groupId)) return -1;
         return GoToFlowSuite(groupId, suite);
     }
 
     public int AddExtraFlowSuite(int groupId, int suite, int policy) {
+        var instance = getSceneScriptManager().getGroupInstanceById(groupId);
+        if (InazumaScripts.flow(instance)) return AddExtraGroupSuite(groupId, suite);
         if (emu.grasscutter.game.world.TimeTrial.flowTrial(groupId))
             return AddExtraGroupSuite(groupId, suite);
         if (suite != 2 || policy != 1) return -1;
@@ -1548,6 +1559,16 @@ public class ScriptLib {
     }
 
     public int GoToFlowSuite(int groupId, int suite) {
+        var instance = getSceneScriptManager().getGroupInstanceById(groupId);
+        if (InazumaScripts.flow(instance)) {
+            var route = instance.getLuaGroup();
+            if (route.getSuiteByIndex(suite) == null) return -1;
+            var previous = route.getSuiteByIndex(instance.getActiveSuiteId());
+            if (previous != null && suite != instance.getActiveSuiteId())
+                getSceneScriptManager().removeGroupSuite(route, previous);
+            if (AddExtraGroupSuite(groupId, suite) != 0) return -1;
+            return InazumaScripts.checkpoint(instance, suite);
+        }
         if (groupId == 133210208) {
             if (suite != 2 && suite != 3 && suite != 5) return -1;
             if (suite == 5) RemoveExtraGroupSuite(groupId, 4);
@@ -2337,6 +2358,9 @@ public class ScriptLib {
         if (!(entity instanceof EntityGadget entityGadget)) {
             return 2;
         }
+
+        if (group != null && "Seelie".equals(group.inazuma) && entityGadget.getGadgetId() == 70350292)
+            return emu.grasscutter.game.entity.gadget.platform.TrialRoute.move(entityGadget, pointArrayId, var3);
 
         if (group != null && group.timeTrial
                 && (entityGadget.getGadgetId() == 70290529

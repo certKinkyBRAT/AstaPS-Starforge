@@ -303,6 +303,7 @@ public class SceneScriptManager {
             // without resetting variables or refresh timestamps. Keep the loader's
             // existing refresh notification so scripts can initialize their runtime hooks.
             addGroupSuite(instance, group.getSuiteByIndex(savedSuite));
+            if (group.inazuma != null) scene.getInazuma().restore(scene, instance);
             callEvent(new ScriptArgs(instance.getGroupId(), EventType.EVENT_GROUP_REFRESH));
             return savedSuite;
         }
@@ -1229,7 +1230,7 @@ public class SceneScriptManager {
         }
         var activeScene = getScene();
         var eventGroup = sceneGroups == null ? null : sceneGroups.get(params.getGroupId());
-        if (eventGroup != null && eventGroup.timeTrial
+        if (eventGroup != null && (eventGroup.timeTrial || eventGroup.inazuma != null)
                 && activeScene.getSceneType() == SceneType.SCENE_WORLD)
             return enqueueGroupEvent(params);
         if (activeScene.getSceneType() == SceneType.SCENE_WORLD
@@ -1784,6 +1785,7 @@ public class SceneScriptManager {
         if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && scene.getId() == 20128)
             emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();
+        if (g.group != null && g.group.inazuma != null) scene.getInazuma().prepare(entity);
         // These domain puzzles declare their first options on the gadget, before any Lua event.
         if ((scene.getId() == 20128 || scene.getId() == 20129
                         || (g.group != null && g.group.timeTrial))

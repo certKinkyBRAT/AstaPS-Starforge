@@ -63,6 +63,26 @@ class OrobashiWeatherTest {
     }
 
     @Test
+    void seiraiAndTsurumiDoNotFollowYashioriCompletion() {
+        host.step(7213205).setState(QuestState.QUEST_STATE_FINISHED);
+        var fog = new OrobashiWeather.Region(new WorldAreaIndex.Area(3109, new float[0], new float[0], 0),
+                weather(3109, CLIMATE_MIST), 500);
+        var storm = new OrobashiWeather.Region(new WorldAreaIndex.Area(3097, new float[0], new float[0], 0),
+                weather(3097, CLIMATE_SUNNY), 500);
+        assertTrue(fog.enabled(host, true));
+        assertTrue(storm.enabled(host, true));
+        host.step(7215523).setState(QuestState.QUEST_STATE_FINISHED);
+        assertFalse(storm.enabled(host, true));
+        assertTrue(fog.enabled(host, true));
+        assertTrue(InazumaHazards.cleared(host, 10));
+        assertFalse(InazumaHazards.cleared(host, 11));
+        host.step(7216710).setState(QuestState.QUEST_STATE_FINISHED);
+        assertFalse(fog.enabled(host, true));
+        assertTrue(OrobashiWeather.handles(7215523, 3098, 1));
+        assertFalse(OrobashiWeather.handles(7215523, 3098, 0));
+    }
+
+    @Test
     void onlyRecognizesTheAuthoredActions() {
         assertTrue(OrobashiWeather.handles(7213006, 3136, 0));
         assertTrue(OrobashiWeather.handles(7213205, 3087, 1));

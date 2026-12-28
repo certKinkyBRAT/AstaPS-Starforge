@@ -17,6 +17,10 @@ public final class ActionLoseHP extends AbilityActionHandler {
             ByteString abilityData,
             GameEntity target) {
         var owner = ability.getOwner();
+        if (target instanceof EntityAvatar avatar && ability.getData() != null
+                && avatar.getScene() != null && avatar.getScene().getId() == 3
+                && avatar.getScene().getInazuma().handlesHazard(avatar, ability.getData().abilityName))
+            return true;
 
         // The encounter resolves the weekly strike at camera exit. A client
         // replay must never claim the character switched in after that hit.
