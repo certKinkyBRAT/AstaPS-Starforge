@@ -99,6 +99,8 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
             return false;
         }
         this.minedRewardGiven = true;
+        // Candlecap Mushroom. Credit one gathering interaction, regardless of yield multipliers.
+        if (itemId == 101244 && player.isInNatlan()) player.addPhlogistonValue(20);
         try {
             OpenWorldSpawnHelper.onGathered(this.getGadget(), this.getItemId());
         } catch (RuntimeException e) {

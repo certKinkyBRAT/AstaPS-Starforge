@@ -35,6 +35,7 @@ public final class SceneGroup {
     public List<SceneVar> variables;
 
     public transient boolean timeTrial;
+    public transient boolean natlan;
     public transient String inazuma;
     public transient Set<Integer> campChestGuards = Set.of();
     public transient Set<Integer> campChests = Set.of();
@@ -465,6 +466,7 @@ public final class SceneGroup {
                     && emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.FontaineExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
+            emu.grasscutter.game.world.NatlanExploration.prepare(sceneId, this);
         } catch (ScriptException e) {
             Grasscutter.getLogger()
                     .error(

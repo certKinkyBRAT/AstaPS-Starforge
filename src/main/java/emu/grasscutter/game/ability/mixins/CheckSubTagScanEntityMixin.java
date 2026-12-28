@@ -43,6 +43,7 @@ public class CheckSubTagScanEntityMixin extends AbilityMixinHandler {
                         : owner.getScene().getEntityById(scannedId);
 
         manager.setScanTarget(scanned);
+        emu.grasscutter.game.world.NatlanExploration.scan(ability.getPlayerOwner(), scanned);
 
         AbilityModifierAction[] actions =
                 scanned != null ? abilityMixinData.onSelectStart : abilityMixinData.onSelectEnd;

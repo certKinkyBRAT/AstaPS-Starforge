@@ -100,6 +100,7 @@ public class Scene {
     @Getter private final FontaineCombat fontaineCombat = new FontaineCombat();
     @Getter private final FontaineExploration fontaine = new FontaineExploration();
     @Getter private final InazumaExploration inazuma = new InazumaExploration();
+    @Getter private final NatlanExploration natlan = new NatlanExploration();
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     private final TimeTrial.Sandworm sandworm = new TimeTrial.Sandworm();
     @Getter @Setter private volatile WorldChallenge challenge;
@@ -615,6 +616,7 @@ public class Scene {
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
             if (getId() == 3 && fontaine.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (getId() == 3 && NatlanExploration.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
             if (TimeTrial.hit(chestGadget, result.getAttackerId(), attackType)) return;
@@ -909,6 +911,8 @@ public class Scene {
         }
 
         if (target instanceof EntityGadget gadget) {
+            if (getId() == 3 && gadget.getGadgetId() == 73002015)
+                NatlanPhlogiston.brokenRock(gadget, attacker);
             if (gadget.getMetaGadget() != null) {
                 world.getServer()
                         .getDropSystem()
@@ -1002,6 +1006,7 @@ public class Scene {
                 fontaineTravel.tick(this);
                 fontaineCombat.tick(this);
                 fontaine.tick(this);
+                natlan.tick(this);
             }
         } else {
 

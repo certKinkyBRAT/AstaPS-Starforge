@@ -82,7 +82,6 @@ public final class NatsaurusVehicleHelper {
                         String tribe = jsonName.substring(NATSAURUS.length(), end);
                         map.merge(tribe, gadget.getId(), Math::min);
                     }
-                    tribeToGadgetId = map;
                     vehicleGadgetIds = new HashSet<>();
                     for (GadgetData gadget : GameData.getGadgetDataMap().values()) {
                         if (gadget.getType() != EntityType.Vehicle) continue;
@@ -91,6 +90,7 @@ public final class NatsaurusVehicleHelper {
                             vehicleGadgetIds.add(gadget.getId());
                         }
                     }
+                    tribeToGadgetId = map; // publish both indexes together
                 }
             }
         }
@@ -168,7 +168,8 @@ public final class NatsaurusVehicleHelper {
             // its death
             // animation and would come back as a mount mid-collapse.
             if (!vehicle.isAlive()) return 0;
-            return vehicle.getVehicleMembers().isEmpty() ? vehicle.getGadgetId() : 0;
+            return isNatsaurusMount(vehicle) && vehicle.getVehicleMembers().isEmpty()
+                    ? vehicle.getGadgetId() : 0;
         }
         if (target instanceof EntityBaseGadget gadget) {
             int gadgetId = gadget.getGadgetId();
@@ -191,10 +192,17 @@ public final class NatsaurusVehicleHelper {
     public static EntityVehicle board(Player player, GameEntity source) {
         if (player == null || player.getScene() == null || source == null) return null;
 
+        synchronized (player.getScene()) {
+            return boardInScene(player, source);
+        }
+    }
+
+    private static EntityVehicle boardInScene(Player player, GameEntity source) {
         int gadgetId = vehicleGadgetIdFor(source);
         if (gadgetId == 0) return null;
 
         var scene = player.getScene();
+        if (scene == null || scene.getEntities().get(source.getId()) != source) return null;
         var pos = source.getPosition().clone();
         var rot = source.getRotation().clone();
 

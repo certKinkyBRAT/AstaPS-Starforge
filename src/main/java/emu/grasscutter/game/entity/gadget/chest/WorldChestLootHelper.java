@@ -15,6 +15,7 @@ import emu.grasscutter.game.inventory.ItemType;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.reward.RewardClaimFlow;
+import emu.grasscutter.game.world.NatlanTreasury;
 import emu.grasscutter.scripts.data.SceneGadget;
 import java.util.ArrayList;
 import java.util.List;
@@ -80,7 +81,11 @@ public final class WorldChestLootHelper {
         boolean nativeAutoCollect = false;
         boolean nativeMoraBox =
                 "mora".equals(chestType) && meta != null && meta.chest_drop_id > 0;
-        if (nativeInteract || nativeMoraBox) {
+        int fragment = 0;
+        if ("tribal".equals(chestType)) {
+            items = NatlanTreasury.loot(entityGadget, player);
+            nativeAutoCollect = true;
+        } else if (nativeInteract || nativeMoraBox) {
             var nativeDrop = player.getServer().getDropSystem().rollNativeInteractDrop(meta);
             nativeAutoCollect = !nativeDrop.fallToGround();
             items = new java.util.LinkedHashMap<>();
@@ -95,6 +100,13 @@ public final class WorldChestLootHelper {
                                     props,
                                     java.util.concurrent.ThreadLocalRandom.current(),
                                     context);
+        }
+        if ("normal".equals(chestType)) {
+            fragment = NatlanTreasury.bonus(player, entityGadget, (String) props.get("grade"));
+            if (fragment != 0) {
+                items = new java.util.LinkedHashMap<>(items);
+                items.putIfAbsent(fragment, 1);
+            }
         }
         // The ordinary grade rules omit the Dragonspine essence prefab's guaranteed agate.
         if (isAgateChest(entityGadget.getScene().getId(), entityGadget.getGadgetId())) {
@@ -111,7 +123,7 @@ public final class WorldChestLootHelper {
                         "Invalid configured chest item: " + id + " x" + amount);
             }
             var dropRule = GameData.getDropMaterialDataMap().get(id);
-            if (id == 107010
+            if (id == 107010 || id == fragment
                     || nativeAutoCollect
                     || shouldAutoCollect(
                             item.getItemType(),
