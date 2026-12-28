@@ -36,6 +36,8 @@ public final class QuestManager extends BasePlayerManager {
     private long lastGameTimeWindowHour = Long.MIN_VALUE;
     private transient long nextRangeCheckTime;
     private final WitchHomeworkEncounters homeworkEncounters;
+    private final FontaineEncounters fontaineEncounters;
+    private final FontaineFieldQuests fontaineFieldQuests;
     private int lastReadySceneId;
 
     // One thread, not four: quest events mutate shared quest state and racing them corrupted it.
@@ -60,6 +62,8 @@ public final class QuestManager extends BasePlayerManager {
 
         this.player = player;
         this.homeworkEncounters = new WitchHomeworkEncounters(player);
+        this.fontaineEncounters = new FontaineEncounters(player);
+        this.fontaineFieldQuests = new FontaineFieldQuests(player);
         this.mainQuests = new Int2ObjectOpenHashMap<>();
         this.loggedQuests = new ArrayList<>();
         this.acceptProgressLists = new Int2ObjectOpenHashMap<>();
@@ -533,6 +537,8 @@ public final class QuestManager extends BasePlayerManager {
         if (scene != null && now >= nextRangeCheckTime) {
             nextRangeCheckTime = now + 1000;
             this.homeworkEncounters.tick();
+            this.fontaineEncounters.tick();
+            this.fontaineFieldQuests.tick();
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }

@@ -123,6 +123,14 @@ public class QuestData extends GameResource {
             this.beginExec = InazumaStory.begin(subId, beginExec);
             this.finishExec = InazumaStory.finish(subId, finishExec);
         }
+        if (mainId == 4005 && subId == 400503 && beginExec.isEmpty()
+                && finishExec.stream().anyMatch(e -> e.getType() == QuestExec.QUEST_EXEC_REMOVE_TRIAL_AVATAR
+                        && Arrays.equals(e.getParam(), new String[] {"68"}))) {
+            var trial = new QuestExecParam();
+            trial.setType(QuestExec.QUEST_EXEC_GRANT_TRIAL_AVATAR);
+            trial.setParam(new String[] {"68"});
+            beginExec = List.of(trial);
+        }
         // Both 7.2 exports omit the transition from Wangshu's prop to the live Ruin Hunter.
         // Use the normal quest action so start, rewind and deferred scene loads share one path.
         if (mainId == 1003 && subId == 100314 && beginExec.isEmpty()

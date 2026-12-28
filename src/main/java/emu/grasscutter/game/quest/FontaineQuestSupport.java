@@ -40,12 +40,12 @@ public final class FontaineQuestSupport {
     }
 
     record Link(int step, int exported, int after) {
-        boolean matches(QuestData data) {
+        boolean matches(QuestData data, int expected) {
             if (data == null || data.getSubId() != step || data.getMainId() != step / 100
                     || data.getAcceptCond() == null || data.getAcceptCond().size() != 1) return false;
             var gate = data.getAcceptCond().getFirst();
             return gate.getType() == QuestCond.QUEST_COND_STATE_EQUAL
-                    && Arrays.equals(gate.getParam(), new int[] {exported, QUEST_STATE_FINISHED.getValue()});
+                    && Arrays.equals(gate.getParam(), new int[] {expected, QUEST_STATE_FINISHED.getValue()});
         }
     }
 
@@ -61,6 +61,9 @@ public final class FontaineQuestSupport {
             new Link(400602, 400624, 400619),
             new Link(400220, 0, 400204),
             new Link(400217, 0, 400208),
+            new Link(401507, 0, 401505),
+            new Link(401523, 0, 401569),
+            new Link(401510, 401509, 401557),
             new Link(401588, 401587, 401561),
             new Link(401589, 401588, 401561),
             new Link(401508, 401589, 401561),
@@ -74,6 +77,7 @@ public final class FontaineQuestSupport {
             new Link(402511, 0, 402510),
             new Link(7400008, 7400017, 7400007),
             new Link(7400004, 0, 7400007),
+            new Link(7400819, 7400830, 7400818),
             new Link(7405338, 7405383, 7405348),
             new Link(7405349, 7405338, 7405348),
             new Link(7408213, 7408205, 7408215),
@@ -82,8 +86,15 @@ public final class FontaineQuestSupport {
             new Link(7422308, 7422307, 7422306));
 
     public static void repairGate(QuestData data) {
+        // The first Meropide morning is selected while the work/clue tracker is running.
+        if ((data.getSubId() == 401504 || data.getSubId() == 401505) && data.getMainId() == 4015) {
+            int expected = data.getSubId() == 401504 ? 0 : 401504;
+            if (new Link(data.getSubId(), expected, 401501).matches(data, expected))
+                data.getAcceptCond().getFirst().setParam(new int[] {401501, QUEST_STATE_UNFINISHED.getValue()});
+            return;
+        }
         for (var link : LINKS) {
-            if (link.matches(data)) {
+            if (link.matches(data, link.exported())) {
                 data.getAcceptCond().getFirst().setParam(
                         new int[] {link.after(), QUEST_STATE_FINISHED.getValue()});
                 return;
@@ -94,13 +105,16 @@ public final class FontaineQuestSupport {
     static void resume(QuestManager manager) {
         if (!QuestManager.isQuestingActive()) return;
         offer(manager);
+        var tracker = manager.getQuestById(401501);
+        if (tracker != null && !tracker.getMainQuest().isFinished()
+                && tracker.getState() == QUEST_STATE_UNFINISHED) tracker.triggerStateEvents();
         for (var link : LINKS) {
             var next = manager.getQuestById(link.step());
             if (next == null || next.getMainQuest().isFinished()
                     || next.getState() != QUEST_STATE_UNSTARTED) continue;
             var prior = next.getMainQuest().getChildQuestById(link.after());
             if (prior == null || prior.getState() != QUEST_STATE_FINISHED) continue;
-            if (new Link(link.step(), link.after(), link.after()).matches(next.getQuestData()))
+            if (link.matches(next.getQuestData(), link.after()))
                 manager.addQuest(next.getQuestData());
         }
         manager.queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
