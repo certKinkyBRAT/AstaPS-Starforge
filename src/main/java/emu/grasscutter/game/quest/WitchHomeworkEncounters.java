@@ -197,7 +197,9 @@ public final class WitchHomeworkEncounters {
         lohen.tick(currentScene, nowNanos);
         nicole.tick(currentScene);
 
-        for (var objective : OBJECTIVES) {
+        var regional = NodKraiObjectives.nearby(player, currentScene);
+        var candidates = regional == null ? OBJECTIVES : List.of(regional);
+        for (var objective : candidates) {
             if (currentScene.getId() != objective.sceneId()
                     || player.getPosition().computeDistance(objective.position()) > objective.radius()) {
                 continue;
@@ -210,7 +212,7 @@ public final class WitchHomeworkEncounters {
             }
             if (quest != active || scene != currentScene || startedAt != active.getStartTime()) {
                 reset();
-                if (!matchesObjectives(active.getQuestData(), objective)
+                if (regional == null && !matchesObjectives(active.getQuestData(), objective)
                         || hasNativeEncounter(objective)) return;
                 quest = active;
                 encounter = objective;
@@ -277,14 +279,16 @@ public final class WitchHomeworkEncounters {
                 remainingRounds.remove();
                 continue;
             }
-            if (objective == SPRINGVALE_ARRIVAL) {
+            if (objective == SPRINGVALE_ARRIVAL
+                    || NodKraiObjectives.is(objective.questId(), NodKraiObjectives.Kind.ARRIVAL)) {
                 round = remainingRounds.remove();
                 dispatch(round);
                 return;
             }
             EntityGadget clue = null;
             if (FISCHL_CLUES.contains(objective.questId())
-                    || NatlanEncounters.INTERACTIONS.contains(objective.questId())) {
+                    || NatlanEncounters.INTERACTIONS.contains(objective.questId())
+                    || NodKraiObjectives.is(objective.questId(), NodKraiObjectives.Kind.INVESTIGATE)) {
                 if (!GameData.getGadgetDataMap().containsKey(CLUE_GADGET_ID)) return;
                 clue = createClue(objective);
                 spawned.add(clue);
@@ -298,7 +302,7 @@ public final class WitchHomeworkEncounters {
                 for (int i = 0; i < next.enemies().size(); i++) {
                     var data = GameData.getMonsterDataMap().get(next.enemies().get(i));
                     var position = new Position(objective.position());
-                    if (NatlanEncounters.STEPS.contains(objective)) {
+                    if (NatlanEncounters.STEPS.contains(objective) || NodKraiObjectives.is(objective.questId(), NodKraiObjectives.Kind.BATTLE)) {
                         double angle = 2 * Math.PI * i / next.enemies().size();
                         float radius = next.enemies().size() == 1 ? 0 : 3.5f;
                         position.add(new Position(radius * (float) Math.cos(angle), 0,
