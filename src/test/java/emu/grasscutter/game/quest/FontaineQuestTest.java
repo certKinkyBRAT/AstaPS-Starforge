@@ -8,8 +8,10 @@ import static org.junit.jupiter.api.Assertions.*;
 
 import emu.grasscutter.ServerResourceFixture;
 import emu.grasscutter.data.GameData;
+import emu.grasscutter.data.excels.dungeon.DungeonData;
 import emu.grasscutter.data.excels.monster.MonsterData;
 import emu.grasscutter.data.excels.quest.QuestData;
+import emu.grasscutter.game.dungeons.DungeonManager;
 import emu.grasscutter.game.entity.EntityMonster;
 import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
@@ -83,10 +85,8 @@ class FontaineQuestTest {
     }
 
     @Test
-    void overworldFightsRequireEveryEnemyAndEveryWave() throws Exception {
-        for (var fight : FontaineEncounters.FIGHTS) {
-            if (fight.step() != 402415 && fight.step() != 802005) simulate(fight.step());
-        }
+    void fightsRequireEveryEnemyAndEveryWave() throws Exception {
+        for (var fight : FontaineEncounters.FIGHTS) simulate(fight.step());
     }
 
     private void simulate(int id) throws Exception {
@@ -102,7 +102,10 @@ class FontaineQuestTest {
                 @Override public void save() {}
             };
             var world = TestWorld.create(player);
-            var scene = new Scene(world, TestWorld.sceneData(3, SceneType.SCENE_WORLD)) {
+            int sceneId = id == 402415 ? 20198 : id == 802005 ? 20222 : 3;
+            boolean domain = sceneId != 3;
+            var scene = new Scene(world, TestWorld.sceneData(sceneId,
+                    domain ? SceneType.SCENE_DUNGEON : SceneType.SCENE_WORLD)) {
                 @Override public synchronized void addEntity(GameEntity entity) {
                     getEntities().put(entity.getId(), entity);
                 }
@@ -137,12 +140,24 @@ class FontaineQuestTest {
             assertTrue(scene.getEntities().isEmpty());
             quest.setState(QUEST_STATE_UNFINISHED);
             encounters.tick();
+            if (domain) {
+                assertTrue(scene.getEntities().isEmpty());
+                scene.setDungeonManager(new DungeonManager(scene, JsonUtils.decode(
+                        "{id:1}", DungeonData.class)));
+                encounters.tick();
+                assertTrue(scene.getEntities().isEmpty());
+                scene.setDungeonManager(new DungeonManager(scene, JsonUtils.decode(
+                        "{id:%d}".formatted(id == 402415 ? 143 : 1207), DungeonData.class)));
+                encounters.tick();
+            }
             var stale = (EntityMonster) scene.getEntities().values().iterator().next();
-            player.getPosition().addX(100);
+            if (domain) player.setSceneLoadState(Player.SceneLoadState.NONE);
+            else player.getPosition().addX(100);
             encounters.tick();
             stale.onDeath(0);
             assertTrue(scene.getEntities().isEmpty());
-            player.getPosition().addX(-100);
+            if (domain) player.setSceneLoadState(Player.SceneLoadState.LOADED);
+            else player.getPosition().addX(-100);
             for (var wave : fight.waves()) {
                 encounters.tick();
                 encounters.tick();
