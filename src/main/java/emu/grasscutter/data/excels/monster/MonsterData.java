@@ -33,6 +33,7 @@ public class MonsterData extends GameResource {
     @Getter private int id;
 
     private String monsterName;
+    private String arkheGradeType;
     private MonsterType type;
     private String serverScript;
     private List<Integer> affix;

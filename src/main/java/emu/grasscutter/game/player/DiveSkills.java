@@ -65,14 +65,14 @@ public final class DiveSkills {
         return true;
     }
 
-    public static boolean hasRay(EntityAvatar avatar) {
+    public static int selected(EntityAvatar avatar) {
         var player = avatar.getPlayer();
         var team = player.getTeamManager();
-        if (!DiveAbilityHelper.isAttached(player) || team.getCurrentAvatarEntity() != avatar) return false;
+        if (!DiveAbilityHelper.isAttached(player) || team.getCurrentAvatarEntity() != avatar) return 0;
         var choice = avatar.getGlobalAbilityValues().get(AVATAR);
         if (choice == null && team.getEntity() != null)
             choice = team.getEntity().getGlobalAbilityValues().get(TEAM);
-        return choice != null && choice == 2f;
+        return choice == null ? 0 : choice.intValue();
     }
 
     static void clearSelection(Player player) {

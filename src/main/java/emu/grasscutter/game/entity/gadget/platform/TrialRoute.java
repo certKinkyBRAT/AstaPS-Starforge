@@ -96,6 +96,14 @@ public final class TrialRoute extends PointArrayRoute {
                 List.of(new Point(point, stop, gadget.getRotation().clone(), 6f, true, 0.2f)));
     }
 
+    public static void flight(EntityGadget ship, List<Position> path) {
+        var points = new ArrayList<Point>();
+        for (var position : path) {
+            points.add(new Point(points.size() + 1, position, ship.getRotation().clone(), 9f, false, .2f));
+        }
+        travel(ship, 0, points);
+    }
+
     private static int travel(EntityGadget gadget, int array, List<Point> leg) {
         var scene = gadget.getScene();
         synchronized (gadget) {
@@ -125,6 +133,8 @@ public final class TrialRoute extends PointArrayRoute {
             setCurrentPoint(point.pointId);
             if (last) {
                 stopRoute(scene);
+                if (gadget.getGadgetId() == 70330490 && getPointArrayId() == 0)
+                    emu.grasscutter.game.world.FontaineTravel.arrived(gadget);
                 scene.broadcastPacket(new PacketPlatformChangeRouteNotify(gadget));
             }
             // The Oasis scripts slice their routes at each worktop. Reach flags in the

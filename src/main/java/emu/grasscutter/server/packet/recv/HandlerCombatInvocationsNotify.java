@@ -245,6 +245,8 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                         }
 
                         var position = new Position(motionInfo.getPos());
+                        if (entity instanceof EntityMonster meka && meka.getScene().getId() == 3
+                                && meka.getScene().getFontaineCombat().stunned(meka)) continue;
                         if (entity instanceof EntityMonster boss && boss.isWeeklyMetatron()) {
                             var landing = emu.grasscutter.game.world.WanderingTide.realmLanding(boss, position);
                             if (landing != position) {

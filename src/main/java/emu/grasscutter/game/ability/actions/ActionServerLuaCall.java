@@ -24,6 +24,11 @@ public final class ActionServerLuaCall extends AbilityActionHandler {
             AbilityModifierAction action,
             ByteString abilityData,
             GameEntity target) {
+        if (ability != null && "SLC_EnterOceanCurrent".equals(action.funcName)
+                && ability.getOwner() instanceof emu.grasscutter.game.entity.EntityGadget inlet
+                && inlet.getScene().getId() == 3
+                && inlet.getScene().getFontaineTravel().enter(inlet, ability.getPlayerOwner())) return true;
+        if (target == null || target.getScene() == null) return false;
         var scene = target.getScene();
         var scriptManager = scene.getScriptManager();
 
