@@ -98,6 +98,12 @@ public class QuestData extends GameResource {
         }
 
         FontaineQuestSupport.repairGate(this);
+        if (finishCond.isEmpty() && FontaineQuestSupport.missingTalk(mainId, subId)) {
+            var talk = new QuestContentCondition();
+            talk.setType(QuestContent.QUEST_CONTENT_COMPLETE_TALK);
+            talk.setParam(new int[] {subId, 0});
+            finishCond = List.of(talk);
+        }
         // Require every investigation branch and all three dogs. The already completed
         // introduction (400621) must not count as the final clue.
         if (((subId == 400626 || subId == 7400004) && finishCond.size() == 3

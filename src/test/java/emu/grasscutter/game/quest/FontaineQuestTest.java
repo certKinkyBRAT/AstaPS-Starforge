@@ -28,6 +28,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 class FontaineQuestTest {
     @Test
     void openingsAndActBonusesRespectPrerequisites() {
+        assertNotEquals(QUEST_CONTENT_AVATAR_RENAME_COMPLETE.getValue(), QUEST_CONTENT_EVENTS_ITEM_STATUS.getValue());
         assertTrue(FontaineQuestSupport.eligible(39, id -> id == 8012, false).isEmpty());
         assertTrue(FontaineQuestSupport.eligible(60, id -> false, true).isEmpty());
         assertEquals(List.of(4004), FontaineQuestSupport.eligible(40, id -> id == 8012, false));
@@ -39,6 +40,13 @@ class FontaineQuestTest {
             assertEquals(10, QuestFateRewards.count(parent));
         assertEquals(50, QuestFateRewards.count(4025));
         assertEquals(0, QuestFateRewards.count(74039));
+    }
+
+    @Test
+    void onlyTheParentOwningAnEmptyDialogueStepCanRecoverIt() {
+        assertTrue(FontaineQuestSupport.missingTalk(74116, 7411607));
+        assertFalse(FontaineQuestSupport.missingTalk(74115, 7411607));
+        assertFalse(FontaineQuestSupport.missingTalk(74116, 7411617));
     }
 
     @Test
@@ -75,8 +83,10 @@ class FontaineQuestTest {
     }
 
     @Test
-    void workshopAndVerenataRequireEveryEnemyAndEveryWave() throws Exception {
-        for (int id : List.of(400503, 7403903, 7403905)) simulate(id);
+    void overworldFightsRequireEveryEnemyAndEveryWave() throws Exception {
+        for (var fight : FontaineEncounters.FIGHTS) {
+            if (fight.step() != 402415 && fight.step() != 802005) simulate(fight.step());
+        }
     }
 
     private void simulate(int id) throws Exception {
@@ -107,8 +117,8 @@ class FontaineQuestTest {
                     if (type == QUEST_CONTENT_GADGET_STATE_CHANGE) events.add(Arrays.toString(params));
                 }
             };
-            String condition = id == 400503
-                    ? "{type:QUEST_CONTENT_LUA_NOTIFY,param:[0,0],param_str:'400503',count:1}"
+            String condition = fight.gadget() == 0
+                    ? "{type:QUEST_CONTENT_LUA_NOTIFY,param:[0,0],param_str:'%s',count:1}".formatted(fight.signal())
                     : "{type:QUEST_CONTENT_GADGET_STATE_CHANGE,param:[%d,%d],param_str:'201'}"
                             .formatted(fight.group(), fight.gadget());
             var data = JsonUtils.decode("""
@@ -147,7 +157,7 @@ class FontaineQuestTest {
                     QuestManager.eventExecutor.submit(() -> {}).get(5, TimeUnit.SECONDS);
                 }
             }
-            assertEquals(List.of(id == 400503 ? "400503"
+            assertEquals(List.of(fight.gadget() == 0 ? fight.signal()
                     : "[%d, %d, 201]".formatted(fight.group(), fight.gadget())), events);
         } finally {
             SERVER.game.enableScriptInBigWorld = scripts;

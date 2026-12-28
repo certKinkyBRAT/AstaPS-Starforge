@@ -8,16 +8,16 @@ import emu.grasscutter.game.entity.EntityGadget;
 import emu.grasscutter.game.entity.gadget.CreditsOwnInteraction;
 import emu.grasscutter.game.entity.gadget.GadgetContent;
 import emu.grasscutter.game.entity.gadget.GadgetWorktop;
-import emu.grasscutter.game.quest.content.ContentCurrentState;
-import emu.grasscutter.server.packet.send.PacketWorktopOptionNotify;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
+import emu.grasscutter.game.quest.content.ContentCurrentState;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.net.proto.GadgetInteractReqOuterClass.GadgetInteractReq;
 import emu.grasscutter.net.proto.GatherGadgetInfoOuterClass.GatherGadgetInfo;
 import emu.grasscutter.net.proto.InteractTypeOuterClass.InteractType;
 import emu.grasscutter.net.proto.SceneGadgetInfoOuterClass.SceneGadgetInfo;
 import emu.grasscutter.server.packet.send.PacketGadgetInteractRsp;
+import emu.grasscutter.server.packet.send.PacketWorktopOptionNotify;
 import java.util.List;
 
 /** Q*ShareConfig opening points with MainQuestFmtQuestRelate story requirements. */
@@ -77,7 +77,8 @@ final class FontaineFieldQuests {
         }
         if (ready) {
             for (var entry : ENTRIES) {
-                if (!entry.nearby(player.getPosition()) || !manager.canStartMainQuestIfUnlinked(entry.parent()))
+                if (!entry.nearby(player.getPosition()) || !entry.prerequisites().stream().allMatch(manager::finishedStory)
+                        || !manager.canStartMainQuestIfUnlinked(entry.parent()))
                     continue;
                 QuestManager.eventExecutor.execute(() -> {
                     if (FontaineEncounters.solo(player, scene) && entry.nearby(player.getPosition())
@@ -171,7 +172,7 @@ final class FontaineFieldQuests {
         if (step == null || step.getState() != QUEST_STATE_UNFINISHED || step.getMainQuest().isFinished()) return;
         var group = player.getScene().getScriptManager().getGroupInstanceById(133403013);
         // The marker starts in state 201. An empty scene on its own isn't a kill.
-        if (group != null && group.getDeadEntities().containsAll(List.of(13001, 13002, 13003))) {
+        if (group != null && group.getDeadEntities() != null && group.getDeadEntities().containsAll(List.of(13001, 13002, 13003))) {
             manager.queueEvent(QUEST_CONTENT_GADGET_STATE_CHANGE,
                     133403013, 13005, 201);
         }

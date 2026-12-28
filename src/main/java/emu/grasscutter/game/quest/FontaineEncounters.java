@@ -149,6 +149,11 @@ final class FontaineEncounters {
                     fight = candidate;
                     scene = current;
                 }
+                if (alive.stream().anyMatch(entity -> current.getEntityById(entity.getId()) != entity)) {
+                    // A despawn is not a defeat. Recreate the fight on the next tick.
+                    reset();
+                    return;
+                }
                 if (alive.isEmpty() && wave < fight.waves().size()) spawn(center);
                 return;
             }
@@ -182,6 +187,11 @@ final class FontaineEncounters {
 
     private synchronized void defeated(EntityMonster monster) {
         if (!alive.remove(monster) || !alive.isEmpty()) return;
+        if (!solo(player, scene) || active.getState() != QUEST_STATE_UNFINISHED
+                || started != active.getStartTime()) {
+            reset();
+            return;
+        }
         wave++;
         if (wave < fight.waves().size()) return;
         var quest = active;
