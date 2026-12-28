@@ -322,14 +322,7 @@ public final class QuestManager extends BasePlayerManager {
      * that suggests it next.
      */
     static boolean opensUnlinked(int mainQuestId) {
-        var mainQuestData = GameData.getMainQuestDataMap().get(mainQuestId);
-        if (mainQuestData == null || mainQuestData.getSubQuests() == null) return false;
-
-        var first =
-                Arrays.stream(mainQuestData.getSubQuests())
-                        .min(Comparator.comparingInt(MainQuestData.SubQuestData::getOrder))
-                        .map(sub -> GameData.getQuestDataMap().get(sub.getSubId()))
-                        .orElse(null);
+        var first = openingStep(mainQuestId);
         if (first == null || first.getAcceptCond() == null || first.getAcceptCond().size() != 1) {
             return false;
         }
@@ -340,6 +333,16 @@ public final class QuestManager extends BasePlayerManager {
                 && cond.getParam().length >= 2
                 && cond.getParam()[0] == 0
                 && cond.getParam()[1] == QuestState.QUEST_STATE_FINISHED.getValue();
+    }
+
+    static QuestData openingStep(int mainQuestId) {
+        var mainQuestData = GameData.getMainQuestDataMap().get(mainQuestId);
+        if (mainQuestData == null || mainQuestData.getSubQuests() == null) return null;
+
+        return Arrays.stream(mainQuestData.getSubQuests())
+                .min(Comparator.comparingInt(MainQuestData.SubQuestData::getOrder))
+                .map(sub -> GameData.getQuestDataMap().get(sub.getSubId()))
+                .orElse(null);
     }
 
     static boolean canResumeUnlinkedParent(GameMainQuest existing) {
@@ -516,6 +519,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(() -> SumeruStory.resume(this));
             eventExecutor.submit(this::offerReputationGuides);
+            eventExecutor.submit(() -> NatlanQuests.offer(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -535,6 +539,7 @@ public final class QuestManager extends BasePlayerManager {
             nextRangeCheckTime = now + 1000;
             this.homeworkEncounters.tick();
             if (isQuestingActive()) SumeruStory.checkLocation(this);
+            NatlanQuests.checkEntrance(player);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }
@@ -921,6 +926,7 @@ public final class QuestManager extends BasePlayerManager {
             AdventureRankAscension.offerQuest(this);
             offerReputationGuides();
             if (isQuestingActive()) SumeruStory.offer(this);
+            NatlanQuests.offer(this);
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -1009,8 +1015,10 @@ public final class QuestManager extends BasePlayerManager {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
-            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL)
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL) {
                 SumeruStory.offer(this);
+                NatlanQuests.offer(this);
+            }
             if (condType == QuestContent.QUEST_CONTENT_TIME_VAR_PASS_DAY && params.length > 0 && params[0] == 3013)
                 SumeruStory.offerDailyUnlock(this);
             if (condType == QuestContent.QUEST_CONTENT_GAME_TIME_TICK

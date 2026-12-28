@@ -8,6 +8,7 @@ import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.game.quest.InazumaStory;
 import emu.grasscutter.game.quest.SumeruEncounters;
 import emu.grasscutter.game.quest.SumeruStory;
+import emu.grasscutter.game.quest.NatlanQuests;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -98,6 +99,7 @@ public class QuestData extends GameResource {
 
         if (mainId >= 73090 && mainId <= 73099) finishCond = SumeruStory.collectionConditions(this);
         SumeruStory.repairGate(this);
+        NatlanQuests.repairGate(this);
         this.addToCache();
     }
 
