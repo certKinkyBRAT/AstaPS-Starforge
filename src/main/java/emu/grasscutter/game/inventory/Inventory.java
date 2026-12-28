@@ -757,10 +757,6 @@ public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
     public synchronized boolean payItem(int id, int count) {
         if (id <= 0 || count < 0) return false;
         if (count == 0) return true;
-        if (id == 202) {
-            if (count > Integer.MAX_VALUE / 5) return false;
-            count *= 5;
-        }
         if (this.getVirtualItemCount(id) < count) return false;
         this.payVirtualItem(id, count);
         return true;
@@ -812,10 +808,7 @@ public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
      */
     public synchronized boolean payItems(
             Iterable<ItemParamData> costItems, int quantity, ActionReason reason) {
-        // These three handlers quote the final Mora amount in their shop, recipe or refund.
-        boolean priced = reason == ActionReason.Shop || reason == ActionReason.ForgeCost
-                || reason == ActionReason.Combine;
-        Map<Integer, Integer> totals = InventoryPaymentQuote.calculate(costItems, quantity, priced);
+        Map<Integer, Integer> totals = InventoryPaymentQuote.calculate(costItems, quantity);
         if (totals == null || !canPayQuote(totals)) {
             return false;
         }

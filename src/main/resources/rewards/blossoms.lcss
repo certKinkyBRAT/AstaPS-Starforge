@@ -17,61 +17,61 @@ blossom {
 
 blossom[type="wealth"] {
     &[WR=0] {
-        genshin.currency.mora: 12000;
+        genshin.currency.mora: 2400;
         genshin.currency.primogem: 18;
         genshin.experience.companionship: 10;
     }
 
     &[WR=1] {
-        genshin.currency.mora: 25000;
+        genshin.currency.mora: 5000;
         genshin.currency.primogem: 37;
         genshin.experience.companionship: 15;
     }
 
     &[WR=2] {
-        genshin.currency.mora: 50000;
+        genshin.currency.mora: 10000;
         genshin.currency.primogem: 56;
         genshin.experience.companionship: 15;
     }
 
     &[WR=3] {
-        genshin.currency.mora: 75000;
+        genshin.currency.mora: 15000;
         genshin.currency.primogem: 75;
         genshin.experience.companionship: 15;
     }
 
     &[WR=4] {
-        genshin.currency.mora: 100000;
+        genshin.currency.mora: 20000;
         genshin.currency.primogem: 75;
         genshin.experience.companionship: 15;
     }
 
     &[WR=5] {
-        genshin.currency.mora: 125000;
+        genshin.currency.mora: 25000;
         genshin.currency.primogem: 75;
         genshin.experience.companionship: 20;
     }
 
     &[WR=6] {
-        genshin.currency.mora: 150000;
+        genshin.currency.mora: 30000;
         genshin.currency.primogem: 75;
         genshin.experience.companionship: 20;
     }
 
     &[WR=7] {
-		genshin.currency.mora: 175000;
+		genshin.currency.mora: 35000;
 		genshin.currency.primogem: 75;
 		genshin.experience.companionship: 20;
 	}
 
 	&[WR=8] {
-		genshin.currency.mora: 200000;
+		genshin.currency.mora: 40000;
 		genshin.currency.primogem: 75;
 		genshin.experience.companionship: 20;
 	}
 
 	&[WR=9] {
-		genshin.currency.mora: 225000;
+		genshin.currency.mora: 45000;
 		genshin.currency.primogem: 75;
 		genshin.experience.companionship: 20;
 	}

@@ -80,11 +80,6 @@ public class ShopSystem extends BaseGameSystem {
                             getShopData().put(shopId, items);
                         });
             }
-            getShopData().forEach((Integer shopId, List<ShopInfo> items) -> {
-                if (shopId != 1004) {
-                    for (var item : items) item.setScoin(Math.multiplyExact(item.getScoin(), 5));
-                }
-            });
         } catch (Exception e) {
             Grasscutter.getLogger().error("Unable to load shop data.", e);
         }

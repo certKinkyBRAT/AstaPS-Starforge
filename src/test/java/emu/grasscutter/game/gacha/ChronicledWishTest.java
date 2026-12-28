@@ -105,6 +105,9 @@ class ChronicledWishTest {
             assertEquals(0, pools.fallbackItems4Pool1.length + pools.fallbackItems4Pool2.length);
             assertEquals(100, banner.getEventChance(4));
             assertEquals(10000, banner.getWeight(4, 10));
+            for (int pull = 1; pull < 50; pull++) {
+                assertEquals(10, banner.getWeight(5, pull));
+            }
             assertEquals(10000, banner.getWeight(5, 50));
             assertEquals(223, banner.getCost(10).getId());
             assertEquals(10, banner.getCost(10).getCount());

@@ -42,10 +42,6 @@ public class ForgeData extends GameResource {
         return standardMystic() ? 100 : queueNum;
     }
 
-    public int getScoinCost() {
-        return Math.multiplyExact(scoinCost, 5);
-    }
-
     public int getForgeTime() {
         // The Resin recipe already produces six ores in five seconds.
         return standardMystic() ? 5 : forgeTime;
