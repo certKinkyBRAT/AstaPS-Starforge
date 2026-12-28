@@ -526,6 +526,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(this::offerReputationGuides);
             eventExecutor.submit(() -> NatlanQuests.resume(this));
             eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
+            eventExecutor.submit(() -> NodKraiQuests.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -549,6 +550,7 @@ public final class QuestManager extends BasePlayerManager {
             if (isQuestingActive()) SumeruStory.checkLocation(this);
             NatlanQuests.checkEntrance(player);
             war.tick(player);
+            if (scene.getId() == 3 && isQuestingActive()) NodKraiQuests.checkEntries(this);
             this.queueEvent(QuestContent.QUEST_CONTENT_LEAVE_SCENE_RANGE, scene.getId());
         }
     }
@@ -938,6 +940,7 @@ public final class QuestManager extends BasePlayerManager {
             FontaineQuestSupport.offer(this);
             if (isQuestingActive()) SumeruStory.offer(this);
             NatlanQuests.offer(this);
+            NodKraiQuests.offerChapters(this);
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -1025,6 +1028,14 @@ public final class QuestManager extends BasePlayerManager {
     public void triggerEvent(QuestContent condType, String paramStr, int... params) {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
+                    || (condType == QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL
+                            && params.length > 0 && (params[0] == 7609306 || params[0] == 600021
+                                    || params[0] == 601708 || params[0] == 7600008)))
+                NodKraiQuests.offerChapters(this);
+            if (condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT
+                    && params.length >= 2 && params[0] == 102 && params[1] == 6)
+                NodKraiQuests.offerWaypoints(this);
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
             if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
                     || condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT)
@@ -1079,6 +1090,7 @@ public final class QuestManager extends BasePlayerManager {
             LiyueRescuePlotRecovery.replayReportedCompletion(quest);
             SumeruStory.recheck(quest);
             int talk = InazumaStory.reportedTalk(quest);
+            if (talk == 0) talk = NodKraiQuests.reportedTalk(quest);
             if (talk > 0) queueEvent(QuestContent.QUEST_CONTENT_COMPLETE_TALK, talk);
             int shared = NatlanQuests.sharedTalk(quest);
             if (shared > 0) eventExecutor.execute(() -> {

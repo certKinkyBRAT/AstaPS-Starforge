@@ -120,6 +120,8 @@ public class AbilityModifier implements Serializable {
             AvatarExitViewBias,
             AvatarShareCDSkillStart,
             AvatarSkillStart,
+            @SerializedName(value = "AvatarCaptureAnimal", alternate = "BLKKLNOOIEB")
+            AvatarCaptureAnimal,
             BroadcastNeuronStimulate,
             ByTargetGlobalValue,
             CalcDvalinS04RebornPoint,

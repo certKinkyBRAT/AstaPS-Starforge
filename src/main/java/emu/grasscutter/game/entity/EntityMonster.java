@@ -812,6 +812,7 @@ public class EntityMonster extends GameEntity {
         emu.grasscutter.game.dungeons.DoctorCastWall.clear(this);
         super.onDeath(killerId); // Invoke super class's onDeath() method.
         if (isQuestEncounter()) return;
+        emu.grasscutter.game.quest.NodKraiObjectives.onDeath(this);
         var scene = this.getScene();
         if (!sideQuestDeathReported && scene.getId() == 3 && scene.getHost() != null) {
             sideQuestDeathReported = true;
