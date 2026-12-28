@@ -363,30 +363,32 @@ final class OfferingRequestTest {
         assertEquals(2, player.inventory.grants.size());
     }
 
-    @Test
-    void lucineSpendsThirtyHydroSigilsAndPaysOncePerLevel() throws Exception {
-        var old = GameData.getItemDataMap().put(302, new Gson().fromJson(
-                "{id:302,itemType:'ITEM_MATERIAL',stackLimit:999999}", ItemData.class));
+    @ParameterizedTest
+    @org.junit.jupiter.params.provider.CsvSource({"7,302,133402086,5807", "9,301,133501230,5809"})
+    void lucineAndTonaSpendThirtyMatchingSigilsAndPayOnlyOnce(
+            int offering, int sigil, int group, String request) throws Exception {
+        var old = GameData.getItemDataMap().put(sigil, new Gson().fromJson(
+                "{id:" + sigil + ",itemType:'ITEM_MATERIAL',stackLimit:999999}", ItemData.class));
         try {
-            config("[{offeringId:7,level:1,rewardId:" + REWARD
-                    + ",consumeItemConfigVec:[{id:302,count:30},{}],"
-                    + "condVec:[{actionType:'OFFERING_ACTION_NOTIFY_GROUP',param:'133402086'},{}]}]");
-            player.inventory.stock(302, 29);
-            assertNotEquals(0, offer("5807").getRetcode());
-            assertEquals(29, player.inventory.getItemCountById(302));
-            player.inventory.stock(302, 30);
-            var reply = offer("5807");
+            config("[{offeringId:" + offering + ",level:1,rewardId:" + REWARD
+                    + ",consumeItemConfigVec:[{id:" + sigil + ",count:30},{}],"
+                    + "condVec:[{actionType:'OFFERING_ACTION_NOTIFY_GROUP',param:'" + group + "'},{}]}]");
+            player.inventory.stock(sigil, 29);
+            assertNotEquals(0, offer(request).getRetcode());
+            assertEquals(29, player.inventory.getItemCountById(sigil));
+            player.inventory.stock(sigil, 30);
+            var reply = offer(request);
             assertEquals(0, reply.getRetcode());
             assertEquals(1, reply.getOfferingData().getLevel());
-            assertEquals(0, player.inventory.getItemCountById(302));
+            assertEquals(0, player.inventory.getItemCountById(sigil));
             assertEquals(60, player.inventory.getItemCountById(SIGIL));
             assertTrue(player.inventory.grants.isEmpty());
-            assertEquals(0, reward("58077001").getRetcode());
-            assertNotEquals(0, reward("58077001").getRetcode());
+            assertEquals(0, reward(request + "7001").getRetcode());
+            assertNotEquals(0, reward(request + "7001").getRetcode());
             assertEquals(2, player.inventory.grants.size());
         } finally {
-            if (old == null) GameData.getItemDataMap().remove(302);
-            else GameData.getItemDataMap().put(302, old);
+            if (old == null) GameData.getItemDataMap().remove(sigil);
+            else GameData.getItemDataMap().put(sigil, old);
         }
     }
 

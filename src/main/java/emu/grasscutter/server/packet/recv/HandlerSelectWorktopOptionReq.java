@@ -53,6 +53,12 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 retcode = Retcode.RET_SUCC;
                 return;
             }
+            if (gadget.getMetaGadget() != null && gadget.getMetaGadget().group != null
+                    && gadget.getMetaGadget().group.natlan && req.getOptionId() == 7) {
+                retcode = scene.getNatlan().start(player, gadget, req.getOptionId())
+                        ? Retcode.RET_SUCC : Retcode.RET_FAIL;
+                return;
+            }
             if (scene.getInazuma().use(player, gadget, req.getOptionId())) {
                 retcode = Retcode.RET_SUCC;
                 return;

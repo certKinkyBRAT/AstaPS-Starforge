@@ -496,6 +496,7 @@ public class AbilityModifier implements Serializable {
             return this.ratio == DynamicFloat.ONE ? DynamicFloat.ZERO : this.ratio;
         }
 
+        public String costType;
         public String determineType;
         public int configID;
 

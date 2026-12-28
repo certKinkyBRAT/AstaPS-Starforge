@@ -32,6 +32,7 @@ public class AbilityMixinData implements Serializable {
         CurLocalAvatarMixin,
         @SerializedName(value = "NyxCostMixin", alternate = "ChangeNyxValueMixin")
         NyxCostMixin,
+        ChangePhlogistonMixin,
         ModifyDamageMixin,
         AvatarChangeSkillMixin,
         KHOENFHDFJE,

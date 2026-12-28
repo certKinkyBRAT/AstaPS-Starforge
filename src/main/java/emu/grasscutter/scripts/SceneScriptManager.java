@@ -1003,6 +1003,7 @@ public class SceneScriptManager {
         var group = groupInstance.getLuaGroup();
         RegionalCampChests.restoreRecordedKills(scene, groupInstance);
         return suite.sceneGadgets.stream()
+                .filter(m -> !group.natlan || NatlanExploration.visible(groupInstance, m, scene.getHost()))
                 .filter(m -> {
                     var entity = scene.getEntityByConfigId(m.config_id, group.id);
                     boolean specialty =
@@ -1831,6 +1832,11 @@ public class SceneScriptManager {
         entity.buildContent();
         if (scene.getId() == 3 && g.group != null) FontaineExploration.worktop(entity);
         if (g.group != null && g.group.inazuma != null) scene.getInazuma().prepare(entity);
+        if (g.group != null && g.group.natlan) {
+            var instance = getGroupInstanceById(groupId);
+            if (instance == null || !NatlanExploration.visible(instance, g, scene.getHost())) return null;
+            NatlanExploration.setup(entity, instance);
+        }
         // These domain puzzles declare their first options on the gadget, before any Lua event.
         if ((scene.getId() == 20128 || scene.getId() == 20129
                         || (g.group != null && g.group.timeTrial))

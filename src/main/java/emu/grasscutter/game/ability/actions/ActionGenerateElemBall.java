@@ -68,6 +68,8 @@ public final class ActionGenerateElemBall extends AbilityActionHandler {
             case ITEM_USE_ADD_ELEM_ENERGY:
                 requiredEnergy = Integer.parseInt(itemUse.getUseParam()[1]);
                 break;
+            case ITEM_USE_ADD_PHLOGISTON:
+                return emu.grasscutter.game.world.NatlanPhlogiston.pickup(ability, energy);
             case ITEM_USE_ADD_ALL_ENERGY:
                 requiredEnergy = Integer.parseInt(itemUse.getUseParam()[0]);
                 break;
