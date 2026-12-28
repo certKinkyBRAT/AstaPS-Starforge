@@ -170,6 +170,27 @@ public final class SceneGroup {
                         end
                         """, bindings);
             }
+            if (sceneId == 3 && id == 133303123 && bindings.containsKey("suite_disk")
+                    && !bindings.containsKey("suites")) {
+                // Slumbering Roots uses flow suites. The playable valves and their
+                // initial rotations only exist in disk 2. Keep the real solution triggers.
+                ScriptLoader.evalSource("VarunaStone", """
+                        suites = {}
+                        for i, disk in ipairs(suite_disk) do
+                            local ids = {}
+                            for _, item in ipairs(disk.gadgets) do
+                                table.insert(ids, item.config_id)
+                                if i == 2 then
+                                    for _, gadget in pairs(gadgets) do
+                                        if gadget.config_id == item.config_id then gadget.state = item.state end
+                                    end
+                                end
+                            end
+                            suites[i] = { gadgets = ids, triggers = disk.triggers, regions = disk.regions }
+                        end
+                        variables = suite_disk[2].variables
+                        """, bindings);
+            }
             if (emu.grasscutter.game.world.TimeTrial.flowTrial(id)
                     && bindings.containsKey("suite_disk") && !bindings.containsKey("suites")) {
                 ScriptLoader.evalSource("TimeTrialSuites", """

@@ -6,6 +6,7 @@ import static emu.grasscutter.scripts.ScriptUtils.*;
 import static emu.grasscutter.scripts.constants.GroupKillPolicy.*;
 
 import emu.grasscutter.Grasscutter;
+import emu.grasscutter.game.quest.SumeruDream;
 import emu.grasscutter.data.GameData;
 import emu.grasscutter.game.activity.ActivityManager;
 import emu.grasscutter.game.dungeons.DungeonManager;
@@ -715,10 +716,29 @@ public class ScriptLib {
         return 0;
     }
 
+    public LuaTable GetCurrentLevelTagVec(int family) {
+        var result = new LuaTable();
+        var group = currentGroup.getIfExists();
+        var pair = group == null ? null : SumeruDream.forGroup(group.id);
+        if (pair != null) {
+            int tag = pair.current(getSceneScriptManager().getScene().getHost(), family);
+            if (tag > 0) result.set(1, LuaValue.valueOf(tag));
+        }
+        return result;
+    }
+
+    public String GetLevelTagNameById(int tag) {
+        var pair = SumeruDream.forTag(tag);
+        return pair == null ? "" : pair.nameOf(tag);
+    }
+
     public int ChangeToTargetLevelTag(int var1) {
         var group = currentGroup.getIfExists();
         if (group != null && group.id == 220127002 && getSceneScriptManager().getScene().getId() == 20127)
             return changeChasmPlatform(var1);
+        var pair = group == null ? null : SumeruDream.forGroup(group.id);
+        if (pair != null && getSceneScriptManager().getScene().getId() == 3)
+            return pair.apply(getSceneScriptManager().getScene().getHost(), var1) ? 0 : 1;
         logger.warn("[LUA] Call unimplemented ChangeToTargetLevelTag with {}", var1);
         return 0;
     }
