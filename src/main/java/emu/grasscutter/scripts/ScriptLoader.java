@@ -328,7 +328,8 @@ public class ScriptLoader {
             // Check to see if the script references other scripts.
             // Boss_Shougun closes over the arena's *local* defs. A separately compiled
             // require cannot see those locals, even with shared group bindings.
-            boolean inlineLocals = sources.contains("V3_0/DreamStone") || path.endsWith("scene20117_group220117001.lua")
+            boolean inlineLocals = SumeruScripts.needsLocals(path, sources)
+                    || sources.contains("V3_0/DreamStone") || path.endsWith("scene20117_group220117001.lua")
                     && sources.contains("V2_1/Boss_Shougun");
             if ((!Configuration.FAST_REQUIRE || inlineLocals) && sources.contains("require")) {
                 var lines = sources.split("\n");
@@ -346,7 +347,7 @@ public class ScriptLoader {
                     if (scriptSource == null) continue;
 
                     // Append the script source.
-                    output.append(scriptSource).append("\n");
+                    output.append(SumeruScripts.module(path, scriptName, scriptSource)).append("\n");
                 }
                 sources = output.toString();
             }

@@ -103,6 +103,15 @@ public final class TrialRoute extends PointArrayRoute {
                 stopRoute(scene);
                 scene.broadcastPacket(new PacketPlatformChangeRouteNotify(gadget));
             }
+            // The Oasis scripts slice their routes at each worktop. Reach flags in the
+            // point arrays refer to other points, and their Lua triggers filter on source.
+            if (emu.grasscutter.scripts.SumeruScripts.oasis(gadget.getGroupId())) {
+                if (last) scene.getScriptManager().callEvent(
+                        new ScriptArgs(gadget.getGroupId(), EventType.EVENT_PLATFORM_ARRIVAL,
+                                gadget.getConfigId(), getPointArrayId()).setParam3(point.pointId)
+                                .setEventSource(gadget.getConfigId()).setSourceEntityId(gadget.getId()));
+                return;
+            }
             // Several Inazuma arrays omit the reach flag on a scripted stopping point.
             // Only the last point of each requested leg can advance the Seelie.
             boolean seelie = gadget.getGadgetId() == 70350292;

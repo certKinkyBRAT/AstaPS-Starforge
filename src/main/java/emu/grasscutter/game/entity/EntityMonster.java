@@ -892,10 +892,11 @@ public class EntityMonster extends GameEntity {
                                             this.getConfigId())
                                     .setTargetEntityId(this.getId()));
             try {
-                // Trial actions can kill another entity in their own FIFO. Waiting for
+                // Trial and Withering actions can kill another entity in their own FIFO. Waiting for
                 // that nested event here would block both the action and all later retries.
                 if (getMetaMonster() == null || getMetaMonster().group == null
-                        || !getMetaMonster().group.timeTrial
+                        || !(getMetaMonster().group.timeTrial
+                                || emu.grasscutter.scripts.SumeruScripts.sequenced(getMetaMonster().group))
                         || !emu.grasscutter.scripts.ScriptLoader.getScriptLib()
                                 .isExecuting(getMetaMonster().group)) future.get();
             } catch (Exception e) {

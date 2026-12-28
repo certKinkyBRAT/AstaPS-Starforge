@@ -53,6 +53,7 @@ public class SceneScriptManager {
     private final SceneScriptInitGate initialization = new SceneScriptInitGate();
     private boolean noCacheGroupGridsToDisk;
 
+    final DesertHourglasses hourglasses = new DesertHourglasses();
     private record TimeAxisKey(int groupId, String identifier) {}
 
     private final Map<TimeAxisKey, SceneTimeAxis> timeAxes = new HashMap<>();
@@ -283,6 +284,13 @@ public class SceneScriptManager {
     public int restoreGroup(SceneGroupInstance instance, int overrideSuite) {
         var group = instance.getLuaGroup();
         int savedSuite = instance.getActiveSuiteId();
+        if (overrideSuite == 0 && SumeruScripts.withering(group) && group.init_config != null
+                && group.variables.stream().anyMatch(v -> v.name.equals("PlayPhase") && v.no_refresh)
+                && instance.getCachedVariables().getOrDefault("PlayPhase", 0) == 3
+                && group.getSuiteByIndex(group.init_config.end_suite) != null) {
+            // Never briefly respawn the guards or core before the group-load callback.
+            return refreshGroup(instance, group.init_config.end_suite, false);
+        }
         if (group != null
                 && group.id == 133008191
                 && overrideSuite == 0
@@ -305,6 +313,13 @@ public class SceneScriptManager {
             addGroupSuite(instance, group.getSuiteByIndex(savedSuite));
             if (group.inazuma != null) scene.getInazuma().restore(scene, instance);
             callEvent(new ScriptArgs(instance.getGroupId(), EventType.EVENT_GROUP_REFRESH));
+            // HookLook flowers persist, but the extra traversal points live only in this scene.
+            if (group.triggers != null && group.triggers.containsKey("tri_HookLook")) {
+                for (var flower : group.getSuiteByIndex(savedSuite).sceneGadgets) {
+                    if (flower.gadget_id == 70330229 && instance.getCachedGadgetState(flower) == 201)
+                        callEvent(new ScriptArgs(group.id, EventType.EVENT_GADGET_STATE_CHANGE, 201, flower.config_id));
+                }
+            }
             return savedSuite;
         }
         return refreshGroup(instance, overrideSuite, false);
@@ -961,6 +976,7 @@ public class SceneScriptManager {
     public void unregisterGroup(SceneGroup group) {
         if (LiyueCloudDungeonSupport.isTimerGroup(getScene(), group.id))
             liyueDungeonTimers.cancelGroup(group.id);
+        if (hourglasses != null) hourglasses.unload(group.id);
         this.sceneGroups.remove(group.id);
         this.sceneGroupsInstances.values().removeIf(i -> i.getLuaGroup().equals(group));
         this.cachedSceneGroupsInstances.values().stream()
@@ -1230,6 +1246,7 @@ public class SceneScriptManager {
         }
         var activeScene = getScene();
         var eventGroup = sceneGroups == null ? null : sceneGroups.get(params.getGroupId());
+        if (SumeruScripts.sequenced(eventGroup)) return enqueueGroupEvent(params);
         if (eventGroup != null && (eventGroup.timeTrial || eventGroup.inazuma != null)
                 && activeScene.getSceneType() == SceneType.SCENE_WORLD)
             return enqueueGroupEvent(params);
@@ -1762,7 +1779,18 @@ public class SceneScriptManager {
         Position position =
                 emu.grasscutter.game.world.WorldBossSpawnHelper.resolveOceanidGadgetPosition(
                         groupId, g.config_id, g.gadget_id, g.pos);
-        EntityGadget entity = new EntityGadget(getScene(), g.gadget_id, position);
+        // The Oasis pickup is a gather point whose child is classified as a Chest.
+        // Use one interaction and config ID so the locked point cannot give a second payout.
+        boolean oasisPickup = SumeruScripts.oasis(groupId) && g.point_type == 9327;
+        if (SumeruScripts.oasis(groupId) && g.isOneoff) {
+            var instance = getGroupInstanceById(groupId);
+            if (instance != null && (instance.isScriptGadgetDestroyed(g.config_id)
+                    || instance.getDeadEntities().contains(g.config_id))) return null;
+        }
+        var gather = oasisPickup ? GameData.getGatherDataMap().get(g.point_type) : null;
+        if (oasisPickup && (gather == null || getVariables(groupId).getOrDefault("is_finished", 0) == 1))
+            return null;
+        EntityGadget entity = new EntityGadget(getScene(), oasisPickup ? gather.getGadgetId() : g.gadget_id, position);
 
         if (entity.getGadgetData() == null) {
             return null;
@@ -1782,6 +1810,11 @@ public class SceneScriptManager {
         entity.setPointType(g.point_type);
         entity.setRouteConfig(oceanidPlatform ? null : BaseRoute.fromSceneGadget(g));
         entity.setMetaGadget(g);
+        if (!g.sumeruValues.isEmpty()) SumeruScripts.applyGadgetValues(entity);
+        if (oasisPickup) {
+            entity.replaceContent(new emu.grasscutter.game.entity.gadget.GadgetGatherObject(entity));
+            entity.setInteractEnabled(false);
+        }
         if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && scene.getId() == 20128)
             emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();

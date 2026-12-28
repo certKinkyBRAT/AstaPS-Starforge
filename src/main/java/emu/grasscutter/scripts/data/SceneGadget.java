@@ -6,6 +6,7 @@ import lombok.*;
 @Setter
 public class SceneGadget extends SceneObject {
     public int gadget_id;
+    public transient java.util.Map<String, Float> sumeruValues = java.util.Map.of();
     public int chest_drop_id;
     public int drop_id;
     public int drop_count;

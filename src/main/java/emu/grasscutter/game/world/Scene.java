@@ -607,6 +607,7 @@ public class Scene {
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
             if (TimeTrial.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == SeaGazerAbode.SCENE
                     && SeaGazerAbode.hit(chestGadget, result.getAttackerId(), result.getDamage())) return;
@@ -810,6 +811,17 @@ public class Scene {
     }
 
     public void killEntity(GameEntity target, int attackerId) {
+        if (target instanceof EntityGadget gadget
+                && (gadget.getGadgetId() == 70310193 || gadget.getGadgetId() == 70310194)
+                && emu.grasscutter.scripts.SumeruScripts.withering(gadget)) {
+            // The reward trigger listens for core death. Never dispatch it before the
+            // last defender, even if KillSelf arrives ahead of the ability notification.
+            int phase = scriptManager.getVariables(gadget.getGroupId()).getOrDefault("PlayPhase", 0);
+            if (phase < 2 || entities.get(gadget.getId()) != gadget) return;
+            if (phase == 2) scriptManager.callEvent(
+                    new ScriptArgs(gadget.getGroupId(), EventType.EVENT_LUA_NOTIFY, gadget.getConfigId())
+                            .setEventSource("DF_CoreDie").setSourceEntityId(gadget.getId()));
+        }
         if (SignoraCombatStartHelper.isCrimsonLotusMoth(target)) {
             this.removeEntity(target);
             return;

@@ -46,6 +46,15 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
                 this.itemId = gatherData.getItemId();
             }
             this.isForbidGuest = gatherData.isForbidGuest();
+            // Point 9327 shares a generic Iron Chunk fallback. Its three tagged
+            // Oasis runes award the three separate, single-stack quest memories.
+            if (entityGadget.getPointType() == 9327 && this.itemId == 101001)
+                this.itemId = switch (entityGadget.getGroupId()) {
+                    case 133313024 -> 120100;
+                    case 133313127 -> 120101;
+                    case 133313128 -> 120102;
+                    default -> this.itemId;
+                };
         } else if (this.itemId <= 0) {
             Grasscutter.getLogger().trace("invalid gather object: {}", entityGadget.getConfigId());
         }
@@ -66,6 +75,12 @@ public final class GadgetGatherObject extends GadgetContent implements CreditsOw
     public synchronized boolean onInteract(
             Player player, GadgetInteractReqOuterClass.GadgetInteractReq req) {
         if (minedRewardGiven) return false;
+        if (emu.grasscutter.scripts.SumeruScripts.oasis(getGadget().getGroupId())
+                && getGadget().getPointType() == 9327) {
+            var state = getGadget().getScene().getScriptManager().getVariables(getGadget().getGroupId());
+            if (state.getOrDefault("is_success", 0) != 1 || state.getOrDefault("is_finished", 0) == 1)
+                return false;
+        }
         if (this.isForbidGuest() && this.getGadget().getScene().getHost() != player) {
             player.sendPacket(new PacketGadgetInteractRsp());
             return false;
