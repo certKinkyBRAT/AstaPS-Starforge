@@ -6,6 +6,7 @@ import emu.grasscutter.data.*;
 import emu.grasscutter.data.binout.MainQuestData;
 import emu.grasscutter.data.common.ItemParamData;
 import emu.grasscutter.game.quest.InazumaStory;
+import emu.grasscutter.game.quest.FontaineQuestSupport;
 import emu.grasscutter.game.quest.WitchHomework;
 import emu.grasscutter.game.quest.enums.*;
 import java.util.*;
@@ -94,6 +95,16 @@ public class QuestData extends GameResource {
             }
         }
 
+        FontaineQuestSupport.repairGate(this);
+        // Require every investigation branch and all three dogs. The already completed
+        // introduction (400621) must not count as the final clue.
+        if (((subId == 400626 || subId == 7400004) && finishCond.size() == 3
+                        && finishCond.stream().allMatch(c ->
+                                c.getType() == QuestContent.QUEST_CONTENT_QUEST_STATE_EQUAL))
+                || (subId == 400602 && finishCond.size() == 2
+                        && finishCond.getFirst().getType() == QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS)) {
+            finishCondComb = LogicType.LOGIC_AND;
+        }
         this.addToCache();
     }
 

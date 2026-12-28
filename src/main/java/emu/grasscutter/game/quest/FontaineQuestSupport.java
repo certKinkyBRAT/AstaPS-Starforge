@@ -1,0 +1,108 @@
+package emu.grasscutter.game.quest;
+
+import static emu.grasscutter.game.quest.enums.QuestState.*;
+
+import emu.grasscutter.data.excels.quest.QuestData;
+import emu.grasscutter.game.quest.enums.QuestCond;
+import emu.grasscutter.game.quest.enums.QuestContent;
+import java.util.Arrays;
+import java.util.List;
+import java.util.function.IntPredicate;
+
+/** Repair only the placeholder or circular gates in the 7.3 export. */
+public final class FontaineQuestSupport {
+    private FontaineQuestSupport() {}
+
+    // MainQuestFmtQuestRelate. These openings have STATE_EQUAL(0, FINISHED) and
+    // no incoming suggested-track edge. Only the hidden dive tutorial needs a statue.
+    static List<Integer> eligible(int rank, IntPredicate finished, boolean hasStatue) {
+        var result = new java.util.ArrayList<Integer>();
+        if (rank >= 40 && finished.test(8012)) result.add(4004);
+        if (rank >= 40 && finished.test(4025)) result.add(8019);
+        if (hasStatue && finished.test(311)) result.add(74668);
+        if (finished.test(4002)) {
+            result.add(74667);
+            result.add(74034);
+            result.add(74037);
+            result.add(74800);
+        }
+        return result;
+    }
+
+    static void offer(QuestManager manager) {
+        if (!QuestManager.isQuestingActive()) return;
+        var player = manager.getPlayer();
+        var points = player.getUnlockedScenePoints().get(3);
+        boolean statue = points != null && List.of(770, 771, 772, 814, 815, 922, 923, 1121)
+                .stream().anyMatch(points::contains);
+        eligible(player.getLevel(), manager::finishedStory, statue)
+                .forEach(manager::startMainQuestIfUnlinked);
+    }
+
+    record Link(int step, int exported, int after) {
+        boolean matches(QuestData data) {
+            if (data == null || data.getSubId() != step || data.getMainId() != step / 100
+                    || data.getAcceptCond() == null || data.getAcceptCond().size() != 1) return false;
+            var gate = data.getAcceptCond().getFirst();
+            return gate.getType() == QuestCond.QUEST_COND_STATE_EQUAL
+                    && Arrays.equals(gate.getParam(), new int[] {exported, QUEST_STATE_FINISHED.getValue()});
+        }
+    }
+
+    // A watcher that finishes when a task finishes must run alongside that task.
+    // Keep each original finish condition, including investigation and failure checks.
+    static final List<Link> LINKS = List.of(
+            new Link(400415, 0, 400428),
+            new Link(400517, 400518, 400502),
+            new Link(400503, 400517, 400502),
+            new Link(400621, 400618, 400601),
+            new Link(400626, 400602, 400601),
+            new Link(400624, 400625, 400619),
+            new Link(400602, 400624, 400619),
+            new Link(400220, 0, 400204),
+            new Link(400217, 0, 400208),
+            new Link(401588, 401587, 401561),
+            new Link(401589, 401588, 401561),
+            new Link(401508, 401589, 401561),
+            new Link(401591, 401590, 401565),
+            new Link(401592, 401591, 401565),
+            new Link(401515, 401592, 401565),
+            new Link(401805, 0, 401802),
+            new Link(402401, 0, 402426),
+            new Link(402406, 0, 402429),
+            new Link(402422, 0, 402410),
+            new Link(402511, 0, 402510),
+            new Link(7400008, 7400017, 7400007),
+            new Link(7400004, 0, 7400007),
+            new Link(7405338, 7405383, 7405348),
+            new Link(7405349, 7405338, 7405348),
+            new Link(7408213, 7408205, 7408215),
+            new Link(7418409, 7418420, 7418408),
+            new Link(7418904, 7418903, 7418902),
+            new Link(7422308, 7422307, 7422306));
+
+    public static void repairGate(QuestData data) {
+        for (var link : LINKS) {
+            if (link.matches(data)) {
+                data.getAcceptCond().getFirst().setParam(
+                        new int[] {link.after(), QUEST_STATE_FINISHED.getValue()});
+                return;
+            }
+        }
+    }
+
+    static void resume(QuestManager manager) {
+        if (!QuestManager.isQuestingActive()) return;
+        offer(manager);
+        for (var link : LINKS) {
+            var next = manager.getQuestById(link.step());
+            if (next == null || next.getMainQuest().isFinished()
+                    || next.getState() != QUEST_STATE_UNSTARTED) continue;
+            var prior = next.getMainQuest().getChildQuestById(link.after());
+            if (prior == null || prior.getState() != QUEST_STATE_FINISHED) continue;
+            if (new Link(link.step(), link.after(), link.after()).matches(next.getQuestData()))
+                manager.addQuest(next.getQuestData());
+        }
+        manager.queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
+    }
+}

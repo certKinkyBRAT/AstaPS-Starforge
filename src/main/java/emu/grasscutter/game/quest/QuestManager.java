@@ -376,7 +376,7 @@ public final class QuestManager extends BasePlayerManager {
         return REPUTATION_GUIDES.containsValue(parentId);
     }
 
-    private boolean finishedStory(int parentId) {
+    boolean finishedStory(int parentId) {
         var story = getMainQuestById(parentId);
         return story != null
                 && (story.isFinished()
@@ -514,6 +514,7 @@ public final class QuestManager extends BasePlayerManager {
             eventExecutor.submit(() -> WitchHomework.resumeOnLogin(this));
             eventExecutor.submit(() -> InazumaStory.resumeOnLogin(this));
             eventExecutor.submit(this::offerReputationGuides);
+            eventExecutor.submit(() -> FontaineQuestSupport.resume(this));
             // The next chapter after Liyue Act IV waits for onActivitiesReady.
         }
 
@@ -917,6 +918,7 @@ public final class QuestManager extends BasePlayerManager {
         if (condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER) {
             AdventureRankAscension.offerQuest(this);
             offerReputationGuides();
+            FontaineQuestSupport.offer(this);
         }
         var potentialQuests =
                 condType == QuestCond.QUEST_COND_PLAYER_LEVEL_EQUAL_GREATER
@@ -1005,6 +1007,12 @@ public final class QuestManager extends BasePlayerManager {
         Grasscutter.getLogger().trace("Trigger Event {}, {}, {}", condType, paramStr, params);
         if (isQuestingActive()) {
             if (affectsReputationGuide(condType, params)) offerReputationGuides();
+            if (condType == QuestContent.QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL
+                    || condType == QuestContent.QUEST_CONTENT_UNLOCK_TRANS_POINT)
+                FontaineQuestSupport.offer(this);
+            if (condType == QuestContent.QUEST_CONTENT_COMPLETE_TALK && params.length > 0
+                    && (params[0] / 100 == 4006 || params[0] / 100 == 4002))
+                queueEvent(QuestContent.QUEST_CONTENT_EVENTS_ITEM_STATUS);
             LiyueRescuePlotRecovery.recordCompletionReport(this, condType, paramStr, params);
         }
 
@@ -1051,7 +1059,8 @@ public final class QuestManager extends BasePlayerManager {
 
     private static boolean recheckWithoutEventParams(QuestContent type) {
         return switch (type) {
-            case QUEST_CONTENT_QUEST_STATE_EQUAL,
+            case QUEST_CONTENT_EVENTS_ITEM_STATUS,
+                    QUEST_CONTENT_QUEST_STATE_EQUAL,
                     QUEST_CONTENT_QUEST_STATE_NOT_EQUAL,
                     QUEST_CONTENT_GAME_TIME_TICK,
                     QUEST_CONTENT_UNLOCK_ANY_TRANS_POINT,
