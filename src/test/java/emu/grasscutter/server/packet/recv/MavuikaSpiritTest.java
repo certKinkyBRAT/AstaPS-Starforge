@@ -23,6 +23,7 @@ import emu.grasscutter.game.entity.GameEntity;
 import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.player.TeamManager;
 import emu.grasscutter.game.props.ElementType;
+import emu.grasscutter.game.world.FontaineCombat;
 import emu.grasscutter.game.world.PolestarField;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.packet.BasePacket;
@@ -62,6 +63,7 @@ class MavuikaSpiritTest {
         set(player, Player.class, "teamManager", new TeamManager());
         scene = allocate(StubScene.class);
         // Unsafe skips the scene field initializers used by Starforge combat hooks.
+        set(scene, Scene.class, "fontaineCombat", new FontaineCombat());
         set(scene, Scene.class, "polestar", new PolestarField());
         set(scene, Scene.class, "sceneData", JsonUtils.decode("{\"id\":3}", SceneData.class));
         set(player, Player.class, "scene", scene);
@@ -286,9 +288,18 @@ class MavuikaSpiritTest {
         }
 
         @Override
+        public Map<Integer, GameEntity> getEntities() {
+            return Map.of(source.getId(), source, target.getId(), target);
+        }
+
+        @Override
         public GameEntity getEntityById(int id) {
-            if (source.getId() == id) return source;
-            return target.getId() == id ? target : null;
+            return getEntities().get(id);
+        }
+
+        @Override
+        public int getSceneTime() {
+            return 0;
         }
 
         @Override
