@@ -31,7 +31,7 @@ public final class NatlanExploration {
                 .min(Comparator.comparingInt(g -> g.config_id)).orElse(null);
     }
 
-    private static SceneGadget add(SceneGroup group, int config, int id, Position pos) {
+    static SceneGadget add(SceneGroup group, int config, int id, Position pos) {
         var gadget = new SceneGadget();
         gadget.group = group;
         gadget.gadget_id = id;
@@ -49,8 +49,8 @@ public final class NatlanExploration {
 
     public static void prepare(int sceneId, SceneGroup group) {
         if (sceneId != 3 || !region(group.id) || group.suites.size() != 1
-                || !group.triggers.isEmpty() || group.timeTrial || group.gadgets.isEmpty()
-                || group.gadgets.keySet().stream().anyMatch(c -> c >= CACHE && c <= CACHE + 3)) return;
+                || !group.triggers.isEmpty() || group.timeTrial || group.natlan || group.gadgets.isEmpty()
+                || group.gadgets.keySet().stream().anyMatch(c -> c >= CACHE && c <= NatlanLocks.MARKER)) return;
         for (var g : group.gadgets.values()) {
             if (g.chest_drop_id > 0 || g.drop_id > 0 || g.boss_chest != null || g.chestType != null
                     || (g.drop_tag != null && !g.drop_tag.isBlank())) continue;
@@ -86,6 +86,7 @@ public final class NatlanExploration {
             group.natlan = true;
             return;
         }
+        if (NatlanLocks.prepare(group)) return;
         NatlanObjectives.prepare(group);
         if (group.natlan || !group.campChests.isEmpty()) return;
         var marker = find(group, NatlanCourses::starter);
@@ -111,7 +112,9 @@ public final class NatlanExploration {
         int tiers = warrior == null ? 1 : Math.min(3, warrior.scores().length);
         for (int i = 0; i < tiers; ++i) {
             int id = warrior == null ? 70211011 : 70211001 + 10 * i;
-            var chest = add(group, CACHE + i, id, new Position(end.pos).addX((i - 1) * 2).addZ(1.5f));
+            var landing = NatlanLocks.LANDINGS.get(group.id);
+            int config = landing == null ? CACHE + i : landing.reward();
+            var chest = add(group, config, id, new Position(end.pos).addX((i - 1) * 2).addZ(1.5f));
             chest.isOneoff = true;
             chest.rewardRegion = "natlan";
             chest.chestType = "normal";
@@ -125,6 +128,11 @@ public final class NatlanExploration {
             if (meta.gadget_id == NatlanTreasury.BARRIER || meta.gadget_id == 70711024)
                 return !vault.open(owner);
         }
+        var landing = NatlanLocks.LANDINGS.get(instance.getGroupId());
+        if (landing != null && landing.reward() == meta.config_id)
+            return NatlanLocks.complete(instance) && !instance.isScriptGadgetDestroyed(meta.config_id);
+        if (NatlanLocks.PLANS.containsKey(instance.getGroupId()) && NatlanLocks.complete(instance)
+                && NatlanLocks.barrier(meta.gadget_id)) return false;
         int tier = meta.config_id - CACHE + 1;
         return tier < 1 || tier > 3 || tier <= instance.getCachedVariables().getOrDefault(BEST, 0);
     }
@@ -135,9 +143,11 @@ public final class NatlanExploration {
             top.getWorktopOptions().add(START);
         if ("tribal".equals(entity.getMetaGadget().chestType)) entity.setState(Default);
         var vars = instance.getCachedVariables();
-        if (vars.getOrDefault(BEST, 0) > 0 && (mural(id) || spirit(id) || receiver(id)
-                || id == 73002045 || id >= 70211001 && id <= 70211202))
-            entity.setState(id >= 70211001 && id <= 70211202 ? Default : GearStart);
+        int best = vars.getOrDefault(BEST, 0);
+        if (best > 0 && (mural(id) || spirit(id) || receiver(id) || id == 73002045))
+            entity.setState(GearStart);
+        if (NatlanLocks.isChest(id) && NatlanLocks.earned(instance.getGroupId(), entity.getConfigId(), best))
+            entity.setState(Default);
         if ((vars.containsKey("ntHit" + entity.getConfigId()) && id != 70331082)
                 || (NatlanObjectives.stone(id) && vars.getOrDefault(BEST, 0) > 0))
             entity.setState(GearStart);
@@ -157,8 +167,10 @@ public final class NatlanExploration {
 
     private static void reveal(Scene scene, SceneGroupInstance instance) {
         var group = instance.getLuaGroup();
+        var landing = NatlanLocks.LANDINGS.get(group.id);
         for (var g : group.gadgets.values()) {
-            if (!"tribal".equals(g.chestType) && (g.config_id < CACHE || g.config_id > CACHE + 2))
+            if (!"tribal".equals(g.chestType) && (g.config_id < CACHE || g.config_id > CACHE + 2)
+                    && (landing == null || g.config_id != landing.reward()))
                 continue;
             if (instance.isScriptGadgetDestroyed(g.config_id) || !visible(instance, g, scene.getHost())
                     || scene.getEntityByConfigId(g.config_id, group.id) != null) continue;
@@ -168,16 +180,19 @@ public final class NatlanExploration {
     }
 
     static void finish(Scene scene, SceneGroupInstance instance, int rank) {
-        instance.getCachedVariables().merge(BEST, rank, Math::max);
+        int best = instance.getCachedVariables().merge(BEST, rank, Math::max);
         instance.save();
         for (var entity : scene.getEntities().values()) {
             if (entity.getGroupId() != instance.getGroupId() || !(entity instanceof EntityGadget g)) continue;
             int id = g.getGadgetId();
-            if (id >= 70211001 && id <= 70211202 && g.getState() == ChestLocked)
+            if (NatlanLocks.isChest(id) && g.getState() == ChestLocked
+                    && NatlanLocks.earned(g.getGroupId(), g.getConfigId(), best))
                 g.updateState(Default);
             if (mural(id) || receiver(id) || id == 73002045) g.updateState(GearStart);
         }
+        NatlanLocks.clearBarriers(scene, instance);
         reveal(scene, instance);
+        NatlanLocks.activated(scene, instance.getGroupId());
     }
 
     private static boolean near(Player player, EntityGadget g) {
@@ -200,14 +215,17 @@ public final class NatlanExploration {
         int id = g.getGadgetId();
         var vault = NatlanTreasury.forGroup(g.getGroupId());
         boolean door = vault != null && (id == NatlanTreasury.BARRIER || id == 70711024);
-        if (!door && !spirit(id) && !mural(id) && !ball(id) && !mirror(id) && !receiver(id))
+        boolean shrine = NatlanLocks.shrine(g);
+        if (!shrine && !door && !spirit(id) && !mural(id) && !ball(id) && !mirror(id) && !receiver(id))
             return false;
         var scene = g.getScene();
         synchronized (scene) {
             var instance = scene.getScriptManager().getGroupInstanceById(g.getGroupId());
             boolean ok = instance != null && near(player, g);
             if (ok && req.getOpType() != InterOpType.InterOpType_INTER_OP_START) {
-                if (door) {
+                if (shrine) ok = req.getOpType() == InterOpType.InterOpType_INTER_OP_FINISH
+                        && NatlanLocks.unlock(player, g, instance);
+                else if (door) {
                     ok = vault.unlock(player);
                     if (ok) {
                         for (var obj : new ArrayList<>(scene.getEntities().values()))
@@ -308,12 +326,22 @@ public final class NatlanExploration {
         int id = target.getGadgetId();
         boolean relay = (mirror(id) || ball(id)) && target.getMetaGadget() != null
                 && target.getMetaGadget().group != null && target.getMetaGadget().group.natlan;
-        if (!relay && (!NatlanObjectives.objective(target.getGroupId(), id) || id == 70331082
+        boolean trail = target.getScene().getNatlan().courses.isTarget(target);
+        if (!relay && !trail && (!NatlanObjectives.objective(target.getGroupId(), id) || id == 70331082
                 || NatlanObjectives.stoneScan(id))) return false;
         var source = target.getScene().getEntityById(attacker);
         var player = source instanceof EntityAvatar a ? a.getPlayer()
                 : source instanceof EntityVehicle v ? v.getOwner()
                 : source instanceof EntityClientGadget g ? g.getOwner() : null;
+        if (trail) {
+            var scene = target.getScene();
+            synchronized (scene) {
+                if (player != null && player == scene.getHost() && player.getScene() == scene
+                        && player.getPosition().computeDistance(target.getPosition()) <= 50)
+                    scene.getNatlan().courses.credit(player, target);
+            }
+            return true;
+        }
         if (relay) {
             var scene = target.getScene();
             synchronized (scene) {
