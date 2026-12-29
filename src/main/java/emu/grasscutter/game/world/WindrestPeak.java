@@ -27,9 +27,10 @@ public final class WindrestPeak {
             CAVE, 133009190, 133009191, 133009192, 133009195, 133009196);
 
     public static void syncAbilities(Player player, boolean notify) {
-        if (player.getTeamManager() == null) return;
+        var scene = player.getScene();
+        if (player.getTeamManager() == null || scene == null || scene.getSceneData() == null) return;
         var pos = player.getPosition();
-        boolean in = player.getScene() != null && player.getScene().getId() == 3 && pos != null
+        boolean in = scene.getId() == 3 && pos != null
                 && pos.getX() > 2700 && pos.getX() < 4600 && pos.getZ() < 410 && pos.getZ() > -1100
                 && WorldAreaIndex.forScene(3).level1AreaAt(pos.getX(), pos.getZ()) == 77;
         if (in != TeamAbilityToggle.isOn(player, QUICK_MOVE.getFirst()))
