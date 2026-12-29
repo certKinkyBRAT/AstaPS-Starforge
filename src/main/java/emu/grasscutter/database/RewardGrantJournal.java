@@ -169,6 +169,17 @@ public final class RewardGrantJournal {
         return store.completed(Objects.requireNonNull(key));
     }
 
+    /** Count prior chest claims that did not include a newly introduced regional key.
+     * No pending receipt, other player or previous key grant may count as a credit. */
+    public static long completedWithoutItem(List<Key> chests, int item) {
+        if (chests.isEmpty()) return 0;
+        var ids = chests.stream().map(Key::storageId).toList();
+        return DatabaseManager.getGameDatabase().getCollection("reward_grant_receipts")
+                .countDocuments(Filters.and(Filters.in("_id", ids),
+                        Filters.eq("stage", Stage.COMPLETED.name()),
+                        Filters.exists("rewards.0"), Filters.ne("rewards.itemId", item)));
+    }
+
     private static final class MongoStore implements Store {
         private com.mongodb.client.MongoCollection<Document> collection() {
             return DatabaseManager.getGameDatabase().getCollection("reward_grant_receipts");
