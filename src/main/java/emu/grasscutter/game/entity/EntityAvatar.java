@@ -615,6 +615,7 @@ public class EntityAvatar extends GameEntity {
         if (checkTrial) emu.grasscutter.game.world.TimeTrial.move(trial, before, getPosition());
         this.getPlayer().refreshPhlogistonRegion();
         emu.grasscutter.game.player.SnezhnayaFrigid.refresh(this.getPlayer());
+        emu.grasscutter.game.world.WindrestPeak.syncAbilities(getPlayer(), true);
     }
 
     @Override

@@ -296,6 +296,7 @@ public class Scene {
                 player.setProperty(PlayerProperty.PROP_PHLOGISTON_ENABLE, phlogistonEnabled);
             }
             emu.grasscutter.game.player.SnezhnayaFrigid.syncForSceneEntry(player);
+            WindrestPeak.syncAbilities(player, false);
 
             this.setupPlayerAvatars(player);
         }
@@ -625,6 +626,7 @@ public class Scene {
             if (getId() == 3 && nodKrai.hit(chestGadget, result.getAttackerId())) return;
             if (getId() == 3 && snezhnaya.hit(chestGadget, result.getAttackerId(), attackType, result.getAnimEventId())) return;
             if (getId() == 3 && NatlanExploration.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (getId() == 3 && WindrestPeak.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
             if (TimeTrial.hit(chestGadget, result.getAttackerId(), attackType)) return;
@@ -1016,6 +1018,7 @@ public class Scene {
                 fontaineCombat.tick(this);
                 fontaine.tick(this);
                 natlan.tick(this);
+                WindrestPeak.tick(this);
                 snezhnaya.tick(this);
                 nodKrai.energy.tick(this);
             }
@@ -1518,6 +1521,7 @@ public class Scene {
         }
 
         if (getId() == 3) NodKraiLocations.nearby(playerPosition, activeGroups);
+        if (getId() == 3) WindrestPeak.nearby(playerPosition, activeGroups);
         return activeGroups;
     }
 

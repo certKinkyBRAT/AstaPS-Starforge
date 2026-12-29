@@ -94,10 +94,13 @@ For a puzzle to be considered working, it should have a valid minigame/solution,
 
 ### Windrest Peak
 
+[7.3 playtest route and reconstruction limits](windrest-peak-7.3.md)
+
 | Feature                  | Status | Notes |
 | ------------------------ | ------ | ----- |
-| Harpastum                |        |       |
-| Noblesse Secret Treasury |        |       |
+| Harpastum                | Partial | Area 77 team abilities, client movement pending |
+| Noblesse Secret Treasury | Partial | Two seals at AR45, replacement port cache |
+| Seelie cave and trials   | Partial | Three courts, guarded cave and timed courses |
 
 ### Temple of Space
 

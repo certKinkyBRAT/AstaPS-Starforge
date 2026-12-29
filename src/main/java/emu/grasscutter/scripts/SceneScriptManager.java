@@ -1856,6 +1856,8 @@ public class SceneScriptManager {
         entity.buildContent();
         if (scene.getId() == 3 && g.group != null) {
             FontaineExploration.worktop(entity);
+            if (g.group.windrest && !emu.grasscutter.game.world.WindrestPeak.setup(
+                    entity, getGroupInstanceById(groupId))) return null;
             if (g.group.nodKrai) NodKraiExploration.setup(entity, getGroupInstanceById(groupId));
             if (g.group.snezhnaya)
                 SnezhnayaExploration.setup(entity, getGroupInstanceById(groupId));
@@ -1937,6 +1939,8 @@ public class SceneScriptManager {
     }
 
     public EntityMonster createMonster(int groupId, int blockId, SceneMonster monster) {
+        if (groupId == 133009146 && monster != null && monster.group != null && monster.group.windrest
+                && !emu.grasscutter.game.world.WindrestPeak.drained(scene.getHost())) return null;
         if (!emu.grasscutter.game.dailytask.DailyTaskGroupLifecycle.maySpawn(this, groupId))
             return null;
         var activeScene = getScene();

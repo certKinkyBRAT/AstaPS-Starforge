@@ -38,6 +38,7 @@ public final class SceneGroup {
     public transient boolean natlan;
     public transient boolean snezhnaya;
     public transient boolean nodKrai;
+    public transient boolean windrest;
     public transient Map<Integer, Integer> nodControls = new HashMap<>();
     public transient Set<Integer> nodTargets = new HashSet<>();
     public transient String inazuma;
@@ -134,7 +135,9 @@ public final class SceneGroup {
                             "Scene/%s/scene%s_group%s.lua".formatted(sceneId, sceneId, this.id));
         }
 
-        if (cs == null && !ImportedBlossomEncounter.hasStandaloneCamp(sceneId, id)) {
+        boolean treasury = cs == null && sceneId == 3
+                && id == emu.grasscutter.game.world.WindrestTreasury.GROUP;
+        if (cs == null && !treasury && !ImportedBlossomEncounter.hasStandaloneCamp(sceneId, id)) {
             return this;
         }
 
@@ -142,6 +145,8 @@ public final class SceneGroup {
 
         // Eval script
         try {
+            if (treasury) ScriptLoader.evalSource("WindrestTreasury",
+                    emu.grasscutter.game.world.WindrestTreasury.SCRIPT, bindings);
             if (cs != null) {
                 ScriptLoader.eval(cs, this.bindings);
                 emu.grasscutter.scripts.TrialScripts.install(id, this.bindings);
@@ -470,6 +475,7 @@ public final class SceneGroup {
                     && emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.FontaineExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
+            emu.grasscutter.game.world.WindrestPeak.prepare(sceneId, this);
             emu.grasscutter.game.world.NodKraiExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.SnezhnayaExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.NatlanExploration.prepare(sceneId, this);

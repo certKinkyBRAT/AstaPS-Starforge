@@ -15,6 +15,7 @@ public class HandlerEnterWorldAreaReq extends PacketHandler {
         EnterWorldAreaReq enterWorld = EnterWorldAreaReq.parseFrom(payload);
 
         session.getPlayer().setArea(enterWorld.getAreaId(), enterWorld.getAreaType());
+        emu.grasscutter.game.world.WindrestPeak.syncAbilities(session.getPlayer(), true);
         session.send(new PacketEnterWorldAreaRsp(head.getClientSequenceId(), enterWorld));
         emu.grasscutter.game.player.SnezhnayaFrigid.onAreaEntered(
                 session.getPlayer(), enterWorld.getAreaId());

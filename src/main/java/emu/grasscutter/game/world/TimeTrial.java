@@ -211,6 +211,10 @@ public final class TimeTrial {
     public static void move(WorldChallenge trial, Position from, Position to) {
         if (trial == null || !trial.inProgress() || trial.getScene().getSceneType() != SceneType.SCENE_WORLD)
             return;
+        if (trial instanceof WindrestTrial windrest) {
+            windrest.move(from, to);
+            return;
+        }
         int id = trial.getChallengeId();
         if (trial instanceof emu.grasscutter.game.dungeons.challenge.CookingChallenge pots) {
             pots.move(to);
