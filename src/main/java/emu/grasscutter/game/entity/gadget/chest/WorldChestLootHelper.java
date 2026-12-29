@@ -85,6 +85,9 @@ public final class WorldChestLootHelper {
         if ("tribal".equals(chestType)) {
             items = NatlanTreasury.loot(entityGadget, player);
             nativeAutoCollect = true;
+        } else if ("snez-attachment".equals(chestType)) {
+            items = emu.grasscutter.game.world.SnezhnayaExploration.drawing(entityGadget);
+            nativeAutoCollect = true;
         } else if (nativeInteract || nativeMoraBox) {
             var nativeDrop = player.getServer().getDropSystem().rollNativeInteractDrop(meta);
             nativeAutoCollect = !nativeDrop.fallToGround();

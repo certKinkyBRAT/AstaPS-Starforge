@@ -20,6 +20,10 @@ public final class SnezhnayaExploration {
     private static final int JACK = 73094008, SHELL = 73094186, DOLL = 73094128;
     private static final int SPIRIT = 73176080, COURT = 73176079, GATE = 73176078;
     private static final int LAUNCH = 73172047, ZIP = 73094026, PLATFORM = 73172019;
+    private static final int SOCKET = 73094048, WINCH = 73190015, CHAIN = 73190017;
+    // WidgetTreasureKeyExcelConfigData maps the detector to these exact config IDs.
+    private static final Map<Integer, Integer> DRAWINGS = Map.of(
+            6009, 223112, 6011, 223131, 6012, 223134, 6013, 223132);
     private static final String DONE = "szDone";
     private final Map<EntityGadget, Integer> cooldown = new IdentityHashMap<>();
     private final Map<Integer, Integer> runs = new HashMap<>();
@@ -46,6 +50,11 @@ public final class SnezhnayaExploration {
                 || !group.triggers.isEmpty() || group.gadgets.isEmpty()
                 || !group.suites.getFirst().triggers.isEmpty()) return;
         group.snezhnaya = true;
+        if (group.id == 133705006 && !group.gadgets.containsKey(6009)) {
+            var adjacent = group.gadgets.get(6008);
+            if (adjacent != null && adjacent.gadget_id == 73174074 && adjacent.pos != null)
+                addReward(group, 6009, 73174075, adjacent.pos);
+        }
         for (var g : group.gadgets.values()) {
             if (g.point_type == 0) g.point_type = switch (g.gadget_id) {
                 case 73094157 -> 4023;
@@ -56,6 +65,14 @@ public final class SnezhnayaExploration {
             if (g.point_type >= 4023 && g.point_type <= 4025) g.isOneoff = true;
             if (g.chest_drop_id > 0 || g.drop_id > 0 || g.boss_chest != null || g.chestType != null
                     || (g.drop_tag != null && !g.drop_tag.isBlank())) continue;
+            if (group.id == 133705006 && DRAWINGS.containsKey(g.config_id)
+                    && g.gadget_id >= 73174073 && g.gadget_id <= 73174079) {
+                g.chestType = "snez-attachment";
+                g.isOneoff = true;
+                g.state = ChestLocked;
+                g.rewardRegion = "snezhnaya";
+                continue;
+            }
             switch (g.gadget_id) {
                 case 70210137 -> g.drop_tag = "搜刮点解谜通用至冬";
                 case 70210105 -> {
@@ -76,28 +93,67 @@ public final class SnezhnayaExploration {
         if (group.campChests.isEmpty()) addMissingReward(group);
     }
 
+    public static Map<Integer, Integer> drawing(EntityGadget chest) {
+        var item = DRAWINGS.get(chest.getConfigId());
+        if (item == null || chest.getScene().getId() != 3 || chest.getGroupId() != 133705006
+                || !placed(chest) || chest.getState() == ChestLocked)
+            throw new IllegalStateException("Invalid Snezhnaya drawing");
+        return Map.of(item, 1);
+    }
+
     // A small subset of the map rewards can be paired unambiguously with a placed
     // objective. Anchor them to its actual height rather than the surface projection.
     private static void addMissingReward(SceneGroup group) {
         int grade = switch (group.id) {
-            case 133708139, 133709030, 133709194, 133709356 -> 1;
-            case 133708112, 133709225, 133709249, 133709358, 133711086 -> 2;
-            case 133709171, 133709231, 133709292 -> 3;
+            case 133708011, 133708060, 133708139, 133709030, 133709194, 133709356 -> 1;
+            case 133708112, 133709166, 133709209, 133709225, 133709249, 133709292, 133709358,
+                    133711012, 133711016, 133711018, 133711086, 133712093 -> 2;
+            case 133708090, 133708157, 133709171, 133709231 -> 3;
             case 133707130, 133708113 -> 4;
             default -> 0;
         };
-        if (grade == 0 || group.gadgets.containsKey(985001) || group.gadgets.values().stream()
+        int config = switch (group.id) {
+            case 133707130 -> 130004;
+            case 133708011 -> 11001;
+            case 133708060 -> 60001;
+            case 133708090 -> 90018;
+            case 133708112 -> 112021;
+            case 133708139 -> 139001;
+            case 133708157 -> 157045;
+            case 133709166 -> 166001;
+            case 133709171 -> 171029;
+            case 133709194 -> 194002;
+            case 133709209 -> 209001;
+            case 133709225 -> 225086;
+            case 133709231 -> 231001;
+            case 133709249 -> 249012;
+            case 133709292 -> 292016;
+            case 133709358 -> 358010;
+            case 133711012 -> 12071;
+            case 133711016 -> 16018;
+            case 133711018 -> 18022;
+            case 133711086 -> 86001;
+            case 133712093 -> 93004;
+            default -> 985001;
+        };
+        if (grade == 0 || group.gadgets.containsKey(config) || group.gadgets.values().stream()
                 .anyMatch(g -> g.gadget_id >= 70211001 && g.gadget_id <= 70211202
                         || g.gadget_id >= 73174098 && g.gadget_id <= 73174107)) return;
         var end = group.gadgets.values().stream().filter(g -> g.gadget_id == JACK
-                || g.gadget_id == DOLL || g.gadget_id == COURT)
+                || g.gadget_id == DOLL || g.gadget_id == COURT || g.gadget_id == WINCH
+                || g.gadget_id == SOCKET || (group.id == 133708060 && g.gadget_id == PLATFORM)
+                || (group.id == 133709209 && g.gadget_id == LAUNCH))
                 .min(Comparator.comparingInt(g -> g.config_id)).orElse(null);
         if (end == null || end.pos == null) return;
+        addReward(group, config, 70211102 + (grade - 1) * 10, end.pos);
+    }
+
+    private static void addReward(SceneGroup group, int config, int gadget, Position anchor) {
         var chest = new SceneGadget();
         chest.group = group;
-        chest.config_id = 985001;
-        chest.gadget_id = 70211102 + (grade - 1) * 10;
-        chest.pos = new Position(end.pos).addX(1.5f);
+        chest.config_id = config;
+        chest.gadget_id = gadget;
+        chest.pos = new Position(anchor).addX(1.5f);
         chest.rot = new Position();
         chest.level = 1;
         chest.state = ChestLocked;
@@ -134,9 +190,12 @@ public final class SnezhnayaExploration {
             case 133705042 -> id == 70210137;
             case 133704004, 133709269 -> id == 73159005;
             case 133705006 -> id == 73176035;
-            case 133705113 -> id == LAUNCH;
+            case 133705113, 133709209 -> id == LAUNCH;
+            case 133708011, 133708157, 133709166 -> id == SOCKET;
+            case 133708090 -> id == SOCKET || id == JACK;
+            case 133711012, 133711016, 133711018 -> id == WINCH;
             case 133707127 -> id == 73169058;
-            case 133708039 -> id == PLATFORM;
+            case 133708039, 133708060 -> id == PLATFORM;
             case 133708078, 133709180 -> id == ZIP;
             case 133708122 -> id == 73094189;
             case 133708125, 133709161 -> id == JACK || id == ZIP;
@@ -149,7 +208,7 @@ public final class SnezhnayaExploration {
     }
 
     private static boolean reward(SceneGadget g) {
-        return g.state == ChestLocked && (g.gadget_id >= 70210126 && g.gadget_id <= 70211151
+        return g.state == ChestLocked && ("snez-attachment".equals(g.chestType) || g.gadget_id >= 70210126 && g.gadget_id <= 70211151
                 || g.gadget_id >= 73174098 && g.gadget_id <= 73174107);
     }
 
@@ -170,6 +229,12 @@ public final class SnezhnayaExploration {
                 && (group.id != 133707130 && group.id != 133708113 || vars.containsKey("szBoth"));
     }
 
+    public static boolean removed(SceneGroupInstance instance, SceneGadget g) {
+        return instance != null && (instance.isScriptGadgetDestroyed(g.config_id)
+                || ((g.gadget_id == 73159005 || g.gadget_id == 73176035 || g.gadget_id == GATE)
+                    && instance.getCachedVariables().containsKey(key(g.config_id))));
+    }
+
     public static void setup(EntityGadget g, SceneGroupInstance instance) {
         if (!placed(g) || instance == null) return;
         var group = instance.getLuaGroup();
@@ -182,7 +247,7 @@ public final class SnezhnayaExploration {
     }
 
     private static boolean visual(int id) {
-        return id == JACK || id == SHELL || id == DOLL || id == SPIRIT || id == COURT
+        return id == WINCH || id == SOCKET || id == JACK || id == SHELL || id == DOLL || id == SPIRIT || id == COURT
                 || id == GATE || id == 73174005 || id == 73094189 || id == 73169058;
     }
 
@@ -239,10 +304,25 @@ public final class SnezhnayaExploration {
                 : e instanceof EntityVehicle v ? v.getOwner() : null;
     }
 
-    boolean hit(EntityGadget g, int attacker, ElementType element) {
+    private static boolean ice(int id) {
+        return id == 73094021 || id >= 73174026 && id <= 73174031;
+    }
+
+    static boolean plunge(String animation) {
+        String name = animation.toLowerCase(Locale.ROOT);
+        return name.contains("fallingattack") || name.contains("plunge");
+    }
+
+    boolean hit(EntityGadget g, int attacker, ElementType element, String animation) {
         if (!placed(g)) return false;
         var scene = g.getScene();
         int id = g.getGadgetId();
+        if (ice(id) || id == 73154065 || id == 73154129 || id == 73154186) {
+            var actor = owner(scene.getEntityById(attacker));
+            if (ice(id) ? element == ElementType.Fire && near(actor, g, 60)
+                    : plunge(animation) && near(actor, g, 8)) shatter(g);
+            return true;
+        }
         if (id != STOVE && !objective(g.getGroupId(), id)) return false;
         if (id != STOVE && id != 73174005 && id != 73169058 && id != 73176035 && id != 73159005)
             return false;
@@ -255,6 +335,14 @@ public final class SnezhnayaExploration {
             } else if (credit(p, g) && id == 73176035) scene.removeEntity(g);
             return true;
         }
+    }
+
+    private void shatter(EntityGadget g) {
+        var scene = g.getScene();
+        var group = scene.getScriptManager().getGroupInstanceById(g.getGroupId());
+        if (group == null) return;
+        group.markGadgetConsumed(g.getConfigId());
+        scene.removeEntity(g);
     }
 
     private void melt(Player p, EntityGadget ice) {
@@ -282,6 +370,26 @@ public final class SnezhnayaExploration {
             credit(p, g);
     }
 
+    private static boolean weighted(Player p, EntityGadget objective) {
+        var scene = objective.getScene();
+        var point = objective.getPosition();
+        if (objective.getGadgetId() == WINCH) {
+            var chain = scene.getEntities().values().stream()
+                    .filter(e -> e.getGroupId() == objective.getGroupId()
+                            && e instanceof EntityGadget g && g.getGadgetId() == CHAIN)
+                    .findFirst().orElse(null);
+            if (chain == null) return false;
+            point = chain.getPosition();
+        }
+        for (var record : p.getIceCreatures()) {
+            if (record.getSceneId() == scene.getId() && record.getType() == 2
+                    && scene.getEntityById(record.getEntityId()) instanceof EntityGadget cube
+                    && cube.getGadgetId() == record.getGadgetId()
+                    && cube.getPosition().computeDistance(point) <= 5) return true;
+        }
+        return false;
+    }
+
     private boolean credit(Player player, EntityGadget g) {
         int groupId = g.getGroupId(), id = g.getGadgetId();
         if (!objective(groupId, id) || !placed(g)) return false;
@@ -293,6 +401,10 @@ public final class SnezhnayaExploration {
             String key = key(g.getConfigId());
             if (vars.containsKey(key) || vars.containsKey(DONE)) return false;
             var group = instance.getLuaGroup();
+            if ((id == SOCKET || id == WINCH) && !weighted(player, g)) {
+                if (ready(g, 10000)) player.dropMessage("Place a Prime Ice cube on the mechanism.");
+                return false;
+            }
             if (id == COURT && group.gadgets.values().stream().noneMatch(s ->
                     s.gadget_id == SPIRIT && vars.containsKey(key(s.config_id)))) return false;
             if (id == GATE && (group.gadgets.values().stream().noneMatch(SnezhnayaExploration::reward)
@@ -305,13 +417,18 @@ public final class SnezhnayaExploration {
             if (done) vars.put(DONE, 1);
             instance.save();
             if (visual(id)) g.updateState(GearStart);
+            if (id == GATE) scene.removeEntity(g);
             if (id == SPIRIT) player.dropMessage("Guide the Seelie to its court.");
             if (done) {
-                if (spiritGroup(groupId)) resolveCourts(scene, groupId);
+                if (paired(groupId)) resolveCourts(scene, groupId);
                 else reveal(scene, instance);
             }
             return true;
         }
+    }
+
+    private static boolean paired(int group) {
+        return group == 133707130 || group == 133707175 || group == 133708113 || group == 133708129;
     }
 
     // Two courts share each map chest. Either return order must work after a reload.
@@ -350,6 +467,13 @@ public final class SnezhnayaExploration {
         };
     }
 
+    private static boolean heated(EntityGadget ice) {
+        for (var e : ice.getScene().getEntities().values())
+            if (e instanceof EntityGadget source && heat(source)
+                    && ice.getPosition().computeDistance(source.getPosition()) <= 5) return true;
+        return false;
+    }
+
     public boolean sheltered(Player p) {
         for (var e : p.getScene().getEntities().values())
             if (e instanceof EntityGadget g && heat(g) && p.getPosition().computeDistance(g.getPosition()) <= 5)
@@ -372,6 +496,17 @@ public final class SnezhnayaExploration {
             for (var e : scene.getEntities().values()) {
                 if (!(e instanceof EntityGadget g)) continue;
                 int id = g.getGadgetId(), group = g.getGroupId();
+                if (placed(g) && group == 133712069 && g.getConfigId() == 69036 && g.getState() == ChestLocked
+                        && p.getQuestManager() != null) {
+                    var quest = p.getQuestManager().getMainQuestById(77161);
+                    if (quest != null && quest.isFinished()) g.updateState(Default);
+                }
+                if (placed(g) && (ice(id) || id == 73159005 && objective(group, id))
+                        && p.getPosition().computeDistance(g.getPosition()) <= 15 && heated(g)) {
+                    if (ice(id)) shatter(g);
+                    else melt(p, g);
+                    continue;
+                }
                 if (!heat(g) && (!placed(g) || (id != ENERGY && group != 133705113 && !objective(group, id)))) continue;
                 double distance = p.getPosition().computeDistance(g.getPosition());
                 if (heat(g) && distance <= 5) SnezhnayaFrigid.warm(p, id == STOVE ? 500 : 0);
@@ -387,12 +522,12 @@ public final class SnezhnayaExploration {
                     SnezhnayaFrigid.warm(p, 50);
                     credit(p, g);
                 } else if (objective(group, id)) {
-                    if (id == LAUNCH) {
+                    if (id == LAUNCH && group == 133705113) {
                         if (runs.putIfAbsent(group, now + 30000) == null)
                             p.dropMessage("Reach the chest within 30 seconds.");
-                    } else if (id == JACK || id == SPIRIT || id == COURT || id == ZIP || id == PLATFORM)
+                    } else if (id == LAUNCH || id == SOCKET || id == SHELL
+                            || id == JACK || id == SPIRIT || id == COURT || id == ZIP || id == PLATFORM)
                         credit(p, g);
-                    else if (id == 73159005 && sheltered(p)) melt(p, g);
                 }
             }
         }

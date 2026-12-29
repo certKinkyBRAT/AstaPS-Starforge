@@ -1781,6 +1781,8 @@ public class SceneScriptManager {
         state =
                 emu.grasscutter.game.quest.SwordCemetery.spawnState(
                         scene, groupId, g.config_id, g.gadget_id, state);
+        if (g.group != null && g.group.snezhnaya
+                && SnezhnayaExploration.removed(getGroupInstanceById(groupId), g)) return null;
         if (g.isOneoff) {
             var hasEntity =
                     getScene().getEntities().values().stream()

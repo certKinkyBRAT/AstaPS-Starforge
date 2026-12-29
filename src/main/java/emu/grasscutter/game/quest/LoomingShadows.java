@@ -56,6 +56,12 @@ final class LoomingShadows {
             for (var stage : STAGES) {
                 if (stage.scene != scene.getId() || scene.getDungeonManager() == null
                         || scene.getDungeonManager().getDungeonData().getId() != stage.dungeon) continue;
+                var fight = p.getQuestManager().getQuestById(stage.fight());
+                if (fight != null && fight.getState() == QuestState.QUEST_STATE_FINISHED
+                        && stage.active(p, stage.parent() * 100 + 3) && !scene.getDungeonManager().isEnded()) {
+                    scene.getDungeonManager().finishDungeon();
+                    return;
+                }
                 // Replay presence when the entry signal activates the next step after scene ready.
                 int step = stage.active(p, stage.entry()) ? stage.entry()
                         : stage.active(p, stage.arrival()) ? stage.arrival() : 0;

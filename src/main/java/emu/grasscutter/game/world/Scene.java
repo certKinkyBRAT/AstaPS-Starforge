@@ -612,12 +612,16 @@ public class Scene {
                         || target instanceof EntityGadget)
                 && fontaineCombat.hit(this, target, result)) return;
 
+        if (target instanceof emu.grasscutter.game.quest.WitchHomeworkEncounters.ShadowCore core) {
+            core.strike(getEntityById(result.getAttackerId()));
+            return;
+        }
         // World chests are interact-only; AoE / auto-attacks must not break them
         // (otherwise explore helpers treat them as gone and respawn, giving double F prompts).
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
             if (getId() == 3 && fontaine.hit(chestGadget, result.getAttackerId(), attackType)) return;
-            if (getId() == 3 && snezhnaya.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (getId() == 3 && snezhnaya.hit(chestGadget, result.getAttackerId(), attackType, result.getAnimEventId())) return;
             if (getId() == 3 && NatlanExploration.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
