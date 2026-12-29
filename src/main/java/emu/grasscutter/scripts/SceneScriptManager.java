@@ -301,6 +301,10 @@ public class SceneScriptManager {
     public int restoreGroup(SceneGroupInstance instance, int overrideSuite) {
         var group = instance.getLuaGroup();
         int savedSuite = instance.getActiveSuiteId();
+        if (group != null && group.windrest && group.id == emu.grasscutter.game.world.WindrestTreasury.GROUP) {
+            int suite = emu.grasscutter.game.world.WindrestTreasury.suite(scene.getHost());
+            if (savedSuite != suite || overrideSuite != 0) return refreshGroup(instance, suite, false);
+        }
         if (overrideSuite == 0 && SumeruScripts.withering(group) && group.init_config != null
                 && group.variables.stream().anyMatch(v -> v.name.equals("PlayPhase") && v.no_refresh)
                 && instance.getCachedVariables().getOrDefault("PlayPhase", 0) == 3

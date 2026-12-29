@@ -60,15 +60,16 @@ public final class WindrestPeak {
     }
 
     public static void prepare(int scene, SceneGroup group) {
+        if (group.id == WindrestTreasury.GROUP) {
+            group.windrest = scene == 3 && WindrestTreasury.complete(group);
+            return;
+        }
         if (scene != 3 || group.windrest || group.timeTrial || group.suites.size() != 1
                 || group.gadgets.isEmpty() || !group.triggers.isEmpty() || !group.regions.isEmpty()
                 || !group.suites.getFirst().triggers.isEmpty() || !group.suites.getFirst().regions.isEmpty()
                 || (group.id / 1000 != 133009 && group.id != 133004176 && group.id != 133004185
                     && group.id != 133004187 && group.id != 133004220 && group.id != 133004237
                     && group.id != 133004226)) return;
-        if (group.id == WindrestTreasury.GROUP && (group.gadgets.size() != 2
-                || !group.gadgets.containsKey(16001) || group.gadgets.get(16001).gadget_id != 70350081
-                || !group.gadgets.containsKey(16003) || group.gadgets.get(16003).gadget_id != 70211032)) return;
         group.windrest = true;
         WindrestTrial.prepare(group);
         WindrestSeelie.prepare(group);
@@ -78,7 +79,6 @@ public final class WindrestPeak {
                     || g.drop_tag != null && !g.drop_tag.isBlank()) continue;
             if (ordinary(g.gadget_id)) {
                 if (g.state == ChestLocked) locks.add(g.config_id);
-                if (group.id == WindrestTreasury.GROUP) g.chestType = "windrest";
                 g.isOneoff = true;
             } else switch (g.gadget_id) {
                 case 70217014 -> {
@@ -154,6 +154,11 @@ public final class WindrestPeak {
         var host = entity.getScene().getHost();
         var meta = entity.getMetaGadget();
         int group = entity.getGroupId();
+        if (group == WindrestTreasury.GROUP) {
+            if (!meta.group.getSuiteByIndex(WindrestTreasury.suite(host)).gadgets.contains(meta.config_id))
+                return false;
+            if (entity.getState() == ChestLocked) entity.setState(Default);
+        }
         if (group == CAVE) {
             boolean water = meta.gadget_id == 73077296;
             if (water ? drained(host) : !drained(host)) return false;
@@ -197,12 +202,17 @@ public final class WindrestPeak {
                 || player.getPosition().computeDistance(g.getPosition()) > 5
                 || scene.getEntityById(g.getId()) != g) return false;
         var instance = scene.getScriptManager().getGroupInstanceById(g.getGroupId());
-        if (instance == null || done(instance) || g.getState() == GearStart) return false;
+        if (instance == null || g.getState() == GearStart) return false;
         if (g.getGroupId() == WindrestTreasury.GROUP) {
-            if (!WindrestTreasury.unlock(player, instance.getLuaGroup())) return false;
-            finish(scene, instance);
-            return true;
+            synchronized (instance) {
+                if (WindrestTreasury.open(player) || !WindrestTreasury.unlock(player, instance.getLuaGroup()))
+                    return false;
+                scene.getScriptManager().refreshGroup(instance, WindrestTreasury.suite(player), false);
+                instance.save();
+                return true;
+            }
         }
+        if (done(instance)) return false;
         if (WindrestSeelie.control(g.getGroupId(), g.getConfigId()))
             return WindrestSeelie.start(scene, instance);
         return WindrestTrial.start(scene, instance, g.getPosition());

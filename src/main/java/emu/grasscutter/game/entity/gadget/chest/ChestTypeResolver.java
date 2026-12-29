@@ -51,6 +51,11 @@ public final class ChestTypeResolver {
     }
 
     public static boolean isNativeInteract(EntityGadget gadget) {
+        // Loose treasury pickups use Chest entities for delivery, but opening them
+        // must not advance the handbook by eleven chests.
+        if (gadget.getGroupId() == emu.grasscutter.game.world.WindrestTreasury.GROUP
+                && gadget.getMetaGadget() != null && "windrest".equals(gadget.getMetaGadget().chestType))
+            return true;
         var data = gadget.getGadgetData();
         if (data != null && "SearchPoint_HasAudio".equals(data.getJsonName())) {
             var meta = gadget.getMetaGadget();

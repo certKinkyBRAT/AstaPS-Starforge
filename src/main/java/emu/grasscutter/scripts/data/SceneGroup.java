@@ -135,9 +135,7 @@ public final class SceneGroup {
                             "Scene/%s/scene%s_group%s.lua".formatted(sceneId, sceneId, this.id));
         }
 
-        boolean treasury = cs == null && sceneId == 3
-                && id == emu.grasscutter.game.world.WindrestTreasury.GROUP;
-        if (cs == null && !treasury && !ImportedBlossomEncounter.hasStandaloneCamp(sceneId, id)) {
+        if (cs == null && !ImportedBlossomEncounter.hasStandaloneCamp(sceneId, id)) {
             return this;
         }
 
@@ -145,8 +143,6 @@ public final class SceneGroup {
 
         // Eval script
         try {
-            if (treasury) ScriptLoader.evalSource("WindrestTreasury",
-                    emu.grasscutter.game.world.WindrestTreasury.SCRIPT, bindings);
             if (cs != null) {
                 ScriptLoader.eval(cs, this.bindings);
                 emu.grasscutter.scripts.TrialScripts.install(id, this.bindings);
