@@ -241,6 +241,7 @@ public final class RegionalCampChests {
             if (!instance.isCampChestsUnlocked()) return;
         }
         var group = instance.getLuaGroup();
+        if (group.natlan) NatlanLocks.activated(scene, group.id);
         for (int config : group.campChests) {
             var entity = scene.getEntityByConfigId(config, group.id);
             if (entity instanceof EntityGadget chest && chest.getState() == ChestLocked)

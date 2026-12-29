@@ -38,17 +38,36 @@ final class NatlanCourses {
         return id == 70350082 || id == 70350083 || id == 70350084 || id == 70350093;
     }
 
-    private EntityGadget start;
+    private volatile EntityGadget start;
+    private final Set<Integer> remaining = new HashSet<>();
     private int began;
     private Course course;
     private boolean reached;
     private final Set<EntityMonster> guards = new HashSet<>();
 
+    boolean isTarget(EntityGadget gadget) {
+        var marker = start;
+        if (marker == null || marker.getGroupId() != gadget.getGroupId()) return false;
+        var plan = NatlanLocks.PLANS.get(marker.getGroupId());
+        return plan != null && plan.targets() != null && plan.targets().contains(gadget.getConfigId());
+    }
+
+    void credit(Player host, EntityGadget target) {
+        if (!isTarget(target) || target.getScene().getEntityById(target.getId()) != target
+                || !remaining.remove(target.getConfigId())) return;
+        reached = remaining.isEmpty();
+        host.dropMessage(reached ? "All targets found. Return to the marker."
+                : "Targets left: " + remaining.size());
+    }
+
     boolean begin(Player player, EntityGadget marker) {
         var scene = marker.getScene();
         if (start != null || TimeTrial.busy(scene)) return false;
         var group = marker.getGroupId();
-        course = WARRIORS.getOrDefault(group, new Course(60, new int[0]));
+        var plan = NatlanLocks.PLANS.get(group);
+        remaining.clear();
+        if (plan != null && plan.targets() != null) remaining.addAll(plan.targets());
+        course = WARRIORS.getOrDefault(group, new Course(remaining.isEmpty() ? 60 : 120, new int[0]));
         boolean fight = marker.getGadgetId() == 70350082 || group == 133509316
                 || group == 133509317 || group == 133509318;
         var data = GameData.getMonsterDataMap().get(25500101);
@@ -73,7 +92,9 @@ final class NatlanCourses {
                 scene.addEntity(guard);
             }
         }
-        player.dropMessage((fight ? "Defeat the three warriors and return" : "Travel 30 m away and return")
+        String goal = !remaining.isEmpty() ? plan.hint() + " (" + remaining.size() + ") and return"
+                : fight ? "Defeat the three warriors and return" : "Travel 30 m away and return";
+        player.dropMessage(goal
                 + " to the challenge marker within " + course.duration + " seconds.");
         return true;
     }
@@ -94,7 +115,13 @@ final class NatlanCourses {
             if (host.getScene() == scene) host.dropMessage("Challenge ended. Return to the marker to retry.");
             return;
         }
-        if (!reached && distance >= 30) {
+        if (!remaining.isEmpty()) {
+            for (int config : List.copyOf(remaining)) {
+                var entity = scene.getEntityByConfigId(config, start.getGroupId());
+                if (entity instanceof EntityGadget g && host.getPosition().computeDistance(g.getPosition()) <= 4)
+                    credit(host, g);
+            }
+        } else if (!reached && distance >= 30) {
             reached = true;
             host.dropMessage("Checkpoint reached! Return to the challenge marker.");
         }
@@ -102,7 +129,11 @@ final class NatlanCourses {
         var instance = scene.getScriptManager().getGroupInstanceById(start.getGroupId());
         start = null;
         if (instance == null) return;
+        if (instance.getGroupId() == NatlanLocks.ARENA)
+            rank = Math.min(3, instance.getCachedVariables().getOrDefault("ntBest", 0) + 1);
         NatlanExploration.finish(scene, instance, rank);
-        host.dropMessage("Challenge complete in " + elapsed + "s. Reward tier " + rank + ".");
+        if (instance.getGroupId() == NatlanLocks.ARENA && rank < 3)
+            host.dropMessage("Round " + rank + " cleared! Use the marker again for the next chest.");
+        else host.dropMessage("Challenge complete in " + elapsed + "s. Reward tier " + rank + ".");
     }
 }
