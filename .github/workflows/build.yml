@@ -43,7 +43,9 @@ jobs:
         run: chmod +x ./gradlew
 
       - name: Build jar
-        run: ./gradlew jar -PskipHandbook=1 -Dorg.gradle.jvmargs=-Xmx4g
+        run: |
+          ./gradlew jar -PskipHandbook=1 -PcompilerHeap=12g --max-workers=2 -Dorg.gradle.jvmargs=-Xmx2g
+          ls -lh grasscutter-7.3.0.jar
 
       - name: Upload jar
         if: github.event_name == 'workflow_dispatch' && inputs.upload_jar
@@ -51,4 +53,5 @@ jobs:
         with:
           name: grasscutter
           path: grasscutter-7.3.0.jar
+          compression-level: 9
           retention-days: 14

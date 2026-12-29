@@ -18,17 +18,10 @@ public final class ActionTriggerAbility extends AbilityActionHandler {
             GameEntity target) {
         Grasscutter.getLogger().debug("[Ability] TriggerAbility: {}", action.abilityName);
 
-        // Odette's client runs these on the shadow and its movement gadget. Replaying
-        // onAbilityStart here drops AbilityTriggerType and can run the Burst attack lock
-        // while the client is playing a normal attack.
-        if ("Avatar_Odette_ElementalArt_Partner".equals(action.abilityName)
-                || "Avatar_Odette_ElementalArt_Partner_MoveAsist".equals(action.abilityName)
-                || "Avatar_Odette_ElementalArt_Partner_MoveController".equals(action.abilityName)) {
-            return true;
-        }
-
         var player = ability.getPlayerOwner();
         if (player == null) {
+            // Client-only shadow triggers must never replay the generic ability start.
+            if (OdettePartner.handles(action.abilityName)) return true;
             Grasscutter.getLogger().error("No player owner found for ability {}", ability);
             return false;
         }
@@ -38,6 +31,9 @@ public final class ActionTriggerAbility extends AbilityActionHandler {
 
         if (emu.grasscutter.game.world.AzhdahaCombatStartHelper.blocksElementalAttack(
                 target, action.abilityName)) return true;
+        if (OdettePartner.handles(action.abilityName)) {
+            return OdettePartner.trigger(ability, action, target);
+        }
 
         var world = player.getWorld();
         if (world == null || world.getHost() == null) return false;
