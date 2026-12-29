@@ -511,7 +511,8 @@ public final class OpenWorldSpawnHelper {
                 SceneGroupInstance groupInstance =
                         scene.getScriptManager().getGroupInstanceById(n3);
                 if (groupInstance != null) {
-                    if ((n == 107035 || n == 107036) && SnezhnayaExploration.region(n3))
+                    if ((n == 107035 || n == 107036) && SnezhnayaExploration.region(n3)
+                            || n == 107030 && NodKraiExploration.region(n3))
                         groupInstance.markScriptGadgetDestroyed(n4);
                     groupInstance.getDeadEntities().add(n4);
                     groupInstance.save();

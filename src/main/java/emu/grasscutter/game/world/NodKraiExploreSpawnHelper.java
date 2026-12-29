@@ -287,6 +287,7 @@ public final class NodKraiExploreSpawnHelper {
                 String region = o.has("region") && !o.get("region").isJsonNull()
                         ? o.get("region").getAsString()
                         : name.equals(POINTS_FILE) ? "nodkrai" : null;
+                if (name.equals(POINTS_FILE) && NodKraiLocations.replacedMarker(kind, o.get("id").getAsInt())) continue;
                 if (kind.startsWith("chest") && !"sumeru36".equals(region)) continue;
                 list.add(
                         new ExplorePoint(

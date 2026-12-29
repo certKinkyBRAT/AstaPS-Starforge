@@ -18,6 +18,8 @@ public class HandlerWidgetDoBagReq extends PacketHandler {
         Position pos = new Position(locationInfo.getPos());
         Position rot = new Position(locationInfo.getRot());
         switch (req.getMaterialId()) {
+            case emu.grasscutter.game.world.NodKraiLocations.COMPASS ->
+                    emu.grasscutter.game.world.NodKraiLocations.search(session.getPlayer());
             case 220026 -> {
                 this.spawnVehicle(session, 70500025, pos, rot);
                 session.send(

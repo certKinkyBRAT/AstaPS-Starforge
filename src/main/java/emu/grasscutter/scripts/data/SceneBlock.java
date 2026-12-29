@@ -80,6 +80,7 @@ public class SceneBlock {
                             .stream()
                             .collect(Collectors.toMap(x -> x.id, y -> y, (a, b) -> a));
 
+            emu.grasscutter.game.world.NodKraiLocations.index(this);
             this.groups.values().forEach(g -> g.block_id = this.id);
 
             var event = new SceneBlockLoadedEvent(this);

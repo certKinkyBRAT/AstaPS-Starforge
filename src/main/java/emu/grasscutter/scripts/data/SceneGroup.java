@@ -37,6 +37,9 @@ public final class SceneGroup {
     public transient boolean timeTrial;
     public transient boolean natlan;
     public transient boolean snezhnaya;
+    public transient boolean nodKrai;
+    public transient Map<Integer, Integer> nodControls = new HashMap<>();
+    public transient Set<Integer> nodTargets = new HashSet<>();
     public transient String inazuma;
     public transient Set<Integer> campChestGuards = Set.of();
     public transient Set<Integer> campChests = Set.of();
@@ -467,6 +470,7 @@ public final class SceneGroup {
                     && emu.grasscutter.game.world.TimeTrial.isTrial(this);
             emu.grasscutter.game.world.FontaineExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.RegionalCampChests.prepare(sceneId, this);
+            emu.grasscutter.game.world.NodKraiExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.SnezhnayaExploration.prepare(sceneId, this);
             emu.grasscutter.game.world.NatlanExploration.prepare(sceneId, this);
         } catch (ScriptException e) {

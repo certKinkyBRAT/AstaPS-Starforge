@@ -179,6 +179,7 @@ public final class TeamManager extends BasePlayerDataManager {
         }
 
         WanderingTide.appendAbilities(scene, abilityControlBlock, true);
+        emu.grasscutter.game.world.NodKraiAbilities.append(player, abilityControlBlock, true);
         return abilityControlBlock.build();
     }
 

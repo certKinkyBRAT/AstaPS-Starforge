@@ -58,6 +58,14 @@ public class HandlerQuickUseWidgetReq extends PacketHandler {
                 session.send(rsp);
                 return;
             }
+            if (materialId == emu.grasscutter.game.world.NodKraiLocations.COMPASS) {
+                var request = emu.grasscutter.net.proto.QuickUseWidgetReqOuterClass.QuickUseWidgetReq.parseFrom(payload);
+                var rsp = new BasePacket(PacketOpcodes.QuickUseWidgetRsp);
+                rsp.setData(proto.setMaterialId(materialId).setClientSequence(request.getClientSequence())
+                        .setRetcode(emu.grasscutter.game.world.NodKraiLocations.search(pl) ? 0 : 1));
+                session.send(rsp);
+                return;
+            }
             if (materialId == 220036 || materialId == 220039 || materialId == 220040) {
                 var request = emu.grasscutter.net.proto.QuickUseWidgetReqOuterClass.QuickUseWidgetReq.parseFrom(payload);
                 boolean used = emu.grasscutter.game.world.InazumaWidgets.use(pl, materialId, request);

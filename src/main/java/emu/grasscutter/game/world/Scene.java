@@ -100,6 +100,7 @@ public class Scene {
     @Getter private final FontaineCombat fontaineCombat = new FontaineCombat();
     @Getter private final FontaineExploration fontaine = new FontaineExploration();
     @Getter private final InazumaExploration inazuma = new InazumaExploration();
+    @Getter private final NodKraiExploration nodKrai = new NodKraiExploration();
     @Getter private final SnezhnayaExploration snezhnaya = new SnezhnayaExploration();
     @Getter private final NatlanExploration natlan = new NatlanExploration();
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
@@ -621,6 +622,7 @@ public class Scene {
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
             if (getId() == 3 && fontaine.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (getId() == 3 && nodKrai.hit(chestGadget, result.getAttackerId())) return;
             if (getId() == 3 && snezhnaya.hit(chestGadget, result.getAttackerId(), attackType, result.getAnimEventId())) return;
             if (getId() == 3 && NatlanExploration.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
@@ -1015,12 +1017,14 @@ public class Scene {
                 fontaine.tick(this);
                 natlan.tick(this);
                 snezhnaya.tick(this);
+                nodKrai.energy.tick(this);
             }
         } else {
 
             this.checkSpawns();
         }
 
+        if (getId() == 102) NodKraiLocations.moonMeetings(this);
         if (getSceneType() == SceneType.SCENE_WORLD)
             WorldBossSpawnHelper.spawnMissingWorldBosses(this);
         if (getSceneType() == SceneType.SCENE_WORLD) localLegends.tick(this);
@@ -1513,6 +1517,7 @@ public class Scene {
             activeGroups.addAll(grid.getNearbyGroups(i, playerPosition));
         }
 
+        if (getId() == 3) NodKraiLocations.nearby(playerPosition, activeGroups);
         return activeGroups;
     }
 

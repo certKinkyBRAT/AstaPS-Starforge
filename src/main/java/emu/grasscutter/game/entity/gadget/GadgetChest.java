@@ -335,6 +335,7 @@ public class GadgetChest extends GadgetContent {
     private boolean canOpenOrdinary(Player player) {
         return player == player.getWorld().getHost()
                 && getGadget().getState() != ScriptGadgetState.ChestLocked
+                && emu.grasscutter.game.world.NodKraiExploration.canClaim(player, getGadget())
                 && !ordinaryClaimed
                 && getGadget().getState() != CHEST_OPENED_STATE;
     }
