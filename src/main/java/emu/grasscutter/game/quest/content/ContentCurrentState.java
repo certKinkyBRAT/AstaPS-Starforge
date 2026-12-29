@@ -49,7 +49,7 @@ public final class ContentCurrentState extends BaseContent {
         if (type == QUEST_CONTENT_SCENE_LEVEL_TAG_EQ) {
             if (expected == null || expected.length == 0) return false;
             var dream = SumeruDream.forTag(expected[0]);
-            return dream != null && dream.matches(quest.getOwner(), expected[0]);
+            if (dream != null) return dream.matches(quest.getOwner(), expected[0]);
         }
         if (type == QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE) {
             if (params.length != 4 || expected == null || expected.length < 2
@@ -100,7 +100,8 @@ public final class ContentCurrentState extends BaseContent {
         int required =
                 switch (type) {
                     case QUEST_CONTENT_PRESENT_AT_SPECIFIC_SCENE,
-                            QUEST_CONTENT_SPECIFIC_WIDGET_ATTACHED ->
+                            QUEST_CONTENT_SPECIFIC_WIDGET_ATTACHED,
+                            QUEST_CONTENT_SCENE_LEVEL_TAG_EQ ->
                             1;
                     default -> 2;
                 };
@@ -132,6 +133,9 @@ public final class ContentCurrentState extends BaseContent {
             case QUEST_CONTENT_SPECIFIC_WIDGET_ATTACHED ->
                     player.getWidgetId() == expected[0]
                             && player.getInventory().hasWidget(expected[0]);
+            case QUEST_CONTENT_SCENE_LEVEL_TAG_EQ ->
+                    player.getProgressManager() != null
+                            && player.getProgressManager().isLevelTagActive(expected[0]);
             case QUEST_CONTENT_PARENT_QUEST_STATE_EQUAL -> {
                 var parent = player.getQuestManager().getMainQuestById(expected[0]);
                 yield parent != null && parent.getState().getValue() == expected[1];

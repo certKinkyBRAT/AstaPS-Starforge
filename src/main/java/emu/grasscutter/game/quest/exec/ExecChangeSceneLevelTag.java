@@ -1,22 +1,39 @@
 package emu.grasscutter.game.quest.exec;
 
+import emu.grasscutter.Grasscutter;
 import emu.grasscutter.data.excels.quest.QuestData;
-import emu.grasscutter.game.quest.*;
+import emu.grasscutter.game.quest.GameQuest;
+import emu.grasscutter.game.quest.QuestValueExec;
+import emu.grasscutter.game.quest.SumeruDream;
 import emu.grasscutter.game.quest.enums.QuestExec;
 import emu.grasscutter.game.quest.handlers.QuestExecHandler;
 
+/** Switches the active scene level tag from LevelTagExcelConfigData (#253). */
 @QuestValueExec(QuestExec.QUEST_EXEC_CHANGE_SCENE_LEVEL_TAG)
-public class ExecChangeSceneLevelTag extends QuestExecHandler {
+public final class ExecChangeSceneLevelTag extends QuestExecHandler {
     @Override
-    public boolean execute(GameQuest quest, QuestData.QuestExecParam condition, String... params) {
-        if (params == null || params.length != 1) return false;
-        int tag;
-        try {
-            tag = Integer.parseInt(params[0]);
-        } catch (NumberFormatException e) {
+    public boolean execute(
+            GameQuest quest, QuestData.QuestExecParam condition, String... paramStr) {
+        if (paramStr == null || paramStr.length == 0 || paramStr[0] == null) {
             return false;
         }
-        var dream = SumeruDream.forTag(tag);
-        return dream != null && dream.apply(quest.getOwner(), tag);
+        final int levelTagId;
+        try {
+            levelTagId = Integer.parseInt(paramStr[0].trim());
+        } catch (NumberFormatException ignored) {
+            Grasscutter.getLogger()
+                    .warn(
+                            "[quest-level-tag] invalid CHANGE_SCENE_LEVEL_TAG param for sub={}: {}",
+                            quest.getSubQuestId(),
+                            paramStr[0]);
+            return false;
+        }
+        if (levelTagId <= 0) return false;
+
+        var dream = SumeruDream.forTag(levelTagId);
+        if (dream != null) return dream.apply(quest.getOwner(), levelTagId);
+
+        var progress = quest.getOwner().getProgressManager();
+        return progress != null && progress.changeSceneLevelTag(levelTagId);
     }
 }

@@ -781,7 +781,6 @@ public final class AbilityManager extends BasePlayerManager {
         }
 
         var target = this.player.getScene().getEntityById(head.getTargetId());
-        if (target == null) target = entity;
 
         Ability ability = null;
 
@@ -826,6 +825,15 @@ public final class AbilityManager extends BasePlayerManager {
                             entity.getInstancedAbilities().size());
             return;
         }
+        var action = ability.getData().localIdToAction.get(head.getLocalId());
+        if (target == null) {
+            // A delayed child cleanup can arrive after that child disappeared. Treating
+            // this as an untargeted invoke would remove its remaining siblings instead.
+            if (head.getTargetId() != 0 && action != null
+                    && action.type == AbilityModifierAction.Type.KillSelf
+                    && action.otherTargets != null) return;
+            target = entity;
+        }
         if (ability != null && target != null) {
 
             var data = ability.getData();
@@ -842,7 +850,6 @@ public final class AbilityManager extends BasePlayerManager {
             target.setDetailAbilityInfo(detailAbility);
         }
 
-        var action = ability.getData().localIdToAction.get(head.getLocalId());
         if (action != null) {
             this.executeAction(ability, action, invoke.getAbilityData(), target);
             return;

@@ -74,7 +74,13 @@ public class SceneScriptManager {
     /** Native ley-line Lua events for the same Group execute in emission order. */
     private final Map<Integer, CompletableFuture<Void>> sequencedGroupEvents = new HashMap<>();
 
-    private final Map<String, AtomicInteger> triggerInvocations;
+    private record TriggerKey(int groupId, String name) {
+        static TriggerKey of(SceneTrigger trigger) {
+            return new TriggerKey(trigger.getCurrentGroup().id, trigger.getName());
+        }
+    }
+
+    private final Map<TriggerKey, AtomicInteger> triggerInvocations;
     private final Map<Integer, EntityRegion> regions; // <EntityId-Region>
     private final Map<Integer, SceneGroup> sceneGroups;
     private final Map<Integer, SceneGroupInstance> sceneGroupsInstances;
@@ -143,14 +149,25 @@ public class SceneScriptManager {
     }
 
     public int getTriggerInvocationCount(String name) {
-        var count = triggerInvocations.get(name);
+        // Legacy callers have no group context. Never attribute an ambiguous count.
+        AtomicInteger match = null;
+        for (var entry : triggerInvocations.entrySet()) {
+            if (!entry.getKey().name().equals(name)) continue;
+            if (match != null) return 0;
+            match = entry.getValue();
+        }
+        return match == null ? 0 : match.get();
+    }
+
+    public int getTriggerInvocationCount(SceneTrigger trigger) {
+        var count = triggerInvocations.get(TriggerKey.of(trigger));
         return count == null ? 0 : count.get();
     }
 
     public void restoreTriggerInvocation(SceneTrigger trigger, int count) {
         if (count < 0) throw new IllegalArgumentException("Negative trigger invocation count");
         registerTrigger(trigger);
-        triggerInvocations.get(trigger.getName()).set(count);
+        triggerInvocations.get(TriggerKey.of(trigger)).set(count);
     }
 
     public Set<Integer> getRegisteredRegionConfigs(int groupId) {
@@ -219,7 +236,7 @@ public class SceneScriptManager {
     }
 
     public void registerTrigger(SceneTrigger trigger) {
-        this.triggerInvocations.put(trigger.getName(), new AtomicInteger(0));
+        this.triggerInvocations.put(TriggerKey.of(trigger), new AtomicInteger(0));
         this.getTriggersByEvent(trigger.getEvent()).add(trigger);
         Grasscutter.getLogger()
                 .trace(
@@ -562,7 +579,8 @@ public class SceneScriptManager {
 
     public synchronized void deregisterRegion(SceneRegion region) {
         this.regions.values().stream()
-                .filter(r -> r.getMetaRegion().equals(region))
+                .filter(r -> r.getGroupId() == region.getGroupId()
+                        && r.getMetaRegion().equals(region))
                 .findFirst()
                 .ifPresent(entityRegion -> this.regions.remove(entityRegion.getId()));
     }
@@ -1332,6 +1350,8 @@ public class SceneScriptManager {
                     switch (eventType) {
                         case EventType.EVENT_ENTER_REGION, EventType.EVENT_LEAVE_REGION ->
                                 this.getTriggersByEvent(eventType).stream()
+                                        .filter(t -> params.getGroupId() == 0
+                                                || t.getCurrentGroup().id == params.getGroupId())
                                         .filter(t ->
                                                 (t.getName().length() <= 12
                                                                 || t.getName()
@@ -1588,12 +1608,12 @@ public class SceneScriptManager {
     }
 
     /** The region an event came from: by entity id first, then by group and config id. */
-    Optional<EntityRegion> findEventRegion(ScriptArgs params) {
+    private Optional<EntityRegion> findEventRegion(ScriptArgs params, int groupId) {
         var source = this.regions.get(params.getSourceEntityId());
-        if (source != null && source.getConfigId() == params.param1) return Optional.of(source);
+        if (source != null && source.getGroupId() == groupId && source.getConfigId() == params.param1) return Optional.of(source);
         return this.regions.values().stream()
                 .filter(p -> p.getConfigId() == params.param1)
-                .filter(p -> params.getGroupId() <= 0 || p.getGroupId() == params.getGroupId())
+                .filter(p -> p.getGroupId() == groupId)
                 .findFirst();
     }
 
@@ -1619,7 +1639,7 @@ public class SceneScriptManager {
             // A trigger registered before this manager saw it has no counter yet
             var invocationsCounter =
                     triggerInvocations.computeIfAbsent(
-                            trigger.getName(), name -> new AtomicInteger());
+                            TriggerKey.of(trigger), key -> new AtomicInteger());
             var invocations = invocationsCounter.incrementAndGet();
             Grasscutter.getLogger().trace("Call Action Trigger {}", trigger.getAction());
 
@@ -1632,7 +1652,7 @@ public class SceneScriptManager {
             if (event == EventType.EVENT_ENTER_REGION || event == EventType.EVENT_LEAVE_REGION) {
                 // The region an event names is not always still loaded - get(0) on the empty result
                 // threw out of here, leaving the trigger ongoing and never deregistering it
-                findEventRegion(params)
+                findEventRegion(params, trigger.getCurrentGroup().id)
                         .ifPresent(region -> {
                             var metaRegion = region.getMetaRegion();
                             this.getScene()

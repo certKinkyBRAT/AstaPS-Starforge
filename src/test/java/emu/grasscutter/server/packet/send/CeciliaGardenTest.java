@@ -54,7 +54,7 @@ class CeciliaGardenTest {
     private void assertReleased() {
         assertEquals(1, sent.size());
         assertEquals(emu.grasscutter.net.packet.PacketOpcodes.UnfreezeGroupLimitNotify, sent.getFirst().getOpcode());
-        assertArrayEquals(new byte[] {24, 50, 120, 3}, sent.getFirst().getData());
+        assertArrayEquals(new byte[] {0x38, 50, 0x40, 3}, sent.getFirst().getData());
     }
 
     @Test

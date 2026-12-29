@@ -14,7 +14,6 @@ import java.lang.ref.SoftReference;
 import java.nio.file.*;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicReference;
 import javax.script.*;
 import lombok.Getter;
 import org.luaj.vm2.*;
@@ -41,10 +40,6 @@ public class ScriptLoader {
 
     private static Map<Integer, SoftReference<SceneMeta>> sceneMetaCache =
             new ConcurrentHashMap<>();
-
-    private static final ThreadLocal<Bindings> currentBindings = new ThreadLocal<>();
-    private static final AtomicReference<ScriptContext> currentContext =
-            new AtomicReference<>(null);
 
     /** How many scripts have gone missing under each folder, so far this run. */
     private static final Map<String, Integer> missingScripts = new ConcurrentHashMap<>();
@@ -101,7 +96,7 @@ public class ScriptLoader {
         ScriptLoader.baseGlobals = ctx.globals;
 
         // Set the 'require' function handler.
-        ctx.globals.set("require", new RequireFunction());
+        ctx.globals.set("require", new RequireFunction(ctx.getBindings(ScriptContext.ENGINE_SCOPE)));
 
         addEnumByIntValue(ctx, EntityType.values(), "EntityType");
         addEnumByIntValue(ctx, QuestState.values(), "QuestState");
@@ -158,23 +153,14 @@ public class ScriptLoader {
     }
 
     /**
-     * Performs a smart evaluation. This allows for 'require' to work.
+     * Evaluates a script in its caller's environment.
      *
      * @param script The script to evaluate.
      * @param bindings The bindings to use.
      * @return The result of the evaluation.
      */
     public static Object eval(CompiledScript script, Bindings bindings) throws ScriptException {
-        // A group can require several modules. A nested evaluation must leave the
-        // caller's environment in place for the next require, including after an error.
-        var previous = currentBindings.get();
-        currentBindings.set(bindings);
-        try {
-            return script.eval(bindings);
-        } finally {
-            if (previous == null) currentBindings.remove();
-            else currentBindings.set(previous);
-        }
+        return script.eval(bindings);
     }
 
     /** Evaluate bundled Lua using the same isolated globals as a scene script. */
@@ -189,6 +175,12 @@ public class ScriptLoader {
     }
 
     static final class RequireFunction extends OneArgFunction {
+        private final Bindings bindings;
+
+        RequireFunction(Bindings bindings) {
+            this.bindings = bindings;
+        }
+
         @Override
         public LuaValue call(LuaValue arg) {
             // Resolve the script path.
@@ -203,13 +195,7 @@ public class ScriptLoader {
 
             // Append the script to the context.
             try {
-                var bindings = currentBindings.get();
-
-                if (bindings != null) {
-                    ScriptLoader.eval(script, bindings);
-                } else {
-                    script.eval();
-                }
+                ScriptLoader.eval(script, bindings);
             } catch (Exception exception) {
                 if (DebugConstants.LOG_MISSING_LUA_SCRIPTS) {
                     Grasscutter.getLogger()
@@ -258,6 +244,8 @@ public class ScriptLoader {
 
         try {
             var source = Files.readString(scriptPath);
+            // A BOM at the start of a Common file would be in the middle of an inlined chunk.
+            if (source.startsWith("\uFEFF")) source = source.substring(1);
             ScriptLoader.scriptSources.put(path, new SoftReference<>(source));
 
             return source;
@@ -343,7 +331,8 @@ public class ScriptLoader {
 
                     // Resolve the script path.
                     var scriptPath = "Common/" + scriptName + ".lua";
-                    var scriptSource = ScriptLoader.readScript(scriptPath, useAbsPath && !inlineLocals);
+                    // An override path applies only to the caller. Common uses the script root.
+                    var scriptSource = ScriptLoader.readScript(scriptPath);
                     if (scriptSource == null) continue;
 
                     // Append the script source.
@@ -386,6 +375,9 @@ public class ScriptLoader {
         }
         // _G has to name the new environment, not the template it came from.
         globals.rawset("_G", globals);
+        // A callback can require a module long after eval returns, even on a different thread.
+        // Bind it to these globals just like the metatable, never to the cached prototype.
+        globals.rawset("require", new RequireFunction(bindings));
         globals.setmetatable(new BindingsMetatable(bindings));
 
         return globals;

@@ -10,7 +10,12 @@ import java.util.ArrayList;
 public class MaPassportAuthenticator {
     public static LoginByPasswordResponseJson appLoginByPassword(
             LoginByPasswordRequestJson request) {
-        Grasscutter.getLogger().debug("ma-passport login req detected");
+        return appLoginByPassword(request, false);
+    }
+
+    public static LoginByPasswordResponseJson appLoginByPassword(
+            LoginByPasswordRequestJson request, boolean cn) {
+        Grasscutter.getLogger().debug("ma-passport login req detected (cn={})", cn);
         if (request == null) {
             Grasscutter.getLogger().warn("Ma-passport login request is null");
             return createLoginErrorResponse(MaPassportError.INVALID_REQUEST);
@@ -59,7 +64,7 @@ public class MaPassportAuthenticator {
             Grasscutter.getLogger().debug("Generating session key");
             account.generateV2SessionKey();
             Grasscutter.getLogger().info("User " + username + " has successfully logged in");
-            return createLoginSuccessResponse(account);
+            return createLoginSuccessResponse(account, cn);
         } catch (Exception e) {
             Grasscutter.getLogger().error("Error in ma-passport password login", e);
             return createLoginErrorResponse(MaPassportError.INTERNAL_ERROR);
@@ -67,6 +72,11 @@ public class MaPassportAuthenticator {
     }
 
     public static VerifySTokenResponseJson verifySToken(VerifySTokenRequestJson request) {
+        return verifySToken(request, false);
+    }
+
+    public static VerifySTokenResponseJson verifySToken(
+            VerifySTokenRequestJson request, boolean cn) {
         if (request == null) {
             Grasscutter.getLogger().warn("Ma-passport token verify request is null");
             return createTokenErrorResponse(MaPassportError.INVALID_REQUEST);
@@ -90,14 +100,38 @@ public class MaPassportAuthenticator {
                     .debug(
                             "Ma-Passport token verification successful for: "
                                     + account.getUsername());
-            return createTokenSuccessResponse(account);
+            return createTokenSuccessResponse(account, cn);
         } catch (Exception e) {
             Grasscutter.getLogger().error("Error in ma-passport token verification", e);
             return createTokenErrorResponse(MaPassportError.INTERNAL_ERROR);
         }
     }
 
-    private static LoginByPasswordResponseJson createLoginSuccessResponse(Account account) {
+    /**
+     * Handles CN ma-cn-session endpoints such as /app/exchange, /app/getTokenByGameToken,
+     * and /app/verifyGameToken.
+     */
+    public static LoginByPasswordResponseJson verifyOrExchangeCnSession(
+            String uidOrMid, String token) {
+        Account account = null;
+        if (uidOrMid != null && !uidOrMid.isEmpty()) {
+            account = DatabaseHelper.getAccountById(uidOrMid);
+        }
+        if (account == null) {
+            Grasscutter.getLogger()
+                    .info("CN session verify/exchange: account not found for id={}", uidOrMid);
+            return createLoginErrorResponse(MaPassportError.RELOGIN_REQUIRED);
+        }
+        if (token != null && !token.isEmpty() && !account.matchesSessionKey(token)) {
+            Grasscutter.getLogger()
+                    .info("CN session verify/exchange: token mismatch for id={}", uidOrMid);
+            return createLoginErrorResponse(MaPassportError.RELOGIN_REQUIRED);
+        }
+        return createLoginSuccessResponse(account, true);
+    }
+
+    private static LoginByPasswordResponseJson createLoginSuccessResponse(
+            Account account, boolean cn) {
         LoginByPasswordResponseJson response = new LoginByPasswordResponseJson();
         response.retcode = 0;
         response.message = "OK";
@@ -108,24 +142,22 @@ public class MaPassportAuthenticator {
         response.data.user_info = new LoginByPasswordResponseJson.UserInfoData();
         response.data.user_info.aid = account.getId();
         response.data.user_info.mid = account.getId();
-        response.data.user_info.account_name = "";
+        response.data.user_info.account_name = account.getUsername();
         response.data.user_info.email = account.getUsername();
-        response.data.user_info.is_email_verify = 0;
-        response.data.user_info.area_code = "**";
+        response.data.user_info.is_email_verify = 1;
+        response.data.user_info.area_code = cn ? "+86" : "**";
         response.data.user_info.mobile = "";
         response.data.user_info.safe_area_code = "";
         response.data.user_info.safe_mobile = "";
-        response.data.user_info.realname = "";
-        response.data.user_info.identity_code = "";
+        response.data.user_info.realname = cn ? "**" : "";
+        response.data.user_info.identity_code = cn ? "110***********0000" : "";
         response.data.user_info.rebind_area_code = "";
         response.data.user_info.rebind_mobile = "";
         response.data.user_info.rebind_mobile_time = "315532800";
         response.data.user_info.links = new ArrayList<>();
-        response.data.user_info.country = "US";
+        response.data.user_info.country = cn ? "CN" : "US";
         response.data.user_info.password_time = "1762297200";
         response.data.user_info.is_adult = 1;
-        response.data.user_info.is_email_verify = 1;
-        response.data.user_info.password_time = "1762297200";
         response.data.user_info.unmasked_email = "";
         response.data.user_info.unmasked_email_type = 0;
         response.data.ext_user_info = new LoginByPasswordResponseJson.ExtUserInfoData();
@@ -133,6 +165,12 @@ public class MaPassportAuthenticator {
         response.data.ext_user_info.birth = "0";
         response.data.reactivate_action_ticket = "";
         response.data.bind_email_action_ticket = "";
+        if (cn) {
+            response.data.realname_operation = "None";
+            response.data.device_grant_required = false;
+            response.data.safe_moblie_required = false;
+            response.data.realname_info = new LoginByPasswordResponseJson.RealnameInfo();
+        }
         return response;
     }
 
@@ -144,7 +182,8 @@ public class MaPassportAuthenticator {
         return response;
     }
 
-    private static VerifySTokenResponseJson createTokenSuccessResponse(Account account) {
+    private static VerifySTokenResponseJson createTokenSuccessResponse(
+            Account account, boolean cn) {
         VerifySTokenResponseJson response = new VerifySTokenResponseJson();
         response.retcode = 0;
         response.message = "OK";
@@ -152,23 +191,22 @@ public class MaPassportAuthenticator {
         response.data.user_info = new VerifySTokenResponseJson.UserInfoData();
         response.data.user_info.aid = account.getId();
         response.data.user_info.mid = account.getId();
-        response.data.user_info.account_name = "";
+        response.data.user_info.account_name = account.getUsername();
         response.data.user_info.email = account.getUsername();
-        response.data.user_info.is_email_verify = 0;
-        response.data.user_info.area_code = "**";
+        response.data.user_info.is_email_verify = 1;
+        response.data.user_info.area_code = cn ? "+86" : "**";
         response.data.user_info.mobile = "";
         response.data.user_info.safe_area_code = "";
         response.data.user_info.safe_mobile = "";
-        response.data.user_info.realname = "";
-        response.data.user_info.identity_code = "";
+        response.data.user_info.realname = cn ? "**" : "";
+        response.data.user_info.identity_code = cn ? "110***********0000" : "";
         response.data.user_info.rebind_area_code = "";
         response.data.user_info.rebind_mobile = "";
         response.data.user_info.rebind_mobile_time = "315532800";
         response.data.user_info.links = new ArrayList<>();
-        response.data.user_info.country = "US";
+        response.data.user_info.country = cn ? "CN" : "US";
         response.data.user_info.password_time = "1762297200";
         response.data.user_info.is_adult = 1;
-        response.data.user_info.is_email_verify = 1;
         response.data.user_info.unmasked_email = "";
         response.data.user_info.unmasked_email_type = 0;
         response.data.tokens = new ArrayList<>();

@@ -57,21 +57,22 @@ public class InvokeHandler<T> {
                 } else {
                     scene.broadcastPacket(createPacket(entryListForwardAll));
                 }
-                this.entryListForwardAll.clear();
             }
-            if (!entryListForwardAllExceptCur.isEmpty()) {
+            if (!entryListForwardAllExceptCur.isEmpty() && scene.getPlayerCount() > 1) {
                 scene.broadcastPacketToOthers(player, createPacket(entryListForwardAllExceptCur));
-                this.entryListForwardAllExceptCur.clear();
             }
-            if (!entryListForwardHost.isEmpty()) {
+            if (!entryListForwardHost.isEmpty() && world.getHost() != null) {
                 var host = world.getHost();
                 if (host == player) entryListForwardHost.removeIf(this::isClientModifierChange);
                 if (!entryListForwardHost.isEmpty())
                     host.sendPacket(createPacket(entryListForwardHost));
-                this.entryListForwardHost.clear();
             }
         } catch (Exception e) {
             e.printStackTrace();
+        } finally {
+            this.entryListForwardAll.clear();
+            this.entryListForwardAllExceptCur.clear();
+            this.entryListForwardHost.clear();
         }
     }
 

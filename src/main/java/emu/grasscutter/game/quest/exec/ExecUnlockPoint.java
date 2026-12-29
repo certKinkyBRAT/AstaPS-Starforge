@@ -13,29 +13,30 @@ public class ExecUnlockPoint extends QuestExecHandler {
     @Override
     public boolean execute(
             GameQuest quest, QuestData.QuestExecParam condition, String... paramStr) {
-        if (paramStr == null || paramStr.length < 2) return false;
-        int sceneId;
-        try {
-            sceneId = Integer.parseInt(paramStr[0]);
-        } catch (NumberFormatException invalid) {
-            return false;
-        }
-        var points = QuestPointUnlocks.pointIds(paramStr[1]);
+        var points = ExecLockPoint.parsePoints(paramStr);
+        if (points == null) return false;
         boolean changed = false;
-        for (int pointId : points) {
-            if (LiyueActFourEntrySupport.isEntryAction(quest, sceneId, pointId)) {
-                changed |= LiyueActFourEntrySupport.enable(quest);
-            } else if (LiyueGoldenHouseEntrySupport.isEntryAction(quest, sceneId, pointId)) {
-                changed |= LiyueGoldenHouseEntrySupport.enable(quest);
-            } else if (LiyueCloudDungeonEntryRecovery.isEntryAction(quest, sceneId, pointId)) {
-                changed |= LiyueCloudDungeonEntryRecovery.enable(quest);
-            } else {
-                var entry = GameData.getScenePointEntryById(sceneId, pointId);
-                if (entry != null) changed |= quest.getOwner().getProgressManager()
-                        .unlockTransPoint(sceneId, pointId, isStatuePoint(entry.getPointData()));
-            }
+        for (int id : points.ids()) {
+            changed |= unlock(quest, points.sceneId(), id);
         }
         return changed;
+    }
+
+    private boolean unlock(GameQuest quest, int sceneId, int pointId) {
+        if (LiyueActFourEntrySupport.isEntryAction(quest, sceneId, pointId))
+            return LiyueActFourEntrySupport.enable(quest);
+
+        if (LiyueGoldenHouseEntrySupport.isEntryAction(quest, sceneId, pointId))
+            return LiyueGoldenHouseEntrySupport.enable(quest);
+
+        if (LiyueCloudDungeonEntryRecovery.isEntryAction(quest, sceneId, pointId))
+            return LiyueCloudDungeonEntryRecovery.enable(quest);
+
+        var scenePointEntry = GameData.getScenePointEntryById(sceneId, pointId);
+        if (scenePointEntry == null) return false;
+        boolean isStatue = isStatuePoint(scenePointEntry.getPointData());
+
+        return quest.getOwner().getProgressManager().unlockTransPoint(sceneId, pointId, isStatue);
     }
 
     static boolean isStatuePoint(PointData pointData) {

@@ -55,6 +55,7 @@ public final class ShopGoodsBuilder {
         if (info.getCostItemList() != null) {
             goods.addAllCostItemList(
                     info.getCostItemList().stream()
+                            .filter(x -> x != null && x.getId() > 0 && x.getCount() > 0)
                             .map(x ->
                                     ItemParam.newBuilder()
                                             .setItemId(x.getId())
@@ -67,8 +68,6 @@ public final class ShopGoodsBuilder {
         // Advertise Mora only as item 202.
         addCurrencyCost(goods, 202, info.getScoin());
         addCurrencyCost(goods, 201, info.getHcoin());
-        addCurrencyCost(goods, 203, info.getMcoin());
-        // pre_goods_id_list is unnamed (PreGoodsIdList) and unplaced in 7.1.
         if (info.getPreGoodsIdList() != null && !info.getPreGoodsIdList().isEmpty()) {
             goods.addAllPreGoodsIdList(info.getPreGoodsIdList());
         }
