@@ -74,6 +74,30 @@ public final class TpsWeaponSystem {
                 && item.getItemType() == ItemType.ITEM_TPS_WEAPON;
     }
 
+    /** Link only recovered attachment items to their own gun. Also handles material-first pickups. */
+    public static void syncAccessories(Player player) {
+        var changed = new LinkedHashSet<GameItem>();
+        var bag = player.getInventory();
+        synchronized (bag) {
+            for (var data : GameData.getTpsWeaponAccessoryDataMap().values()) {
+                if (data.getUnlockMaterialId() <= 0 || bag.getItemCountById(data.getUnlockMaterialId()) <= 0)
+                    continue;
+                var gun = findOwnedWeapon(player, data.getTpsWeaponId());
+                if (gun == null || gun.getTpsAccessoryIds().contains(data.getId())) continue;
+                gun.getTpsAccessoryIds().add(data.getId());
+                changed.add(gun);
+            }
+            changed.forEach(GameItem::save);
+        }
+        if (changed.isEmpty()) return;
+        player.sendPacket(new emu.grasscutter.server.packet.send.PacketStoreItemChangeNotify(new ArrayList<>(changed)));
+        for (var avatar : getTpsWearers(player)) {
+            if (changed.stream().noneMatch(gun -> avatar.getTpsWeaponIds().contains(gun.getItemId()))) continue;
+            avatar.recalcStats();
+            sendEquipChange(avatar);
+        }
+    }
+
     /** The player's copy of a TPS weapon; there is at most one of each. */
     @Nullable public static GameItem findOwnedWeapon(Player player, int itemId) {
         for (GameItem item : player.getInventory().getItems().values()) {

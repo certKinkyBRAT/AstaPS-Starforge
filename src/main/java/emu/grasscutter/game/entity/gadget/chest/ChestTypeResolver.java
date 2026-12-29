@@ -52,6 +52,10 @@ public final class ChestTypeResolver {
 
     public static boolean isNativeInteract(EntityGadget gadget) {
         var data = gadget.getGadgetData();
+        if (data != null && "SearchPoint_HasAudio".equals(data.getJsonName())) {
+            var meta = gadget.getMetaGadget();
+            return meta != null && "snezhnaya".equals(meta.rewardRegion) && meta.drop_tag != null;
+        }
         return isNativeInteractName(data == null ? null : data.getJsonName());
     }
 

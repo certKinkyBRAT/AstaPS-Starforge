@@ -71,6 +71,11 @@ public final class OfferingHelper {
         GADGET_TO_OFFERING.put(73074085, 13);
         GADGET_TO_OFFERING.put(73074086, 14);
         GADGET_TO_OFFERING.put(73074087, 15);
+        GADGET_TO_OFFERING.put(73176074, 20);
+        GADGET_TO_OFFERING.put(73176075, 21);
+        GADGET_TO_OFFERING.put(73176076, 22);
+        GADGET_TO_OFFERING.put(73151096, 23);
+        GADGET_TO_OFFERING.put(73151097, 24);
         GADGET_TO_OFFERING.put(73077192, 16); // firmament
     }
 

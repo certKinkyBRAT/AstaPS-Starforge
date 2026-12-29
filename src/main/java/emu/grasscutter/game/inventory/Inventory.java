@@ -342,6 +342,9 @@ public class Inventory extends BasePlayerManager implements Iterable<GameItem> {
         if (!changedItems.isEmpty()) {
             try {
                 getPlayer().sendPacket(new PacketStoreItemChangeNotify(changedItems));
+                if (changedItems.stream().anyMatch(item -> TpsWeaponSystem.isTpsWeapon(item)
+                        || item.getItemId() >= 223111 && item.getItemId() <= 223154))
+                    TpsWeaponSystem.syncAccessories(getPlayer());
             } catch (RuntimeException notifyFailure) {
                 Grasscutter.getLogger()
                         .error(

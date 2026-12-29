@@ -149,6 +149,7 @@ public final class WitchHomeworkEncounters {
     private final VarkaHomework varka;
     private final LohenHomework lohen;
     private final NicoleHomework nicole;
+    private final LoomingShadows shadows = new LoomingShadows();
     private final Set<String> dispatchedSignals = new HashSet<>();
     private final List<GameEntity> spawned = new ArrayList<>();
     private final ArrayDeque<Round> remainingRounds = new ArrayDeque<>();
@@ -181,6 +182,7 @@ public final class WitchHomeworkEncounters {
                 || currentScene.getWorld().getHost() != player
                 || currentScene.getWorld().isMultiplayer()
                 || player.getSceneLoadState() != Player.SceneLoadState.LOADED) {
+            shadows.reset();
             venti.reset();
             durin.reset();
             razor.reset();
@@ -202,6 +204,7 @@ public final class WitchHomeworkEncounters {
         varka.tick(currentScene, nowNanos);
         lohen.tick(currentScene, nowNanos);
         nicole.tick(currentScene);
+        shadows.tick(player, currentScene);
 
         researchAnimal = NodKraiObjectives.researchTarget(player, currentScene, researchAnimal);
         var regional = NodKraiObjectives.nearby(player, currentScene);
@@ -406,8 +409,52 @@ public final class WitchHomeworkEncounters {
 
     private synchronized void defeated(QuestMonster monster) {
         if (!spawned.remove(monster) || !spawned.isEmpty() || !isActive(quest)) return;
+        if (LoomingShadows.battle(encounter.questId(), scene.getId())
+                && remainingRounds.isEmpty() && GameData.getGadgetDataMap().containsKey(73169058)) {
+            var core = new ShadowCore(scene, new Position(encounter.position()).addZ(4));
+            spawned.add(core);
+            scene.addEntity(core);
+            player.dropMessage("Destroy the exposed Shadow Realm core.");
+            return;
+        }
         dispatch(round);
         round = null;
+    }
+
+    // Use the region's shootable target where the dungeon has no scripted core.
+    public final class ShadowCore extends EntityGadget {
+        private ShadowCore(Scene area, Position position) {
+            super(area, 73169058, position);
+            setInteractEnabled(true);
+        }
+
+        public void strike(GameEntity attacker) {
+            if (attacker instanceof emu.grasscutter.game.entity.EntityAvatar a && a.getPlayer() == player
+                    || attacker instanceof emu.grasscutter.game.entity.EntityClientGadget c && c.getOwner() == player)
+                destroy(player, 50);
+        }
+
+        private boolean destroy(Player actor, int radius) {
+            synchronized (WitchHomeworkEncounters.this) {
+                if (actor != player || actor.getScene() != getScene()
+                        || getScene().getEntityById(getId()) != this
+                        || !(actor.getPosition().computeDistance(getPosition()) <= radius)
+                        || !spawned.contains(this) || !isActive(quest)) return false;
+                spawned.remove(this);
+                getScene().removeEntity(this);
+                dispatch(round);
+                round = null;
+                return true;
+            }
+        }
+
+        @Override
+        public void onInteract(Player actor, GadgetInteractReq req) {
+            boolean ok = req.getOpType() == InterOpType.InterOpType_INTER_OP_START
+                    || destroy(actor, 5);
+            actor.sendPacket(new PacketGadgetInteractRsp(this, InteractType.InteractType_INTERACT_CONSUM,
+                    req.getOpType(), ok ? 0 : -1));
+        }
     }
 
     private synchronized boolean openChest(Player actor, EntityGadget chest, GadgetInteractReq req) {

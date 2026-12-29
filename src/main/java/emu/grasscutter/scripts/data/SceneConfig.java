@@ -13,6 +13,19 @@ public class SceneConfig {
     public Position size;
     public float die_y;
 
+    // The 7.3 scene files also export a valid born_point_list[1] for these two
+    // dungeons. Only substitute it for the known copied X coordinate or zero origin.
+    void repairShadowEntry(int sceneId) {
+        if (born_pos == null) return;
+        if (sceneId == 51343 && born_pos.computeDistance(new Position(414.348f, 414.348f, 312.066f)) < .01) {
+            born_pos = new Position(414.348f, 499.603f, 312.066f);
+            born_rot = new Position(0, 307.147f, 0);
+        } else if (sceneId == 51345 && born_pos.computeDistance(new Position()) == 0) {
+            born_pos = new Position(365.808f, 506.227f, 352.822f);
+            born_rot = new Position(.067f, 183.59f, .98f);
+        }
+    }
+
     /**
      * Spawn point for a player entering the scene with no saved position.
      *

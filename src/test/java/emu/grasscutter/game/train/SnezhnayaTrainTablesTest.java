@@ -6,6 +6,15 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 
 final class SnezhnayaTrainTablesTest {
+    @Test void reachedStopsCannotRewindOrAdvanceOffRoute() {
+        var stops = List.of(3, 5, 2);
+        var reached = SnezhnayaTrainSystem.passed(stops, 5, List.of());
+        assertEquals(List.of(3, 5), reached);
+        assertEquals(reached, SnezhnayaTrainSystem.passed(stops, 3, reached));
+        assertEquals(reached, SnezhnayaTrainSystem.passed(stops, 9, reached));
+        assertEquals(stops, SnezhnayaTrainSystem.passed(stops, 2, reached));
+    }
+
     private static SnezhnayaTrainSystem.Tables tables() {
         var t = new SnezhnayaTrainSystem.Tables();
         // From SnezhnayaTrainStationMapConfigData / SnezhnayaTrackToCurveConfigData 7.1.

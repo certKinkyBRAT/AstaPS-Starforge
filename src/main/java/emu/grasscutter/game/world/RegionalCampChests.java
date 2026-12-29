@@ -71,14 +71,15 @@ public final class RegionalCampChests {
             if (data == null || gadget.pos == null
                     || !"normal".equals(ChestTypeResolver.fromNativeJsonName(data.getJsonName()))) continue;
             int area = WorldAreaIndex.forScene(sceneId).level1AreaAt(gadget.pos.getX(), gadget.pos.getZ());
-            String region = regionForArea(area);
+            String region = SnezhnayaExploration.region(group.id) ? "snezhnaya" : regionForArea(area);
             if (region == null) continue;
             if (gadget.rewardRegion == null) gadget.rewardRegion = region;
             if (gadget.level <= 0) gadget.level = 1;
             String name = data.getJsonName();
             if ((gadget.state == Default || gadget.state == ChestLocked)
                     && (name.contains("_Locked_Lv") || name.contains("_Default_Lv"))) {
-                chests.add(gadget.config_id);
+                if (!SnezhnayaExploration.combatCamp(group.id) || gadget.state == ChestLocked)
+                    chests.add(gadget.config_id);
             }
         }
         if (chests.isEmpty() || !isSimpleCamp(group)) return;
@@ -92,7 +93,7 @@ public final class RegionalCampChests {
             String name = data == null ? null : data.getJsonName();
             // These single-suite Fontaine camps also contain pots, an amplifier or an
             // underwater search point. Keep the authored roster and wait for every guard.
-            if (FontaineExploration.combatCamp(group.id)) continue;
+            if (FontaineExploration.combatCamp(group.id) || SnezhnayaExploration.combatCamp(group.id)) continue;
             if (name == null || !(name.startsWith("SceneObj_Gather_") || name.equals("SearchPoint")
                     || name.startsWith("SceneObj_Environment_WoodenMaterial_")
                     || CAMP_PROPS.contains(name))) return;
@@ -126,7 +127,7 @@ public final class RegionalCampChests {
         }
         if (guards.isEmpty()) return;
         var leader = group.monsters.get(Collections.min(guards));
-        if (!FontaineExploration.combatCamp(group.id))
+        if (!FontaineExploration.combatCamp(group.id) && !SnezhnayaExploration.combatCamp(group.id))
             guards.addAll(reinforce(group, suite, leader, leader.monster_id, guards.size()));
         group.campChestGuards = Set.copyOf(guards);
         group.campChests = Set.copyOf(chests);

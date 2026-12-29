@@ -154,6 +154,18 @@ public final class SnezhnayaFrigid {
         return STATES.computeIfAbsent(player.getUid(), uid -> new State());
     }
 
+    /** Group-driven warmth is independent of the team ability tick priority. */
+    public static void warm(Player player, float refill) {
+        var state = stateOf(player);
+        synchronized (state) {
+            float energy = Math.min(MAX_ENERGY, state.energy + refill);
+            if (energy == state.energy && state.frigid == 0) return;
+            state.energy = energy;
+            state.frigid = 0;
+        }
+        sendValues(player, state);
+    }
+
     /** Sets the authoritative energy balance, so the next cold tick uses the new value too. */
     public static boolean setEnergy(Player player, float energy) {
         if (!Float.isFinite(energy) || energy < 0f || energy > MAX_ENERGY) return false;
@@ -206,6 +218,7 @@ public final class SnezhnayaFrigid {
 
     /** Handles an ABILITY_MIXIN_CHANGE_SNEZHNAYA_FRIGID_VAR invoke: one tick of the meter. */
     public static void onInvoke(Player player, AbilityInvokeEntry invoke) {
+        if (!isGranted(player) || !isIn(player)) return;
         var head = invoke.getHead();
         AbilityMixinData mixin =
                 resolveMixin(player, head.getInstancedAbilityId(), head.getLocalId());
@@ -218,6 +231,8 @@ public final class SnezhnayaFrigid {
             return;
         }
 
+        if (mixin.speed.get() > 0 && !"Set".equals(mixin.costType) && !"Add".equals(mixin.costType)
+                && player.getScene().getSnezhnaya().sheltered(player)) return;
         var state = stateOf(player);
         boolean changed;
         synchronized (state) {
