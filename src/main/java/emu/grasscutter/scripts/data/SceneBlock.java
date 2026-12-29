@@ -81,6 +81,8 @@ public class SceneBlock {
                             .collect(Collectors.toMap(x -> x.id, y -> y, (a, b) -> a));
 
             emu.grasscutter.game.world.NodKraiLocations.index(this);
+            if (sceneId == 3 && id == 3009)
+                emu.grasscutter.game.world.WindrestTreasury.register(groups);
             this.groups.values().forEach(g -> g.block_id = this.id);
 
             var event = new SceneBlockLoadedEvent(this);

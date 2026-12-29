@@ -54,6 +54,11 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
             }
             if (emu.grasscutter.game.world.TimeTrial.isTrialStarter(gadget)
                     && emu.grasscutter.game.world.TimeTrial.busy(scene)) return;
+            if (emu.grasscutter.game.world.WindrestPeak.control(gadget)) {
+                retcode = emu.grasscutter.game.world.WindrestPeak.use(player, gadget)
+                        ? Retcode.RET_SUCC : Retcode.RET_FAIL;
+                return;
+            }
             if (scene.getId() == 3 && (scene.getFontaineTravel().board(player, gadget, req.getOptionId())
                     || scene.getFontaineCombat().borrow(player, gadget, req.getOptionId()))) {
                 retcode = Retcode.RET_SUCC;
