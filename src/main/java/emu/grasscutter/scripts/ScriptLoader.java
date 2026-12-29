@@ -238,6 +238,17 @@ public class ScriptLoader {
         // Attempt to load the script.
         var scriptPath = useAbsPath ? Paths.get(path) : FileUtils.getScriptPath(path);
         if (!Files.exists(scriptPath)) {
+            // Only fill the missing export. An installed script (even a broken one)
+            // or an explicit override always owns the group.
+            if (!useAbsPath && "Scene/3/scene3_group133009016.lua".equals(path)
+                    && Files.notExists(scriptPath)) {
+                try (var stream = ScriptLoader.class.getResourceAsStream("/lua/" + path)) {
+                    if (stream != null)
+                        return new String(stream.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+                } catch (IOException e) {
+                    Grasscutter.getLogger().error("Cannot load bundled {}", path, e);
+                }
+            }
             reportMissingScript(path);
             return null;
         }

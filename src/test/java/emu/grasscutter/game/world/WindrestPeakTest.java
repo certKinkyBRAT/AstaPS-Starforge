@@ -31,9 +31,9 @@ class WindrestPeakTest {
         bigWorld = Grasscutter.getConfig().server.game.enableScriptInBigWorld;
         Grasscutter.getConfig().server.game.enableScriptInBigWorld = false;
         for (int id : List.of(70290150, 70360024, 70211012, 70350083, 70211032, 70350081,
-                73124014, 70710010, 70710113, 70360001)) {
+                73124014, 70710010, 70710113, 70360001, 73190024, 70217045)) {
             String type = id == 70350083 || id == 70350081 ? "Worktop"
-                    : id == 70211012 || id == 70211032 ? "Chest" : "Gadget";
+                    : id == 70211012 || id == 70211032 || id == 73190024 || id == 70217045 ? "Chest" : "Gadget";
             saved.put(id, GameData.getGadgetDataMap().put(id, JsonUtils.decode(
                     "{id:" + id + ",type:'" + type + "',jsonName:'Test'}", GadgetData.class)));
         }
@@ -266,7 +266,7 @@ class WindrestPeakTest {
         assertTrue(reloaded.isCampChestsUnlocked());
     }
 
-    @Test void missingTreasuryHasOneGateAndOneCompleteCache() {
+    @Test void missingTreasuryLoadsItsGateAndSeparateRewardSuites() {
         var map = new HashMap<Integer, SceneGroup>();
         map.put(133009076, SceneGroup.of(133009076));
         WindrestTreasury.register(map);
@@ -275,21 +275,37 @@ class WindrestPeakTest {
         assertSame(g, map.get(WindrestTreasury.GROUP));
         g.load(3);
         assertTrue(g.windrest);
-        assertEquals(2, g.suites.getFirst().sceneGadgets.size());
+        assertNotNull(g.getScript());
+        assertEquals(List.of(16001), g.suites.getFirst().gadgets);
+        assertEquals(11, g.getSuiteByIndex(2).sceneGadgets.size());
+        assertEquals(List.of(16003), g.getSuiteByIndex(3).gadgets);
         assertEquals("windrest", g.gadgets.get(16003).chestType);
-        assertEquals(101, g.gadgets.get(16003).state);
+        assertTrue(g.monsters.isEmpty());
         var visible = new HashSet<Integer>();
         WindrestPeak.nearby(new Position(3120, 208, -200), visible);
         assertTrue(visible.contains(g.id));
-        assertEquals(11, WindrestTreasury.CONTENTS.size());
-        assertEquals(1, WindrestTreasury.CONTENTS.get(105006));
-        for (int slot = 1; slot <= 5; slot++) {
-            assertEquals(1, WindrestTreasury.CONTENTS.get(43503 + 10 * slot));
-            assertEquals(1, WindrestTreasury.CONTENTS.get(44503 + 10 * slot));
-        }
     }
 
-    @Test void treasuryChecksRankChargesOnceAndRejectsForeignClaims() {
+    private static final List<Integer> TREASURY_ITEMS = List.of(
+            105006, 43513, 43523, 43533, 43543, 43553, 44513, 44523, 44533, 44543, 44553);
+
+    @Test void explicitTreasuryScriptTakesPriority(@org.junit.jupiter.api.io.TempDir Path dir)
+            throws Exception {
+        var file = java.nio.file.Files.writeString(dir.resolve("scene3_group133009016.lua"), """
+                gadgets = {{config_id=16001, gadget_id=70350081, pos={x=1,y=2,z=3}, rot={x=0,y=0,z=0}}}
+                init_config = {suite=1,end_suite=0,rand_suite=false}
+                suites = {{monsters={},gadgets={16001},regions={},triggers={},rand_weight=100}}
+                """);
+        var group = SceneGroup.of(WindrestTreasury.GROUP);
+        group.overrideScriptPath = file.toString();
+        group.load(3);
+        assertFalse(group.windrest);
+        assertEquals(1, group.suites.size());
+        assertEquals(1, group.gadgets.get(16001).pos.getX());
+    }
+
+    @Test @Tag("integration")
+    void treasuryChecksRankChargesOnceAndRestoresOutstandingPickups() {
         class Owner extends TestWorld.TestPlayer {
             int seals = 2;
             final emu.grasscutter.game.inventory.Inventory bag =
@@ -309,31 +325,98 @@ class WindrestPeakTest {
         var scene = new TestWorld.TestScene(TestWorld.create(player), 3, SceneType.SCENE_WORLD);
         player.setScene(scene);
         var group = SceneGroup.of(WindrestTreasury.GROUP).load(3);
-        var cache = new EntityGadget(scene, 70211032, new Position());
-        cache.setConfigId(16003);
-        cache.setGroupId(group.id);
+        var manager = scene.getScriptManager();
+        var instance = new SceneGroupInstance(group, player);
+        manager.getCachedGroupInstances().put(group.id, instance);
+        manager.loadGroupFromScript(group);
+        assertEquals(1, manager.restoreGroup(instance, 0));
+        var gate = (EntityGadget) scene.getEntityByConfigId(16001, group.id);
+        assertNotNull(gate);
+        assertTrue(((emu.grasscutter.game.entity.gadget.GadgetWorktop) gate.getContent())
+                .getWorktopOptions().contains(7));
+        assertNull(scene.getEntityByConfigId(16003, group.id));
         var items = GameData.getItemDataMap();
         var added = new HashSet<Integer>();
         try {
-            for (int id : WindrestTreasury.CONTENTS.keySet()) {
+            assertFalse(WindrestPeak.use(player, gate));
+            player.getPosition().set(gate.getPosition());
+            for (int id : TREASURY_ITEMS) {
                 if (items.containsKey(id)) continue;
-                items.put(id, JsonUtils.decode("{id:" + id + "}", emu.grasscutter.data.excels.ItemData.class));
+                String fields = id == 105006 ? "itemType:'ITEM_MATERIAL'"
+                        : "itemType:'ITEM_RELIQUARY',rankLevel:5,setId:" + (id < 44000 ? 15043 : 15044);
+                items.put(id, JsonUtils.decode("{id:" + id + "," + fields + "}",
+                        emu.grasscutter.data.excels.ItemData.class));
                 added.add(id);
             }
             player.level = 44;
-            assertFalse(WindrestTreasury.unlock(player, group));
+            assertFalse(WindrestPeak.use(player, gate));
             assertEquals(2, player.seals);
-            assertThrows(IllegalStateException.class, () -> WindrestTreasury.loot(cache, player));
             player.level = 45;
-            assertTrue(WindrestTreasury.unlock(player, group));
+            var missing = items.remove(44553);
+            try {
+                assertFalse(WindrestPeak.use(player, gate));
+                assertEquals(2, player.seals);
+            } finally {
+                items.put(44553, missing);
+            }
+            group.gadgets.get(16012).gadget_id = 0;
+            assertFalse(WindrestPeak.use(player, gate));
+            assertEquals(2, player.seals);
+            group.gadgets.get(16012).gadget_id = 70217045;
+            assertTrue(WindrestPeak.use(player, gate));
             assertEquals(0, player.seals);
-            assertEquals(11, WindrestTreasury.loot(cache, player).size());
-            assertThrows(IllegalStateException.class, () -> WindrestTreasury.loot(cache, new Owner()));
-            assertTrue(WindrestTreasury.unlock(player, group));
+            assertNull(scene.getEntityByConfigId(16001, group.id));
+            assertFalse(WindrestPeak.use(player, gate));
+            for (int i = 0; i < TREASURY_ITEMS.size(); i++) {
+                var pickup = (EntityGadget) scene.getEntityByConfigId(16002 + i, group.id);
+                assertNotNull(pickup);
+                assertEquals(0, pickup.getState());
+                assertTrue(emu.grasscutter.game.entity.gadget.GatherInteractHelper.safeClientInteractEnabled(pickup));
+                assertTrue(emu.grasscutter.game.entity.gadget.chest.ChestTypeResolver.isNativeInteract(pickup));
+                assertEquals(Map.of(TREASURY_ITEMS.get(i), 1), WindrestTreasury.loot(pickup, player));
+                assertThrows(IllegalStateException.class, () -> WindrestTreasury.loot(pickup, new Owner()));
+            }
+            instance.markGadgetConsumed(16003);
+            manager.removeGroupSuite(group, group.getSuiteByIndex(2));
+            var gson = new Gson();
+            instance = gson.fromJson(gson.toJson(instance), SceneGroupInstance.class);
+            manager.getCachedGroupInstances().put(group.id, instance);
+            manager.loadGroupFromScript(group);
+            instance.setActiveSuiteId(1);
+            assertEquals(2, manager.restoreGroup(instance, 0));
+            assertNull(scene.getEntityByConfigId(16003, group.id));
+            assertNotNull(scene.getEntityByConfigId(16002, group.id));
+            assertNotNull(scene.getEntityByConfigId(16012, group.id));
             assertEquals(0, player.seals);
         } finally {
             for (int id : added) items.remove(id);
         }
+    }
+
+    @Test @Tag("integration")
+    void oldTreasurySavesKeepOnlyTheirOriginalClaim() {
+        var player = new TestWorld.TestPlayer();
+        var scene = new TestWorld.TestScene(TestWorld.create(player), 3, SceneType.SCENE_WORLD);
+        player.setScene(scene);
+        var group = SceneGroup.of(WindrestTreasury.GROUP).load(3);
+        var manager = scene.getScriptManager();
+        var instance = new SceneGroupInstance(group, player);
+        manager.getCachedGroupInstances().put(group.id, instance);
+        manager.loadGroupFromScript(group);
+        instance.setActiveSuiteId(1);
+        player.getQuestGlobalVariables().put(910677, 1);
+        assertEquals(3, manager.restoreGroup(instance, 0));
+        var cache = (EntityGadget) scene.getEntityByConfigId(16003, group.id);
+        assertNotNull(cache);
+        assertNull(scene.getEntityByConfigId(16002, group.id));
+        assertNull(scene.getEntityByConfigId(16012, group.id));
+        var loot = WindrestTreasury.loot(cache, player);
+        assertEquals(Set.copyOf(TREASURY_ITEMS), loot.keySet());
+        assertTrue(loot.values().stream().allMatch(n -> n == 1));
+        instance.markScriptGadgetDestroyed(16003);
+        manager.removeGroupSuite(group, group.getSuiteByIndex(3));
+        assertEquals(3, manager.restoreGroup(instance, 0));
+        assertNull(scene.getEntityByConfigId(16003, group.id));
     }
 
     @Test @Tag("integration")
