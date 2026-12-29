@@ -102,7 +102,7 @@ costume before opening the archive. Sending trace effects there causes a null re
 even on an account with no outfits. All three lists contain packed integers, so
 `AvatarDataNotifyTest` checks their wire numbers independently of the generated names.
 
-Starforge retains all 2,199 upstream IDs and adds six Training Guide commands. Its 2,473 schemas include 41 additional files for local handlers, dependencies and tests. These cover features such as Abyss progress, specialty tracking and weekly boss challenges. The weekly combat target payload is carried inside a combat invocation and still needs a client check.
+Starforge retains all 2,199 upstream IDs and adds six Training Guide commands. Its 2,483 schemas include 51 additional files for local handlers, dependencies and tests. These cover features such as Abyss progress, specialty tracking, weekly boss challenges, Fontaine travel and quest naming. The weekly combat target payload is carried inside a combat invocation and still needs a client check.
 
 The following features have one or more unbound commands. The server skips network registration and transmission for nonpositive IDs in PacketOpcodes. Tests of local handler logic do not establish client support.
 

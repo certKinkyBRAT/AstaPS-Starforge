@@ -16,7 +16,7 @@ A private server for Genshin Impact **7.3.0** (OS & CN clients), built on Grassc
 
 ## Starforge compatibility
 
-Use the matching [Starforge resources](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/79362591077e7dccac8c31ed37ecdd56a60cc1bd) for 7.3. This merge keeps the 30-day Battle Pass periods and custom Abyss settings.
+Use the matching [Starforge resources](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/0dbdecb1a7433664f5c87fa85b3817554a85d678) for 7.3. This merge keeps the 30-day Battle Pass periods and custom Abyss settings.
 
 The new weekly boss uses a single-stage fallback arena. Its spawn locations and fight have not been verified in-game.
 
@@ -29,7 +29,7 @@ The [protocol notes](docs/protocol-generation-7.3.md#starforge-compatibility) li
 | Java        | **JDK 21** to build and **Java 21** to run (uses Java 21 APIs such as virtual threads). |
 | MongoDB     | **MongoDB 7.0.x (LTS)** Community Server recommended (matches `docker-compose.yaml` `mongo:7.0`; officially supported on Windows 11 / Windows Server 2019+, and community-tested on Windows 10 22H2 where newer 8.x builds fail to start). Must be running before the server starts. |
 | Game client | Genshin Impact **OS 7.3.0** (`GenshinImpact.exe`, with the bundled [patch/Astrolabe.dll](patch/Astrolabe.dll)) or **CN 7.3.0** (`YuanShen.exe`; CN endpoints are supported natively, and both CN/OS patches are bundled in [AstaLauncher](https://github.com/MeChen618/AstaLauncher)). |
-| Resources   | Extract [AstaPS-Resource](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/79362591077e7dccac8c31ed37ecdd56a60cc1bd) into `resources/` (7.3 runtime update on the 7.2 baseline). |
+| Resources   | Extract [AstaPS-Resource](https://github.com/certKinkyBRAT/AstaPS-Resource/tree/0dbdecb1a7433664f5c87fa85b3817554a85d678) into `resources/` (7.3 runtime update on the 7.2 baseline). |
 
 ## Quick Start
 
