@@ -16,6 +16,7 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.props.ActionReason;
 import emu.grasscutter.game.reward.RewardClaimFlow;
 import emu.grasscutter.game.world.NatlanTreasury;
+import emu.grasscutter.game.world.SnezhnayaVault;
 import emu.grasscutter.scripts.data.SceneGadget;
 import java.util.ArrayList;
 import java.util.List;
@@ -85,6 +86,9 @@ public final class WorldChestLootHelper {
         if ("tribal".equals(chestType)) {
             items = NatlanTreasury.loot(entityGadget, player);
             nativeAutoCollect = true;
+        } else if ("snez-vault".equals(chestType)) {
+            items = SnezhnayaVault.loot(entityGadget);
+            nativeAutoCollect = true;
         } else if ("snez-attachment".equals(chestType)) {
             items = emu.grasscutter.game.world.SnezhnayaExploration.drawing(entityGadget);
             nativeAutoCollect = true;
@@ -106,6 +110,8 @@ public final class WorldChestLootHelper {
         }
         if ("normal".equals(chestType)) {
             fragment = NatlanTreasury.bonus(player, entityGadget, (String) props.get("grade"));
+            if (fragment == 0)
+                fragment = SnezhnayaVault.bonus(player, entityGadget, (String) props.get("grade"));
             if (fragment != 0) {
                 items = new java.util.LinkedHashMap<>(items);
                 items.putIfAbsent(fragment, 1);

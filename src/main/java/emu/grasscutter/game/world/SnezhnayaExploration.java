@@ -49,7 +49,10 @@ public final class SnezhnayaExploration {
         if (scene != 3 || !region(group.id) || group.suites.size() != 1 || group.timeTrial
                 || !group.triggers.isEmpty() || group.gadgets.isEmpty()
                 || !group.suites.getFirst().triggers.isEmpty()) return;
+        var vault = SnezhnayaVault.forGroup(group.id);
+        if (vault != null && !vault.prepare(group)) return;
         group.snezhnaya = true;
+        if (group.id == 133709095) paintings(group);
         if (group.id == 133705006 && !group.gadgets.containsKey(6009)) {
             var adjacent = group.gadgets.get(6008);
             if (adjacent != null && adjacent.gadget_id == 73174074 && adjacent.pos != null)
@@ -166,6 +169,33 @@ public final class SnezhnayaExploration {
         suite.init(group);
     }
 
+    // The four map rewards tagged 画作 have their chests but lack the corresponding
+    // paintings. Keep the fifth pickup in its native group 133709446.
+    private static void paintings(SceneGroup group) {
+        int[] anchors = {95001, 95002, 95004, 95005};
+        int[] paintings = {73094148, 73094149, 73094151, 73094152};
+        var suite = group.suites.getFirst();
+        for (int i = 0; i < anchors.length; i++) {
+            var anchor = group.gadgets.get(anchors[i]);
+            int config = 985010 + i, id = paintings[i];
+            if (anchor == null || anchor.pos == null || !reward(anchor)
+                    || group.gadgets.containsKey(config)
+                    || group.gadgets.values().stream().anyMatch(g -> g.gadget_id == id)) continue;
+            var painting = new SceneGadget();
+            painting.group = group;
+            painting.config_id = config;
+            painting.gadget_id = id;
+            painting.pos = new Position(anchor.pos).addZ(i < 2 ? 2 : -2);
+            painting.rot = new Position(0, i < 2 ? 0 : 180, 0);
+            suite.gadgets = new ArrayList<>(suite.gadgets);
+            suite.gadgets.add(config);
+            group.gadgets.put(config, painting);
+        }
+        suite.init(group);
+    }
+
+    private static boolean painting(int id) { return id >= 73094148 && id <= 73094152; }
+
     private static boolean placed(EntityGadget g) {
         return g.getMetaGadget() != null && g.getMetaGadget().group != null
                 && g.getMetaGadget().group.snezhnaya;
@@ -182,6 +212,9 @@ public final class SnezhnayaExploration {
     static boolean objective(int group, int id) {
         if (spiritGroup(group)) return id == SPIRIT || id == COURT;
         return switch (group) {
+            case 133709145, 133713005 -> id == SnezhnayaVault.DOOR;
+            case 133709095 -> painting(id) && id != 73094150;
+            case 133709446 -> id == 73094150;
             case 133707164, 133709326, 133713013 -> id == GATE;
             case 133705109, 133705136, 133708112, 133708139, 133708177, 133709165, 133709171,
                     133709194, 133709225, 133709231, 133709249, 133709292, 133709356, 133709358,
@@ -208,13 +241,16 @@ public final class SnezhnayaExploration {
     }
 
     private static boolean reward(SceneGadget g) {
-        return g.state == ChestLocked && ("snez-attachment".equals(g.chestType) || g.gadget_id >= 70210126 && g.gadget_id <= 70211151
+        return g.state == ChestLocked && (SnezhnayaVault.TYPE.equals(g.chestType) || "snez-attachment".equals(g.chestType) || g.gadget_id >= 70210126 && g.gadget_id <= 70211151
                 || g.gadget_id >= 73174098 && g.gadget_id <= 73174107);
     }
 
     private static String key(int config) { return "szVisit" + config; }
 
     static boolean complete(SceneGroup group, Map<String, Integer> vars) {
+        if (group.id == 133709095 && group.gadgets.values().stream()
+                .filter(g -> objective(group.id, g.gadget_id)).map(g -> g.gadget_id).distinct().count() != 4)
+            return false;
         boolean found = false;
         for (var g : group.gadgets.values()) {
             if (!objective(group.id, g.gadget_id)) continue;
@@ -226,12 +262,14 @@ public final class SnezhnayaExploration {
 
     static boolean unlocked(SceneGroup group, Map<String, Integer> vars, SceneGadget g) {
         return reward(g) && group.campChests.isEmpty() && vars.containsKey(DONE)
-                && (group.id != 133707130 && group.id != 133708113 || vars.containsKey("szBoth"));
+                && (group.id != 133707130 && group.id != 133708113 && group.id != 133709095
+                        || vars.containsKey("szBoth"));
     }
 
     public static boolean removed(SceneGroupInstance instance, SceneGadget g) {
         return instance != null && (instance.isScriptGadgetDestroyed(g.config_id)
-                || ((g.gadget_id == 73159005 || g.gadget_id == 73176035 || g.gadget_id == GATE)
+                || ((g.gadget_id == 73159005 || g.gadget_id == 73176035 || g.gadget_id == GATE
+                        || g.gadget_id == SnezhnayaVault.DOOR || painting(g.gadget_id))
                     && instance.getCachedVariables().containsKey(key(g.config_id))));
     }
 
@@ -241,13 +279,19 @@ public final class SnezhnayaExploration {
         var vars = instance.getCachedVariables();
         int id = g.getGadgetId();
         if (unlocked(group, vars, g.getMetaGadget())) g.setState(Default);
-        if (id == STOVE || id == AMMO || clickable(group.id, id)) g.setInteractEnabled(true);
+        else if (SnezhnayaVault.TYPE.equals(g.getMetaGadget().chestType)
+                || group.id == 133709095 && reward(g.getMetaGadget())) g.setState(ChestLocked);
+        if (group.id == 133712069 && g.getConfigId() == 69036)
+            g.setState(SnezhnayaQuestSites.earned(g.getScene().getHost()) ? Default : ChestLocked);
+        if (id == STOVE || id == AMMO || clickable(group.id, id) || SnezhnayaQuestSites.site(g) != 0)
+            g.setInteractEnabled(true);
         if (objective(group.id, id) && vars.containsKey(key(g.getConfigId())) && visual(id))
             g.setState(GearStart);
     }
 
     private static boolean visual(int id) {
-        return id == WINCH || id == SOCKET || id == JACK || id == SHELL || id == DOLL || id == SPIRIT || id == COURT
+        return painting(id) || id == SnezhnayaVault.DOOR || id == WINCH || id == SOCKET
+                || id == JACK || id == SHELL || id == DOLL || id == SPIRIT || id == COURT
                 || id == GATE || id == 73174005 || id == 73094189 || id == 73169058;
     }
 
@@ -264,12 +308,14 @@ public final class SnezhnayaExploration {
     public boolean interact(Player p, EntityGadget g, GadgetInteractReq req) {
         if (!placed(g)) return false;
         int id = g.getGadgetId();
-        if (id != STOVE && id != AMMO && !clickable(g.getGroupId(), id)) return false;
+        int site = SnezhnayaQuestSites.site(g);
+        if (site == 0 && id != STOVE && id != AMMO && !clickable(g.getGroupId(), id)) return false;
         var scene = g.getScene();
         synchronized (scene) {
             boolean ok = near(p, g, 5) && g.isInteractEnabled();
             if (ok && req.getOpType() != InterOpType.InterOpType_INTER_OP_START) {
-                if (id == STOVE) toggle(p, g);
+                if (site != 0) ok = ready(g, 750) && SnezhnayaQuestSites.visit(p, site);
+                else if (id == STOVE) toggle(p, g);
                 else if (id == AMMO) {
                     ok = ready(g, 30000);
                     if (ok) TpsWeaponSystem.refillAmmunition(p);
@@ -412,15 +458,25 @@ public final class SnezhnayaExploration {
                 player.dropMessage("Requires a Snezhnaya Shrine of Depths Key.");
                 return false;
             }
+            if (id == SnezhnayaVault.DOOR) {
+                var vault = SnezhnayaVault.forGroup(groupId);
+                if (vault == null || !vault.spend(player, group, g.getConfigId())) return false;
+            }
             vars.put(key, 1);
             boolean done = complete(group, vars);
             if (done) vars.put(DONE, 1);
             instance.save();
             if (visual(id)) g.updateState(GearStart);
-            if (id == GATE) scene.removeEntity(g);
+            if (id == GATE || id == SnezhnayaVault.DOOR || painting(id)) scene.removeEntity(g);
+            if (id == SnezhnayaVault.DOOR) player.dropMessage("Vault opened. Collect the artifacts and Dust of Enlightenment inside.");
+            if (painting(id)) {
+                if (groupId == 133709446) player.dropMessage("Look for the other paintings beside the gallery chests.");
+                else if (done) player.dropMessage("The east hall painting is near 8310, 488, 6216.");
+                else player.dropMessage("Painting returned. Look beside the other gallery chests.");
+            }
             if (id == SPIRIT) player.dropMessage("Guide the Seelie to its court.");
             if (done) {
-                if (paired(groupId)) resolveCourts(scene, groupId);
+                if (paired(groupId)) resolvePair(scene, groupId);
                 else reveal(scene, instance);
             }
             return true;
@@ -428,18 +484,20 @@ public final class SnezhnayaExploration {
     }
 
     private static boolean paired(int group) {
-        return group == 133707130 || group == 133707175 || group == 133708113 || group == 133708129;
+        return group == 133709095 || group == 133709446
+                || group == 133707130 || group == 133707175 || group == 133708113 || group == 133708129;
     }
 
-    // Two courts share each map chest. Either return order must work after a reload.
-    private static void resolveCourts(Scene scene, int id) {
+    // The two courts or the two painting groups can finish in either order, across reloads.
+    private static void resolvePair(Scene scene, int id) {
         int first = switch (id) {
+            case 133709095, 133709446 -> 133709095;
             case 133707130, 133707175 -> 133707130;
             case 133708113, 133708129 -> 133708113;
             default -> 0;
         };
         if (first == 0) return;
-        int other = first == 133707130 ? 133707175 : 133708129;
+        int other = first == 133709095 ? 133709446 : first == 133707130 ? 133707175 : 133708129;
         var m = scene.getScriptManager();
         var a = m.getCachedGroupInstanceById(first);
         var b = m.getCachedGroupInstanceById(other);
@@ -447,7 +505,8 @@ public final class SnezhnayaExploration {
                 || !b.getCachedVariables().containsKey(DONE)) return;
         a.getCachedVariables().put("szBoth", 1);
         a.save();
-        reveal(scene, a);
+        if (first == 133709095) scene.getHost().dropMessage("All five paintings returned. The gallery chests are unlocked.");
+        if (a.getLuaGroup() != null) reveal(scene, a);
     }
 
     private static void reveal(Scene scene, SceneGroupInstance instance) {
@@ -497,10 +556,7 @@ public final class SnezhnayaExploration {
                 if (!(e instanceof EntityGadget g)) continue;
                 int id = g.getGadgetId(), group = g.getGroupId();
                 if (placed(g) && group == 133712069 && g.getConfigId() == 69036 && g.getState() == ChestLocked
-                        && p.getQuestManager() != null) {
-                    var quest = p.getQuestManager().getMainQuestById(77161);
-                    if (quest != null && quest.isFinished()) g.updateState(Default);
-                }
+                        && SnezhnayaQuestSites.earned(p)) g.updateState(Default);
                 if (placed(g) && (ice(id) || id == 73159005 && objective(group, id))
                         && p.getPosition().computeDistance(g.getPosition()) <= 15 && heated(g)) {
                     if (ice(id)) shatter(g);
