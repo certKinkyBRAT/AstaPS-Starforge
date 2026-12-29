@@ -64,6 +64,8 @@ public class SceneMeta {
                     ScriptLoader.getSerializer()
                             .toObject(SceneConfig.class, this.context.get("scene_config"));
 
+            if (config != null) config.repairShadowEntry(sceneId);
+
             // TODO optimize later
             // Create blocks
             List<Integer> blockIds =
