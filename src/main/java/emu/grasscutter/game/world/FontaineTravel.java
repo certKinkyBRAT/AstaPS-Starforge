@@ -25,8 +25,8 @@ public final class FontaineTravel {
     private final Map<EntityAvatar, Ride> rides = new HashMap<>();
     private final Map<EntityAvatar, Integer> cooldown = new WeakHashMap<>();
 
-    private record Ride(FontaineRoute route, EntityGadget vessel, Position lastPosition) {
-        boolean diving() { return vessel == null; }
+    private record Ride(FontaineRoute route, EntityGadget vessel, Position lastPosition, boolean lane) {
+        boolean diving() { return vessel == null && !lane; }
     }
 
     public synchronized boolean board(Player player, EntityGadget prompt, int option) {
@@ -43,8 +43,15 @@ public final class FontaineTravel {
         if (points.isEmpty()) return false;
         // Start at the boarding player's feet to avoid snapping to the prompt.
         points.set(0, avatar.getPosition().clone());
+        return vehicle(avatar, points, Aquabus.model(stop));
+    }
+
+    synchronized boolean vehicle(EntityAvatar avatar, List<Position> points, int model) {
+        var scene = avatar.getScene();
+        if (!avatar.isAlive() || rides.containsKey(avatar) || scene.getEntityById(avatar.getId()) != avatar
+                || points.size() < 2) return false;
         var route = new FontaineRoute(points, 10, false);
-        var vessel = new EntityGadget(scene, Aquabus.model(stop), avatar.getPosition().clone(),
+        var vessel = new EntityGadget(scene, model, avatar.getPosition().clone(),
                 route.getStartRot().clone());
         vessel.setRouteConfig(route);
         route.startRoute(scene);
@@ -76,7 +83,20 @@ public final class FontaineTravel {
     }
 
     private void start(EntityAvatar avatar, FontaineRoute route, EntityGadget vessel) {
-        rides.put(avatar, new Ride(route, vessel, avatar.getPosition().clone()));
+        start(avatar, route, vessel, false);
+    }
+
+    synchronized boolean moonlane(EntityAvatar avatar, List<Position> points) {
+        if (rides.containsKey(avatar) || points.size() < 2 || !avatar.isAlive()
+                || avatar.getScene().getEntityById(avatar.getId()) != avatar) return false;
+        var route = new FontaineRoute(points, 22, false);
+        route.startRoute(avatar.getScene());
+        start(avatar, route, null, true);
+        return true;
+    }
+
+    private void start(EntityAvatar avatar, FontaineRoute route, EntityGadget vessel, boolean lane) {
+        rides.put(avatar, new Ride(route, vessel, avatar.getPosition().clone(), lane));
         var packet = new BasePacket(PacketOpcodes.AvatarFollowRouteNotify);
         packet.setData(AvatarFollowRouteNotify.newBuilder().setEntityId(avatar.getId())
                 .setStartSceneTimeMs(route.getStartSceneTime()).setRoute(route.path()));
@@ -127,7 +147,7 @@ public final class FontaineTravel {
                     || scene.getEntityById(avatar.getId()) != avatar
                     || avatar.getPosition().computeDistance(ride.lastPosition) > 12
                     || (ride.diving() && (!DiveAbilityHelper.isAttached(player) || FontaineCombat.shielded(avatar)))
-                    || (!ride.diving() && scene.getEntityById(ride.vessel.getId()) != ride.vessel)) {
+                    || (ride.vessel != null && scene.getEntityById(ride.vessel.getId()) != ride.vessel)) {
                 finish(scene, avatar, ride, true);
                 continue;
             }
@@ -138,7 +158,8 @@ public final class FontaineTravel {
                 state = sample.done() ? MotionState.MotionState_MOTION_DIVE_IDLE
                         : MotionState.MotionState_MOTION_OCEAN_CURRENT;
             } else {
-                move(scene, ride.vessel, now, sample, MotionState.MotionState_MOTION_STANDBY, null);
+                if (ride.vessel != null)
+                    move(scene, ride.vessel, now, sample, MotionState.MotionState_MOTION_STANDBY, null);
                 state = sample.done() ? MotionState.MotionState_MOTION_STANDBY
                         : MotionState.MotionState_MOTION_FOLLOW_ROUTE;
             }
@@ -147,7 +168,7 @@ public final class FontaineTravel {
         }
     }
 
-    private static void move(Scene scene, GameEntity entity, int now, FontaineRoute.Sample sample,
+    static void move(Scene scene, GameEntity entity, int now, FontaineRoute.Sample sample,
             MotionState state, EntityGadget vessel) {
         entity.getPosition().set(sample.position());
         entity.getRotation().set(sample.rotation());

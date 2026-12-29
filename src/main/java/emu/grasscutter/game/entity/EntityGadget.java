@@ -372,6 +372,7 @@ public class EntityGadget extends EntityBaseGadget {
         } catch (Throwable ignored) {
         }
         if (!interactOk) return;
+        if (getScene().getNodKrai().interact(player, this, interactReq)) return;
         if (getScene().getSnezhnaya().interact(player, this, interactReq)) return;
         if (getScene().getNatlan().interact(player, this, interactReq)) return;
         if (emu.grasscutter.game.world.TimeTrial.interact(this, player)) return;

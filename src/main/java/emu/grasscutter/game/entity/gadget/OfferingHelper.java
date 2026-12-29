@@ -71,6 +71,8 @@ public final class OfferingHelper {
         GADGET_TO_OFFERING.put(73074085, 13);
         GADGET_TO_OFFERING.put(73074086, 14);
         GADGET_TO_OFFERING.put(73074087, 15);
+        GADGET_TO_OFFERING.put(73138054, 17);
+        GADGET_TO_OFFERING.put(73138055, 18);
         GADGET_TO_OFFERING.put(73176074, 20);
         GADGET_TO_OFFERING.put(73176075, 21);
         GADGET_TO_OFFERING.put(73176076, 22);
@@ -444,6 +446,17 @@ public final class OfferingHelper {
         }
 
         try {
+            boolean moon = (offeringId == 17 || offeringId == 18) && gadget.getScene().getId() == 102;
+            if ((moon || offeringId >= 10 && offeringId <= 15 && gadget.getScene().getId() == 3)
+                    && player == gadget.getScene().getHost()
+                    && player.getPosition().computeDistance(gadget.getPosition()) <= 6) {
+                int[] points = {1708, 1710, 1709, 1749, 1748, 1747};
+                var progress = player.getProgressManager();
+                int state = moon ? 6703 : 6013;
+                if (progress.getOpenState(state) == 0) progress.forceSetOpenState(state, 1);
+                int point = moon ? (offeringId == 17 ? 14 : 55) : points[offeringId - 10];
+                progress.unlockTransPoint(gadget.getScene().getId(), point, false);
+            }
             if (offeringId == 1
                     && gadget.getGadgetId() == 70290032
                     && player == gadget.getScene().getHost()) unlockTree(player);

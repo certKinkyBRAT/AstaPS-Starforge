@@ -46,6 +46,12 @@ public class HandlerSelectWorktopOptionReq extends PacketHandler {
                 return;
             }
 
+            if (req.getOptionId() == 7 && gadget.getMetaGadget() != null
+                    && gadget.getMetaGadget().group != null
+                    && gadget.getMetaGadget().group.nodControls.containsKey(gadget.getConfigId())) {
+                retcode = scene.getNodKrai().operate(player, gadget) ? Retcode.RET_SUCC : Retcode.RET_FAIL;
+                return;
+            }
             if (emu.grasscutter.game.world.TimeTrial.isTrialStarter(gadget)
                     && emu.grasscutter.game.world.TimeTrial.busy(scene)) return;
             if (scene.getId() == 3 && (scene.getFontaineTravel().board(player, gadget, req.getOptionId())

@@ -71,14 +71,16 @@ public final class RegionalCampChests {
             if (data == null || gadget.pos == null
                     || !"normal".equals(ChestTypeResolver.fromNativeJsonName(data.getJsonName()))) continue;
             int area = WorldAreaIndex.forScene(sceneId).level1AreaAt(gadget.pos.getX(), gadget.pos.getZ());
-            String region = SnezhnayaExploration.region(group.id) ? "snezhnaya" : regionForArea(area);
+            String region = NodKraiExploration.region(group.id) ? "nodkrai"
+                    : SnezhnayaExploration.region(group.id) ? "snezhnaya" : regionForArea(area);
             if (region == null) continue;
             if (gadget.rewardRegion == null) gadget.rewardRegion = region;
             if (gadget.level <= 0) gadget.level = 1;
             String name = data.getJsonName();
             if ((gadget.state == Default || gadget.state == ChestLocked)
                     && (name.contains("_Locked_Lv") || name.contains("_Default_Lv"))) {
-                if (!SnezhnayaExploration.combatCamp(group.id) || gadget.state == ChestLocked)
+                if (!(SnezhnayaExploration.combatCamp(group.id) || NodKraiExploration.region(group.id))
+                        || gadget.state == ChestLocked)
                     chests.add(gadget.config_id);
             }
         }
@@ -242,6 +244,10 @@ public final class RegionalCampChests {
             if (!instance.isCampChestsUnlocked()) return;
         }
         var group = instance.getLuaGroup();
+        if (group.nodKrai) {
+            NodKraiExploration.reveal(scene, instance);
+            return;
+        }
         if (group.natlan) NatlanLocks.activated(scene, group.id);
         for (int config : group.campChests) {
             var entity = scene.getEntityByConfigId(config, group.id);
