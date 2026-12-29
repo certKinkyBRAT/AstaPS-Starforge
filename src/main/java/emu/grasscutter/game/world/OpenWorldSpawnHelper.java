@@ -403,7 +403,7 @@ public final class OpenWorldSpawnHelper {
     /** Oculi (MATERIAL_ELEM_CRYSTAL) are collected once per world and never come back. */
     public static boolean isPermanentGather(int itemId) {
         var item = GameData.getItemDataMap().get(itemId);
-        return item != null && item.getMaterialType() == MaterialType.MATERIAL_ELEM_CRYSTAL;
+        return itemId == 107036 || (item != null && item.getMaterialType() == MaterialType.MATERIAL_ELEM_CRYSTAL);
     }
 
     /** A Lua gather point whose gather item is an oculus. */
@@ -435,10 +435,6 @@ public final class OpenWorldSpawnHelper {
         try {
             if (entityGadget != null) {
                 NodKraiExploreSpawnHelper.markClaimed((EntityGadget) entityGadget);
-                try {
-                    SnezhnayaExploreSpawnHelper.markClaimed((EntityGadget) entityGadget);
-                } catch (Throwable ignored) {
-                }
             }
         } catch (Throwable throwable) {
             // empty catch block

@@ -100,6 +100,7 @@ public class Scene {
     @Getter private final FontaineCombat fontaineCombat = new FontaineCombat();
     @Getter private final FontaineExploration fontaine = new FontaineExploration();
     @Getter private final InazumaExploration inazuma = new InazumaExploration();
+    @Getter private final SnezhnayaExploration snezhnaya = new SnezhnayaExploration();
     @Getter private final NatlanExploration natlan = new NatlanExploration();
     @Getter private final DesertDomainPuzzles desertPuzzles = new DesertDomainPuzzles();
     private final TimeTrial.Sandworm sandworm = new TimeTrial.Sandworm();
@@ -616,6 +617,7 @@ public class Scene {
         // Exception: bramble/frozen/rock seals must still accept the matching element.
         if (target instanceof EntityGadget chestGadget) {
             if (getId() == 3 && fontaine.hit(chestGadget, result.getAttackerId(), attackType)) return;
+            if (getId() == 3 && snezhnaya.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && NatlanExploration.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (getId() == 3 && inazuma.hit(chestGadget, result.getAttackerId(), attackType)) return;
             if (emu.grasscutter.scripts.SumeruScripts.hit(chestGadget, attackType)) return;
@@ -911,6 +913,7 @@ public class Scene {
         }
 
         if (target instanceof EntityGadget gadget) {
+            if (getId() == 3) snezhnaya.broken(gadget, attacker);
             if (getId() == 3 && gadget.getGadgetId() == 73002015)
                 NatlanPhlogiston.brokenRock(gadget, attacker);
             if (gadget.getMetaGadget() != null) {
@@ -1007,6 +1010,7 @@ public class Scene {
                 fontaineCombat.tick(this);
                 fontaine.tick(this);
                 natlan.tick(this);
+                snezhnaya.tick(this);
             }
         } else {
 
@@ -1573,7 +1577,7 @@ public class Scene {
                     .error("NodKraiExploreSpawnHelper nearby check failed", __t);
         }
         try {
-            emu.grasscutter.game.world.SnezhnayaExploreSpawnHelper.ensureNearby(this);
+            snezhnaya.oculi.ensureNearby(this);
         } catch (Throwable __t) {
             emu.grasscutter.Grasscutter.getLogger()
                     .error("SnezhnayaExploreSpawnHelper nearby check failed", __t);

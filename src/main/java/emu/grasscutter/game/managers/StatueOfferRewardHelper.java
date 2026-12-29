@@ -27,11 +27,11 @@ public final class StatueOfferRewardHelper {
 
     /** Traveler constellation memories. */
     private static final IntSet CONSTELLATION_MEMORIES =
-            new IntOpenHashSet(new int[] {912, 913, 914});
+            new IntOpenHashSet(new int[] {912, 913, 914, 916});
 
     /** Shrine keys seen on statues. */
     private static final IntSet SHRINE_KEYS =
-            new IntOpenHashSet(new int[] {107008, 107018, 107025, 107027, 107031});
+            new IntOpenHashSet(new int[] {107008, 107018, 107025, 107027, 107031, 107037});
 
     /** cityId -> level -> itemId -> count */
     // Built once, then published whole: readers never see a map that is still being filled.

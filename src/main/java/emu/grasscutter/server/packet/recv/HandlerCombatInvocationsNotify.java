@@ -273,6 +273,9 @@ public class HandlerCombatInvocationsNotify extends PacketHandler {
                         entity.setLastMoveSceneTimeMs(moveInfo.getSceneTime());
                         entity.setLastMoveReliableSeq(moveInfo.getReliableSeq());
                         entity.setMotionState(motionState);
+                        if (entity instanceof EntityGadget car && car.getGadgetId() == 73094085)
+                            emu.grasscutter.game.train.SnezhnayaTrainSystem.moved(session.getPlayer(),
+                                    car, motionInfo.getCurveId(), (float) new Position(motionInfo.getSpeed()).computeDistance(new Position()));
 
                         try {
                             emu.grasscutter.game.player.DiveAbilityHelper.onMotionChange(

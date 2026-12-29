@@ -565,6 +565,7 @@ public class GadgetChest extends GadgetContent {
                             .getGroupInstanceById(entityGadget.getGroupId());
             if (instance != null) instance.markGadgetConsumed(entityGadget.getConfigId());
         }
+        entityGadget.getScene().getSnezhnaya().searched(entityGadget, player);
         entityGadget.updateState(CHEST_OPENED_STATE);
         player.sendPacket(
                 new PacketGadgetInteractRsp(
@@ -581,10 +582,6 @@ public class GadgetChest extends GadgetContent {
         scheduleDespawn(entityGadget);
         try {
             NodKraiExploreSpawnHelper.markClaimed(getGadget());
-        } catch (Throwable ignored) {
-        }
-        try {
-            emu.grasscutter.game.world.SnezhnayaExploreSpawnHelper.markClaimed(getGadget());
         } catch (Throwable ignored) {
         }
         if (credit) {

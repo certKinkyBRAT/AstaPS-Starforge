@@ -1850,7 +1850,11 @@ public class SceneScriptManager {
         if (groupId == emu.grasscutter.game.quest.LiyueRuneRoom.GROUP && scene.getId() == 20128)
             emu.grasscutter.game.quest.LiyueRuneRoom.placeNew(entity);
         entity.buildContent();
-        if (scene.getId() == 3 && g.group != null) FontaineExploration.worktop(entity);
+        if (scene.getId() == 3 && g.group != null) {
+            FontaineExploration.worktop(entity);
+            if (g.group.snezhnaya)
+                SnezhnayaExploration.setup(entity, getGroupInstanceById(groupId));
+        }
         if (g.group != null && g.group.inazuma != null) scene.getInazuma().prepare(entity);
         if (g.group != null && g.group.natlan) {
             var instance = getGroupInstanceById(groupId);

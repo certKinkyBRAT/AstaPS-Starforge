@@ -90,23 +90,22 @@ public final class IceCreatureSystem {
             return;
         }
 
+        var pos = new Position(req.getPos());
+        if (!req.hasPos() || !Float.isFinite(pos.getX()) || !Float.isFinite(pos.getY())
+                || !Float.isFinite(pos.getZ()) || player.getPosition().computeDistance(pos) > 100) {
+            rsp.setRetcode(FAIL);
+            return;
+        }
         var records = player.getIceCreatures();
         // The client names creatures it wants replaced when a limit would otherwise refuse this
         // one.
-        if (req.getReplaceGuidListCount() > 0) {
-            removeRecords(
-                    player,
-                    records.stream()
-                            .filter(r -> req.getReplaceGuidListList().contains(r.getGuid()))
-                            .toList());
-        }
-
-        var pos = new Position(req.getPos());
+        var replaced = records.stream().filter(r -> req.getReplaceGuidListList().contains(r.getGuid())).toList();
+        var retained = records.stream().filter(r -> !replaced.contains(r)).toList();
         int area = WorldAreaIndex.forScene(scene.getId()).level1AreaAt(pos.getX(), pos.getZ());
         if (config.isBuildArea(area)) {
             int max = config.maxInArea(area, type);
             long built =
-                    records.stream()
+                    retained.stream()
                             .filter(r ->
                                     r.getSceneId() == scene.getId()
                                             && r.getAreaId() == area
@@ -121,7 +120,7 @@ public final class IceCreatureSystem {
         }
 
         int cost = config.costOf(type);
-        float left = materialLeft(player);
+        float left = materialLeft(config, retained);
         if (cost > left) {
             log("refused build of type {}: costs {}, {} material left", type, cost, left);
             rsp.setRetcode(FAIL)
@@ -146,6 +145,7 @@ public final class IceCreatureSystem {
             record.getGlobalValues().add(value.toByteArray());
 
         spawn(scene, record);
+        if (!replaced.isEmpty()) removeRecords(player, replaced);
         records.add(record);
         SnezhnayaFrigid.sendBuildMaterial(player);
         log(

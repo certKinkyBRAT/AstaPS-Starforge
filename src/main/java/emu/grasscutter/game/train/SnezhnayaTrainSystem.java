@@ -11,6 +11,8 @@ import emu.grasscutter.game.player.Player;
 import emu.grasscutter.game.world.Position;
 import emu.grasscutter.game.world.Scene;
 import emu.grasscutter.net.packet.PacketOpcodes;
+import emu.grasscutter.net.proto.SnezhnayaTrainCallRspOuterClass.SnezhnayaTrainCallRsp;
+import emu.grasscutter.net.proto.SnezhnayaTrainSetDestRspOuterClass.SnezhnayaTrainSetDestRsp;
 import emu.grasscutter.net.proto.AbilityScalarValueEntryOuterClass.AbilityScalarValueEntry;
 import emu.grasscutter.net.proto.AbilityStringOuterClass.AbilityString;
 import emu.grasscutter.net.proto.VineManRunPlatformInfoOuterClass.VineManRunPlatformInfo;
@@ -36,8 +38,8 @@ import java.util.concurrent.ConcurrentHashMap;
  * <p>From an official 7.1 capture: the train is a server-spawned gadget (73094085, no group) whose
  * SceneGadgetInfo field 27 carries its curve state; the client refuses to call when it does not
  * exist ("此处无法召唤列车"). The client owns it and moves it along its own curve data, so the server only
- * answers the call (3893 → 26580), follows the destination (28390) and broadcasts the train
- * position every 2 seconds (23234), taking the position from the client's movement.
+ * answers the call (9454 → 28608), follows the destination (7096) and broadcasts the train
+ * position every 2 seconds (6819), taking the position from the client's movement.
  */
 public final class SnezhnayaTrainSystem {
     public static final int GREY_EYES_WIDGET = 220133;
@@ -62,6 +64,8 @@ public final class SnezhnayaTrainSystem {
 
     private static final class TrainState {
         int entityId;
+        List<Integer> route = List.of();
+        java.lang.ref.WeakReference<Scene> world = new java.lang.ref.WeakReference<>(null);
         int taskId = -1;
         int curveId;
         int segment;
@@ -99,7 +103,7 @@ public final class SnezhnayaTrainSystem {
 
         var train = TRAINS.computeIfAbsent(player.getUid(), uid -> new TrainState());
         synchronized (train) {
-            if (scene.getEntityById(train.entityId) instanceof EntityGadget existing
+            if (train.world.get() == scene && scene.getEntityById(train.entityId) instanceof EntityGadget existing
                     && existing.getGadgetId() == PLAYER_TRAIN_GADGET) {
                 return;
             }
@@ -126,6 +130,11 @@ public final class SnezhnayaTrainSystem {
                             .setRouteIndex(1)
                             .build());
             scene.addEntity(gadget);
+            train.world = new java.lang.ref.WeakReference<>(scene);
+            train.taskId = -1;
+            train.state = SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_NONE;
+            train.route = train.stations = train.reached = List.of();
+            train.destStation = 0;
             train.entityId = gadget.getId();
             train.curveId = PARK_CURVE;
             train.segment = 1;
@@ -138,8 +147,9 @@ public final class SnezhnayaTrainSystem {
         }
     }
 
-    /** cmd 3893: Grey Eyes called the train to the curve the player stands by. */
+    /** Grey Eyes called the train to the curve the player stands by. */
     public static void onCall(Player player, SnezhnayaTrainCallReq req) {
+        onEnterSceneDone(player);
         var info = req.getVineManRunPlatform();
         var train = TRAINS.get(player.getUid());
         int station = tables().stationOf(info.getCurveId());
@@ -153,29 +163,32 @@ public final class SnezhnayaTrainSystem {
                         info.getSpeed(),
                         info.getCurveGroupListList().size(),
                         station);
-        if (train != null) {
-            synchronized (train) {
-                train.curveId = info.getCurveId();
-                train.segment = info.getCurveGroupId();
-                train.state = SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_NONE;
-                train.destStation = 0;
-                train.stations = List.of();
-                train.reached = List.of();
-                if (player.getScene() != null
-                        && player.getScene().getEntityById(train.entityId)
-                                instanceof EntityGadget gadget) {
-                    gadget.setCurveMoveInfo(info);
-                    if (gadget.getGadgetId() == PLAYER_TRAIN_GADGET && info.getCurveId() > 0
-                            && player.getScene().getId() == SCENE) {
-                        var pos = player.getPosition();
-                        player.getQuestManager().queueEvent(
-                                emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE,
-                                SCENE, Float.floatToIntBits(pos.getX()), Float.floatToIntBits(pos.getY()),
-                                Float.floatToIntBits(pos.getZ()));
-                    }
+        boolean valid = ownTrain(player, train) != null && info.getCurveId() > 0;
+        player.sendPacket(new PacketIceCreature(PacketOpcodes.SnezhnayaTrainCallRsp,
+                SnezhnayaTrainCallRsp.newBuilder().setRetcode(valid ? 0 : -1).build()));
+        if (!valid) return;
+        synchronized (train) {
+            train.route = List.of();
+            train.curveId = info.getCurveId();
+            train.segment = info.getCurveGroupId();
+            train.state = SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_NONE;
+            train.destStation = 0;
+            train.stations = List.of();
+            train.reached = List.of();
+            if (player.getScene() != null
+                    && player.getScene().getEntityById(train.entityId)
+                            instanceof EntityGadget gadget) {
+                gadget.setCurveMoveInfo(info);
+                if (gadget.getGadgetId() == PLAYER_TRAIN_GADGET && info.getCurveId() > 0
+                        && player.getScene().getId() == SCENE) {
+                    var pos = player.getPosition();
+                    player.getQuestManager().queueEvent(
+                            emu.grasscutter.game.quest.enums.QuestContent.QUEST_CONTENT_CALL_PLAYER_TRAIN_IN_RANGE,
+                            SCENE, Float.floatToIntBits(pos.getX()), Float.floatToIntBits(pos.getY()),
+                            Float.floatToIntBits(pos.getZ()));
                 }
-                startBroadcast(player, train);
             }
+            startBroadcast(player, train);
         }
         player.sendPacket(
                 new PacketIceCreature(
@@ -183,7 +196,7 @@ public final class SnezhnayaTrainSystem {
                         SnezhnayaTrainCallNotify.newBuilder().setTrackId(station).build()));
     }
 
-    /** cmd 28390: the player picked a destination; the train starts running. */
+    /** the player picked a destination; the train starts running. */
     public static void onSetRoute(Player player, SnezhnayaTrainSetDestReq req) {
         var train = TRAINS.get(player.getUid());
         var route = new ArrayList<Integer>();
@@ -195,22 +208,65 @@ public final class SnezhnayaTrainSystem {
                         req.getDestId(),
                         route,
                         req.getStationIdListList());
-        if (train == null) return;
+        boolean valid = ownTrain(player, train) != null && req.getDestId() > 0
+                && !route.isEmpty() && !route.contains(0);
+        var response = SnezhnayaTrainSetDestRsp.newBuilder().setRetcode(valid ? 0 : -1);
+        if (valid) response.setSourceId(req.getSourceId()).setDestId(req.getDestId())
+                .addAllCurveGroupList(req.getCurveGroupListList())
+                .addAllStationIdList(req.getStationIdListList());
+        player.sendPacket(new PacketIceCreature(PacketOpcodes.SnezhnayaTrainSetDestRsp, response.build()));
+        if (!valid) return;
         synchronized (train) {
+            train.route = List.copyOf(route);
             int calledAt = tables().stationOf(train.curveId);
             train.curveId = tables().nextCurve(train.curveId, route);
             train.destStation = req.getDestId();
             train.sourceId = req.getSourceId();
             train.stations = List.copyOf(req.getStationIdListList());
-            var reached = new ArrayList<Integer>();
-            for (int s : train.stations) {
-                reached.add(s);
-                if (s == calledAt) break;
-            }
-            train.reached = reached;
+            train.reached = passed(train.stations, calledAt, List.of());
             train.state = SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_RUNNING;
             startBroadcast(player, train);
             sendState(player, train);
+        }
+    }
+
+    static List<Integer> passed(List<Integer> stops, int current, List<Integer> previous) {
+        int index = stops.indexOf(current);
+        return current <= 0 || index < previous.size() ? previous : List.copyOf(stops.subList(0, index + 1));
+    }
+
+    private static EntityGadget ownTrain(Player player, TrainState train) {
+        Scene scene = player.getScene();
+        if (scene == null || scene.getId() != SCENE || train == null || train.world.get() != scene
+                || player.getInventory().getItemCountById(GREY_EYES_WIDGET) <= 0) return null;
+        return scene.getEntityById(train.entityId) instanceof EntityGadget g
+                && g.getGadgetId() == PLAYER_TRAIN_GADGET ? g : null;
+    }
+
+    public static void board(Player player) {
+        var train = TRAINS.get(player.getUid());
+        var gadget = ownTrain(player, train);
+        if (gadget == null) return;
+        var pos = gadget.getPosition().clone();
+        if (!emu.grasscutter.game.player.SnezhnayaFrigid.contains(SCENE, pos)
+                || !Float.isFinite(pos.getY())) return;
+        player.getWorld().transferPlayerToScene(player, SCENE, pos.addY(1.5f));
+    }
+
+    /** Client movement names the current curve. Do not infer arrivals from elapsed wall time. */
+    public static void moved(Player player, EntityGadget trainGadget, int curve, float speed) {
+        var train = TRAINS.get(player.getUid());
+        if (train == null || train.entityId != trainGadget.getId() || train.world.get() != player.getScene()) return;
+        synchronized (train) {
+            if (train.state != SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_RUNNING
+                    || !train.route.contains(curve)) return;
+            train.curveId = curve;
+            int station = tables().stationOf(curve);
+            train.reached = passed(train.stations, station, train.reached);
+            if (station == train.destStation && speed < .1f) {
+                train.state = SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_STOPPED;
+                sendState(player, train);
+            }
         }
     }
 
@@ -218,11 +274,16 @@ public final class SnezhnayaTrainSystem {
         Scene scene = player.getScene();
         if (scene == null || train.taskId >= 0) return;
         int ticks = Math.max(1, BROADCAST_MS / Math.max(1, Configuration.GAME_INFO.tickRateMs));
-        train.taskId =
+        int[] task = new int[1];
+        train.taskId = task[0] =
                 scene.getScheduler()
                         .scheduleRepeatingTask(
                                 () -> {
                                     synchronized (train) {
+                                        if (train.world.get() != scene || train.taskId != task[0]) {
+                                            scene.getScheduler().cancelTask(task[0]);
+                                            return;
+                                        }
                                         if (!player.isOnline()
                                                 || player.getScene() != scene
                                                 || !(scene.getEntityById(train.entityId)
@@ -247,7 +308,7 @@ public final class SnezhnayaTrainSystem {
                         .setCurveId(train.curveId)
                         .setPointIndex(train.segment)
                         .setState(train.state);
-        if (train.state == SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_RUNNING) {
+        if (train.state != SnezhnayaTrainState.SNEZHNAYA_TRAIN_STATE_NONE) {
             notify.setDestId(train.destStation)
                     .setSourceId(train.sourceId)
                     .addAllStationIdList(train.stations)
@@ -300,7 +361,9 @@ public final class SnezhnayaTrainSystem {
             try {
                 for (JsonObject row : rows("SnezhnayaTrainStationMapConfigData.json")) {
                     int station = row.has("id") ? row.get("id").getAsInt() : 0;
-                    if (station == 0 || !row.has("HKHLDFJLLGA")) continue;
+                    if (station == 0) continue;
+                    if (row.has("OKLBGKJEHMM")) t.stationByCurve.put(row.get("OKLBGKJEHMM").getAsInt(), station);
+                    if (!row.has("HKHLDFJLLGA")) continue;
                     for (JsonElement c : row.getAsJsonArray("HKHLDFJLLGA"))
                         t.stationByCurve.put(c.getAsInt(), station);
                 }

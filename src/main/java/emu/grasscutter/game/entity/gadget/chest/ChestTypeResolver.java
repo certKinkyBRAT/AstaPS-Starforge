@@ -57,6 +57,7 @@ public final class ChestTypeResolver {
 
     static boolean isNativeInteractName(String name) {
         return "SearchPoint".equals(name)
+                || "SearchPoint_HasAudio".equals(name)
                 || "SearchPoint_OnWater".equals(name)
                 || "SceneObj_Area_Common_Property_Ani_Prop_SearchPoint_UW_01".equals(name)
                 || (name != null && name.startsWith("SceneObj_Area_Common_Property_Ani_Prop_BGM_"));
