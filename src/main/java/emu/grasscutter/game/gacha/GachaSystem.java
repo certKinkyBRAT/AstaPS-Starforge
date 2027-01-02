@@ -306,6 +306,18 @@ public class GachaSystem extends BaseGameSystem {
     public synchronized GachaBanner getActiveBanner(Player player, int scheduleId) {
         long now = System.currentTimeMillis() / 1000L;
         var banner = gachaBanners.get(scheduleId);
+        if (banner == null) {
+            int card = GachaEpitomizedPrefabHelper.resolveChronicleWish(player);
+            if (scheduleId != SignatureWish.schedule(card)) return null;
+            var pairing = SignatureWish.forCard(card);
+            if (pairing == null) return null;
+            var source = getActiveBanner(player, SignatureWish.SOURCE);
+            var template = gachaBanners.get(SignatureWish.SOURCE);
+            if (source == null || source.getSelectedItemId() != card
+                    || !template.isValidEpitomizedWish(pairing.weapon())) return null;
+            var linked = template.withSignature(card, pairing);
+            return linked.getFallbackItems5Pool2().length == 0 ? null : linked;
+        }
         if (banner == null || !banner.isActiveAt(now)) return null;
         if (banner.getBannerType() != GachaBanner.BannerType.CHRONICLE) return banner;
 
@@ -685,6 +697,10 @@ public class GachaSystem extends BaseGameSystem {
             var banner = getActiveBanner(player, scheduleId);
             if (banner == null) continue;
             activeBanners.add(banner);
+            if (scheduleId == SignatureWish.SOURCE && banner.isCharacterFocusedPool()) {
+                var linked = getActiveBanner(player, SignatureWish.schedule(banner.getSelectedItemId()));
+                if (linked != null) activeBanners.add(linked);
+            }
         }
         activeBanners.sort(Comparator.comparingInt(GachaBanner::getTabSortId).reversed());
         for (GachaBanner banner : activeBanners) {

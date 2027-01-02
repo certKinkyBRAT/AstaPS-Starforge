@@ -25,6 +25,40 @@ import java.util.List;
 
 @ExtendWith(ServerResourceFixture.class)
 class ChronicledWishTest {
+    @Test
+    void linkedCoursesMatchTheFirstFiveStarInEachBuild() throws Exception {
+        record Build(int avatarId, int[][] weapons) {}
+        Build[] builds;
+        try (var in = getClass().getResourceAsStream("/TrainingGuideProfiles.json")) {
+            assertNotNull(in);
+            builds = new Gson().fromJson(new java.io.InputStreamReader(
+                    in, java.nio.charset.StandardCharsets.UTF_8), Build[].class);
+        }
+        var system = new GachaSystem(null);
+        var player = player();
+        int checked = 0;
+        for (int card : system.getGachaBanners().get(6666).getRateUpItems5()) {
+            if (card >= 10000) continue;
+            var build = Arrays.stream(builds)
+                    .filter(b -> b.avatarId() == 10000000 + card % 1000).findFirst().orElseThrow();
+            int expected = Arrays.stream(build.weapons()).flatMapToInt(Arrays::stream)
+                    .filter(id -> id / 100 % 10 == 5).findFirst()
+                    .orElseGet(() -> switch (card) {
+                        case 1030 -> 13504;
+                        case 1041 -> 14501;
+                        default -> throw new AssertionError("Missing five-star for " + card);
+                    });
+            player.getGachaInfo().getChronicleBanner().setWishItemId(card);
+            var tab = system.toProto(player).getGachaInfoList(1);
+            assertEquals(expected, tab.getWishItemId(), "Course for " + card);
+            var active = system.getActiveBanner(player, tab.getScheduleId());
+            assertEquals(expected, active.getSelectedItemId());
+            assertArrayEquals(new int[] {expected}, system.new BannerPools(active, player).rateUpItems5);
+            checked++;
+        }
+        assertEquals(72, checked);
+    }
+
     private static Player player() {
         var player = new Player();
         var account = new Account();
@@ -63,7 +97,7 @@ class ChronicledWishTest {
     }
 
     @Test
-    void everyCharacterRestrictsTheOnlyTabToItsThreeDisplayedFourStars() {
+    void everyCharacterKeepsItsTrioAndAddsAnIndependentWeaponTab() {
         var system = new GachaSystem(null);
         var player = player();
         var path = player.getGachaInfo().getChronicleBanner();
@@ -79,7 +113,34 @@ class ChronicledWishTest {
             path.setFailedChosenItemPulls(1);
             path.setPity5(37);
             var tabs = system.toProto(player);
-            assertEquals(1, tabs.getGachaInfoListCount());
+            assertEquals(2, tabs.getGachaInfoListCount());
+            var weaponTab = tabs.getGachaInfoList(1);
+            assertEquals(302, weaponTab.getGachaType());
+            String panel = weaponTab.getGachaPrefabPath();
+            assertTrue(panel.matches("GachaShowPanel_A[0-9]{3}"), panel);
+            assertEquals("UI_Tab_" + panel, weaponTab.getGachaPreviewPrefabPath());
+            assertEquals("UI_GACHA_SHOW_PANEL_A020_TITLE", weaponTab.getTitleTextmap());
+            if (card == 1003) assertEquals("GachaShowPanel_A034", panel);
+            if (card == 1016) assertEquals("GachaShowPanel_A123", panel);
+            if (card == 1022) assertEquals("GachaShowPanel_A267", panel);
+            var linked = system.getActiveBanner(player, weaponTab.getScheduleId());
+            assertTrue(linked.isSignatureWish());
+            assertSame(player.getGachaInfo().getChronicleWeaponBanner(),
+                    player.getGachaInfo().getBannerInfo(linked));
+            var weaponPools = system.new BannerPools(linked, player);
+            assertEquals(List.of(linked.getSelectedItemId()), weaponTab.getWishItemIdListList());
+            assertEquals(linked.getSelectedItemId(), weaponTab.getWishItemId());
+            assertArrayEquals(new int[] {weaponTab.getWishItemId()}, weaponPools.rateUpItems5);
+            assertEquals(5, Arrays.stream(weaponPools.rateUpItems4).distinct().count());
+            assertEquals(5, weaponPools.rateUpItems4.length);
+            assertEquals(weaponTab.getDisplayUp4ItemListList(),
+                    Arrays.stream(weaponPools.rateUpItems4).boxed().toList());
+            assertTrue(Arrays.stream(weaponPools.rateUpItems4)
+                    .allMatch(i -> i / 1000 == linked.getSelectedItemId() / 1000 && i / 100 % 10 == 4));
+            assertEquals(0, weaponPools.fallbackItems5Pool1.length);
+            assertFalse(Arrays.stream(weaponPools.fallbackItems5Pool2)
+                    .anyMatch(i -> i == linked.getSelectedItemId()));
+            assertEquals(10000, linked.getWeight(5, 50));
             var tab = tabs.getGachaInfoList(0);
             assertEquals(6666, tab.getScheduleId());
             assertEquals(500, tab.getGachaType());
@@ -226,6 +287,51 @@ class ChronicledWishTest {
                 }
             }
         }
+    }
+
+    @Test
+    void switchingCharactersCarriesWeaponGuaranteeAndRejectsStaleTabs() {
+        var system = alwaysLose();
+        var player = player();
+        var path = player.getGachaInfo().getChronicleBanner();
+        var weapon = player.getGachaInfo().getChronicleWeaponBanner();
+        var template = system.getGachaBanners().get(6666);
+        path.changeWishItem(template, 1046);
+        path.setPity5(37);
+        var homa = system.toProto(player).getGachaInfoList(1);
+        assertEquals(13501, homa.getWishItemId());
+        assertEquals("GachaShowPanel_A210", homa.getGachaPrefabPath());
+        assertTrue(homa.getDisplayUp4ItemListList().containsAll(List.of(13401, 13405)));
+        var banner = system.getActiveBanner(player, homa.getScheduleId());
+        weapon.setPity5(49);
+        assertNotEquals(13501, system.doPull(banner, weapon,
+                system.new BannerPools(banner, player)).itemId());
+        assertEquals(1, weapon.getFailedChosenItemPulls());
+        assertEquals(0, path.getFailedChosenItemPulls());
+        weapon.setPity5(49);
+        weapon.setPity4(7);
+        path.changeWishItem(template, 0);
+        assertEquals(1, system.toProto(player).getGachaInfoListCount());
+        assertNull(system.getActiveBanner(player, homa.getScheduleId()));
+        path.changeWishItem(template, 1052);
+        var raiden = system.toProto(player).getGachaInfoList(1);
+        assertEquals(13509, raiden.getWishItemId());
+        assertEquals("GachaShowPanel_A168", raiden.getGachaPrefabPath());
+        assertTrue(raiden.getDisplayUp4ItemListList().contains(13415));
+        assertEquals(1, raiden.getWishProgress());
+        assertEquals(49, weapon.getPity5());
+        assertEquals(7, weapon.getPity4());
+        assertNull(system.getActiveBanner(player, homa.getScheduleId()));
+        assertNull(system.getActiveBanner(player(), raiden.getScheduleId()));
+        banner = system.getActiveBanner(player, raiden.getScheduleId());
+        assertEquals(13509, system.doPull(banner, weapon,
+                system.new BannerPools(banner, player)).itemId());
+        assertEquals(0, weapon.getFailedChosenItemPulls());
+        assertEquals(37, path.getPity5());
+        assertEquals(1052, path.getWishItemId());
+        path.changeWishItem(template, 13501);
+        assertEquals(1, system.toProto(player).getGachaInfoListCount());
+        assertNull(system.getActiveBanner(player, raiden.getScheduleId()));
     }
 
     private static GachaSystem alwaysLose() {

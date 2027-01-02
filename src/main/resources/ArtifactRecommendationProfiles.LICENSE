@@ -1,3 +1,8 @@
+Current artifact profiles and Fast Equip priorities use https://genshin-build.com/builds (7.3).
+See docs/training-guide.md for the mapping and exceptions.
+
+Historical credits and license for the earlier profiles follow.
+
 ArtifactRecommendationProfiles.json adapts the artifact set and stat selections from
 Genshin Combat Optimizer at revision 04f50bc04c12574a9bb1882684b5b0d56b8fa964:
 https://github.com/VinnyT456/Genshin-Combat-Optimizer/blob/04f50bc04c12574a9bb1882684b5b0d56b8fa964/src/game-data/characters/recommendedBuildsData.ts
