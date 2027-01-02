@@ -287,6 +287,11 @@ public class GachaBanner implements Cloneable {
 
     int reconcileEpitomizedPath(PlayerGachaBannerInfo info) {
         if (!this.hasEpitomized()) return 0;
+        if (signatureWish) {
+            // This course follows the character. Switching keeps the weapon Fate Point.
+            info.setWishItemId(selectedItemId);
+            return selectedItemId;
+        }
         int selected = info.getWishItemId();
         int available = this.sanitizeWishItemId(selected);
         if (available == 0) {
@@ -391,6 +396,23 @@ public class GachaBanner implements Cloneable {
         }
     }
 
+    @Getter private transient boolean signatureWish;
+
+    GachaBanner withSignature(int card, SignatureWish pairing) {
+        var linked = withWishLineup(pairing.weapon(), pairing.companions());
+        linked.signatureWish = true;
+        linked.scheduleId = SignatureWish.schedule(card);
+        linked.sortId = getTabSortId() - 1;
+        linked.gachaType = BannerType.WEAPON.gachaType;
+        linked.bannerType = BannerType.WEAPON;
+        linked.epitomizedItems5 = linked.rateUpItems5;
+        // Type 302 needs a concrete event panel. The N?5 placeholder belongs to type 500.
+        linked.prefabPath = "GachaShowPanel_" + pairing.preview();
+        linked.previewPrefabPath = "UI_Tab_" + linked.prefabPath;
+        linked.titlePath = "UI_GACHA_SHOW_PANEL_A020_TITLE";
+        return linked;
+    }
+
     public GachaInfo toProto(Player player) {
         // TODO: use other Nonce/key insteadof session key to ensure the overall security for the
         // player
@@ -456,7 +478,7 @@ public class GachaBanner implements Cloneable {
                         // 7.1 has two unnamed bools here (410, 1937) and is_new_wish is one of
                         // them;
                         // with only one set the Epitomized Path button did nothing, so both are.
-                        .setIsWishItemEnabled(true);
+                        .setIsWishItemEnabled(!signatureWish);
 
         if (hasEpitomized()) {
             info.setWishItemId(wishItemId)

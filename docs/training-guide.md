@@ -2,9 +2,11 @@
 
 ## Source and credit
 
-Weapon rankings and talent priorities are adapted with permission from the [Genshin Impact Helper Team guide](https://genshin-impact-helper-team.github.io/genshin-builds/en/). Copyright © 2026 Genshin Impact Helper Team contributors. See the [source revision and copyright notice](https://github.com/genshin-impact-helper-team/genshin-builds/blob/e83c849ee9321cb414b37cf683f5e255e200b8a7/LICENSE.md). This permission does not grant downstream redistribution rights.
+Earlier weapon rankings and talent priorities were adapted with permission from the [Genshin Impact Helper Team guide](https://genshin-impact-helper-team.github.io/genshin-builds/en/). Copyright © 2026 Genshin Impact Helper Team contributors. See the [source revision and copyright notice](https://github.com/genshin-impact-helper-team/genshin-builds/blob/e83c849ee9321cb414b37cf683f5e255e200b8a7/LICENSE.md). This permission does not grant downstream redistribution rights.
 
-The bundled file maps the default builds from 129 pages to 136 character and element combinations, including both Travelers. The guide field records each page and build. Tied weapons share a rank. The client labels rank groups as usage tiers. High is the first group, Mid the next two and Low the remainder. No player usage data is collected.
+The current profiles use [Genshin Build](https://genshin-build.com/builds) version 7.3. Each guide field links to the character page used for the weapon order, talent priorities, artifact sets and stat choices. The 131 pages cover 138 profiles including both Travelers. Tsaritsa maps to Anastasya. The client labels the first weapon High, the next two Mid and the rest Low. These ranks do not measure player usage. Sucrose has no talent priority on the site, so she uses depot order. Mona accepts any goblet, so Fast Equip defaults to Hydro.
+
+Fast Equip and artifact advice share the first three distinct set choices where available. The linked weapon banner features the first five-star listed for the character. Zhongli and Mona have no listed five-star, so their banners retain Vortex Vanquisher and Skyward Atlas. It uses the first five compatible four-stars in guide order, filling gaps from same-type builds with similar stat priorities and selected alternatives from the weapon catalog. These extra choices are local recommendations.
 
 To customize the recommendations, place a JSON array in the configured data directory as `TrainingGuideProfiles.json` and restart the server. Use the bundled rows as a template. Match the character, element, depot and talent slots. List the desired skill IDs in priority order and group tied weapon IDs together. Unmatched characters retain their defaults. The server makes no network requests.
 

@@ -74,7 +74,7 @@ final class TrainingGuideTest {
     }
 
     @Test
-    void unrankedDanicaUsesHerOwnDepotSlots() {
+    void danicaUsesHerOwnDepotSlots() {
         var depots = GameData.getAvatarSkillDepotDataMap();
         var previous = depots.put(14701, new Gson().fromJson(
                 "{\"id\":14701,\"skills\":[11471,11472,0,0],\"energySkill\":11475}", AvatarSkillDepotData.class));
@@ -133,7 +133,7 @@ final class TrainingGuideTest {
     }
 
     @Test
-    void yoimiyaTiedFirstRankAndOwnershipSurviveWire() throws Exception {
+    void yoimiyaRankAndOwnershipSurviveWire() throws Exception {
         var player = new Player() {
             final Inventory inventory = new Inventory(this) {
                 @Override public int getItemCountById(int id) { return id == 15509 ? 1 : 0; }
@@ -147,12 +147,12 @@ final class TrainingGuideTest {
         assertEquals(3, reply.getType());
         assertEquals(req.getAvatarId(), reply.getAvatarId());
         var list = reply.getWeaponResponse().getWeaponListList();
-        assertEquals(15515, list.get(0).getUseWeaponId());
-        assertEquals(15509, list.get(1).getUseWeaponId());
+        assertEquals(15509, list.get(0).getUseWeaponId());
+        assertEquals(15508, list.get(1).getUseWeaponId());
         assertEquals(3, list.get(0).getUsageRateValue());
-        assertEquals(3, list.get(1).getUsageRateValue());
-        assertEquals(0, list.get(0).getSourceValue());
-        assertEquals(1, list.get(1).getSourceValue());
+        assertEquals(2, list.get(1).getUsageRateValue());
+        assertEquals(1, list.get(0).getSourceValue());
+        assertEquals(0, list.get(1).getSourceValue());
         assertEquals(2, list.get(2).getUsageRateValue());
         assertEquals(1, list.getLast().getUsageRateValue());
     }
@@ -164,7 +164,7 @@ final class TrainingGuideTest {
                         .setElementType(7));
         var weapon = TrainingGuide.gameplay(req.build(), 4, new Player()).getElementWeaponResponse();
         assertEquals(7, weapon.getElementType());
-        assertEquals(11521, weapon.getWeaponList(0).getUseWeaponId());
+        assertEquals(11503, weapon.getWeaponList(0).getUseWeaponId());
         req.setSkillRequest(GameplayRecommendationSkillRequest.newBuilder().setSkillDepotId(704));
         var talents = TrainingGuide.gameplay(req.build(), 4, null).getSkillResponse();
         assertEquals(704, talents.getSkillDepotId());
@@ -197,7 +197,9 @@ final class TrainingGuideTest {
                 assertFalse(TrainingGuide.find(traveler, element, 0).weapons().isEmpty());
             }
         }
-        assertEquals(List.of(11502), TrainingGuide.find(10000150, 0, 0).skills());
+        assertEquals(List.of(11475, 11472, 11471), TrainingGuide.find(10000147, 0, 0).rankedTalents());
+        assertEquals(List.of(15517), TrainingGuide.find(10000149, 0, 0).weapons().getFirst());
+        assertEquals(List.of(11502, 11505), TrainingGuide.find(10000150, 0, 0).skills());
         assertEquals(List.of(14524), TrainingGuide.find(10000140, 0, 0).weapons().getFirst());
     }
 }

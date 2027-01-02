@@ -50,6 +50,7 @@ public class PlayerGachaInfo {
     }
 
     public PlayerGachaBannerInfo getBannerInfo(GachaBanner banner) {
+        if (banner.isSignatureWish()) return getChronicleWeaponBanner();
         return switch (banner.getBannerType()) {
             case STANDARD -> this.getStandardBanner();
             case BEGINNER -> this.getBeginnerBanner();

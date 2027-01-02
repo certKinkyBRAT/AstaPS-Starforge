@@ -64,7 +64,7 @@ final class ArtifactRecommendationsTest {
             var set = reply.getReliquarySet().getReliquaryDataList(0);
             assertEquals(Map.of(shimenawa, 4), set.getEMDMGGHCPPHMap());
             assertEquals(List.of(6, 28, 40, 20, 22), set.getCLHDKJDOKKOList());
-            assertEquals(List.of(20, 22, 6, 28, 23), set.getPHMHEEDPKEPList());
+            assertEquals(List.of(20, 22, 6, 28), set.getPHMHEEDPKEPList());
             assertEquals(1000, set.getPermillage());
             assertEquals(5, reply.getReliquaryListCount());
             var goblet = reply.getReliquaryList(3);
@@ -74,7 +74,7 @@ final class ArtifactRecommendationsTest {
             // Pin field numbers independently of the obfuscated generated accessor names.
             var wire = UnknownFieldSet.parseFrom(minor.toByteArray());
             assertEquals(List.of(20L), wire.getField(12).getVarintList());
-            assertEquals(List.of(334L), wire.getField(8).getVarintList());
+            assertEquals(List.of(400L), wire.getField(8).getVarintList());
         } finally {
             if (previous == null) sets.remove(shimenawa);
             else sets.put(shimenawa, previous);
@@ -102,7 +102,7 @@ final class ArtifactRecommendationsTest {
                 var set = reply.getReliquarySetResponse().getReliquaryDataList(0);
                 assertEquals(Map.of(kazuha ? 15002 : 15027, 4), set.getEMDMGGHCPPHMap());
                 assertEquals(kazuha ? List.of(28, 23) : List.of(6, 44, 20, 22), set.getCLHDKJDOKKOList());
-                assertEquals(kazuha ? List.of(23, 28, 20, 6, 22) : List.of(20, 22, 6, 5, 23),
+                assertEquals(kazuha ? List.of(23, 28, 20, 6) : List.of(20, 22, 6, 23),
                         set.getPHMHEEDPKEPList());
                 assertEquals(kazuha ? Map.of(28, 667, 23, 333) : Map.of(6, 1000),
                         set.getDOLAENLOPFMOrThrow(3).getMKMMKOKBLMMMap());
@@ -136,7 +136,7 @@ final class ArtifactRecommendationsTest {
         var detail = response.getElementReliquaryResponse();
         assertEquals(3, detail.getElementType());
         assertEquals(15014, detail.getMainPropDataList(0).getMainPropId());
-        assertEquals(List.of(23, 20, 22, 6, 28), detail.getILGHFHIGLGOList().stream()
+        assertEquals(List.of(23, 28, 20, 22), detail.getILGHFHIGLGOList().stream()
                 .map(stat -> stat.getPLODDNPCDBK()).toList());
         assertEquals(1000, detail.getILGHFHIGLGOList().stream()
                 .mapToInt(stat -> stat.getPGLKBCEHBBA()).sum());
@@ -148,7 +148,7 @@ final class ArtifactRecommendationsTest {
         var reply = ArtifactRecommendations.batch(request, 2);
         assertEquals(5, reply.getReliquaryListCount());
         for (var slot : reply.getReliquaryListList()) {
-            assertEquals(List.of(23, 3, 20, 22, 2), slot.getILGHFHIGLGOList().stream()
+            assertEquals(List.of(23, 3, 20, 22), slot.getILGHFHIGLGOList().stream()
                     .map(stat -> stat.getPLODDNPCDBK()).toList());
             assertEquals(1000, slot.getILGHFHIGLGOList().stream()
                     .mapToInt(stat -> stat.getPGLKBCEHBBA()).sum());
@@ -156,20 +156,20 @@ final class ArtifactRecommendationsTest {
     }
 
     @Test
-    void nilouPrioritizesTwoDistinctHpPairsOverDeepwood() {
+    void nilouUsesThreeRankedFourPieceOptions() {
         var sets = GameData.getReliquarySetDataMap();
         var previous = new java.util.HashMap<Integer, ReliquarySetData>();
         try {
-            for (int id : List.of(15017, 15030, 15003, 15025)) {
+            for (int id : List.of(15017, 15030, 15028)) {
                 previous.put(id, sets.put(id, new Gson().fromJson(
                         "{\"setId\":%d,\"setNeedNum\":[2,4]}".formatted(id), ReliquarySetData.class)));
             }
             var request = GetReliquaryRecommendationReq.newBuilder().setAvatarId(10000070).build();
             var options = ArtifactRecommendations.batch(request, 2).getReliquarySet().getReliquaryDataListList();
             assertEquals(3, options.size());
-            assertEquals(Map.of(15017, 2, 15030, 2), options.get(0).getEMDMGGHCPPHMap());
-            assertEquals(Map.of(15017, 2, 15003, 2), options.get(1).getEMDMGGHCPPHMap());
-            assertEquals(Map.of(15025, 4), options.get(2).getEMDMGGHCPPHMap());
+            assertEquals(Map.of(15017, 4), options.get(0).getEMDMGGHCPPHMap());
+            assertEquals(Map.of(15030, 4), options.get(1).getEMDMGGHCPPHMap());
+            assertEquals(Map.of(15028, 4), options.get(2).getEMDMGGHCPPHMap());
             assertEquals(List.of(500, 334, 166), options.stream().map(option -> option.getPermillage()).toList());
         } finally {
             previous.forEach((id, value) -> {

@@ -6,6 +6,7 @@ import emu.grasscutter.net.packet.*;
 import emu.grasscutter.net.proto.GachaWishReqOuterClass.GachaWishReq;
 import emu.grasscutter.net.proto.RetcodeOuterClass.Retcode;
 import emu.grasscutter.server.game.GameSession;
+import emu.grasscutter.server.packet.send.PacketGachaSimpleInfoNotify;
 import emu.grasscutter.server.packet.send.PacketGachaWishRsp;
 import emu.grasscutter.server.packet.send.PacketGetGachaInfoRsp;
 import java.util.Arrays;
@@ -64,6 +65,8 @@ public class HandlerGachaWishReq extends PacketHandler {
                         banner.getWishMaxProgress()));
 
         if (changed && banner.getBannerType() == GachaBanner.BannerType.CHRONICLE) {
+            // Signal a changed lineup before publishing the new player-specific schedules.
+            session.send(new PacketGachaSimpleInfoNotify(true));
             session.send(
                     new PacketGetGachaInfoRsp(
                             session.getServer().getGachaSystem(), session.getPlayer()));
