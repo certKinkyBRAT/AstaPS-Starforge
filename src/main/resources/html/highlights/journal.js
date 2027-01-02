@@ -63,10 +63,15 @@ const entries = [
   ['Enemy drops','go straight to inventory on land and underwater. Check Rewards for bonus Mora and material chances.'],
   ['Character stats','depend on the character and ascension rank. Look up the bonuses in Character stats.']
  ]],
- ['gem','Shops & Battle Pass','5 Intertwined Fates for 15 Acquaint Fates',[
+ ['book','Battle Pass','Free Gnostic Hymn • 2,000 Primogems per level',[
+  ['Repeatable quests','reset when you claim their BP EXP. Each level takes 1,000 BP EXP.'],
+  ['Rewards','include Fates, Primogems, Fragile Resin and upgrade materials.'],
+  ['Gnostic Hymn','is free every pass. Claim rewards from both rows.'],
+  ['Buying levels','costs 2,000 Primogems per level, even if the game shows 150.']
+ ]],
+ ['gem','Shops','5 Intertwined Fates for 15 Acquaint Fates',[
   ['Gift Shop','has six Acquaint Fate offers. Check their unit prices and total costs in Rewards.'],
   ['Starglitter Exchange','sells Fragile Resin for 25 Masterless Starglitter each. Five-star character duplicates beyond C6 have a 30% chance to give one Masterless Stella Fortuna.'],
-  ['Battle Pass','includes the Gnostic Hymn reward track each period. Six selected objectives can be repeated after claiming.'],
   ['In Mondstadt,','General Goods stocks 78 unlimited ingredients. Sara offers three dishes and ten recipes. Wagner offers 27 weapon refinement materials.']
  ]]
 ];
@@ -105,7 +110,7 @@ const panels=entries.map(([icon,title,subtitle,items])=>{
  if(title==='Combat & characters')info.append(
   button('Find a character  →',()=>{tab('stats');$('stats').scrollIntoView()},'plain'),
   button('Enemy drops  →',()=>{openEnemies();$('rewards').scrollIntoView()},'plain'));
- const shortcut={'Mora costs & Ley Lines':'Ley Lines','Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops & Battle Pass':'Gift Shop','Artifacts & domains':'Artifact domains'}[title];
+ const shortcut={'Mora costs & Ley Lines':'Ley Lines','Quest Adventure EXP':'Quest rewards','Intertwined Fates':'Quest rewards','Daily commissions':'Daily commissions','Resin & Ley Lines':'Ley Lines','Exploration & treasure':'Statue upgrades','Shops':'Gift Shop','Battle Pass':'Battle Pass','Artifacts & domains':'Artifact domains'}[title];
  if(shortcut)info.append(button(shortcut+'  →',()=>{
   tab('rewards');showSource(sources.findIndex(source=>source[0]===shortcut));$('source').scrollIntoView();
  },'plain'));
@@ -1023,12 +1028,29 @@ function questRewards(){
  }
  search.oninput=kind.onchange=()=>{start=0;render()};render();
 }
+function battlePassRewards(){
+ const heading=text=>$('payout').append(el('h4',text));
+ heading('Repeatable quests');
+ note('Claim the BP EXP to repeat a quest right away. Each level takes 1,000 BP EXP.');
+ rewardTable(['Quest','BP EXP'],[
+  ['Defeat 10 bosses',450],['Clear 10 Domains',450],['Complete 15 Ley Line challenges',450],
+  ['Complete 3 Trounce Domain or Dominator of Wolves challenges',1350],
+  ['Earn 12 Spiral Abyss stars',2250],['Finish Act 8 of Imaginarium Theater and finalize the performance',2250]
+ ]);
+ heading('Rewards');
+ note('Across both rows, you can earn 5 Acquaint Fates, 4 Intertwined Fates, 680 Primogems and 10 Fragile Resin by level 50. You also get materials based on your reward choices.');
+ heading('Gnostic Hymn');
+ note('Everyone gets Gnostic Hymn for free every pass. Claim both rows through level 50 to start a new pass early.');
+ heading('Buying levels');
+ note('Each level costs 2,000 Primogems, even if the game shows 150. Buying 3 levels costs 6,000 Primogems.');
+}
 const sources=[
  ['Daily commissions','gem',()=>{
   claim('Complete day · including Katheryne',{primo:3000});
   claim('Each of four commissions',{primo:500});
   claim('Katheryne · after all four',{primo:1000});
  }],
+ ['Battle Pass','book',battlePassRewards],
  ['Quest rewards','book',questRewards],
  ['Ley Lines','bloom',blossoms],
  ['Statue upgrades','book',statueUpgrades],
@@ -1096,6 +1118,7 @@ const sources=[
 for(let i=0;i<=9;i++)$('world').add(new Option(i,i));
 $('world').value=9;
 function rewardHash(){
+ if($('source').textContent==='Battle Pass')return '#battle-pass';
  if(!$('enemy-drops').hidden)return '#enemy-drops';
  return $('payout').querySelector('.quest-search')?'#quests':'#rewards';
 }
@@ -1128,6 +1151,7 @@ function openEnemies(){
 }
 function openSection(){
  const hash=location.hash.slice(1);
+ if(hash==='battle-pass'){showSource(sources.findIndex(source=>source[2]===battlePassRewards));tab('rewards');return}
  if(hash==='enemy-drops'){openEnemies();return}
  if(hash==='quests'){showSource(sources.findIndex(source=>source[2]===questRewards));tab('rewards');return}
  if(hash==='rewards'&&rewardHash()!=='#rewards')showSource(0);
